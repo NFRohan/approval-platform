@@ -1178,7 +1178,7 @@ begin
     insert into public.trackers (tenant_id, name, description, owner_id, shared_with, department, filters) values
       (p_tenant, 'ABC declarations', 'Gift, hospitality and donation declarations, for Compliance to follow up',
        case when exists (select 1 from public.employees where tenant_id = p_tenant and employee_id = 'EMP-0830') then 'EMP-0830' end,
-       'department', 'Compliance', '{"forms": ["Gift & Hospitality Declaration"]}'),
+       'department', 'Compliance', '{"forms": ["Gift & Hospitality Declaration", "Political & Charitable Donation", "Advance Adjustment"]}'),
       (p_tenant, 'Exit clearances in progress', 'Leavers whose clearance is not finished',
        case when exists (select 1 from public.employees where tenant_id = p_tenant and employee_id = 'EMP-0650') then 'EMP-0650' end,
        'everyone', 'HR', '{"forms": ["Employee Exit Clearance"], "statuses": ["submitted", "in_progress", "on_hold"]}'),

@@ -25,7 +25,7 @@ import {
   Mail,
   Megaphone as CampaignIcon,
   type LucideIcon,
- Plug, ScrollText, CalendarDays, ListChecks, ClipboardList, FolderSearch } from "lucide-react";
+ Plug, ScrollText, CalendarDays, ListChecks, ClipboardList, FolderSearch, Gift } from "lucide-react";
 import { Avatar } from "./Avatar";
 import { useCurrentUser, type CurrentUser } from "@/contexts/CurrentUserContext";
 import { db } from "@/lib/db";
@@ -155,6 +155,10 @@ function buildNav(user: CurrentUser, ctx: NavCtx): Section[] {
   if (can("reports.view") || can("reports.manage") || (ctx.campaignDepartments ?? []).includes(user.department ?? "")) {
     insights.push({ id: "campaigns", label: "Campaigns", Icon: CampaignIcon, to: "/campaigns" });
   }
+  // The ABC Portal is for everybody: anyone may have a gift to declare,
+  // and accessors and approvers work their ABC steps from it (SOW v1.1,
+  // §2.1 "ABC Portal").
+  insights.unshift({ id: "abc", label: "ABC Portal", Icon: Gift, to: "/abc" });
   // Trackers are for everybody: the main one, and the ones kept for them.
   insights.push({ id: "trackers", label: "Trackers", Icon: ClipboardList, to: "/trackers" });
   insights.push({ id: "documents", label: "Documents", Icon: FolderSearch, to: "/documents" });

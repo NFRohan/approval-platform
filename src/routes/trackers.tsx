@@ -23,6 +23,9 @@ import { downloadSheet } from "@/lib/sheet-fn";
 import { Button, Card, Field, Page, Pill, inputStyle } from "@/components/admin/kit";
 
 export const Route = createFileRoute("/trackers")({
+  // ?open=<tracker id> opens that tracker: the ABC Portal links to its own.
+  validateSearch: (search: Record<string, unknown>): { open?: string } =>
+    typeof search.open === "string" && /^[0-9a-f-]{36}$/i.test(search.open) ? { open: search.open } : {},
   head: () => ({ meta: [{ title: "Trackers · Admin Services Portal" }] }),
   component: TrackersPage,
 });
@@ -71,6 +74,7 @@ function TrackersPage() {
   const [saving, setSaving] = useState<null | { name: string; description: string; shared: Tracker["shared_with"] }>(null);
   const [reminding, setReminding] = useState<null | { id: string; on: string; note: string }>(null);
 
+  const { open: openId } = Route.useSearch();
   const tracker = trackers.find((t) => t.id === current) ?? null;
   const mine = !!tracker && (tracker.owner_id === currentUser.employee_id || can("reports.manage"));
 
@@ -100,6 +104,14 @@ function TrackersPage() {
     setCurrent(id);
     setFilters(id === MAIN ? {} : { ...(trackers.find((t) => t.id === id)?.filters ?? {}) });
   };
+
+  // Opened from a link to one tracker: show it once the list is in.
+  const [openedFromLink, setOpenedFromLink] = useState(false);
+  useEffect(() => {
+    if (openedFromLink || !openId || !trackers.some((t) => t.id === openId)) return;
+    setOpenedFromLink(true);
+    open(openId);
+  }, [openId, trackers, openedFromLink]);
 
   const set = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }));
   const dirty = !!tracker && JSON.stringify(tracker.filters) !== JSON.stringify(filters);

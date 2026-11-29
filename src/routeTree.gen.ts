@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AbcRouteImport } from './routes/abc'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as ActivityRouteImport } from './routes/activity'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
@@ -66,6 +67,11 @@ import { Route as IntegrationsServicedeskTenantRouteImport } from './routes/inte
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AbcRoute = AbcRouteImport.update({
+  id: '/abc',
+  path: '/abc',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountRoute = AccountRouteImport.update({
@@ -332,6 +338,7 @@ const IntegrationsServicedeskTenantRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/abc': typeof AbcRoute
   '/account': typeof AccountRoute
   '/activity': typeof ActivityRoute
   '/analytics': typeof AnalyticsRoute
@@ -387,6 +394,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/abc': typeof AbcRoute
   '/account': typeof AccountRoute
   '/activity': typeof ActivityRoute
   '/analytics': typeof AnalyticsRoute
@@ -443,6 +451,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/abc': typeof AbcRoute
   '/account': typeof AccountRoute
   '/activity': typeof ActivityRoute
   '/analytics': typeof AnalyticsRoute
@@ -500,6 +509,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/abc'
     | '/account'
     | '/activity'
     | '/analytics'
@@ -555,6 +565,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/abc'
     | '/account'
     | '/activity'
     | '/analytics'
@@ -610,6 +621,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/abc'
     | '/account'
     | '/activity'
     | '/analytics'
@@ -666,6 +678,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AbcRoute: typeof AbcRoute
   AccountRoute: typeof AccountRoute
   ActivityRoute: typeof ActivityRoute
   AnalyticsRoute: typeof AnalyticsRoute
@@ -725,6 +738,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/abc': {
+      id: '/abc'
+      path: '/abc'
+      fullPath: '/abc'
+      preLoaderRoute: typeof AbcRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account': {
@@ -1110,6 +1130,7 @@ const ApprovalsRouteWithChildren = ApprovalsRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AbcRoute: AbcRoute,
   AccountRoute: AccountRoute,
   ActivityRoute: ActivityRoute,
   AnalyticsRoute: AnalyticsRoute,
