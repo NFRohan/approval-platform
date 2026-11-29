@@ -239,6 +239,16 @@ await approveIn('EMP-0415', ticket.id, 'MNO: telecom check (Shahriar)');
 const mnoDraft = await one(`select s.id, s.status, s.submitted_by, t.name from public.form_submissions s join public.form_templates t on t.id = s.form_template_id where s.parent_submission_id = $1`, [ticket.id]);
 ok('MNO: approval opens the MNO NFA draft for Shahriar', mnoDraft?.name === 'MNO Campaign NFA' && mnoDraft.status === 'draft' && mnoDraft.submitted_by === 'EMP-0415', JSON.stringify(mnoDraft));
 ok('MNO: Shahriar is told', (await told('EMP-0415', 'request.followup', mnoDraft?.id)) === 1);
+// The partner wrote the campaign as labelled lines: the ticket holds it in
+// its own fields, and the NFA starts with them, so nobody types it again.
+const answers = async (sub) => Object.fromEntries((await rows(`select field_name, value from public.submission_values where submission_id = $1`, [sub])).map((r) => [r.field_name, r.value]));
+const want = { 'Campaign name': 'Eid Data Bundle Cashback', 'Start date': '2027-03-10', 'End date': '2027-03-24', 'Cap per customer': 'BDT 50 per customer',
+  'Target customers': '350000', 'Target transactions': '500000', 'Estimated volume': '15000000', 'Total cost': '875000' };
+const onTicket = await answers(ticket.id);
+const miss = (got) => Object.entries(want).filter(([k, v]) => got[k] !== v).map(([k, v]) => `${k}: want ${v}, got ${got[k]}`);
+ok('MNO: the ticket reads the campaign from the mail: name, dates, cap, targets, volume, bKash\'s cost', miss(onTicket).length === 0, miss(onTicket).join('; '));
+const onNfa = await answers(mnoDraft.id);
+ok('MNO NFA: starts with all of it, plus the full mail', miss(onNfa).length === 0 && /joint campaign/.test(onNfa['Request details'] ?? ''), miss(onNfa).join('; '));
 // Approving takes him straight into it, saying where it came from and
 // that it is already saved.
 await settle(2500);

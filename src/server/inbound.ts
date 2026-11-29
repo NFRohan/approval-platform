@@ -14,6 +14,7 @@
 // =====================================================================
 
 import type pg from 'pg';
+import { readCampaignMail } from '@/lib/campaign-mail';
 
 export type InboundMessage = {
   from: string;
@@ -44,8 +45,11 @@ export type InboundOutcome = { outcome: 'ticket' | 'note' | 'rejected'; reason: 
 
 /** With the tenant already in context on this connection. */
 export async function receiveMail(client: pg.PoolClient, msg: InboundMessage): Promise<InboundOutcome> {
-  const { rows: [r] } = await client.query('select app.receive_mail($1, $2, $3, $4) as r',
-    [msg.from, msg.subject, msg.text, msg.attachments.map((a) => a.filename)]);
+  // A partner writes its campaign as labelled lines; read them into the
+  // form's fields (dates, amounts, counts) so the NFA is not typed again.
+  const fields = readCampaignMail(msg.subject, msg.text);
+  const { rows: [r] } = await client.query('select app.receive_mail($1, $2, $3, $4, $5::jsonb) as r',
+    [msg.from, msg.subject, msg.text, msg.attachments.map((a) => a.filename), JSON.stringify(fields)]);
   const out = r.r as InboundOutcome;
   if (out.submission_id && msg.attachments.length) {
     for (const a of msg.attachments) {

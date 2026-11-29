@@ -82,7 +82,28 @@ export function InboundTab({ canManage }: { canManage: boolean }) {
             <Button small onClick={() => {
               setFrom(`Ayesha Siddiqua <ayesha.siddiqua@${o.domains[0] ?? "grameenphone.com"}>`);
               setSubject("Eid data bundle cashback — joint campaign proposal");
-              setBody("Dear bKash team,\n\nWe propose a joint campaign: 10% cashback (up to BDT 50) when customers buy a data bundle of BDT 199 or more with bKash, running for the two weeks around Eid.\n\nExpected reach is 350,000 customers. Please find the brief attached.\n\nRegards,\nAyesha");
+              // Written the way partners write them: labelled lines, which
+              // the ticket and its NFA are filled from.
+              setBody([
+                "Dear bKash team,",
+                "",
+                "We propose a joint campaign with bKash for Eid. Details below.",
+                "",
+                "Campaign:        Eid Data Bundle Cashback",
+                "Period:          10 March 2027 to 24 March 2027",
+                "Offer:           10% cashback when a customer buys a data bundle of BDT 199 or more with bKash",
+                "Cap:             BDT 50 per customer",
+                "Channels:        bKash app and *247#",
+                "Target:          350,000 customers; about 500,000 transactions",
+                "Estimated value: BDT 1.5 crore in bundle sales",
+                "Cost sharing:    50:50, capped at BDT 8,75,000 each",
+                "Communication:   SMS to our base; in-app banner and push from bKash",
+                "",
+                "Please find the brief attached.",
+                "",
+                "Regards,",
+                "Ayesha",
+              ].join("\n"));
             }}>A partner's request</Button>
             {lastTicket && <Button small onClick={() => {
               setFrom("so.configuration@bkash.example");

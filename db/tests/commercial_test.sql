@@ -282,6 +282,16 @@ begin
   end if;
   raise notice 'pass: mail from a partner domain becomes Grameenphone''s ticket, for the telecom point of contact to check';
 
+  -- The campaign the partner wrote out, read into the form's own fields.
+  v2 := app.receive_mail('Tahmid <tahmid@grameenphone.com>', 'Campaign request: Winter Data Cashback', 'Campaign: Winter Data Cashback', null,
+    '{"Campaign name": "Winter Data Cashback", "Start date": "2026-12-01", "End date": "2026-12-31", "Total cost": "1250000", "Not a field": "x"}'::jsonb);
+  if (select string_agg(field_name || '=' || value, ', ' order by field_name) from public.submission_values
+       where submission_id = (v2 ->> 'submission_id')::uuid and field_name in ('Campaign name', 'Start date', 'End date', 'Total cost', 'Not a field'))
+     is distinct from 'Campaign name=Winter Data Cashback, End date=2026-12-31, Start date=2026-12-01, Total cost=1250000' then
+    raise exception 'FAIL: the campaign details read from the mail were not stored in the form''s fields (and only those)';
+  end if;
+  raise notice 'pass: the campaign details read from a partner''s mail land in the ticket''s own fields';
+
   v2 := app.receive_mail('so.team@example.com', 'UAT passed — ' || (v ->> 'reference'), 'All test cases passed.', array['uat.xlsx']);
   select count(*) into n from public.ticket_notes where submission_id = (v ->> 'submission_id')::uuid and body like '%UAT passed%';
   if v2 ->> 'outcome' <> 'note' or n <> 1 then raise exception 'FAIL: a mail quoting the ticket was not added to it: %', v2; end if;
@@ -305,7 +315,7 @@ begin
 
   v3 := app.receive_mail('someone@gmail.com', 'Hello', 'Spam', null);
   if v3 ->> 'outcome' <> 'rejected' then raise exception 'FAIL: mail from outside was turned into a ticket'; end if;
-  if (select count(*) from public.inbound_mail where tenant_id = current_setting('t.tpl')::uuid) <> 4 then
+  if (select count(*) from public.inbound_mail where tenant_id = current_setting('t.tpl')::uuid) <> 5 then
     raise exception 'FAIL: not every message was logged';
   end if;
   raise notice 'pass: other mail is refused, and every message is logged with what was done with it';

@@ -550,7 +550,11 @@ $$;
 
 -- One message, for the tenant in context. Called by the server for the
 -- inbound webhook and for the "simulate" button, never by the browser.
-create or replace function app.receive_mail(p_from text, p_subject text, p_body text, p_attachments text[])
+-- p_fields: what the server read from a partner's labelled lines
+-- (src/lib/campaign-mail.ts) under the form's own field names; each one
+-- the form asks is stored with the ticket, before it is routed.
+drop function if exists app.receive_mail(text, text, text, text[]);
+create or replace function app.receive_mail(p_from text, p_subject text, p_body text, p_attachments text[], p_fields jsonb default '{}'::jsonb)
 returns jsonb
 language plpgsql
 security definer
@@ -610,6 +614,14 @@ begin
         ('Partner', coalesce((select name from public.employees where tenant_id = t.id and employee_id = v_author), v_domain)),
         ('Sender', v_addr), ('Subject', coalesce(p_subject, '')),
         ('Request details', coalesce(left(p_body, 8000), ''))) x(k, v);
+      -- The campaign's own details, read from the mail, into the fields
+      -- the form asks for; the whole text stays in Request details.
+      insert into public.submission_values (tenant_id, submission_id, field_name, value)
+      select t.id, v_sub, f.field_name, left(p_fields ->> f.field_name, 2000)
+        from public.form_fields f
+       where f.form_template_id = v_tpl
+         and coalesce(p_fields ->> f.field_name, '') <> ''
+         and f.field_name not in ('Partner', 'Sender', 'Subject', 'Request details');
       perform public.build_approval_chain('form_submission', v_sub, v_tpl);
       perform app.log_event(null, 'form_submission', v_sub, null, 'email_received', p_subject, v_addr);
       v_outcome := 'ticket';

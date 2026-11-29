@@ -22,6 +22,7 @@ const { validateField } = await vite.ssrLoadModule('/src/lib/validateField.ts');
 const { parseDate, isoToDmy, withSlashes } = await vite.ssrLoadModule('/src/components/DateInput.tsx');
 const { fmtDate } = await vite.ssrLoadModule('/src/lib/dates.ts');
 const { escapeCsvCell } = await vite.ssrLoadModule('/src/lib/csv.ts');
+const { readCampaignMail, readPeriod, readAmount, readDate } = await vite.ssrLoadModule('/src/lib/campaign-mail.ts');
 
 // ---------------------------------------------------------------- formulas
 console.log(NL + 'formulas');
@@ -76,6 +77,41 @@ check('a cell that would be a spreadsheet formula stays text', escapeCsvCell('=H
 check('...and one starting with @', escapeCsvCell('@SUM(A1)'), "'@SUM(A1)");
 check('a negative number is left alone', escapeCsvCell(-5), '-5');
 check('commas are quoted', escapeCsvCell('a,b'), '"a,b"');
+
+// ---------------------------------------------------------------- partner campaign mail
+console.log(NL + 'partner campaign mail');
+const GP = `Dear bKash Telecom Partnerships team,
+
+Grameenphone would like to run a joint cashback campaign with bKash for December.
+
+Campaign:        GP x bKash Winter Data Cashback
+Period:          1 December 2026 to 31 December 2026
+Offer:           10% instant cashback when a GP customer buys any data pack of BDT 199 or above using bKash
+Cap:             BDT 50 per customer per month, once per customer
+Channels:        bKash app (Mobile Recharge > GP Data Packs) and *247#
+Target:          250,000 unique customers; about 400,000 transactions
+Estimated value: BDT 1.2 crore in recharge volume
+Cost sharing:    50:50 between Grameenphone and bKash, capped at BDT 12,50,000 each
+Communication:   GP will run SMS and push to its base; bKash to run in-app banner and push
+
+Best regards,
+Tahmid Rahman`;
+const got = readCampaignMail('Campaign request: GP x bKash Winter Data Cashback (December 2026)', GP);
+check('the campaign is named as labelled', got['Campaign name'], 'GP x bKash Winter Data Cashback');
+check('the period becomes a start and an end date', [got['Start date'], got['End date']], ['2026-12-01', '2026-12-31']);
+check('the offer, cap and channels are kept as written', [got['Offer']?.slice(0, 22), got['Cap per customer']?.slice(0, 6), got['Channels']?.slice(0, 9)], ['10% instant cashback w', 'BDT 50', 'bKash app']);
+check('the target splits into customers and transactions', [got['Target customers'], got['Target transactions']], ['250000', '400000']);
+check('1.2 crore is 12,000,000', got['Estimated volume'], '12000000');
+check("bKash's cost is the cap on its share: 12,50,000", got['Total cost'], '1250000');
+check('the communication plan is kept', got['Communication']?.startsWith('GP will run SMS'), true);
+check('a name from the subject when none is labelled', readCampaignMail('Campaign request: Robi Eid Bonanza', 'Offer: free 1GB')['Campaign name'], 'Robi Eid Bonanza');
+check('a period written 1-31 Dec 2026', readPeriod('1-31 Dec 2026'), { start: '2026-12-01', end: '2026-12-31' });
+check('a period written dd/mm/yyyy – dd/mm/yyyy', readPeriod('01/01/2027 – 15/02/2027'), { start: '2027-01-01', end: '2027-02-15' });
+check('a period whose start leaves out the year', readPeriod('15 January to 28 February 2027'), { start: '2027-01-15', end: '2027-02-28' });
+check('15 lakh is 1,500,000', readAmount('Tk 15 lakh'), 1500000);
+check('a date written December 5th, 2026', readDate('December 5th, 2026'), '2026-12-05');
+check('a labelled bKash cost wins over nothing', readCampaignMail('x', 'bKash cost: BDT 8,00,000')['Total cost'], '800000');
+check('mail with no labelled lines gives only a name', Object.keys(readCampaignMail('Hello', 'Please call me about a campaign.')), ['Campaign name']);
 
 await vite.close();
 if (failures.length) { console.log(`${NL}${failures.length} UNIT CHECK(S) FAILED`); process.exit(1); }
