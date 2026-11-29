@@ -461,6 +461,33 @@ begin
     raise exception 'FAIL: a step set never to escalate escalated';
   end if;
   raise notice 'pass: escalation after the breach follows the step: on the deadline, up two levels of the reporting line, or never';
+
+  -- One person named for every escalation: it goes to them, not up the line.
+  declare v_ceo text;
+  begin
+    select employee_id into v_ceo from public.employees
+     where tenant_id = current_setting('t.tpl')::uuid and active
+       and employee_id not in (v_appr, v_m1, v_m2) limit 1;
+    update public.tenants set escalate_to = v_ceo where id = current_setting('t.tpl')::uuid;
+    update public.approval_requests set escalate_levels = 2 where id = v_step;
+    perform app.daily_reminders();
+    if not exists (select 1 from public.notifications where entity_id = v_sub and kind = 'approval.escalated' and recipient_id = v_ceo) then
+      raise exception 'FAIL: escalation did not go to the person named for it';
+    end if;
+    if exists (select 1 from public.notifications where entity_id = v_sub and kind = 'approval.escalated' and recipient_id in (v_m1, v_m2)) then
+      raise exception 'FAIL: with a person named, escalation still climbed the reporting line';
+    end if;
+    -- Their own steps escalate to nobody.
+    delete from public.notifications where entity_id = v_sub and kind = 'approval.escalated';
+    update public.tenants set escalate_to = v_appr where id = current_setting('t.tpl')::uuid;
+    perform app.daily_reminders();
+    if exists (select 1 from public.notifications where entity_id = v_sub and kind = 'approval.escalated') then
+      raise exception 'FAIL: the person named escalated their own step to themselves';
+    end if;
+    update public.tenants set escalate_to = null where id = current_setting('t.tpl')::uuid;
+    update public.approval_requests set escalate_levels = null where id = v_step;
+  end;
+  raise notice 'pass: an organisation may send every escalation to one person, never from their own steps';
 end $$;
 
 -- A form's step carries its timing into every request built from it.

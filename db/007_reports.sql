@@ -654,7 +654,15 @@ end $$;
 --     manager, and for each further level (escalate_levels, 1 unless set,
 --     up to 3) another escalate_days later to the next manager up. Each
 --     person is told once.
+--
+-- An organisation may instead name one person every escalation goes to
+-- (tenants.escalate_to) — a small one, say, where each department is a
+-- single person and the line above them is the chief executive. It
+-- comes when level one would, once; levels above it do not apply, and
+-- nothing escalates from that person's own steps.
 -- ---------------------------------------------------------------------
+alter table public.tenants add column if not exists escalate_to text;
+
 create or replace function app.daily_reminders()
 returns jsonb
 language plpgsql
@@ -663,8 +671,9 @@ set search_path = public, app, pg_temp
 as $$
 declare
   r record; v_due int := 0; v_esc int := 0; v_over int := 0;
-  v_to text; v_days int; v_levels int; k int; v_who text;
+  v_to text; v_days int; v_levels int; k int; v_who text; v_fixed text;
 begin
+  select escalate_to into v_fixed from public.tenants where id = app.current_tenant();
   -- Overdue: a reminder a day to whoever holds it.
   for r in
     select ar.* from public.approval_requests ar
@@ -707,7 +716,7 @@ begin
        and coalesce(ar.escalate_levels, 1) > 0
   loop
     v_days   := coalesce(r.escalate_days, 2);
-    v_levels := coalesce(r.escalate_levels, 1);
+    v_levels := case when v_fixed is not null then 1 else coalesce(r.escalate_levels, 1) end;
     v_to     := r.approver_user_id;
     v_who    := coalesce((select name from public.employees
                            where tenant_id = r.tenant_id and employee_id = r.approver_user_id), r.approver_user_id);
@@ -715,8 +724,12 @@ begin
       -- Level k falls due escalate_days after the deadline, then every
       -- escalate_days (at least a day) after that.
       exit when app.add_working_days(r.deadline_at, v_days + (k - 1) * greatest(v_days, 1), r.tenant_id) > now();
-      select line_manager_id into v_to from public.employees
-       where tenant_id = r.tenant_id and employee_id = v_to;
+      if v_fixed is not null then
+        v_to := v_fixed;
+      else
+        select line_manager_id into v_to from public.employees
+         where tenant_id = r.tenant_id and employee_id = v_to;
+      end if;
       exit when v_to is null or v_to = r.approver_user_id;
       continue when exists (
         select 1 from public.notifications n
