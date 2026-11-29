@@ -24,8 +24,16 @@ import { Button, Card, Field, Page, Pill, inputStyle } from "@/components/admin/
 
 export const Route = createFileRoute("/trackers")({
   // ?open=<tracker id> opens that tracker: the ABC Portal links to its own.
-  validateSearch: (search: Record<string, unknown>): { open?: string } =>
-    typeof search.open === "string" && /^[0-9a-f-]{36}$/i.test(search.open) ? { open: search.open } : {},
+  // ?open=<tracker id> opens that tracker; q, from/to (raised) and
+  // dfrom/dto (decided) narrow it — the ABC Portal's search lands here.
+  validateSearch: (search: Record<string, unknown>): { open?: string; q?: string; from?: string; to?: string; dfrom?: string; dto?: string } => {
+    const day = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
+    return {
+      open: typeof search.open === "string" && /^[0-9a-f-]{36}$/i.test(search.open) ? search.open : undefined,
+      q: typeof search.q === "string" && search.q.trim() ? search.q.trim().slice(0, 80) : undefined,
+      from: day(search.from), to: day(search.to), dfrom: day(search.dfrom), dto: day(search.dto),
+    };
+  },
   head: () => ({ meta: [{ title: "Trackers · Admin Services Portal" }] }),
   component: TrackersPage,
 });
@@ -74,7 +82,7 @@ function TrackersPage() {
   const [saving, setSaving] = useState<null | { name: string; description: string; shared: Tracker["shared_with"] }>(null);
   const [reminding, setReminding] = useState<null | { id: string; on: string; note: string }>(null);
 
-  const { open: openId } = Route.useSearch();
+  const { open: openId, q: linkQ, from: linkFrom, to: linkTo, dfrom: linkDfrom, dto: linkDto } = Route.useSearch();
   const tracker = trackers.find((t) => t.id === current) ?? null;
   const mine = !!tracker && (tracker.owner_id === currentUser.employee_id || can("reports.manage"));
 
@@ -111,7 +119,14 @@ function TrackersPage() {
     if (openedFromLink || !openId || !trackers.some((t) => t.id === openId)) return;
     setOpenedFromLink(true);
     open(openId);
-  }, [openId, trackers, openedFromLink]);
+    const patch: Partial<Filters> = {};
+    if (linkQ) patch.search = linkQ;
+    if (linkFrom) patch.from = linkFrom;
+    if (linkTo) patch.to = linkTo;
+    if (linkDfrom) patch.decided_from = linkDfrom;
+    if (linkDto) patch.decided_to = linkDto;
+    if (Object.keys(patch).length) setFilters((f) => ({ ...f, ...patch }));
+  }, [openId, trackers, openedFromLink, linkQ, linkFrom, linkTo, linkDfrom, linkDto]);
 
   const set = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }));
   const dirty = !!tracker && JSON.stringify(tracker.filters) !== JSON.stringify(filters);
