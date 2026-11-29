@@ -139,7 +139,8 @@ export const TABLES: Record<string, TableDef> = {
   campaigns: T(
     ['id', 'submission_id', 'request_id', 'name', 'audience', 'modality', 'coupon', 'exceptional', 'status',
       'starts_on', 'ends_on', 'budget', 'kpi', 'wallets', 'cost_center', 'gl_code', 'product', 'beneficiary',
-      'requester_id', 'reviewer_id', 'alerted', 'status_note', 'created_at', 'updated_at'],
+      'requester_id', 'reviewer_id', 'alerted', 'status_note', 'created_at', 'updated_at',
+      'team', 'partner', 'so_configured_at', 'so_configured_by', 'uat_result', 'uat_at', 'uat_from', 'uat_note'],
     [],
     ['kpi', 'wallets', 'alerted'],
   ),

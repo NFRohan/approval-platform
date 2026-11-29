@@ -4,10 +4,10 @@ import { DateInput } from "@/components/DateInput";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AlertTriangle, ArrowLeft, CalendarPlus, FileSpreadsheet, PauseCircle, Plus, Sparkles, Ticket } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CalendarPlus, CheckCircle2, Circle, FileSpreadsheet, Handshake, PauseCircle, Plus, Sparkles, Ticket, XCircle } from "lucide-react";
 import { db } from "@/lib/db";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
-import { STATUS_STYLE, dmy, money, pace, type Campaign } from "@/lib/campaigns";
+import { STATUS_STYLE, dmy, isoDay, money, pace, type Campaign } from "@/lib/campaigns";
 import { parseCsv } from "@/lib/hr-file";
 import { Bar, Tile } from "@/components/campaigns/Bits";
 import { Button, Card, Field, Notice, Pill, inputStyle } from "@/components/admin/kit";
@@ -33,6 +33,7 @@ function CampaignPage() {
   const [exts, setExts] = useState<Extension[]>([]);
   const [names, setNames] = useState<Record<string, string>>({});
   const [nfaRef, setNfaRef] = useState<string | null>(null);
+  const [ticket, setTicket] = useState<{ ref_number: string; submitted_at: string } | null>(null);
   const [panel, setPanel] = useState<"none" | "actuals" | "extend" | "status" | "coupons">("none");
 
   const load = useCallback(async () => {
@@ -54,6 +55,11 @@ function CampaignPage() {
     if (camp?.submission_id) {
       const { data: s } = await db.from("form_submissions").select("ref_number").eq("id", camp.submission_id).maybeSingle();
       setNfaRef((s as { ref_number: string } | null)?.ref_number ?? null);
+    }
+    // A partner's campaign: the ticket its operator's mail became.
+    if (camp?.partner && camp.request_id) {
+      const { data: t } = await db.from("form_submissions").select("ref_number, submitted_at").eq("id", camp.request_id).maybeSingle();
+      setTicket((t as { ref_number: string; submitted_at: string } | null) ?? null);
     }
   }, [campaignId]);
   useEffect(() => { void load(); }, [load, currentUser.employee_id]);
@@ -101,7 +107,7 @@ function CampaignPage() {
             )}
           </div>
           <div style={{ fontSize: 13, color: "#71717A", marginTop: 6 }}>
-            {c.modality} for {c.audience?.toLowerCase()}s · {c.product} · {dmy(c.starts_on)} – {dmy(c.ends_on)}
+            {c.team ? <>{c.team} · </> : null}{c.modality} for {c.partner ? `${c.partner} customers` : `${c.audience?.toLowerCase()}s`} · {c.product} · {dmy(c.starts_on)} – {dmy(c.ends_on)}
             {nfaRef && c.submission_id && <> · NFA <Link to="/status/$submissionId" params={{ submissionId: c.submission_id }} style={{ color: "#4F46E5" }}>{nfaRef}</Link></>}
           </div>
           <div style={{ fontSize: 12.5, color: "#52525B", marginTop: 4 }}>
@@ -138,6 +144,8 @@ function CampaignPage() {
       {panel === "extend" && <ExtendForm campaign={c} onDone={async () => { setPanel("none"); await load(); }} />}
       {panel === "status" && <StatusForm campaign={c} onDone={async () => { setPanel("none"); await load(); }} />}
       {panel === "coupons" && <CouponImport campaign={c} onDone={async () => { setPanel("none"); await load(); }} />}
+
+      {(c.partner || c.so_configured_at) && <GoLive c={c} ticket={ticket} nfaRef={nfaRef} names={names} />}
 
       <div className="grid gap-3 mb-4 grid-cols-2 md:grid-cols-4" data-testid="campaign-budget">
         <Tile label="Budget" value={`BDT ${money(c.budget)}`} />
@@ -199,7 +207,7 @@ function CampaignPage() {
             <dt style={{ color: "#71717A" }}>Product</dt><dd style={{ margin: 0 }}>{c.product ?? "—"}</dd>
             <dt style={{ color: "#71717A" }}>Beneficiary</dt><dd style={{ margin: 0 }}>{c.beneficiary ?? "—"}</dd>
           </dl>
-          <div style={{ fontSize: 12, color: "#71717A", margin: "14px 0 6px" }}>Wallet-wise budget</div>
+          {c.wallets.length > 0 && <div style={{ fontSize: 12, color: "#71717A", margin: "14px 0 6px" }}>Wallet-wise budget</div>}
           {c.wallets.map((w) => (
             <div key={w.wallet} className="flex justify-between" style={{ fontSize: 13, padding: "4px 0", borderTop: "1px solid #F4F4F5" }}>
               <span>{w.wallet}</span><span style={{ fontVariantNumeric: "tabular-nums" }}>BDT {Number(w.budget).toLocaleString("en-US")}</span>
@@ -246,6 +254,55 @@ function CampaignPage() {
         </Card>
       )}
     </div>
+  );
+}
+
+/**
+ * From the operator's mail to live: "Email is converted to AMS ticket ...
+ * A secondary NFA ticket is automatically created upon approval ... sent
+ * to SO team for configuration ... UAT will be performed by Telecom team
+ * once SO team configures the campaign & it goes live. This UAT result
+ * will be shared in a mail format which will be updated in the AMS
+ * ticket" (SOW v1.1, Commercial, chart 1).
+ */
+function GoLive({ c, ticket, nfaRef, names }: { c: Campaign; ticket: { ref_number: string; submitted_at: string } | null; nfaRef: string | null; names: Record<string, string> }) {
+  const when = (v: unknown) => (v ? dmy(isoDay(v)) : null);
+  const steps: { done: boolean | "failed"; title: React.ReactNode; detail: React.ReactNode }[] = [];
+  if (c.partner) {
+    steps.push({ done: !!ticket, title: <>{c.partner}'s mail became ticket {ticket && c.request_id
+      ? <Link to="/status/$submissionId" params={{ submissionId: c.request_id }} style={{ color: "#4F46E5" }}>{ticket.ref_number}</Link> : "—"}</>,
+      detail: ticket ? `${when(ticket.submitted_at)} · checked by the telecom team` : null });
+  }
+  steps.push({ done: true, title: <>NFA {nfaRef && c.submission_id
+    ? <Link to="/status/$submissionId" params={{ submissionId: c.submission_id }} style={{ color: "#4F46E5" }}>{nfaRef}</Link> : ""} approved</>,
+    detail: `Heads of department and Business Finance${names[c.reviewer_id ?? ""] ? ` (${names[c.reviewer_id ?? ""]})` : ""}` });
+  steps.push({ done: !!c.so_configured_at, title: c.so_configured_at ? "Configured by SO" : "Not configured by SO",
+    detail: c.so_configured_at ? `${when(c.so_configured_at)}${c.so_configured_by ? ` · ${names[c.so_configured_by] ?? c.so_configured_by}` : ""}` : "Its NFA did not need SO configuration" });
+  if (c.partner) {
+    steps.push({
+      done: c.uat_result === "passed" ? true : c.uat_result === "failed" ? "failed" : false,
+      title: c.uat_result === "passed" ? "UAT passed" : c.uat_result === "failed" ? "UAT failed" : "UAT awaited",
+      detail: c.uat_result
+        ? <>{when(c.uat_at)} · mailed by {c.uat_from}{c.uat_note ? <> · <span style={{ color: "#52525B" }}>{c.uat_note}</span></> : null}</>
+        : <>The telecom team's result lands here when their mail quotes {ticket?.ref_number ?? nfaRef ?? "the ticket"}.</>,
+    });
+  }
+  return (
+    <Card title={<span className="inline-flex items-center gap-2"><Handshake size={15} /> {c.partner ? "From the partner's mail to live" : "Go-live"}</span>}>
+      <ol className="grid gap-3" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))`, listStyle: "none", margin: 0, padding: 0 }} data-testid="campaign-golive">
+        {steps.map((s, i) => (
+          <li key={i} className="flex gap-2" style={{ fontSize: 12.5 }}>
+            {s.done === true ? <CheckCircle2 size={16} style={{ color: "#15803D", flexShrink: 0, marginTop: 1 }} />
+              : s.done === "failed" ? <XCircle size={16} style={{ color: "#B91C1C", flexShrink: 0, marginTop: 1 }} />
+              : <Circle size={16} style={{ color: "#A1A1AA", flexShrink: 0, marginTop: 1 }} />}
+            <div className="min-w-0">
+              <div style={{ fontWeight: 600, color: s.done === "failed" ? "#B91C1C" : "#18181B" }}>{s.title}</div>
+              {s.detail && <div style={{ color: "#71717A", marginTop: 2 }}>{s.detail}</div>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Card>
   );
 }
 

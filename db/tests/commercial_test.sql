@@ -62,8 +62,24 @@ begin
   select count(*) n, count(distinct status) statuses, count(*) filter (where alerted ? '95') alerted,
          count(*) filter (where exceptional) exceptional
     into v from public.campaigns where tenant_id = current_setting('t.tpl')::uuid;
-  if v.n <> 7 or v.statuses <> 5 or v.alerted < 1 or v.exceptional < 1 then
+  if v.n <> 20 or v.statuses <> 5 or v.alerted < 2 or v.exceptional < 3 then
     raise exception 'FAIL: the seeded campaigns are not what a demonstration needs: %', row_to_json(v);
+  end if;
+  if (select count(distinct team) from public.campaigns where tenant_id = current_setting('t.tpl')::uuid) <> 5
+     or exists (select 1 from public.campaigns where tenant_id = current_setting('t.tpl')::uuid and team is null) then
+    raise exception 'FAIL: the seeded campaigns are not spread across the five raising teams';
+  end if;
+  -- Partners' campaigns: from the operator's ticket, configured by SO, UAT mailed back.
+  select count(*) n, count(*) filter (where uat_result = 'passed') uat, count(*) filter (where so_configured_at is not null) so,
+         count(*) filter (where request_id is not null and exists (
+           select 1 from public.form_submissions t where t.id = c.request_id and t.submitted_by like 'PARTNER-%')) ticket
+    into v from public.campaigns c where c.tenant_id = current_setting('t.tpl')::uuid and c.partner is not null;
+  if v.n <> 4 or v.uat <> 3 or v.so <> 4 or v.ticket <> 4 then
+    raise exception 'FAIL: the partners'' campaigns do not carry their story: %', row_to_json(v);
+  end if;
+  if exists (select 1 from public.form_submissions s join public.campaigns c on c.submission_id = s.id
+              where c.tenant_id = current_setting('t.tpl')::uuid and s.submitted_at > now()) then
+    raise exception 'FAIL: a seeded NFA was raised in the future';
   end if;
   if (select count(distinct redeemed_via) from public.campaign_coupons where tenant_id = current_setting('t.tpl')::uuid and redeemed_at is not null) <> 2 then
     raise exception 'FAIL: the coupon campaign does not record both redemption services';
@@ -71,7 +87,8 @@ begin
   if exists (select 1 from public.campaigns c where c.tenant_id = current_setting('t.tpl')::uuid and c.submission_id is null) then
     raise exception 'FAIL: a seeded campaign has no approved NFA behind it';
   end if;
-  raise notice 'pass: seven campaigns across five statuses, one over 95%%, one exceptional, coupons from App and USSD';
+  raise notice 'pass: twenty campaigns across five statuses and five teams, over 95%% and exceptional ones, coupons from App and USSD';
+  raise notice 'pass: four partners'' campaigns, each from the operator''s ticket, configured by SO, three with UAT passed';
 end $$;
 
 -- =====================================================================
@@ -299,7 +316,7 @@ begin
 
   -- A second mail from the same partner is the same partner.
   v3 := app.receive_mail('noreply@grameenphone.com', 'Second request', 'Another one.', null);
-  if (select count(*) from public.employees where tenant_id = current_setting('t.tpl')::uuid and employee_id like 'PARTNER-%') <> 1 then
+  if (select count(*) from public.employees where tenant_id = current_setting('t.tpl')::uuid and employee_id = 'PARTNER-GRAMEENPHONE') <> 1 then
     raise exception 'FAIL: the partner was put on record twice';
   end if;
 
@@ -311,11 +328,54 @@ begin
     raise exception 'FAIL: the follow-up NFA was not started for the telecom point of contact';
   end if;
   raise notice 'pass: once the point of contact approves, the NFA after it is started in their name';
+
+  -- The NFA approved, the partner's campaign is tracked: Telecom's, the
+  -- partner named, its targets in the partner's own words.
+  declare v_nfa uuid; c record;
+  begin
+    select id into v_nfa from public.form_submissions where parent_submission_id = (v ->> 'submission_id')::uuid and status = 'draft';
+    insert into public.submission_values (tenant_id, submission_id, field_name, value) values
+      (current_setting('t.tpl')::uuid, v_nfa, 'Start date', (current_date - 1)::text),
+      (current_setting('t.tpl')::uuid, v_nfa, 'End date', (current_date + 20)::text),
+      (current_setting('t.tpl')::uuid, v_nfa, 'Offer', '10% cashback on data bundles of BDT 199 or more'),
+      (current_setting('t.tpl')::uuid, v_nfa, 'Target customers', '350,000'),
+      (current_setting('t.tpl')::uuid, v_nfa, 'Total cost', '875000');
+    update public.form_submissions set status = 'completed' where id = v_nfa;
+    select * into c from public.campaigns where submission_id = v_nfa;
+    if c.id is null then raise exception 'FAIL: an approved MNO NFA did not become a campaign'; end if;
+    if c.partner is distinct from 'Grameenphone' or c.team is distinct from 'Telecom' or c.modality is distinct from 'Cashback'
+       or c.audience is distinct from 'Customer' or (c.kpi ->> 'beneficiaries')::numeric <> 350000 or c.budget <> 875000
+       or c.request_id is distinct from (v ->> 'submission_id')::uuid or c.name <> 'Eid data bundle cashback' then
+      raise exception 'FAIL: the partner''s campaign did not carry what was approved: %', row_to_json(c);
+    end if;
+    raise notice 'pass: an approved MNO NFA becomes the partner''s campaign, Telecom''s, with the partner''s targets';
+
+    -- UAT mailed back quoting the ticket: passed; quoting the NFA: failed.
+    perform pg_temp.as_emp(null);
+    perform app.receive_mail('uat.telecom@bkash.example', 'UAT passed — ' || (v ->> 'reference'), 'All 12 cases passed on production.', null);
+    select * into c from public.campaigns where id = c.id;
+    if c.uat_result is distinct from 'passed' or c.uat_from <> 'uat.telecom@bkash.example' or c.uat_at is null then
+      raise exception 'FAIL: a UAT pass mailed onto the ticket was not recorded on the campaign: %', row_to_json(c);
+    end if;
+    if not exists (select 1 from public.notifications where entity_id = c.id and kind = 'campaign.uat' and recipient_id = 'EMP-0415') then
+      raise exception 'FAIL: the requester was not told the UAT result';
+    end if;
+    perform app.receive_mail('uat.telecom@bkash.example', 'Re: ' || (select ref_number from public.form_submissions where id = v_nfa),
+      'UAT on USSD: 3 of 12 test cases failed; cashback did not credit.', null);
+    if (select uat_result from public.campaigns where id = c.id) is distinct from 'failed' then
+      raise exception 'FAIL: a UAT failure mailed quoting the NFA was not recorded';
+    end if;
+    perform app.receive_mail('tahmid@grameenphone.com', 'Re: ' || (v ->> 'reference'), 'Thanks, looking forward to launch.', null);
+    if (select uat_result from public.campaigns where id = c.id) is distinct from 'failed' then
+      raise exception 'FAIL: a mail that is not about UAT changed the UAT result';
+    end if;
+    raise notice 'pass: a UAT result mailed back quoting the ticket or the NFA is recorded on the campaign, pass or fail; other mail is not';
+  end;
   perform pg_temp.as_emp(null);
 
   v3 := app.receive_mail('someone@gmail.com', 'Hello', 'Spam', null);
   if v3 ->> 'outcome' <> 'rejected' then raise exception 'FAIL: mail from outside was turned into a ticket'; end if;
-  if (select count(*) from public.inbound_mail where tenant_id = current_setting('t.tpl')::uuid) <> 5 then
+  if (select count(*) from public.inbound_mail where tenant_id = current_setting('t.tpl')::uuid and received_at > now() - interval '1 hour') <> 8 then
     raise exception 'FAIL: not every message was logged';
   end if;
   raise notice 'pass: other mail is refused, and every message is logged with what was done with it';

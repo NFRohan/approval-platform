@@ -87,7 +87,8 @@ await settle(4000);
 const found = await text();
 ok('Find a declaration by reference opens the tracker on it', /q=/.test(page.url()) && found.includes(d2.ref_number) && !found.includes(d1.ref_number), page.url());
 await page.goto(`${BASE}/abc?as=${LUBNA}`); await settle(5000);
-const today = new Date().toISOString().slice(0, 10);
+// Dhaka's day, as the app files them: between midnight and 6 AM there, UTC is still yesterday.
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
 await page.getByLabel('From date').fill(today);
 await page.getByLabel('To date').fill(today);
 await page.getByRole('button', { name: /Find/ }).click();

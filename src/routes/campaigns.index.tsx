@@ -1,10 +1,26 @@
+// =====================================================================
+// Campaigns: the portfolio, then the register.
+//
+// "Reporting: campaign status (completed, discontinued, ongoing,
+// upcoming, discarded), KPI section, reporting section, requester,
+// reviewer to be reflected in dashboard. Actual against KPI data (incl.
+// budget utilization & run rate) should also be captured" and
+// exceptional approvals "reflected in dashboards/reports" (SOW v1.1,
+// Commercial Campaigns). Each campaign's own page has its numbers; this
+// one reads them across campaigns — by raising team and by audience,
+// KPI against target, what needs somebody's attention — and lists them,
+// partners' campaigns with their UAT, exportable to Excel.
+// =====================================================================
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Megaphone, Search, Sparkles } from "lucide-react";
+import { toast } from "sonner";
+import { AlertTriangle, Download, Handshake, Megaphone, Search, Sparkles } from "lucide-react";
 import { db } from "@/lib/db";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
-import { STATUS_STYLE, dmy, money, pace, type Campaign } from "@/lib/campaigns";
-import { Bar, Tile } from "@/components/campaigns/Bits";
+import { NOTHING, STATUS_STYLE, TEAMS, attainment, dmy, isoDay, money, pace, type Achieved, type Campaign } from "@/lib/campaigns";
+import { downloadSheet } from "@/lib/sheet-fn";
+import { Bar, Tile, Uat } from "@/components/campaigns/Bits";
 import { Page } from "@/components/admin/kit";
 import { control } from "@/components/reports/ReportParts";
 
@@ -14,54 +30,191 @@ export const Route = createFileRoute("/campaigns/")({
 });
 
 const STATUSES = ["all", "ongoing", "upcoming", "completed", "discontinued", "discarded"] as const;
+const SERIES = "#2a78d6";
+const pct = (n: number) => `${Math.round(n)}%`;
+
+type Row = { c: Campaign; got: Achieved; p: ReturnType<typeof pace>; a: ReturnType<typeof attainment> };
 
 function CampaignsPage() {
   const { currentUser } = useCurrentUser();
   const [campaigns, setCampaigns] = useState<Campaign[] | null>(null);
-  const [spent, setSpent] = useState<Record<string, number>>({});
+  const [got, setGot] = useState<Record<string, Achieved>>({});
   const [names, setNames] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<(typeof STATUSES)[number]>("all");
   const [audience, setAudience] = useState("");
+  const [team, setTeam] = useState("");
+  const [modality, setModality] = useState("");
+  const [exceptionalOnly, setExceptionalOnly] = useState(false);
   const [q, setQ] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let alive = true;
     (async () => {
       const [{ data: cs }, { data: acts }, { data: emps }] = await Promise.all([
         db.from("campaigns").select("*").order("starts_on", { ascending: false }),
-        db.from("campaign_actuals").select("campaign_id, cost").limit(5000),
+        db.from("campaign_actuals").select("campaign_id, cost, beneficiaries, transactions, volume").limit(20000),
         db.from("employees").select("employee_id, name"),
       ]);
       if (!alive) return;
-      const totals: Record<string, number> = {};
-      ((acts ?? []) as { campaign_id: string; cost: number }[]).forEach((a) => { totals[a.campaign_id] = (totals[a.campaign_id] ?? 0) + Number(a.cost); });
-      setSpent(totals);
+      const sums: Record<string, Achieved> = {};
+      ((acts ?? []) as { campaign_id: string; cost: number; beneficiaries: number | null; transactions: number | null; volume: number | null }[])
+        .forEach((x) => {
+          const s = (sums[x.campaign_id] ??= { ...NOTHING });
+          s.cost += Number(x.cost); s.beneficiaries += Number(x.beneficiaries ?? 0);
+          s.transactions += Number(x.transactions ?? 0); s.volume += Number(x.volume ?? 0);
+        });
+      setGot(sums);
       setNames(Object.fromEntries(((emps ?? []) as { employee_id: string; name: string }[]).map((e) => [e.employee_id, e.name])));
       setCampaigns(((cs ?? []) as Campaign[]).map((c) => ({ ...c, budget: Number(c.budget) })));
     })();
     return () => { alive = false; };
   }, [currentUser.employee_id]);
 
-  const shown = useMemo(() => (campaigns ?? []).filter((c) =>
-    (status === "all" || c.status === status) && (!audience || c.audience === audience)
-    && (!q || c.name.toLowerCase().includes(q.toLowerCase()))), [campaigns, status, audience, q]);
+  const rows: Row[] = useMemo(() => (campaigns ?? []).map((c) => {
+    const g = got[c.id] ?? NOTHING;
+    return { c, got: g, p: pace(c, g.cost), a: attainment(c, g) };
+  }), [campaigns, got]);
 
-  const live = (campaigns ?? []).filter((c) => c.status === "ongoing");
-  const liveBudget = live.reduce((s, c) => s + c.budget, 0);
-  const liveSpent = live.reduce((s, c) => s + (spent[c.id] ?? 0), 0);
-  const hot = live.filter((c) => (spent[c.id] ?? 0) >= c.budget * 0.95).length;
-  const overPace = live.filter((c) => (pace(c, spent[c.id] ?? 0).projected ?? 0) > 100).length;
+  const shown = rows.filter(({ c }) =>
+    (status === "all" || c.status === status) && (!audience || c.audience === audience) && (!team || c.team === team)
+    && (!modality || c.modality === modality) && (!exceptionalOnly || c.exceptional)
+    && (!q || `${c.name} ${c.partner ?? ""}`.toLowerCase().includes(q.toLowerCase())));
+
+  // ---- the portfolio -------------------------------------------------
+  const live = rows.filter((r) => r.c.status === "ongoing");
+  const liveBudget = live.reduce((s, r) => s + r.c.budget, 0);
+  const liveSpent = live.reduce((s, r) => s + r.got.cost, 0);
+  const liveBen = live.reduce((s, r) => s + r.got.beneficiaries, 0);
+  const exceptional = rows.filter((r) => r.c.exceptional && r.c.status !== "discarded");
+  const partners = rows.filter((r) => r.c.partner && r.c.status !== "discarded");
+
+  // KPI across the live ones: achieved over target, and how far through
+  // their runs they are, weighted by budget.
+  const kpiLive = (["beneficiaries", "transactions", "volume"] as const).map((k) => {
+    const withTarget = live.filter((r) => r.c.kpi[k]);
+    const target = withTarget.reduce((s, r) => s + r.c.kpi[k], 0);
+    const actual = withTarget.reduce((s, r) => s + r.got[k], 0);
+    return { k, target, actual, share: target ? (actual / target) * 100 : 0 };
+  });
+  const runShare = liveBudget ? live.reduce((s, r) => s + r.a.timeShare * r.c.budget, 0) / liveBudget : 0;
+
+  const attention = live.flatMap((r) => {
+    const why: { tone: "red" | "amber"; text: string }[] = [];
+    if (r.p.pct >= 100) why.push({ tone: "red", text: `Over budget: ${pct(r.p.pct)} spent` });
+    else if (r.p.pct >= 95) why.push({ tone: "amber", text: `${pct(r.p.pct)} of budget spent` });
+    else if ((r.p.projected ?? 0) > 100) why.push({ tone: "amber", text: `On pace for ${pct(r.p.projected!)} of budget` });
+    if (r.a.behind) why.push({ tone: "amber", text: `Behind on KPI: ${pct(r.a.headline!)} of target, ${pct(r.a.timeShare)} through` });
+    if (r.p.daysLeft <= 7) why.push({ tone: "amber", text: r.p.daysLeft === 0 ? "Ends today" : `Ends in ${r.p.daysLeft} day${r.p.daysLeft === 1 ? "" : "s"}` });
+    if (r.c.partner && r.c.uat_result === "failed") why.push({ tone: "red", text: "UAT failed" });
+    if (r.c.partner && !r.c.uat_result) why.push({ tone: "amber", text: "Live without a UAT result" });
+    return why.length ? [{ r, why }] : [];
+  });
+
+  const by = (key: (c: Campaign) => string | null, order?: readonly string[]) => {
+    const m = new Map<string, { budget: number; spent: number; n: number }>();
+    rows.filter((r) => r.c.status !== "discarded").forEach((r) => {
+      const k = key(r.c) ?? "Not recorded";
+      const e = m.get(k) ?? { budget: 0, spent: 0, n: 0 };
+      e.budget += r.c.budget; e.spent += r.got.cost; e.n += 1; m.set(k, e);
+    });
+    return [...m.entries()].map(([label, v]) => ({ label, ...v }))
+      .sort((x, y) => order ? (order.indexOf(x.label) + 99 * +(order.indexOf(x.label) < 0)) - (order.indexOf(y.label) + 99 * +(order.indexOf(y.label) < 0)) : y.budget - x.budget);
+  };
+  const byTeam = by((c) => c.team, TEAMS);
+  const byAudience = by((c) => c.audience);
+
+  const exportIt = async () => {
+    setBusy(true);
+    try {
+      await downloadSheet(`campaigns-${new Date().toISOString().slice(0, 10)}.xlsx`, "Campaigns", [
+        { key: "name", label: "Campaign" }, { key: "status", label: "Status" }, { key: "team", label: "Raising team" },
+        { key: "partner", label: "Partner" }, { key: "audience", label: "Audience" }, { key: "modality", label: "Modality" },
+        { key: "exceptional", label: "Exceptional" }, { key: "starts", label: "Starts", type: "date" }, { key: "ends", label: "Ends", type: "date" },
+        { key: "budget", label: "Budget (BDT)", type: "money" }, { key: "spent", label: "Spent (BDT)", type: "money" },
+        { key: "used", label: "Budget used %", type: "number" }, { key: "run_rate", label: "Run rate (BDT/day)", type: "money" },
+        { key: "projected", label: "On pace for %", type: "number" },
+        { key: "ben_target", label: "Beneficiaries target", type: "number" }, { key: "ben", label: "Beneficiaries", type: "number" },
+        { key: "tx_target", label: "Transactions target", type: "number" }, { key: "tx", label: "Transactions", type: "number" },
+        { key: "vol_target", label: "Volume target (BDT)", type: "money" }, { key: "vol", label: "Volume (BDT)", type: "money" },
+        { key: "requester", label: "Requester" }, { key: "reviewer", label: "Reviewer" },
+        { key: "cost_center", label: "Cost center" }, { key: "gl_code", label: "GL code" }, { key: "product", label: "Product" },
+        { key: "uat", label: "UAT" },
+      ], shown.map(({ c, got: g, p }) => ({
+        name: c.name, status: STATUS_STYLE[c.status].label, team: c.team, partner: c.partner, audience: c.audience, modality: c.modality,
+        exceptional: c.exceptional ? "Yes" : "No", starts: c.starts_on, ends: c.ends_on,
+        budget: c.budget, spent: g.cost, used: Math.round(p.pct * 10) / 10, run_rate: Math.round(p.runRate),
+        projected: p.projected === null ? null : Math.round(p.projected),
+        ben_target: c.kpi.beneficiaries ?? null, ben: g.beneficiaries, tx_target: c.kpi.transactions ?? null, tx: g.transactions,
+        vol_target: c.kpi.volume ?? null, vol: g.volume,
+        requester: names[c.requester_id ?? ""] ?? c.requester_id, reviewer: names[c.reviewer_id ?? ""] ?? c.reviewer_id,
+        cost_center: c.cost_center, gl_code: c.gl_code, product: c.product,
+        uat: c.partner ? (c.uat_result ? `${c.uat_result === "passed" ? "Passed" : "Failed"} ${dmy(isoDay(c.uat_at))}` : "Awaiting") : null,
+      })));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not export");
+    } finally { setBusy(false); }
+  };
 
   return (
     <Page wide title="Campaigns"
-      intro="Every campaign approved through an NFA: its KPI targets, what has actually been spent and achieved, and where each is in its life. Requesters are told at 95% of budget.">
-      <div className="grid gap-3 mb-5 grid-cols-2 md:grid-cols-5" data-testid="campaign-kpis">
-        <Tile label="Live campaigns" value={String(live.length)} />
+      intro="Every campaign approved through an NFA, partners' included: what each team and audience has been given and spent, how the live ones are doing against their targets, and what needs attention. Requesters are told at 95% of budget.">
+      <div className="grid gap-3 mb-4 grid-cols-2 md:grid-cols-3 2xl:grid-cols-6" data-testid="campaign-kpis">
+        <Tile label="Live campaigns" value={String(live.length)} sub={`${rows.filter((r) => r.c.status === "upcoming").length} upcoming`} />
         <Tile label="Budget, live" value={`BDT ${money(liveBudget)}`} />
-        <Tile label="Spent, live" value={`BDT ${money(liveSpent)}`} sub={liveBudget ? `${Math.round((liveSpent / liveBudget) * 100)}% of budget` : undefined} />
-        <Tile label="At 95% or more" value={String(hot)} warn={hot > 0} />
-        <Tile label="On pace to overspend" value={String(overPace)} warn={overPace > 0} />
+        <Tile label="Spent, live" value={`BDT ${money(liveSpent)}`} sub={liveBudget ? `${pct((liveSpent / liveBudget) * 100)} of budget` : undefined} />
+        <Tile label="Cost per beneficiary" value={liveBen ? `BDT ${Math.round(liveSpent / liveBen).toLocaleString("en-US")}` : "—"} sub="live campaigns" />
+        <Tile label="Exceptional approvals" value={String(exceptional.length)} sub={`${exceptional.filter((r) => r.c.status === "ongoing").length} live · CXO first`} />
+        <Tile label="Partner campaigns" value={String(partners.length)} sub={`${partners.filter((r) => r.c.uat_result === "passed").length} UAT passed`} />
       </div>
+
+      <div className="grid gap-4 mb-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
+        <Panel title="Budget and spend by raising team" testid="by-team">
+          <Spread rows={byTeam} onPick={(t) => { setTeam(t === team || t === "Not recorded" ? "" : t); }} picked={team} />
+        </Panel>
+        <Panel title="Budget and spend by audience" testid="by-audience">
+          <Spread rows={byAudience} onPick={(a) => setAudience(a === audience || a === "Not recorded" ? "" : a)} picked={audience} />
+        </Panel>
+        <Panel title="KPI against target, live campaigns" testid="kpi-live">
+          {live.length ? (
+            <div className="flex flex-col gap-3.5">
+              {kpiLive.map((k) => (
+                <div key={k.k}>
+                  <div className="flex justify-between" style={{ fontSize: 12.5, marginBottom: 4 }}>
+                    <span style={{ color: "#3F3F46" }}>{k.k === "beneficiaries" ? "Beneficiaries" : k.k === "transactions" ? "Transactions" : "Transaction volume"}</span>
+                    <span style={{ color: "#71717A", fontVariantNumeric: "tabular-nums" }}>
+                      <strong style={{ color: "#18181B" }}>{k.k === "volume" ? "BDT " : ""}{money(Math.round(k.actual))}</strong> of {money(Math.round(k.target))}
+                      <span style={{ marginLeft: 6 }}>({pct(k.share)})</span>
+                    </span>
+                  </div>
+                  <Track pct={k.share} mark={runShare} label={`${pct(k.share)} of target; the live campaigns are ${pct(runShare)} through their runs`} />
+                </div>
+              ))}
+              <div className="flex items-center gap-2" style={{ fontSize: 11.5, color: "#71717A" }}>
+                <span style={{ width: 2, height: 12, background: "#18181B", display: "inline-block" }} />
+                How far through their runs they are ({pct(runShare)}, by budget): a bar short of it is behind.
+              </div>
+            </div>
+          ) : <Empty>No campaign is live.</Empty>}
+        </Panel>
+      </div>
+
+      <Panel title={<span className="inline-flex items-center gap-2"><AlertTriangle size={14} style={{ color: "#B45309" }} /> Needs attention <span style={{ color: "#A1A1AA", fontWeight: 500 }}>{attention.length}</span></span>} testid="campaign-attention" style={{ marginBottom: 16 }}>
+        {attention.length ? attention.map(({ r, why }, i) => (
+          <Link key={r.c.id} to="/campaigns/$campaignId" params={{ campaignId: r.c.id }} className="flex items-center gap-3 flex-wrap hover:bg-zinc-50"
+            style={{ padding: "9px 4px", borderTop: i ? "1px solid #F4F4F5" : undefined, textDecoration: "none", color: "inherit" }}>
+            <span style={{ fontSize: 13.5, fontWeight: 600, color: "#18181B", minWidth: 220, flex: "1 1 220px" }} className="truncate">{r.c.name}</span>
+            <span style={{ fontSize: 12, color: "#71717A", minWidth: 150 }}>{r.c.team ?? "—"}{r.c.partner ? ` · ${r.c.partner}` : ""}</span>
+            <span className="flex gap-1.5 flex-wrap" style={{ flex: "2 1 300px" }}>
+              {why.map((w) => (
+                <span key={w.text} className="rounded-full" style={{ padding: "2px 9px", fontSize: 11.5, fontWeight: 500,
+                  background: w.tone === "red" ? "#FEF2F2" : "#FFFBEB", color: w.tone === "red" ? "#B91C1C" : "#92400E",
+                  border: `1px solid ${w.tone === "red" ? "#FECACA" : "#FDE68A"}` }}>{w.text}</span>
+              ))}
+            </span>
+          </Link>
+        )) : <Empty>Every live campaign is within budget, on pace and on target.</Empty>}
+      </Panel>
 
       <div className="flex items-center gap-2 flex-wrap mb-3">
         <div className="inline-flex rounded-md flex-wrap" style={{ border: "1px solid #E4E4E7", background: "#fff", padding: 2 }} role="group" aria-label="Status">
@@ -74,30 +227,44 @@ function CampaignsPage() {
             </button>
           ))}
         </div>
+        <select aria-label="Raising team" style={control} value={team} onChange={(e) => setTeam(e.target.value)}>
+          <option value="">Every team</option>
+          {TEAMS.map((t) => <option key={t} value={t}>{t}</option>)}
+        </select>
         <select aria-label="Audience" style={control} value={audience} onChange={(e) => setAudience(e.target.value)}>
           <option value="">Every audience</option>
-          {[...new Set((campaigns ?? []).map((c) => c.audience).filter(Boolean))].map((a) => <option key={a!} value={a!}>{a}</option>)}
+          {[...new Set((campaigns ?? []).map((c) => c.audience).filter(Boolean))].sort().map((a) => <option key={a!} value={a!}>{a}</option>)}
         </select>
+        <select aria-label="Modality" style={control} value={modality} onChange={(e) => setModality(e.target.value)}>
+          <option value="">Every modality</option>
+          {[...new Set((campaigns ?? []).map((c) => c.modality).filter(Boolean))].sort().map((m) => <option key={m!} value={m!}>{m}</option>)}
+        </select>
+        <label className="inline-flex items-center gap-1.5" style={{ ...control, padding: "0 10px", cursor: "pointer" }}>
+          <input type="checkbox" checked={exceptionalOnly} onChange={(e) => setExceptionalOnly(e.target.checked)} aria-label="Exceptional only" />
+          Exceptional only
+        </label>
         <span className="inline-flex items-center gap-1" style={{ ...control, padding: "0 8px", marginLeft: "auto" }}>
           <Search size={13} style={{ color: "#A1A1AA" }} />
-          <input aria-label="Find a campaign" placeholder="Find a campaign" value={q} onChange={(e) => setQ(e.target.value)}
-            style={{ border: "none", outline: "none", padding: "6px 0", fontSize: 12.5, width: 180, background: "transparent" }} />
+          <input aria-label="Find a campaign" placeholder="Find a campaign or partner" value={q} onChange={(e) => setQ(e.target.value)}
+            style={{ border: "none", outline: "none", padding: "6px 0", fontSize: 12.5, width: 190, background: "transparent" }} />
         </span>
+        <button type="button" onClick={exportIt} disabled={busy || !shown.length} name="export-campaigns" className="inline-flex items-center gap-1.5"
+          style={{ ...control, padding: "0 10px", cursor: "pointer", fontWeight: 500 }}>
+          <Download size={13} /> {busy ? "Exporting…" : "Excel"}
+        </button>
       </div>
 
       <div className="rounded-xl bg-white" style={{ border: "1px solid #E4E4E7" }} data-testid="campaign-list">
-        {shown.map((c, i) => {
-          const s = spent[c.id] ?? 0;
-          const p = pace(c, s);
+        {shown.map(({ c, got: g, p, a }, i) => {
           const st = STATUS_STYLE[c.status];
           const over95 = p.pct >= 95;
           return (
             <Link key={c.id} to="/campaigns/$campaignId" params={{ campaignId: c.id }}
               className="grid items-center gap-4 hover:bg-zinc-50"
-              style={{ gridTemplateColumns: "minmax(0,2.2fr) 110px minmax(0,1.6fr) minmax(0,1fr)", padding: "14px 16px",
+              style={{ gridTemplateColumns: "minmax(0,2.4fr) 110px minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)", padding: "14px 16px",
                        borderTop: i ? "1px solid #F4F4F5" : undefined, textDecoration: "none", color: "inherit" }}>
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <span style={{ fontSize: 14, fontWeight: 600, color: "#18181B" }} className="truncate">{c.name}</span>
                   {c.exceptional && (
                     <span className="inline-flex items-center gap-1 rounded-full" title="Approved on the exceptional route, CXO first"
@@ -105,20 +272,38 @@ function CampaignsPage() {
                       <Sparkles size={10} /> Exceptional
                     </span>
                   )}
+                  {c.partner && (
+                    <span className="inline-flex items-center gap-1 rounded-full" title="A mobile operator's campaign, from its mail"
+                      style={{ padding: "1px 7px", fontSize: 10.5, fontWeight: 600, background: "#EEF2FF", color: "#4338CA", border: "1px solid #C7D2FE" }}>
+                      <Handshake size={10} /> {c.partner}
+                    </span>
+                  )}
                 </div>
-                <div style={{ fontSize: 12, color: "#71717A", marginTop: 2 }}>
-                  {c.modality} · {c.audience} · {dmy(c.starts_on)} – {dmy(c.ends_on)} · {names[c.requester_id ?? ""] ?? c.requester_id}
+                <div style={{ fontSize: 12, color: "#71717A", marginTop: 2 }} className="truncate">
+                  {c.team ?? "—"} · {c.modality} · {c.audience} · {dmy(c.starts_on)} – {dmy(c.ends_on)}
+                </div>
+                <div style={{ fontSize: 11.5, color: "#A1A1AA", marginTop: 1 }} className="truncate">
+                  {names[c.requester_id ?? ""] ?? c.requester_id ?? "—"} · reviewed by {names[c.reviewer_id ?? ""] ?? "—"}
                 </div>
               </div>
               <span className="rounded-full justify-self-start" style={{ padding: "2px 9px", fontSize: 11.5, fontWeight: 500, background: st.bg, color: st.fg, border: `1px solid ${st.bd}` }}>{st.label}</span>
               <div>
                 <div className="flex justify-between" style={{ fontSize: 11.5, color: "#52525B", marginBottom: 4 }}>
-                  <span>BDT {money(s)} of {money(c.budget)}</span>
+                  <span>BDT {money(g.cost)} of {money(c.budget)}</span>
                   <span style={{ fontWeight: 600, color: over95 ? "#B45309" : "#3F3F46" }} className="inline-flex items-center gap-1">
                     {over95 && <AlertTriangle size={11} />}{Math.round(p.pct)}%
                   </span>
                 </div>
                 <Bar pct={p.pct} />
+              </div>
+              <div style={{ fontSize: 12, color: "#52525B" }}>
+                {a.headline !== null && c.status !== "upcoming" && c.status !== "discarded" ? (
+                  <span title="The headline KPI (beneficiaries where set) against its target">
+                    KPI <strong style={{ color: a.behind ? "#B45309" : "#18181B" }}>{pct(a.headline)}</strong> of target
+                    {a.behind && <><br /><span style={{ color: "#B45309" }}>behind, {pct(a.timeShare)} through</span></>}
+                  </span>
+                ) : <span style={{ color: "#A1A1AA" }}>—</span>}
+                {c.partner && <div style={{ marginTop: 3 }}><Uat c={c} /></div>}
               </div>
               <div style={{ fontSize: 12, color: "#71717A", textAlign: "right" }}>
                 {c.status === "ongoing" && p.projected !== null ? (
@@ -141,3 +326,56 @@ function CampaignsPage() {
   );
 }
 
+function Panel({ title, testid, children, style }: { title: React.ReactNode; testid?: string; children: React.ReactNode; style?: React.CSSProperties }) {
+  return (
+    <section className="rounded-xl bg-white" style={{ border: "1px solid #E4E4E7", padding: "14px 16px", ...style }} data-testid={testid}>
+      <div style={{ fontSize: 13, fontWeight: 600, color: "#18181B", marginBottom: 12 }}>{title}</div>
+      {children}
+    </section>
+  );
+}
+
+function Empty({ children }: { children: React.ReactNode }) {
+  return <div style={{ padding: "18px 0", textAlign: "center", fontSize: 12.5, color: "#A1A1AA" }}>{children}</div>;
+}
+
+/** Budget as the track, spending as the fill: one row per team or audience; a click filters the list. */
+function Spread({ rows, onPick, picked }: { rows: { label: string; budget: number; spent: number; n: number }[]; onPick: (label: string) => void; picked: string }) {
+  if (!rows.length) return <Empty>No campaigns yet.</Empty>;
+  const max = Math.max(...rows.map((r) => r.budget), 1);
+  return (
+    <div className="flex flex-col gap-2.5">
+      {rows.map((r) => (
+        <button key={r.label} type="button" onClick={() => onPick(r.label)} aria-pressed={picked === r.label}
+          title={`${r.label}: BDT ${r.spent.toLocaleString("en-US")} spent of ${r.budget.toLocaleString("en-US")} (${pct(r.budget ? (r.spent / r.budget) * 100 : 0)}), ${r.n} campaign${r.n === 1 ? "" : "s"}`}
+          className="text-left rounded-md hover:bg-zinc-50"
+          style={{ border: "none", background: picked === r.label ? "#F4F4F5" : "transparent", padding: "3px 4px", cursor: "pointer" }}>
+          <div className="flex justify-between gap-2" style={{ fontSize: 12.5, marginBottom: 4 }}>
+            <span style={{ color: "#18181B", fontWeight: picked === r.label ? 600 : 500 }} className="truncate">{r.label}</span>
+            <span style={{ color: "#71717A", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+              <strong style={{ color: "#18181B" }}>{money(r.spent)}</strong> of {money(r.budget)} · {r.n}
+            </span>
+          </div>
+          <div style={{ height: 8, width: `${Math.max(4, (r.budget / max) * 100)}%`, background: "#E4E4E7", borderRadius: 4 }}>
+            <div style={{ height: 8, width: `${Math.min(100, r.budget ? (r.spent / r.budget) * 100 : 0)}%`, background: SERIES, borderRadius: 4 }} />
+          </div>
+        </button>
+      ))}
+      <div className="flex items-center gap-3" style={{ fontSize: 11.5, color: "#71717A", marginTop: 2 }}>
+        <span className="inline-flex items-center gap-1.5"><span style={{ width: 10, height: 8, background: SERIES, borderRadius: 2, display: "inline-block" }} /> Spent</span>
+        <span className="inline-flex items-center gap-1.5"><span style={{ width: 10, height: 8, background: "#E4E4E7", borderRadius: 2, display: "inline-block" }} /> Budget</span>
+        <span style={{ marginLeft: "auto" }}>BDT · campaigns</span>
+      </div>
+    </div>
+  );
+}
+
+/** Progress to a target, with a mark for where it should be by now. */
+function Track({ pct: p, mark, label }: { pct: number; mark: number; label: string }) {
+  return (
+    <div style={{ position: "relative", height: 8, background: "#F1F1F3", borderRadius: 4 }} title={label} aria-label={label} role="img">
+      <div style={{ width: `${Math.min(100, p)}%`, height: 8, background: SERIES, borderRadius: 4 }} />
+      <div style={{ position: "absolute", left: `${Math.min(100, mark)}%`, top: -3, bottom: -3, width: 2, background: "#18181B" }} />
+    </div>
+  );
+}

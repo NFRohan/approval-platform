@@ -1,5 +1,6 @@
 // Pieces the campaign screens share.
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
+import { dmy, isoDay, type Campaign } from "@/lib/campaigns";
 
 /** Spent against budget: one hue to 95%, amber past it, red past 100%, with the 95% mark. */
 export function Bar({ pct, height = 8, budget = true }: { pct: number; height?: number; budget?: boolean }) {
@@ -24,4 +25,11 @@ export function Tile({ label, value, sub, warn }: { label: string; value: string
       {sub && <div style={{ fontSize: 11.5, color: "#71717A", marginTop: 2 }}>{sub}</div>}
     </div>
   );
+}
+
+/** A partner's campaign's UAT, as mailed back onto its ticket. */
+export function Uat({ c }: { c: Campaign }) {
+  if (c.uat_result === "passed") return <span className="inline-flex items-center gap-1" style={{ fontSize: 11.5, color: "#15803D" }}><CheckCircle2 size={12} /> UAT passed {dmy(isoDay(c.uat_at))}</span>;
+  if (c.uat_result === "failed") return <span className="inline-flex items-center gap-1" style={{ fontSize: 11.5, color: "#B91C1C" }}><XCircle size={12} /> UAT failed {dmy(isoDay(c.uat_at))}</span>;
+  return <span style={{ fontSize: 11.5, color: "#A1A1AA" }}>UAT awaited</span>;
 }

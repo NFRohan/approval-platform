@@ -15,11 +15,42 @@ await settle(2500);
 ok('the campaign manager is offered campaigns', (await sidebar()).includes('Campaigns'));
 await page.goto(BASE + '/campaigns?as=EMP-0416');
 await settle(3000);
-ok('the tracker lists every campaign', (await page.locator('[data-testid="campaign-list"] a').count()) === 7);
+const total = (await one(`select count(*)::int n from public.campaigns where tenant_id = $1`, [tenant])).n;
+const liveN = (await one(`select count(*)::int n from public.campaigns where tenant_id = $1 and status = 'ongoing'`, [tenant])).n;
+ok('the tracker lists every campaign', total >= 20 && (await page.locator('[data-testid="campaign-list"] > a').count()) === total, String(total));
 const kpiText = await page.locator('[data-testid="campaign-kpis"]').innerText();
-ok('...with what is live, its budget and spend, and what needs attention', /Live campaigns\s+3/.test(kpiText) && /At 95% or more\s+1/.test(kpiText), kpiText.replace(/\s+/g, ' '));
-ok('...exceptional ones marked', (await page.locator('[data-testid="campaign-list"]').innerText()).includes('Exceptional'));
+ok('...with what is live, its budget and spend, exceptional approvals and partners\' campaigns',
+  new RegExp(`Live campaigns\\s+${liveN}\\b`).test(kpiText) && /Exceptional approvals\s+\d/.test(kpiText) && /Partner campaigns\s+4/.test(kpiText), kpiText.replace(/\s+/g, ' '));
+const attention = await page.locator('[data-testid="campaign-attention"]').innerText();
+ok('...what needs attention, and why', /Boishakhi Cashback 2026[\s\S]*% of budget spent/.test(attention) && /Behind on KPI/.test(attention), attention.replace(/\s+/g, ' ').slice(0, 300));
+const teams = await page.locator('[data-testid="by-team"]').innerText();
+ok('...budget and spend by each of the five raising teams', ['Merchant Strategy & Development', 'Pricing', 'Campaign & Promotion', 'Business Planning', 'Telecom'].every((x) => teams.includes(x)), teams.replace(/\s+/g, ' '));
+ok('...and by audience, and KPI against target', /Field force/.test(await page.locator('[data-testid="by-audience"]').innerText())
+  && /Beneficiaries[\s\S]*Transactions[\s\S]*Transaction volume/.test(await page.locator('[data-testid="kpi-live"]').innerText()));
+const list = await page.locator('[data-testid="campaign-list"]').innerText();
+ok('...exceptional ones marked, partners named with their UAT, requester and reviewer shown',
+  list.includes('Exceptional') && /Grameenphone[\s\S]*UAT passed/.test(list) && /reviewed by/.test(list));
+await page.locator('[data-testid="by-team"] button', { hasText: 'Telecom' }).click(); await settle(500);
+ok('a team picked on the chart filters the list to it', (await page.locator('[data-testid="campaign-list"] > a').count()) === 4);
+await page.locator('[data-testid="by-team"] button', { hasText: 'Telecom' }).click(); await settle(500);
+await page.getByLabel('Exceptional only').check(); await settle(400);
+ok('...and exceptional ones can be listed alone', (await page.locator('[data-testid="campaign-list"] > a').count())
+  === (await one(`select count(*)::int n from public.campaigns where tenant_id = $1 and exceptional`, [tenant])).n);
+await page.getByLabel('Exceptional only').uncheck(); await settle(400);
+const [xlsx] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }).catch(() => null), page.locator('button[name="export-campaigns"]').click()]);
+ok('the list exports to Excel', !!xlsx && /campaigns-.*\.xlsx$/.test(xlsx.suggestedFilename()), xlsx?.suggestedFilename());
 await shot('s5-campaigns');
+
+// A partner's campaign, from the operator's mail to its UAT.
+await page.goto(`${BASE}/campaigns/${await campaignId('GP × bKash Data Pack Cashback')}?as=EMP-0415`);
+await settle(3000);
+const golive = await page.locator('[data-testid="campaign-golive"]').innerText();
+ok('a partner\'s campaign shows its ticket, NFA, SO configuration and UAT',
+  /Grameenphone's mail became ticket AMS-/.test(golive) && /NFA AMS-\S+ approved/.test(golive) && /Configured by SO/.test(golive) && /UAT passed/.test(golive), golive.replace(/\s+/g, ' '));
+ok('...and is Telecom\'s', /Telecom · /.test(await text()));
+await page.goto(`${BASE}/campaigns/${await campaignId('Teletalk Student SIM Offer')}?as=EMP-0415`);
+await settle(2500);
+ok('one configured but not yet tested says it awaits UAT', /UAT awaited/.test(await page.locator('[data-testid="campaign-golive"]').innerText()));
 
 const boishakhi = await campaignId('Boishakhi Cashback 2026');
 await page.goto(`${BASE}/campaigns/${boishakhi}?as=EMP-0416`);

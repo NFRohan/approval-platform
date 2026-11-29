@@ -1526,6 +1526,33 @@ create table if not exists public.campaigns (
 );
 create unique index if not exists campaigns_submission_idx on public.campaigns(tenant_id, submission_id) where submission_id is not null;
 
+-- Who raised it and, for a partner's campaign, the rest of its story
+-- (SOW v1.1, Commercial): "Merchant Strategy & Development/Pricing/
+-- Campaign & Promotion/Business Planning/Telecom team raises request";
+-- an MNO partner's mail becomes a ticket, the NFA after it is approved,
+-- "SO team configures the campaign & it goes live", and "UAT will be
+-- performed by Telecom team ... shared in a mail format which will be
+-- updated in the AMS ticket".
+--   team              the raising team
+--   partner           the mobile operator, for a partner's campaign
+--   so_configured_at  when SO configured it (its NFA's SO step), by whom
+--   uat_result        'passed' or 'failed', from the mail quoting the
+--                     ticket; when, from whom, and its subject
+alter table public.campaigns add column if not exists team             text;
+alter table public.campaigns add column if not exists partner          text;
+alter table public.campaigns add column if not exists so_configured_at timestamptz;
+alter table public.campaigns add column if not exists so_configured_by text;
+alter table public.campaigns add column if not exists uat_result       text;
+alter table public.campaigns add column if not exists uat_at           timestamptz;
+alter table public.campaigns add column if not exists uat_from         text;
+alter table public.campaigns add column if not exists uat_note         text;
+do $s6$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'campaigns_uat_result_check') then
+    alter table public.campaigns add constraint campaigns_uat_result_check check (uat_result in ('passed', 'failed'));
+  end if;
+end $s6$;
+
 create table if not exists public.campaign_actuals (
   id            uuid primary key default gen_random_uuid(),
   tenant_id     uuid not null default app.current_tenant()
@@ -1594,6 +1621,10 @@ alter table public.tenants add column if not exists inbound_domains text[] not n
 alter table public.tenants add column if not exists inbound_poc     text;
 alter table public.tenants add column if not exists inbound_form    text;
 alter table public.tenants add column if not exists campaigns_seeded boolean not null default false;
+-- The second, larger set of demonstration campaigns (every team and
+-- audience, partners' among them), added once to evaluations that had
+-- only the first.
+alter table public.tenants add column if not exists campaigns_portfolio_seeded boolean not null default false;
 
 create table if not exists public.inbound_mail (
   id            uuid primary key default gen_random_uuid(),

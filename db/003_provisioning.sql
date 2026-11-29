@@ -133,11 +133,11 @@ begin
 
   insert into public.tenants (name, slug, kind, expires_at, notes, created_by,
                               persona_switching, require_admin_mfa, default_persona, history_seeded,
-                              inbound_domains, inbound_poc, inbound_form, campaigns_seeded,
+                              inbound_domains, inbound_poc, inbound_form, campaigns_seeded, campaigns_portfolio_seeded,
                               retention_years, archive_after_months, purge_logs_after_months, holidays_seeded)
   select p_name, v_slug || '-' || substr(gen_random_uuid()::text, 1, 6), 'demo', v_exp, p_notes, p_actor,
          t.persona_switching, t.require_admin_mfa, t.default_persona, t.history_seeded,
-         t.inbound_domains, t.inbound_poc, t.inbound_form, t.campaigns_seeded,
+         t.inbound_domains, t.inbound_poc, t.inbound_form, t.campaigns_seeded, t.campaigns_portfolio_seeded,
          t.retention_years, t.archive_after_months, t.purge_logs_after_months, t.holidays_seeded
     from public.tenants t where t.id = v_tpl
   returning id, tenants.slug into v_new, v_slug;
@@ -438,10 +438,12 @@ begin
   insert into _m select id, gen_random_uuid() from public.campaigns where tenant_id = v_tpl;
   insert into public.campaigns (id, tenant_id, submission_id, request_id, name, audience, modality, coupon, exceptional,
                                 status, starts_on, ends_on, budget, kpi, wallets, cost_center, gl_code, product, beneficiary,
-                                requester_id, reviewer_id, alerted, status_note, created_at, updated_at)
+                                requester_id, reviewer_id, alerted, status_note, created_at, updated_at,
+                                team, partner, so_configured_at, so_configured_by, uat_result, uat_at, uat_from, uat_note)
   select m.new, v_new, ms.new, mr.new, c.name, c.audience, c.modality, c.coupon, c.exceptional,
          c.status, c.starts_on, c.ends_on, c.budget, c.kpi, c.wallets, c.cost_center, c.gl_code, c.product, c.beneficiary,
-         c.requester_id, c.reviewer_id, c.alerted, c.status_note, c.created_at, c.updated_at
+         c.requester_id, c.reviewer_id, c.alerted, c.status_note, c.created_at, c.updated_at,
+         c.team, c.partner, c.so_configured_at, c.so_configured_by, c.uat_result, c.uat_at, c.uat_from, c.uat_note
     from public.campaigns c
     join _m m on m.old = c.id
     left join _m ms on ms.old = c.submission_id

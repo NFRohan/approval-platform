@@ -89,6 +89,7 @@ set search_path = public, app, pg_temp
 as $$
 declare
   s record; a jsonb; pa jsonb := '{}'; v_id uuid; v_start date; v_end date; v_wallets jsonb; v_reviewer text;
+  v_partner text; v_offer text; v_modality text; so record;
 begin
   select * into s from public.form_submissions where id = p_submission;
   if not found then return null; end if;
@@ -100,36 +101,96 @@ begin
   v_end   := coalesce(app.to_date(a ->> 'End date'), v_start + 30);
   v_wallets := app.parse_wallets(a ->> 'Wallet-wise budget');
   -- Whoever Business Finance put on the campaign request, or whoever
-  -- decided its Business Finance step.
+  -- decided a Business Finance step: the request's, else the NFA's own
+  -- (a partner's NFA is where Business Finance sees it).
   v_reviewer := coalesce(nullif(pa ->> 'Business finance reviewer', ''),
     (select ar.approver_user_id from public.approval_requests ar
-      where ar.submission_id = s.parent_submission_id and ar.stage_label = 'Business finance review'
-        and ar.status = 'approved' limit 1));
+      where ar.submission_id in (s.parent_submission_id, s.id) and ar.stage_label = 'Business finance review'
+        and ar.status = 'approved' order by ar.submission_id = s.id limit 1));
+
+  -- A partner's campaign: the NFA after a partner's ticket. Its targets
+  -- are the partner's own words for them, its audience the operator's
+  -- customers, its modality read from the offer.
+  v_partner := coalesce(nullif(a ->> 'Partner', ''), nullif(pa ->> 'Partner', ''));
+  v_offer := coalesce(a ->> 'Offer', pa ->> 'Offer', '');
+  v_modality := coalesce(nullif(a ->> 'Modality', ''),
+    case when v_partner is null then null
+         when v_offer ~* 'coupon|voucher' then 'Coupon'
+         when v_offer ~* 'cash ?back' then 'Cashback'
+         when v_offer ~* 'discount|% off' then 'Discount'
+         when v_offer ~* 'bonus|free (data|minutes|sms)' then 'Bonus'
+         else 'Partner offer' end);
+
+  -- SO configured it when its SO step was approved: "Upon approval ...
+  -- the ticket will either be closed or sent to SO team for configuration."
+  select ar.acted_at, ar.approver_user_id into so from public.approval_requests ar
+   where ar.submission_id = s.id and ar.stage_label = 'SO configuration' and ar.status = 'approved'
+   order by ar.acted_at desc limit 1;
 
   insert into public.campaigns
     (tenant_id, submission_id, request_id, name, audience, modality, coupon, exceptional, status, starts_on, ends_on,
-     budget, kpi, wallets, cost_center, gl_code, product, beneficiary, requester_id, reviewer_id)
+     budget, kpi, wallets, cost_center, gl_code, product, beneficiary, requester_id, reviewer_id,
+     team, partner, so_configured_at, so_configured_by)
   values
     (s.tenant_id, s.id, s.parent_submission_id,
-     coalesce(nullif(a ->> 'Campaign name', ''), 'Campaign ' || coalesce(s.ref_number, '')),
-     a ->> 'Audience', a ->> 'Modality', coalesce(a ->> 'Modality', '') ilike 'coupon%',
+     coalesce(nullif(a ->> 'Campaign name', ''), nullif(pa ->> 'Campaign name', ''), nullif(a ->> 'Subject', ''),
+              'Campaign ' || coalesce(s.ref_number, '')),
+     coalesce(nullif(a ->> 'Audience', ''), case when v_partner is not null then 'Customer' end),
+     v_modality, coalesce(v_modality, '') ilike 'coupon%',
      coalesce(s.flag, (select p.flag from public.form_submissions p where p.id = s.parent_submission_id), '') ilike 'exceptional%'
        or coalesce(pa ->> 'Approval route', '') = 'Exceptional',
      case when v_start > current_date then 'upcoming' when v_end < current_date then 'completed' else 'ongoing' end,
      v_start, v_end,
      coalesce(app.to_num(a ->> 'Total cost'), 0),
      jsonb_strip_nulls(jsonb_build_object(
-       'beneficiaries', app.to_num(a ->> 'Beneficiary count'), 'transactions', app.to_num(a ->> 'Transaction count'),
-       'volume', app.to_num(a ->> 'Transaction volume'), 'bkash_cost', app.to_num(a ->> 'bKash cost'),
+       'beneficiaries', coalesce(app.to_num(a ->> 'Beneficiary count'), app.to_num(a ->> 'Target customers')),
+       'transactions', coalesce(app.to_num(a ->> 'Transaction count'), app.to_num(a ->> 'Target transactions')),
+       'volume', coalesce(app.to_num(a ->> 'Transaction volume'), app.to_num(a ->> 'Estimated volume')),
+       'bkash_cost', app.to_num(a ->> 'bKash cost'),
        'total_cost', app.to_num(a ->> 'Total cost'))),
      v_wallets, a ->> 'Cost center', a ->> 'GL code', a ->> 'Product', a ->> 'Campaign beneficiary',
-     s.submitted_by, v_reviewer)
+     s.submitted_by, v_reviewer,
+     coalesce(nullif(a ->> 'Raising team', ''), nullif(pa ->> 'Raising team', ''),
+              case when v_partner is not null then 'Telecom' end),
+     v_partner, so.acted_at, so.approver_user_id)
   returning id into v_id;
 
   perform app.notify(s.submitted_by, 'campaign.created', 'Your campaign is approved and tracked',
     coalesce(a ->> 'Campaign name', 'The campaign') || ' is now in the campaign tracker. Record actuals there as it runs.',
     'campaign', v_id);
   return v_id;
+end $$;
+
+-- A UAT result, mailed back quoting the campaign's ticket or its NFA,
+-- recorded on the campaign: "UAT will be performed by Telecom team once
+-- SO team configures the campaign & it goes live. This UAT result will
+-- be shared in a mail format which will be updated in the AMS ticket"
+-- (SOW v1.1, Commercial, chart 1). Mail that does not speak of UAT is
+-- only a note on the ticket. A failure says so in so many words; any
+-- other UAT mail is a pass. The latest result stands.
+create or replace function app.campaign_uat(p_submission uuid, p_from text, p_subject text, p_body text)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, app, pg_temp
+as $$
+declare c record; v_text text := coalesce(p_subject, '') || E'\n' || coalesce(p_body, ''); v_result text;
+begin
+  if v_text !~* '\muat\M|user acceptance' then return null; end if;
+  select * into c from public.campaigns
+   where tenant_id = app.current_tenant() and (submission_id = p_submission or request_id = p_submission)
+   order by created_at desc limit 1;
+  if not found then return null; end if;
+  v_result := case when v_text ~* '\m(fail(ed|s|ing|ure)?|not pass(ed)?|did not pass|unsuccessful|blocker|rejected)\M'
+                   then 'failed' else 'passed' end;
+  update public.campaigns
+     set uat_result = v_result, uat_at = now(), uat_from = p_from, uat_note = left(coalesce(p_subject, ''), 300), updated_at = now()
+   where id = c.id;
+  perform app.notify(c.requester_id, 'campaign.uat',
+    case v_result when 'passed' then 'UAT passed: ' else 'UAT failed: ' end || c.name,
+    'From ' || p_from || ': ' || coalesce(p_subject, ''), 'campaign', c.id);
+  perform app.audit('campaign_uat_' || v_result, 'campaign', c.id, c.name || ' — ' || coalesce(p_subject, ''));
+  return c.id;
 end $$;
 
 -- What an approval sets in motion: a campaign, or a campaign extended.
@@ -586,6 +647,8 @@ begin
             || case when cardinality(coalesce(p_attachments, '{}')) > 0
                     then E'\n\nAttached: ' || array_to_string(p_attachments, ', ') else '' end);
     perform app.log_event(null, 'form_submission', s.id, v_author, 'email_received', p_subject, v_addr);
+    -- A UAT result goes on the campaign too.
+    perform app.campaign_uat(s.id, v_addr, p_subject, p_body);
     for r in
       select distinct who from (
         select s.submitted_by as who
@@ -641,137 +704,304 @@ end $$;
 -- ---------------------------------------------------------------------
 -- Campaigns to look at, for a demonstration: an NFA approved for each,
 -- spending recorded over its life, coupon records for the coupon one.
+--
+-- app.seed_campaign makes one. A partner's campaign comes with its whole
+-- story (SOW v1.1, Commercial, chart 1): the operator's mail as a ticket
+-- the telecom team checked, the NFA after it through the heads, Business
+-- Finance and SO configuration, and the UAT result mailed back onto the
+-- ticket. p_perf is how the campaign does against its KPI targets for
+-- what it spends: 1 on plan, below 1 behind.
 -- ---------------------------------------------------------------------
+drop function if exists app.seed_campaign(uuid, int, text, text, text, text, int, int, numeric, numeric, text, text, boolean, text, numeric, text, text);
+create or replace function app.seed_campaign(
+  p_tenant uuid, p_n int, p_name text, p_audience text, p_modality text, p_status text,
+  p_start_off int, p_len int, p_budget numeric, p_share numeric, p_requester text, p_reviewer text,
+  p_exceptional boolean, p_team text, p_perf numeric default 1, p_partner text default null, p_uat text default null)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, app, pg_temp
+as $$
+declare
+  v_tpl uuid; v_req_tpl uuid; v_sub uuid; v_ticket uuid; v_camp uuid; v_start date; v_end date; v_stop date;
+  v_days int; d date; v_share numeric; v_spent numeric; v_cost numeric; v_wallets text; k int; v_alerted jsonb;
+  v_pid text; v_domain text; v_lm text; v_so timestamptz; v_ref text; v_base date;
+begin
+  v_start := current_date + p_start_off;
+  v_end := v_start + p_len;
+  -- Requests and approvals are dated back from the start, or from today
+  -- for one that starts later: none is in the future.
+  v_base := least(v_start, current_date);
+
+  if p_partner is null then
+    select id into v_tpl from public.form_templates where tenant_id = p_tenant and on_approval = 'campaign' and name = 'Campaign NFA';
+    v_tpl := coalesce(v_tpl, (select id from public.form_templates where tenant_id = p_tenant and on_approval = 'campaign' limit 1));
+    if v_tpl is null then return null; end if;
+    v_wallets := case p_audience
+      when 'Customer' then 'Customer: ' || round(p_budget * 0.8) || E'\nAgent: ' || round(p_budget * 0.2)
+      when 'Merchant' then 'Merchant: ' || round(p_budget * 0.9) || E'\nCustomer: ' || round(p_budget * 0.1)
+      else p_audience || ': ' || round(p_budget) end;
+
+    insert into public.form_submissions (tenant_id, form_template_id, submitted_by, status, submitted_at, priority, flag)
+    values (p_tenant, v_tpl, p_requester, 'completed', (v_base - 14)::timestamptz + interval '10 hours', 'normal',
+            case when p_exceptional then 'Exceptional' end)
+    returning id into v_sub;
+    insert into public.submission_values (tenant_id, submission_id, field_name, value)
+    select p_tenant, v_sub, k2, v2 from (values
+      ('Campaign name', p_name), ('Audience', p_audience), ('Raising team', p_team), ('Modality', p_modality),
+      ('Start date', v_start::text), ('End date', v_end::text),
+      ('Beneficiary count', round(p_budget / 60)::text), ('Transaction count', round(p_budget / 25)::text),
+      ('Transaction volume', round(p_budget * 42)::text), ('bKash cost', round(p_budget * 0.85)::text),
+      ('Total cost', p_budget::text),
+      ('Wallet', '["' || p_audience || '"]'), ('Wallet-wise budget', v_wallets),
+      ('Cost center', 'CC-' || (4100 + p_n)), ('GL code', '6230' || (10 + p_n)),
+      ('Product', case p_audience when 'Merchant' then 'bKash Merchant QR' when 'Agent' then 'Cash-in' else 'Send Money' end),
+      ('Campaign beneficiary', p_audience || 's')) y(k2, v2)
+     where v2 is not null;
+    select line_manager_id into v_lm from public.employees where tenant_id = p_tenant and employee_id = p_requester;
+    insert into public.approval_requests (tenant_id, submission_id, approver_user_id, step_index, status, opened_at, acted_at, deadline_at, created_at, stage_label)
+    values (p_tenant, v_sub, coalesce(v_lm, 'EMP-0800'), 0, 'approved',
+            (v_base - 14)::timestamptz + interval '10 hours', (v_base - 13)::timestamptz + interval '15 hours',
+            (v_base - 11)::timestamptz, (v_base - 14)::timestamptz, null),
+           (p_tenant, v_sub, p_reviewer, 1, 'approved',
+            (v_base - 13)::timestamptz + interval '15 hours', (v_base - 11)::timestamptz + interval '12 hours',
+            (v_base - 10)::timestamptz, (v_base - 14)::timestamptz, 'Business finance review'),
+           (p_tenant, v_sub, case when p_budget > 1000000 then 'EMP-0600' else 'EMP-0312' end, 2, 'approved',
+            (v_base - 11)::timestamptz + interval '12 hours', (v_base - 9)::timestamptz + interval '11 hours',
+            (v_base - 8)::timestamptz, (v_base - 14)::timestamptz, 'Finance');
+  else
+    -- The operator's mail, as the ticket the telecom team checked.
+    select id into v_req_tpl from public.form_templates where tenant_id = p_tenant and name = 'MNO Campaign Request';
+    select id into v_tpl from public.form_templates where tenant_id = p_tenant and name = 'MNO Campaign NFA';
+    if v_req_tpl is null or v_tpl is null then return null; end if;
+    v_domain := case p_partner when 'Grameenphone' then 'grameenphone.com' when 'Robi Axiata' then 'robi.com.bd'
+                               when 'Banglalink' then 'banglalink.net' when 'Teletalk' then 'teletalk.com.bd'
+                               else lower(regexp_replace(p_partner, '\W', '', 'g')) || '.com' end;
+    v_pid := 'PARTNER-' || upper(regexp_replace(split_part(v_domain, '.', 1), '[^a-z0-9]', '', 'g'));
+    insert into public.employees (tenant_id, employee_id, name, designation, department, active)
+    values (p_tenant, v_pid, p_partner, 'MNO partner (' || v_domain || ')', 'External partners', false)
+    on conflict (employee_id, tenant_id) do nothing;
+
+    insert into public.form_submissions (tenant_id, form_template_id, submitted_by, status, submitted_at, priority)
+    values (p_tenant, v_req_tpl, v_pid, 'completed', (v_base - 21)::timestamptz + interval '11 hours', 'normal')
+    returning id, ref_number into v_ticket, v_ref;
+    insert into public.submission_values (tenant_id, submission_id, field_name, value)
+    select p_tenant, v_ticket, k2, v2 from (values
+      ('Partner', p_partner), ('Sender', 'partnerships@' || v_domain), ('Subject', p_name || ' — joint campaign proposal'),
+      ('Request details', 'Dear bKash team,' || E'\n\n' || 'We propose ' || p_name || ', running '
+         || to_char(v_start, 'DD Mon YYYY') || ' to ' || to_char(v_end, 'DD Mon YYYY') || '. Brief attached.' || E'\n\nRegards,\n' || p_partner),
+      ('Campaign name', p_name), ('Start date', v_start::text), ('End date', v_end::text),
+      ('Offer', p_modality || ' for ' || p_partner || ' customers paying with bKash'),
+      ('Target customers', round(p_budget / 5)::text), ('Target transactions', round(p_budget / 3)::text),
+      ('Estimated volume', round(p_budget * 18)::text), ('Cost sharing', '50:50'), ('Total cost', p_budget::text)) y(k2, v2);
+    insert into public.approval_requests (tenant_id, submission_id, approver_user_id, step_index, status, opened_at, acted_at, deadline_at, created_at, stage_label)
+    values (p_tenant, v_ticket, 'EMP-0415', 0, 'approved', (v_base - 21)::timestamptz + interval '11 hours',
+            (v_base - 20)::timestamptz + interval '10 hours', (v_base - 19)::timestamptz, (v_base - 21)::timestamptz, 'Telecom check');
+
+    -- The NFA after it, started by the telecom point of contact.
+    insert into public.form_submissions (tenant_id, form_template_id, submitted_by, status, submitted_at, priority, parent_submission_id)
+    values (p_tenant, v_tpl, p_requester, 'completed', (v_base - 19)::timestamptz + interval '12 hours', 'normal', v_ticket)
+    returning id into v_sub;
+    insert into public.submission_values (tenant_id, submission_id, field_name, value)
+    select p_tenant, v_sub, field_name, value from public.submission_values
+     where submission_id = v_ticket and field_name not in ('Sender', 'Request details');
+    insert into public.submission_values (tenant_id, submission_id, field_name, value)
+    values (p_tenant, v_sub, 'NFA type', 'Requires SO configuration');
+    v_so := (v_base - 2)::timestamptz + interval '16 hours';
+    insert into public.approval_requests (tenant_id, submission_id, approver_user_id, step_index, status, opened_at, acted_at, deadline_at, created_at, stage_label)
+    values (p_tenant, v_sub, 'EMP-0800', 0, 'approved', (v_base - 19)::timestamptz + interval '12 hours',
+            (v_base - 17)::timestamptz + interval '10 hours', (v_base - 17)::timestamptz, (v_base - 19)::timestamptz, 'Head of department'),
+           (p_tenant, v_sub, p_reviewer, 1, 'approved', (v_base - 17)::timestamptz + interval '10 hours',
+            (v_base - 15)::timestamptz + interval '15 hours', (v_base - 15)::timestamptz, (v_base - 19)::timestamptz, 'Business finance review'),
+           (p_tenant, v_sub, 'EMP-0520', 2, 'approved', (v_base - 15)::timestamptz + interval '15 hours',
+            v_so, (v_base - 12)::timestamptz, (v_base - 19)::timestamptz, 'SO configuration');
+
+    -- The UAT result, mailed back onto the ticket after go-live.
+    if p_uat is not null then
+      insert into public.ticket_notes (tenant_id, submission_id, author_id, body, created_at)
+      values (p_tenant, v_ticket, 'EMP-0415',
+              'Email from uat.telecom@bkash.example: UAT ' || case p_uat when 'passed' then 'passed' else 'failed' end || ' — ' || v_ref
+                || E'\n\n' || case p_uat when 'passed' then 'All 12 test cases passed on production; the offer applies and the cap holds.'
+                                         else 'Cashback did not credit on USSD purchases; 3 of 12 test cases failed.' end,
+              v_so + interval '20 hours');
+      insert into public.inbound_mail (tenant_id, from_address, subject, body_text, attachments, outcome, submission_id, received_at)
+      values (p_tenant, 'uat.telecom@bkash.example', 'UAT ' || p_uat || ' — ' || v_ref,
+              'UAT result for ' || p_name || '.', array['uat-results.xlsx'], 'note', v_ticket, v_so + interval '20 hours');
+    end if;
+  end if;
+
+  insert into public.campaigns
+    (tenant_id, submission_id, request_id, name, audience, modality, coupon, exceptional, status, starts_on, ends_on, budget, kpi, wallets,
+     cost_center, gl_code, product, beneficiary, requester_id, reviewer_id, status_note, created_at,
+     team, partner, so_configured_at, so_configured_by, uat_result, uat_at, uat_from, uat_note)
+  values (p_tenant, v_sub, v_ticket, p_name, p_audience, p_modality, p_modality = 'Coupon', p_exceptional, p_status,
+          v_start, v_end, p_budget,
+          case when p_partner is null then
+            jsonb_build_object('beneficiaries', round(p_budget / 60), 'transactions', round(p_budget / 25),
+                               'volume', round(p_budget * 42), 'bkash_cost', round(p_budget * 0.85), 'total_cost', p_budget)
+          else
+            jsonb_build_object('beneficiaries', round(p_budget / 5), 'transactions', round(p_budget / 3),
+                               'volume', round(p_budget * 18), 'total_cost', p_budget)
+          end,
+          case when p_partner is null then app.parse_wallets(v_wallets) else '[]'::jsonb end,
+          case when p_partner is null then 'CC-' || (4100 + p_n) else 'CC-COM-114' end,
+          case when p_partner is null then '6230' || (10 + p_n) else '5102030' end,
+          case when p_partner is not null then 'Mobile recharge' when p_audience = 'Merchant' then 'bKash Merchant QR'
+               when p_audience = 'Agent' then 'Cash-in' else 'Send Money' end,
+          case when p_partner is not null then p_partner || ' customers' else p_audience || 's' end,
+          p_requester, p_reviewer,
+          case p_status when 'discontinued' then 'Stopped early: uptake below plan.'
+                        when 'discarded' then 'Not launched: overlapped with another campaign.' end,
+          (v_base - 9)::timestamptz,
+          p_team, p_partner,
+          case when p_partner is not null then v_so end, case when p_partner is not null then 'EMP-0520' end,
+          p_uat, case when p_uat is not null then v_so + interval '20 hours' end,
+          case when p_uat is not null then 'uat.telecom@bkash.example' end,
+          case when p_uat is not null then 'UAT ' || p_uat || ' — ' || v_ref end)
+  returning id into v_camp;
+
+  -- Spending, every few days, until today, the end, or the day it stopped.
+  if p_share > 0 then
+    v_stop := least(current_date - 1, v_end, case when p_status = 'discontinued' then v_start + (p_len * 0.55)::int else v_end end);
+    v_days := greatest(1, v_stop - v_start);
+    v_spent := 0;
+    d := v_start;
+    while d <= v_stop loop
+      -- Front-loaded a little, with noise, ending at the share spent.
+      v_share := p_share * least(1, power((d - v_start + 3)::numeric / (v_days + 3), 0.85));
+      v_cost := greatest(0, round(p_budget * v_share - v_spent + (random() - 0.5) * p_budget * 0.004));
+      v_spent := v_spent + v_cost;
+      insert into public.campaign_actuals (tenant_id, campaign_id, on_date, cost, beneficiaries, transactions, volume, recorded_by, created_at)
+      values (p_tenant, v_camp, d, v_cost,
+              case when p_partner is null then round(v_cost / 60 * p_perf * (0.8 + random() * 0.4)) else round(v_cost / 5 * p_perf * (0.85 + random() * 0.3)) end,
+              case when p_partner is null then round(v_cost / 25 * p_perf * (0.85 + random() * 0.3)) else round(v_cost / 3 * p_perf * (0.85 + random() * 0.3)) end,
+              case when p_partner is null then round(v_cost * 42 * p_perf * (0.8 + random() * 0.35)) else round(v_cost * 18 * p_perf * (0.8 + random() * 0.35)) end,
+              p_requester, d::timestamptz + interval '18 hours');
+      d := d + 3;
+    end loop;
+    -- The last stretch, so it ends at exactly the share it was meant to.
+    if round(p_budget * p_share) > v_spent then
+      v_cost := round(p_budget * p_share) - v_spent;
+      v_spent := v_spent + v_cost;
+      insert into public.campaign_actuals (tenant_id, campaign_id, on_date, cost, beneficiaries, transactions, volume, recorded_by, created_at)
+      values (p_tenant, v_camp, v_stop, v_cost,
+              round(v_cost / case when p_partner is null then 60 else 5 end * p_perf),
+              round(v_cost / case when p_partner is null then 25 else 3 end * p_perf),
+              round(v_cost * case when p_partner is null then 42 else 18 end * p_perf),
+              p_requester, v_stop::timestamptz + interval '19 hours');
+    end if;
+    v_alerted := '{}';
+    if v_spent >= p_budget * 0.95 then
+      v_alerted := jsonb_build_object('95', now() - interval '2 days');
+      insert into public.notifications (tenant_id, recipient_id, kind, title, body, entity_type, entity_id, created_at)
+      values (p_tenant, p_requester, 'campaign.budget', 'Budget at ' || round(100 * v_spent / p_budget, 1) || '%: ' || p_name,
+              'Consider an extension, or stopping it.', 'campaign', v_camp, now() - interval '2 days');
+    end if;
+    if v_spent >= p_budget then v_alerted := v_alerted || jsonb_build_object('100', now() - interval '1 day'); end if;
+    update public.campaigns set alerted = v_alerted where id = v_camp;
+  end if;
+
+  -- Coupons, and which redemption service took each.
+  if p_modality = 'Coupon' then
+    for k in 1..360 loop
+      insert into public.campaign_coupons (tenant_id, campaign_id, code, wallet, amount, issued_at, redeemed_at, redeemed_via)
+      values (p_tenant, v_camp, upper(left(regexp_replace(p_name, '\W', '', 'g'), 5)) || p_n || '-' || lpad(k::text, 5, '0'),
+              '01' || (7 + k % 3) || lpad(((k * 7919) % 100000000)::text, 8, '0'),
+              case when k % 5 = 0 then 200 else 100 end,
+              (v_start + (k % 20))::timestamptz + interval '9 hours',
+              case when random() < 0.68 and v_start + (k % 20) + 1 < current_date
+                   then (v_start + (k % 20) + 1 + floor(random() * 10)::int)::timestamptz + interval '14 hours' end,
+              null);
+    end loop;
+    update public.campaign_coupons set redeemed_via = case when random() < 0.71 then 'App' else 'USSD' end
+     where campaign_id = v_camp and redeemed_at is not null;
+  end if;
+  return v_camp;
+end $$;
+
 create or replace function app.seed_campaigns(p_tenant uuid)
 returns integer
 language plpgsql
 security definer
 set search_path = public, app, pg_temp
 as $$
-declare
-  v_tpl uuid; spec record; v_sub uuid; v_camp uuid; v_start date; v_end date; v_stop date;
-  v_days int; v_n int := 0; d date; v_step int; v_share numeric; v_spent numeric; v_cost numeric;
-  v_wallets text; k int; v_alerted jsonb;
+declare spec record; v_n int := 0;
 begin
   if (select campaigns_seeded from public.tenants where id = p_tenant) then return 0; end if;
+  if not exists (select 1 from public.form_templates where tenant_id = p_tenant and on_approval = 'campaign') then return 0; end if;
   perform set_config('app.no_mail', 'true', true);
-  select id into v_tpl from public.form_templates where tenant_id = p_tenant and on_approval = 'campaign' limit 1;
-  if v_tpl is null then return 0; end if;
   perform setseed(0.77);
 
   for spec in select * from (values
-    -- name, audience, modality, status, starts (days from today), length, budget, share of budget spent, requester, reviewer, exceptional
-    ('Boishakhi Cashback 2026',       'Customer',    'Cashback',      'ongoing',      -42, 60, 4500000::numeric, 0.962, 'EMP-0416', 'EMP-0410', false),
-    ('Merchant QR Activation Drive',  'Merchant',    'Discount',      'ongoing',      -24, 75, 2000000::numeric, 0.29,  'EMP-0416', 'EMP-0411', true),
-    ('Eid Coupon Bonanza',            'Customer',    'Coupon',        'completed',    -70, 45, 3000000::numeric, 0.91,  'EMP-0416', 'EMP-0410', false),
-    ('Agent Cash-in Incentive Q4',    'Agent',       'Bonus',         'upcoming',      12, 60, 1200000::numeric, 0,     'EMP-0416', 'EMP-0411', false),
-    ('Distributor Volume Push',       'Distributor', 'Bonus',         'discontinued', -55, 60, 1800000::numeric, 0.55,  'EMP-2847', 'EMP-0410', false),
-    ('Field Force Onboarding Sprint', 'Field force', 'Free transfer', 'ongoing',      -18, 40,  900000::numeric, 0.43,  'EMP-0416', 'EMP-0411', false),
-    ('Student Free Send Money',       'Customer',    'Free transfer', 'discarded',    -30, 30,  600000::numeric, 0,     'EMP-0416', 'EMP-0410', false)
-  ) x(name, audience, modality, status, start_off, len, budget, share, requester, reviewer, exceptional)
+    -- name, audience, modality, status, starts (days from today), length, budget, share of budget spent, requester, reviewer, exceptional, team
+    ('Boishakhi Cashback 2026',       'Customer',    'Cashback',      'ongoing',      -42, 60, 4500000::numeric, 0.962, 'EMP-0416', 'EMP-0410', false, 'Campaign & Promotion'),
+    ('Merchant QR Activation Drive',  'Merchant',    'Discount',      'ongoing',      -24, 75, 2000000::numeric, 0.29,  'EMP-0416', 'EMP-0411', true,  'Merchant Strategy & Development'),
+    ('Eid Coupon Bonanza',            'Customer',    'Coupon',        'completed',    -70, 45, 3000000::numeric, 0.91,  'EMP-0416', 'EMP-0410', false, 'Campaign & Promotion'),
+    ('Agent Cash-in Incentive Q4',    'Agent',       'Bonus',         'upcoming',      12, 60, 1200000::numeric, 0,     'EMP-0416', 'EMP-0411', false, 'Business Planning'),
+    ('Distributor Volume Push',       'Distributor', 'Bonus',         'discontinued', -55, 60, 1800000::numeric, 0.55,  'EMP-2847', 'EMP-0410', false, 'Business Planning'),
+    ('Field Force Onboarding Sprint', 'Field force', 'Free transfer', 'ongoing',      -18, 40,  900000::numeric, 0.43,  'EMP-0416', 'EMP-0411', false, 'Business Planning'),
+    ('Student Free Send Money',       'Customer',    'Free transfer', 'discarded',    -30, 30,  600000::numeric, 0,     'EMP-0416', 'EMP-0410', false, 'Pricing')
+  ) x(name, audience, modality, status, start_off, len, budget, share, requester, reviewer, exceptional, team)
   loop
-    v_start := current_date + spec.start_off;
-    v_end := v_start + spec.len;
-    v_wallets := case spec.audience
-      when 'Customer' then 'Customer: ' || round(spec.budget * 0.8) || E'\nAgent: ' || round(spec.budget * 0.2)
-      when 'Merchant' then 'Merchant: ' || round(spec.budget * 0.9) || E'\nCustomer: ' || round(spec.budget * 0.1)
-      else spec.audience || ': ' || round(spec.budget) end;
-
-    insert into public.form_submissions (tenant_id, form_template_id, submitted_by, status, submitted_at, priority, flag)
-    values (p_tenant, v_tpl, spec.requester, 'completed', (v_start - 14)::timestamptz + interval '10 hours', 'normal',
-            case when spec.exceptional then 'Exceptional' end)
-    returning id into v_sub;
-    insert into public.submission_values (tenant_id, submission_id, field_name, value)
-    select p_tenant, v_sub, k2, v2 from (values
-      ('Campaign name', spec.name), ('Audience', spec.audience), ('Modality', spec.modality),
-      ('Start date', v_start::text), ('End date', v_end::text),
-      ('Beneficiary count', round(spec.budget / 60)::text), ('Transaction count', round(spec.budget / 25)::text),
-      ('Transaction volume', round(spec.budget * 42)::text), ('bKash cost', round(spec.budget * 0.85)::text),
-      ('Total cost', spec.budget::text),
-      ('Wallet', '["' || spec.audience || '"]'), ('Wallet-wise budget', v_wallets),
-      ('Cost center', 'CC-' || (4100 + v_n)), ('GL code', '6230' || (10 + v_n)),
-      ('Product', case spec.audience when 'Merchant' then 'bKash Merchant QR' when 'Agent' then 'Cash-in' else 'Send Money' end),
-      ('Campaign beneficiary', spec.audience || 's')) y(k2, v2);
-    insert into public.approval_requests (tenant_id, submission_id, approver_user_id, step_index, status, opened_at, acted_at, deadline_at, created_at, stage_label)
-    values (p_tenant, v_sub, coalesce(app.line_manager_of(spec.requester), 'EMP-0800'), 0, 'approved',
-            (v_start - 14)::timestamptz + interval '10 hours', (v_start - 13)::timestamptz + interval '15 hours',
-            (v_start - 11)::timestamptz, (v_start - 14)::timestamptz, null),
-           (p_tenant, v_sub, spec.reviewer, 1, 'approved',
-            (v_start - 13)::timestamptz + interval '15 hours', (v_start - 11)::timestamptz + interval '12 hours',
-            (v_start - 10)::timestamptz, (v_start - 14)::timestamptz, 'Business finance review'),
-           (p_tenant, v_sub, case when spec.budget > 1000000 then 'EMP-0600' else 'EMP-0312' end, 2, 'approved',
-            (v_start - 11)::timestamptz + interval '12 hours', (v_start - 9)::timestamptz + interval '11 hours',
-            (v_start - 8)::timestamptz, (v_start - 14)::timestamptz, 'Finance');
-
-    insert into public.campaigns
-      (tenant_id, submission_id, name, audience, modality, coupon, exceptional, status, starts_on, ends_on, budget, kpi, wallets,
-       cost_center, gl_code, product, beneficiary, requester_id, reviewer_id, status_note, created_at)
-    values (p_tenant, v_sub, spec.name, spec.audience, spec.modality, spec.modality = 'Coupon', spec.exceptional, spec.status,
-            v_start, v_end, spec.budget,
-            jsonb_build_object('beneficiaries', round(spec.budget / 60), 'transactions', round(spec.budget / 25),
-                               'volume', round(spec.budget * 42), 'bkash_cost', round(spec.budget * 0.85), 'total_cost', spec.budget),
-            app.parse_wallets(v_wallets),
-            'CC-' || (4100 + v_n), '6230' || (10 + v_n),
-            case spec.audience when 'Merchant' then 'bKash Merchant QR' when 'Agent' then 'Cash-in' else 'Send Money' end,
-            spec.audience || 's', spec.requester, spec.reviewer,
-            case spec.status when 'discontinued' then 'Stopped early: distributor uptake below plan.'
-                             when 'discarded' then 'Not launched: overlapped with the Eid campaign.' end,
-            (v_start - 9)::timestamptz)
-    returning id into v_camp;
-
-    -- Spending, every few days, until today, the end, or the day it stopped.
-    if spec.share > 0 then
-      v_stop := least(current_date - 1, v_end, case when spec.status = 'discontinued' then v_start + (spec.len * 0.55)::int else v_end end);
-      v_days := greatest(1, v_stop - v_start);
-      v_spent := 0; v_step := 0;
-      d := v_start;
-      while d <= v_stop loop
-        v_step := v_step + 1;
-        -- Front-loaded a little, with noise, ending at the share spent.
-        v_share := spec.share * least(1, power((d - v_start + 3)::numeric / (v_days + 3), 0.85));
-        v_cost := greatest(0, round(spec.budget * v_share - v_spent + (random() - 0.5) * spec.budget * 0.004));
-        v_spent := v_spent + v_cost;
-        insert into public.campaign_actuals (tenant_id, campaign_id, on_date, cost, beneficiaries, transactions, volume, recorded_by, created_at)
-        values (p_tenant, v_camp, d, v_cost, round(v_cost / 60 * (0.8 + random() * 0.4)), round(v_cost / 25 * (0.85 + random() * 0.3)),
-                round(v_cost * 42 * (0.8 + random() * 0.35)), spec.requester, d::timestamptz + interval '18 hours');
-        d := d + 3;
-      end loop;
-      -- The last stretch, so it ends at exactly the share it was meant to.
-      if round(spec.budget * spec.share) > v_spent then
-        v_cost := round(spec.budget * spec.share) - v_spent;
-        v_spent := v_spent + v_cost;
-        insert into public.campaign_actuals (tenant_id, campaign_id, on_date, cost, beneficiaries, transactions, volume, recorded_by, created_at)
-        values (p_tenant, v_camp, v_stop, v_cost, round(v_cost / 60), round(v_cost / 25), round(v_cost * 42),
-                spec.requester, v_stop::timestamptz + interval '19 hours');
-      end if;
-      v_alerted := '{}';
-      if v_spent >= spec.budget * 0.95 then
-        v_alerted := jsonb_build_object('95', now() - interval '2 days');
-        insert into public.notifications (tenant_id, recipient_id, kind, title, body, entity_type, entity_id, created_at)
-        values (p_tenant, spec.requester, 'campaign.budget', 'Budget at ' || round(100 * v_spent / spec.budget, 1) || '%: ' || spec.name,
-                'Consider an extension, or stopping it.', 'campaign', v_camp, now() - interval '2 days');
-      end if;
-      update public.campaigns set alerted = v_alerted where id = v_camp;
+    if app.seed_campaign(p_tenant, v_n, spec.name, spec.audience, spec.modality, spec.status, spec.start_off, spec.len,
+                         spec.budget, spec.share, spec.requester, spec.reviewer, spec.exceptional, spec.team) is not null then
+      v_n := v_n + 1;
     end if;
-
-    -- Coupons, and which redemption service took each.
-    if spec.modality = 'Coupon' then
-      for k in 1..360 loop
-        insert into public.campaign_coupons (tenant_id, campaign_id, code, wallet, amount, issued_at, redeemed_at, redeemed_via)
-        values (p_tenant, v_camp, 'EID26-' || lpad(k::text, 5, '0'),
-                '01' || (7 + k % 3) || lpad(((k * 7919) % 100000000)::text, 8, '0'),
-                case when k % 5 = 0 then 200 else 100 end,
-                (v_start + (k % 20))::timestamptz + interval '9 hours',
-                case when random() < 0.68 then (v_start + (k % 20) + 1 + floor(random() * 10)::int)::timestamptz + interval '14 hours' end,
-                null);
-      end loop;
-      update public.campaign_coupons set redeemed_via = case when random() < 0.71 then 'App' else 'USSD' end
-       where campaign_id = v_camp and redeemed_at is not null;
-    end if;
-    v_n := v_n + 1;
   end loop;
 
   update public.tenants set campaigns_seeded = true where id = p_tenant;
+  perform set_config('app.no_mail', 'false', true);
+  return v_n;
+end $$;
+
+-- The second set, once, to anything that has the first: every raising
+-- team and audience, campaigns ahead of and behind their targets, and
+-- the mobile operators' campaigns from mail to UAT. The first set's
+-- campaigns, seeded before teams were recorded, are given theirs.
+create or replace function app.seed_campaign_portfolio(p_tenant uuid)
+returns integer
+language plpgsql
+security definer
+set search_path = public, app, pg_temp
+as $$
+declare spec record; v_n int := 0;
+begin
+  if not (select campaigns_seeded and not campaigns_portfolio_seeded from public.tenants where id = p_tenant) then return 0; end if;
+  perform set_config('app.no_mail', 'true', true);
+  perform setseed(0.31);
+
+  update public.campaigns c set team = x.team
+    from (values ('Boishakhi Cashback 2026', 'Campaign & Promotion'), ('Merchant QR Activation Drive', 'Merchant Strategy & Development'),
+                 ('Eid Coupon Bonanza', 'Campaign & Promotion'), ('Agent Cash-in Incentive Q4', 'Business Planning'),
+                 ('Distributor Volume Push', 'Business Planning'), ('Field Force Onboarding Sprint', 'Business Planning'),
+                 ('Student Free Send Money', 'Pricing')) x(name, team)
+   where c.tenant_id = p_tenant and c.name = x.name and c.team is null;
+
+  for spec in select * from (values
+    -- name, audience, modality, status, starts, length, budget, share spent, requester, reviewer, exceptional, team, KPI per taka, partner, UAT
+    ('Pohela Falgun Merchant Discount',  'Merchant',    'Discount',      'upcoming',   20, 30, 1500000::numeric, 0::numeric,    'EMP-0416', 'EMP-0411', false, 'Merchant Strategy & Development', 1::numeric,    null::text, null::text),
+    ('Winter Remittance Bonus',          'Customer',    'Bonus',         'ongoing',   -20, 45, 6000000,          0.41,          'EMP-0416', 'EMP-0410', false, 'Business Planning',               0.62,          null, null),
+    ('Agent Liquidity Support Q4',       'Agent',       'Bonus',         'ongoing',   -35, 50, 2500000,          0.78,          'EMP-0416', 'EMP-0411', true,  'Business Planning',               1.10,          null, null),
+    ('Bill Pay Price Drop',              'Customer',    'Discount',      'ongoing',   -10, 60, 3200000,          0.14,          'EMP-0416', 'EMP-0410', false, 'Pricing',                         1.25,          null, null),
+    ('Distributor Q3 Target Bonus',      'Distributor', 'Bonus',         'completed', -120, 60, 2200000,         0.97,          'EMP-2847', 'EMP-0410', false, 'Business Planning',               1.05,          null, null),
+    ('Ramadan Merchant Payment Cashback','Merchant',    'Cashback',      'completed', -230, 30, 5500000,         1.02,          'EMP-0416', 'EMP-0411', true,  'Merchant Strategy & Development', 1.15,          null, null),
+    ('Staff Wallet Adoption Drive',      'Internal',    'Free transfer', 'completed', -90, 30,  300000,          0.74,          'EMP-0416', 'EMP-0410', false, 'Campaign & Promotion',            0.90,          null, null),
+    ('Savings Coupon Week',              'Customer',    'Coupon',        'ongoing',    -6, 14,  800000,          0.58,          'EMP-0416', 'EMP-0411', false, 'Campaign & Promotion',            1.00,          null, null),
+    ('Field Force Q1 Activation',        'Field force', 'Bonus',         'upcoming',   34, 45, 1100000,          0,             'EMP-0416', 'EMP-0410', false, 'Business Planning',               1.00,          null, null),
+    ('GP × bKash Data Pack Cashback',    'Customer',    'Cashback',      'ongoing',   -15, 30, 1750000,          0.52,          'EMP-0415', 'EMP-0410', false, 'Telecom',                         1.08,          'Grameenphone', 'passed'),
+    ('Robi Recharge Bonus',              'Customer',    'Bonus',         'ongoing',    -4, 21,  900000,          0.12,          'EMP-0415', 'EMP-0411', false, 'Telecom',                         0.70,          'Robi Axiata',  'passed'),
+    ('Banglalink Eid Bundle Discount',   'Customer',    'Discount',      'completed', -200, 20, 1200000,         0.88,          'EMP-0415', 'EMP-0410', false, 'Telecom',                         1.00,          'Banglalink',   'passed'),
+    ('Teletalk Student SIM Offer',       'Customer',    'Cashback',      'upcoming',    9, 30,  600000,          0,             'EMP-0415', 'EMP-0411', false, 'Telecom',                         1.00,          'Teletalk',     null)
+  ) x(name, audience, modality, status, start_off, len, budget, share, requester, reviewer, exceptional, team, perf, partner, uat)
+  loop
+    if app.seed_campaign(p_tenant, 20 + v_n, spec.name, spec.audience, spec.modality, spec.status, spec.start_off, spec.len,
+                         spec.budget, spec.share, spec.requester, spec.reviewer, spec.exceptional, spec.team,
+                         spec.perf, spec.partner, spec.uat) is not null then
+      v_n := v_n + 1;
+    end if;
+  end loop;
+
+  update public.tenants set campaigns_portfolio_seeded = true where id = p_tenant;
   perform set_config('app.no_mail', 'false', true);
   return v_n;
 end $$;
