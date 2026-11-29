@@ -384,6 +384,7 @@ export const RPCS: Record<string, readonly string[]> = {
   record_campaign_actuals:    ['p_campaign', 'p_on_date', 'p_cost', 'p_beneficiaries', 'p_transactions', 'p_volume', 'p_note'],
   set_campaign_status:        ['p_campaign', 'p_status', 'p_note'],
   import_coupons:             ['p_campaign', 'p_rows'],
+  campaign_pipeline:          [],
   request_campaign_extension: ['p_campaign', 'p_new_ends_on', 'p_added_budget', 'p_business_case', 'p_route'],
   rename_department:          ['p_from', 'p_into'],
   // The working calendar.

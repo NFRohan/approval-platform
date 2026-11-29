@@ -23,6 +23,11 @@ ok('...with what is live, its budget and spend, exceptional approvals and partne
   new RegExp(`Live campaigns\\s+${liveN}\\b`).test(kpiText) && /Exceptional approvals\s+\d/.test(kpiText) && /Partner campaigns\s+4/.test(kpiText), kpiText.replace(/\s+/g, ' '));
 const attention = await page.locator('[data-testid="campaign-attention"]').innerText();
 ok('...what needs attention, and why', /Boishakhi Cashback 2026[\s\S]*% of budget spent/.test(attention) && /Behind on KPI/.test(attention), attention.replace(/\s+/g, ' ').slice(0, 300));
+const waiting = (await one(`select count(*)::int n from public.form_submissions s join public.form_templates f on f.id = s.form_template_id
+  where s.tenant_id = $1 and f.name ~* 'campaign' and s.status in ('submitted', 'in_progress', 'on_hold')`, [tenant])).n;
+const pipe = page.locator('[data-testid="campaign-pipeline"] a');
+ok('campaigns still in approval are listed, with who holds each', waiting > 0 && (await pipe.count()) === waiting
+  && /With [\s\S]+ · \d+ (h|days?)/.test(await page.locator('[data-testid="campaign-pipeline"]').innerText()), `${waiting} / ${await pipe.count()}`);
 const teams = await page.locator('[data-testid="by-team"]').innerText();
 ok('...budget and spend by each of the five raising teams', ['Merchant Strategy & Development', 'Pricing', 'Campaign & Promotion', 'Business Planning', 'Telecom'].every((x) => teams.includes(x)), teams.replace(/\s+/g, ' '));
 ok('...and by audience, and KPI against target', /Field force/.test(await page.locator('[data-testid="by-audience"]').innerText())

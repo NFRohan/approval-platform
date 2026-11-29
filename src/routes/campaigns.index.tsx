@@ -15,7 +15,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, Download, Handshake, Megaphone, Search, Sparkles } from "lucide-react";
+import { AlertTriangle, Download, Handshake, Hourglass, Megaphone, Search, Sparkles } from "lucide-react";
 import { db } from "@/lib/db";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
 import { NOTHING, STATUS_STYLE, TEAMS, attainment, dmy, isoDay, money, pace, type Achieved, type Campaign } from "@/lib/campaigns";
@@ -33,6 +33,19 @@ const STATUSES = ["all", "ongoing", "upcoming", "completed", "discontinued", "di
 const SERIES = "#2a78d6";
 const pct = (n: number) => `${Math.round(n)}%`;
 
+type Holder = { name: string; step: string | null; since: string; due: string | null; overdue: boolean; asked: boolean };
+type InApproval = {
+  id: string; ref: string; form: string; stage: "Request" | "NFA" | "Extension"; name: string; partner: string | null;
+  team: string | null; audience: string | null; amount: number | null; exceptional: boolean; requester: string;
+  submitted_at: string; holders: Holder[];
+};
+
+/** "3 days", "5 h": how long something has waited. */
+const waited = (since: unknown) => {
+  const h = Math.max(0, (Date.now() - new Date(since as string).getTime()) / 3_600_000);
+  return h < 24 ? `${Math.max(1, Math.round(h))} h` : `${Math.round(h / 24)} day${Math.round(h / 24) === 1 ? "" : "s"}`;
+};
+
 type Row = { c: Campaign; got: Achieved; p: ReturnType<typeof pace>; a: ReturnType<typeof attainment> };
 
 function CampaignsPage() {
@@ -47,16 +60,20 @@ function CampaignsPage() {
   const [exceptionalOnly, setExceptionalOnly] = useState(false);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pipeline, setPipeline] = useState<InApproval[] | null>(null);
 
   useEffect(() => {
     let alive = true;
     (async () => {
-      const [{ data: cs }, { data: acts }, { data: emps }] = await Promise.all([
+      const [{ data: cs }, { data: acts }, { data: emps }, pipe] = await Promise.all([
         db.from("campaigns").select("*").order("starts_on", { ascending: false }),
         db.from("campaign_actuals").select("campaign_id, cost, beneficiaries, transactions, volume").limit(20000),
         db.from("employees").select("employee_id, name"),
+        db.rpc("campaign_pipeline", {}),
       ]);
       if (!alive) return;
+      // Refused for anybody the page is not for; then there is nothing to show.
+      setPipeline(pipe.error ? [] : ((pipe.data ?? []) as InApproval[]));
       const sums: Record<string, Achieved> = {};
       ((acts ?? []) as { campaign_id: string; cost: number; beneficiaries: number | null; transactions: number | null; volume: number | null }[])
         .forEach((x) => {
@@ -214,6 +231,55 @@ function CampaignsPage() {
             </span>
           </Link>
         )) : <Empty>Every live campaign is within budget, on pace and on target.</Empty>}
+      </Panel>
+
+      <Panel title={<span className="inline-flex items-center gap-2"><Hourglass size={14} style={{ color: "#4F46E5" }} /> In approval <span style={{ color: "#A1A1AA", fontWeight: 500 }}>{pipeline?.length ?? ""}</span>
+          {pipeline && pipeline.some((p) => p.exceptional) && <span style={{ fontSize: 12, fontWeight: 500, color: "#BE185D" }}>· {pipeline.filter((p) => p.exceptional).length} exceptional</span>}</span>}
+        testid="campaign-pipeline" style={{ marginBottom: 16 }}>
+        {pipeline === null ? <Empty>Loading…</Empty> : pipeline.length ? (
+          <div style={{ maxHeight: 360, overflowY: "auto" }}>
+            {pipeline.map((p, i) => {
+              const late = p.holders.some((h) => h.overdue);
+              return (
+                <Link key={p.id} to="/status/$submissionId" params={{ submissionId: p.id }}
+                  className="grid items-center gap-3 hover:bg-zinc-50"
+                  style={{ gridTemplateColumns: "minmax(0,2.2fr) 84px minmax(0,1fr) minmax(0,2fr)", padding: "10px 4px",
+                           borderTop: i ? "1px solid #F4F4F5" : undefined, textDecoration: "none", color: "inherit" }}>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span style={{ fontSize: 13.5, fontWeight: 600, color: "#18181B" }} className="truncate">{p.name}</span>
+                      {p.exceptional && (
+                        <span className="inline-flex items-center gap-1 rounded-full" title="On the exceptional route: the CXO approves first"
+                          style={{ padding: "1px 7px", fontSize: 10.5, fontWeight: 600, background: "#FDF2F8", color: "#BE185D", border: "1px solid #FBCFE8" }}>
+                          <Sparkles size={10} /> Exceptional
+                        </span>
+                      )}
+                      {p.partner && (
+                        <span className="inline-flex items-center gap-1 rounded-full"
+                          style={{ padding: "1px 7px", fontSize: 10.5, fontWeight: 600, background: "#EEF2FF", color: "#4338CA", border: "1px solid #C7D2FE" }}>
+                          <Handshake size={10} /> {p.partner}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ fontSize: 11.5, color: "#71717A", marginTop: 2 }} className="truncate">
+                      {p.ref}{p.team ? ` · ${p.team}` : ""} · raised by {p.requester} {waited(p.submitted_at)} ago
+                    </div>
+                  </div>
+                  <span className="rounded-full justify-self-start" style={{ padding: "2px 9px", fontSize: 11.5, fontWeight: 500, background: "#F4F4F5", color: "#3F3F46", border: "1px solid #E4E4E7" }}>{p.stage}</span>
+                  <span style={{ fontSize: 12.5, color: "#3F3F46", fontVariantNumeric: "tabular-nums" }}>{p.amount ? `BDT ${money(p.amount)}` : "—"}</span>
+                  <div style={{ fontSize: 12, color: late ? "#B91C1C" : "#52525B" }}>
+                    {p.holders.length ? p.holders.map((h, k) => (
+                      <div key={k} className="truncate">
+                        {h.asked ? "Asked for more by " : "With "}<strong style={{ color: h.overdue ? "#B91C1C" : "#18181B" }}>{h.name}</strong>
+                        {h.step ? ` · ${h.step}` : ""} · {waited(h.since)}{h.overdue ? " · overdue" : ""}
+                      </div>
+                    )) : <span style={{ color: "#A1A1AA" }}>On hold</span>}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        ) : <Empty>No campaign is waiting for approval.</Empty>}
       </Panel>
 
       <div className="flex items-center gap-2 flex-wrap mb-3">

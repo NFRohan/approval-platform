@@ -123,6 +123,36 @@ begin
   raise notice 'pass: the whole Business Finance team is copied, and who is on leave is known';
 end $$;
 
+-- Campaigns still in approval, for the teams that run them.
+do $$
+declare v jsonb; e record; v_out text;
+begin
+  perform pg_temp.as_emp('EMP-0416');
+  v := public.campaign_pipeline();
+  select x into e from jsonb_array_elements(v) x where x ->> 'name' = 'Test' limit 1;
+  if e is null then raise exception 'FAIL: a campaign request in approval is not in the pipeline'; end if;
+  if (e.x ->> 'stage') <> 'Request' or (e.x ->> 'amount')::numeric <> 100000 or jsonb_array_length(e.x -> 'holders') < 1
+     or (e.x -> 'holders' -> 0 ->> 'name') is null then
+    raise exception 'FAIL: the pipeline does not say what it is, for how much and who holds it: %', e.x;
+  end if;
+  if exists (select 1 from jsonb_array_elements(v) x where x ->> 'status' not in ('submitted', 'in_progress', 'on_hold')) then
+    raise exception 'FAIL: the pipeline lists something already decided';
+  end if;
+  -- Somebody who neither reads reports nor runs campaigns is refused.
+  for e in select employee_id from public.employees
+            where tenant_id = current_setting('t.tpl')::uuid and active and department not in ('Commercial', 'Business Finance')
+  loop
+    perform pg_temp.as_emp(e.employee_id);
+    if not (app.has_permission('reports.view') or app.has_permission('reports.manage')) then v_out := e.employee_id; exit; end if;
+  end loop;
+  if v_out is null then raise exception 'FAIL: nobody to test the pipeline''s refusal with'; end if;
+  perform pg_temp.as_emp(v_out);
+  if not pg_temp.refused('select public.campaign_pipeline()') then
+    raise exception 'FAIL: % saw the campaign pipeline', v_out;
+  end if;
+  raise notice 'pass: campaigns in approval are listed with stage, amount and who holds them, for the teams that run them only';
+end $$;
+
 -- =====================================================================
 -- 3. An approved NFA becomes a campaign; actuals and the budget alerts
 -- =====================================================================
