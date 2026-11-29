@@ -367,7 +367,7 @@ function AbcPortal() {
           </button>
         </form>
 
-        <div className="grid gap-5 mb-5" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))", alignItems: "start" }}>
+        <div className="flex flex-col gap-5 mb-5">
           {/* Awaiting clearance: the accessors' queue */}
           <Card style={{ marginBottom: 0 }} title={<span className="inline-flex items-center gap-2">Awaiting clearance {clearance.length > 0 && <Pill tone="amber">{clearance.length}</Pill>}</span>}
                 aside={<span style={{ fontSize: 12, color: "#71717A" }}>Any two accessors clear it for the approver</span>}>
