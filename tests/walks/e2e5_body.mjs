@@ -104,10 +104,6 @@ ok('once approved, the campaign runs longer with more budget',
 const campaignReq = await formId('Campaign Request');
 await page.goto(`${BASE}/forms/${campaignReq}?as=EMP-0416`);
 await settle(2500);
-for (let i = 0; i < 4 && !(await page.locator('select').count()); i++) {
-  await page.getByRole('button', { name: /Next|Continue/ }).first().click().catch(() => {});
-  await settle(600);
-}
 ok('Business Finance reviewers are listed, the one on leave unavailable',
   (await page.locator('[data-reviewer="EMP-0412"] input').isDisabled()) && /On leave until/.test(await page.locator('[data-reviewer="EMP-0412"]').innerText()));
 await (await field('Campaign name')).locator('input').fill('Winter Remittance Bonus');
@@ -116,10 +112,10 @@ await (await field('Approval route')).locator('select').selectOption('Regular');
 await (await field('Budget')).locator('input').fill('900000');
 await (await field('Business case')).locator('textarea').fill('Remittance peaks in winter; a bonus lifts share.');
 await page.locator('[data-reviewer="EMP-0411"] input').check();
-await page.getByRole('button', { name: /Next|Continue/ }).first().click();
 await settle(2500);
-ok('the review shows the chosen reviewer', (await text()).includes('Tanvir Hasan'));
-await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+ok('Who will approve shows the chosen reviewer', (await page.locator('[data-testid="who-will-approve"]').innerText().catch(() => '')).includes('Tanvir Hasan'),
+  (await page.locator('[data-testid="who-will-approve"]').innerText().catch(() => '')).slice(0, 400));
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await page.waitForURL(/\/status\//, { timeout: 20000 });
 await settle(2000);
 const reqSub = page.url().split('/status/')[1].split('?')[0];
@@ -142,13 +138,9 @@ const found = await page.locator('[data-testid="word-found"]').innerText();
 ok('a Word NFA is read, and both its business cases found', /2 business cases/.test(found) && found.includes('Winter Cashback 2026'), found.slice(0, 120));
 await shot('s5-word');
 await page.locator('button[name="word-apply"]').click();
-await settle(800);
-await page.getByRole('button', { name: /^Next/ }).first().click();
-await settle(900);
+await settle(1200);
 ok('...and fills the form', (await (await field('Campaign name')).locator('input').inputValue()) === 'Winter Cashback 2026'
   && (await (await field('Total cost')).locator('input').inputValue()).replace(/\D/g, '') === '3800000');
-await page.getByRole('button', { name: /^Back/ }).first().click();
-await settle(900);
 // In memory: an intercepted upload of a file from disk arrives empty in this harness.
 await page.locator('input[aria-label="Word document"]').setInputFiles({ name: 'sample-nfa.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from(sample) });
 await settle(3000);
@@ -164,15 +156,8 @@ ok('...each draft holding its own case', (await one(`select value from public.su
 // Submit the agent case and approve it: a campaign appears.
 await page.goto(`${BASE}/forms/${nfa}?draft=${agentDraft}&as=EMP-0416`);
 await settle(3000);
-for (let i = 0; i < 6; i++) {
-  const next = page.getByRole('button', { name: /Next|Continue/ }).first();
-  if (!(await next.count())) break;
-  await next.click().catch(() => {});
-  await settle(900);
-  if (await page.getByRole('button', { name: /Confirm & Submit/ }).count()) break;
-}
-if (!(await page.getByRole('button', { name: /Confirm & Submit/ }).count())) console.log('DEBUG draft page:', (await text()).slice(0, 1800).replace(/\s+/g, ' '));
-await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+if (!(await page.getByRole('button', { name: /^Submit request$/ }).count())) console.log('DEBUG draft page:', (await text()).slice(0, 1800).replace(/\s+/g, ' '));
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await page.waitForURL(/\/status\//, { timeout: 20000 });
 await settle(2000);
 for (let i = 0; i < 6; i++) {

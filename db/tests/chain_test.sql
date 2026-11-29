@@ -805,6 +805,74 @@ begin
   raise notice 'pass: a current delegate covering the form may';
 end $$;
 
+-- =====================================================================
+-- 19. One person, once in a track — not only when back to back
+--
+-- An exit clearance's own-division track is line manager, HRBP, CXO.
+-- Where the CXO is also the line manager (a small division), the same
+-- person was asked twice with the HRBP between. The planner now leaves
+-- out anybody already earlier in the track; a chain built before that
+-- (the duplicate step already in it) skips them when their turn comes.
+-- =====================================================================
+insert into public.form_templates (id, tenant_id, name, status)
+values ('33333333-0000-4000-8000-000000000019', current_setting('t.c')::uuid, 'Clearance', 'published');
+insert into public.approval_rules
+  (tenant_id, subject_type, form_template_id, approver_user_id, deadline_days, label, step_index, lane, position) values
+  (current_setting('t.c')::uuid, 'form_submission', '33333333-0000-4000-8000-000000000019', 'EMP-LM', 3, null, 0, 'Own division', 0),
+  (current_setting('t.c')::uuid, 'form_submission', '33333333-0000-4000-8000-000000000019', 'EMP-C2', 3, null, 0, 'Own division', 1),
+  (current_setting('t.c')::uuid, 'form_submission', '33333333-0000-4000-8000-000000000019', 'EMP-LM', 3, null, 0, 'Own division', 2),
+  (current_setting('t.c')::uuid, 'form_submission', '33333333-0000-4000-8000-000000000019', 'EMP-C1', 3, null, 0, 'Finance', 3);
+insert into public.form_submissions (id, tenant_id, form_template_id, submitted_by, status) values
+  ('44444444-0000-4000-8000-000000000019', current_setting('t.c')::uuid, '33333333-0000-4000-8000-000000000019', 'EMP-RQ', 'in_progress');
+
+begin;
+  set local role app_api;
+  select pg_temp.ctx();
+  select pg_temp.check('the planner asks the line manager once in the track, the head between',
+    (select string_agg(approver, ',' order by lane, lane_step)
+       from app.plan_chain('form_submission', '33333333-0000-4000-8000-000000000019', 'EMP-RQ', '{}'::jsonb)),
+    'EMP-LM,EMP-C2,EMP-C1'::text);
+  select public.build_approval_chain('form_submission', '44444444-0000-4000-8000-000000000019', '33333333-0000-4000-8000-000000000019');
+commit;
+
+-- A chain built before the rule: the line manager's second step is in it.
+insert into public.approval_requests
+  (tenant_id, submission_id, approver_user_id, step_index, lane, lane_step, lane_label, stage_label, status, deadline_at)
+select tenant_id, submission_id, 'EMP-LM', step_index, lane, 2, lane_label, stage_label, 'waiting', deadline_at
+  from public.approval_requests
+ where submission_id = '44444444-0000-4000-8000-000000000019' and lane_step = 1;
+
+begin;
+  set local role app_api;
+  select pg_temp.ctx();
+do $$
+declare v_own int;
+begin
+  v_own := (select lane from public.approval_requests where submission_id = '44444444-0000-4000-8000-000000000019' and approver_user_id = 'EMP-C2');
+  perform public.act_on_approval((select id from public.approval_requests where submission_id = '44444444-0000-4000-8000-000000000019'
+                                    and lane = v_own and lane_step = 0), 'approve', null, 'EMP-LM');
+  perform public.act_on_approval((select id from public.approval_requests where submission_id = '44444444-0000-4000-8000-000000000019'
+                                    and lane = v_own and lane_step = 1), 'approve', null, 'EMP-C2');
+  if exists (select 1 from public.approval_requests where submission_id = '44444444-0000-4000-8000-000000000019'
+              and lane = v_own and status in ('waiting', 'pending')) then
+    raise exception 'FAIL: the line manager was asked a second time in the same track';
+  end if;
+  if (select comment from public.approval_requests where submission_id = '44444444-0000-4000-8000-000000000019'
+       and lane = v_own and lane_step = 2) not like 'Already approved%' then
+    raise exception 'FAIL: the repeated step does not say why it was not asked';
+  end if;
+  if (select status from public.form_submissions where id = '44444444-0000-4000-8000-000000000019') = 'completed' then
+    raise exception 'FAIL: the request finished with Finance still to clear';
+  end if;
+  perform public.act_on_approval((select id from public.approval_requests where submission_id = '44444444-0000-4000-8000-000000000019'
+                                    and approver_user_id = 'EMP-C1'), 'approve', null, 'EMP-C1');
+  if (select status from public.form_submissions where id = '44444444-0000-4000-8000-000000000019') <> 'completed' then
+    raise exception 'FAIL: with both tracks cleared the request did not finish';
+  end if;
+  raise notice 'pass: a chain already holding the repeat skips it when it comes round, and the track clears';
+end $$;
+commit;
+
 delete from public.tenants where slug = 'chain-t';
 
 do $$ begin raise notice 'ALL CHAIN TESTS PASSED'; end $$;

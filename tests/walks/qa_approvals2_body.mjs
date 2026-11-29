@@ -284,12 +284,9 @@ ok('taken back, it is a draft again, its chain removed', (await statusOf(tb)) ==
   && Number((await one(`select count(*)::int n from public.approval_requests where submission_id = $1`, [tb])).n) === 0);
 ok('...and Sam is told there is nothing for him to do', (await notes(SAM, tb, 'request.recalled')).length === 1);
 ok('...the form opens on the draft', page.url().includes(`draft=${tb}`), page.url());
-for (let i = 0; i < 6; i++) {
-  if (await page.getByRole('button', { name: /Confirm & Submit/ }).count()) break;
-  await page.getByRole('button', { name: /Next|Continue/ }).first().click().catch(() => {});
-  await settle(1000);
-}
-await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+await page.getByRole('button', { name: /^Submit request$/ }).waitFor({ timeout: 15000 });
+await settle(1000);
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await page.waitForURL(/\/status\//, { timeout: 20000 }).catch(() => {});
 await settle(2500);
 ok('submitted again, it starts a fresh chain with Sam', (await statusOf(tb)) === 'in_progress' && (await live(tb)) === SAM, `${await statusOf(tb)} ${await live(tb)}`);

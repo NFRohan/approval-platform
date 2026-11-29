@@ -8,11 +8,23 @@ const PART = ['Leave Application', 'MNO Campaign NFA', 'MNO Campaign Request', '
 // ---------------------------------------------------------------- helpers (same in part 2)
 const toasts = async () => (await page.locator('[data-sonner-toast]').allInnerTexts()).join(' | ');
 const nameOf = async (id) => (await one(`select name from public.employees where tenant_id = $1 and employee_id = $2`, [tenant, id]))?.name;
-const heading = async () => (await page.locator('h2').first().innerText().catch(() => '')).trim();
+// The form is one page of cards; these are their titles, top to bottom.
+const sections = async () => (await page.locator('section[data-testid="form-section"] h2').allInnerTexts()).map((x) => x.trim());
+// The title of the card a field sits in.
+const cardOf = async (label) => (await page.getByText(label, { exact: true }).first()
+  .locator('xpath=ancestor::section[@data-testid="form-section"][1]//h2').first().innerText().catch(() => '')).trim();
+const onForm = () => /\/forms\/[0-9a-f-]{36}/.test(page.url());
+const submitBtn = () => page.getByRole('button', { name: /^Submit request$/ });
+// The first phase in Who will approve, once it has been worked out.
+const approveAside = () => page.locator('[data-testid="who-will-approve"]');
+async function firstPhase() {
+  for (let i = 0; i < 10 && /Working out who will be asked/i.test(await approveAside().innerText()); i++) await settle(700);
+  return (await approveAside().locator(':scope > div').nth(1).locator(':scope > div').first().innerText().catch(() => '')).trim();
+}
 const pdf = (name) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 QA evidence ' + name) });
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-// An auto-filled field has no input: its card is the rounded box around the label.
-const genBox = (label) => page.getByText(label, { exact: true }).first().locator('xpath=ancestor::div[contains(@class,"rounded-[10px]")][1]');
+// An auto-filled field has no input: its card is the placed-field box around the label.
+const genBox = (label) => page.getByText(label, { exact: true }).first().locator('xpath=ancestor::div[contains(@class,"placed-field")][1]');
 const deptHead = async (d) => (await one(`select head_employee_id h from public.departments where tenant_id = $1 and name = $2`, [tenant, d]))?.h;
 
 function defaultValue(f) {
@@ -89,16 +101,17 @@ async function raise(name, { as = 'EMP-2847', vals = {}, first = [], expectWord 
   await settle(3000);
   await page.locator('input[aria-label="Find a form"]').fill(name);
   await settle(600);
-  const card = page.locator('div.rounded-xl', { has: page.getByRole('heading', { name, exact: true }) });
+  const card = page.locator('article', { has: page.getByRole('heading', { name, exact: true }) });
   if (!(await card.count())) {
     ok(`${name}: offered on Available Forms to ${who}`, false, (await text()).slice(0, 300));
     return null;
   }
-  await card.getByRole('link', { name: /Fill Form/ }).click();
+  await card.getByRole('link', { name: /Fill form/i }).click();
   await page.waitForURL(/\/forms\/[0-9a-f-]{36}/, { timeout: 15000 });
   await settle(3000);
   let t = await text();
-  ok(`${name}: opens from Available Forms with its title and steps`, t.includes(name) && /Review & Submit/.test(t) && t.includes(`Submitting as ${who}`), t.slice(0, 300));
+  ok(`${name}: opens from Available Forms with its title, Submit request and Who will approve`, t.includes(name) && (await submitBtn().count()) === 1
+    && (await approveAside().count()) === 1 && t.includes(`Submitting as ${who}`), t.slice(0, 300));
 
   // The Word import is offered on the campaign and NFA forms only.
   const word = await page.locator('input[aria-label="Word document"]').count();
@@ -113,25 +126,24 @@ async function raise(name, { as = 'EMP-2847', vals = {}, first = [], expectWord 
     if (v !== undefined) answer[f.field_name] = v;
   }
 
-  // Step 1: who it is for — the auto-filled fields carry the requester.
+  // Who it is for — the auto-filled fields carry the requester, in the first card.
   if (empFields.length) {
-    ok(`${name}: first step is Employee Details`, (await heading()) === 'Employee Details', await heading());
+    ok(`${name}: the first card is Employee details`, (await sections())[0] === 'Employee details', (await sections()).join(', '));
     const gen = empFields.find((f) => f.field_type === 'gen_employee_name');
     if (gen) ok(`${name}: Employee name is auto-filled as ${who}`, (await genBox(gen.field_name).innerText()).includes(who), await genBox(gen.field_name).innerText().catch((e) => String(e)));
     for (const f of empFields.filter((x) => x.field_type === 'employee')) await fillField(f, answer[f.field_name]);
-    await page.getByRole('button', { name: /^Next/ }).click();
-    await settle(900);
   }
 
-  // Step 2: the details. Next with nothing filled is refused, by name.
-  ok(`${name}: reaches the Form Details step`, (await heading()) === 'Form Details', await heading());
+  // The details, on the same page in their own cards. Submitting with nothing filled is refused, by name.
+  const secs = await sections();
+  ok(`${name}: the details are on the same page, in their own cards`, secs.some((x) => !['Employee details', 'Linked forms'].includes(x)), secs.join(', '));
   const firstReq = mainFields.find((f) => f.is_required && !NOT_ANSWERED.has(f.field_type));
   if (firstReq) {
-    await page.getByRole('button', { name: /^Next/ }).click();
+    await submitBtn().click();
     await settle(700);
     const msg = await toasts();
-    ok(`${name}: an empty required field blocks the step with "${firstReq.field_name} is required"`,
-      msg.includes(`${firstReq.field_name} is required`) && (await heading()) === 'Form Details', msg);
+    ok(`${name}: an empty required field refuses Submit request with "${firstReq.field_name} is required"`,
+      msg.includes(`${firstReq.field_name} is required`) && onForm(), `${page.url()} — ${msg}`);
   }
   for (const f of mainFields) {
     if (!(f.field_name in answer)) continue;
@@ -139,24 +151,18 @@ async function raise(name, { as = 'EMP-2847', vals = {}, first = [], expectWord 
     catch (e) { ok(`${name}: field "${f.field_name}" (${f.field_type}) can be filled`, false, String(e).slice(0, 200)); }
   }
   if (afterFill) await afterFill();
-  await page.getByRole('button', { name: /^Next/ }).click();
-  await settle(2500);
-
-  // Step 3: review — the answers and who will approve.
-  t = await text();
-  if ((await heading()) !== 'Review & Submit') {
-    ok(`${name}: a fully filled form reaches Review & Submit`, false, `${await heading()} — ${await toasts()}`);
-    return null;
-  }
-  for (let i = 0; i < 6 && /Working out who will be asked/i.test(await text()); i++) await settle(700);
-  t = await text();
+  // Before submitting: the answers stay on the page, and Who will approve,
+  // worked out again from them, names the first approver.
+  await settle(1500);
   const firstNames = await Promise.all(first.map(nameOf));
-  const sample = Object.entries(answer).find(([, v]) => typeof v === 'string' && /^QA /.test(v));
-  ok(`${name}: review lists the answers and the first approver`,
-    /Your Answers/i.test(t) && (!sample || t.includes(sample[1])) && firstNames.every((n) => t.includes(n)),
-    `want ${firstNames.join(', ')}; ${t.slice(t.search(/Who will approve/i), t.search(/Who will approve/i) + 300)}`);
+  const sample = mainFields.find((f) => ['text', 'textarea'].includes(f.field_type) && typeof answer[f.field_name] === 'string');
+  const shown = sample ? await (await field(sample.field_name)).locator(sample.field_type === 'textarea' ? 'textarea' : 'input').first().inputValue().catch(() => '') : null;
+  const ph = await firstPhase();
+  ok(`${name}: the answers stay on the page and Who will approve lists the first approver`,
+    (!sample || shown === answer[sample.field_name]) && firstNames.every((n) => ph.includes(n)),
+    `want ${firstNames.join(', ')}; first phase: ${ph}; ${sample ? `${sample.field_name}=${shown}` : ''}`);
 
-  await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+  await submitBtn().click();
   try { await page.waitForURL(/\/status\//, { timeout: 20000 }); }
   catch {
     ok(`${name}: submits`, false, await toasts());
@@ -264,11 +270,9 @@ if (night) {
   ok('Night Allowance: the approver sees the total, the period as dates, and the nights',
     /Total allowance\s+6,000/.test(rt) && /Period\s+02\/11\/2026\s+–\s+05\/11\/2026/.test(rt) && /Nights worked\s+4/.test(rt), rt.slice(0, 500));
 }
-// The review step shows what the calculation came to, not a blank.
+// The form shows what the calculation came to, not a blank, and it is not typed over.
 await page.goto(`${BASE}/forms/${await formId('Night Allowance')}?as=EMP-2847`);
 await settle(3000);
-await page.getByRole('button', { name: /^Next/ }).click();
-await settle(700);
 {
   const box = await field('Period');
   await box.locator('input[data-date]').nth(0).fill('2026-11-10');
@@ -276,10 +280,10 @@ await settle(700);
   await (await field('Nights worked')).locator('input').fill('2');
   await (await field('Rate per night')).locator('input').fill('1250');
   ok('Night Allowance: the total recomputes as the answers change (2 × 1,250 = 2,500)', /2,500/.test(await placed('Total allowance').innerText()));
-  await page.getByRole('button', { name: /^Next/ }).click();
   await settle(2000);
-  const rv = await text();
-  ok('Night Allowance: the review shows the calculated total', /Total allowance\s+2,?500/.test(rv), rv.slice(rv.indexOf('Total allowance'), rv.indexOf('Total allowance') + 60));
+  const rv = await placed('Total allowance').innerText().catch((e) => String(e));
+  const typed = await placed('Total allowance').locator('input:not([readonly]):not([disabled]), textarea, select').count();
+  ok('Night Allowance: the page shows the calculated total, read-only, with the other answers', /Total allowance[\s\S]{0,20}2,500/.test(rv) && typed === 0, `${rv} (editable inputs: ${typed})`);
 }
 
 // ---------------------------------------------------------------- an employee picker
@@ -296,9 +300,19 @@ await settle(3000);
   await box.locator('input').fill('EMP-0000');
   await box.locator('input').press('Tab');
   await settle(1500);
-  await page.getByRole('button', { name: /^Next/ }).click();
+  // Everything else answered, so the made-up ID is the only thing in the way.
+  const simFields = await rows(`select field_type, field_name, is_required, field_config from public.form_fields
+                                 where form_template_id = $1 order by order_index`, [await formId('SIM Transfer')]);
+  const simVals = { 'Mobile number': '01711000222', 'Reason': 'Role change' };
+  for (const f of simFields) {
+    if (f.field_name === 'Transfer to' || isEmpStep(f.field_type) || NOT_ANSWERED.has(f.field_type) || f.field_type.startsWith('perm_') || f.field_type.startsWith('linked_')) continue;
+    const v = simVals[f.field_name] ?? defaultValue(f);
+    if (v !== undefined) await fillField(f, v);
+  }
+  await submitBtn().click();
   await settle(700);
-  ok('SIM Transfer: an employee ID that does not exist is not accepted', (await heading()) === 'Employee Details' && /Transfer to is required/.test(await toasts()), `${await heading()} — ${await toasts()}`);
+  ok('SIM Transfer: an employee ID that does not exist is not accepted (Submit request refused, Employee details card)',
+    onForm() && (await cardOf('Transfer to')) === 'Employee details' && /Transfer to is required/.test(await toasts()), `${page.url()} ${await cardOf('Transfer to')} — ${await toasts()}`);
 }
 
 // ---------------------------------------------------------------- conditional routes
@@ -331,7 +345,7 @@ const offeredTo = async (as, term) => {
   await settle(3000);
   await page.locator('input[aria-label="Find a form"]').fill(term);
   await settle(600);
-  return page.locator('h3').allInnerTexts();
+  return page.locator('article h2').allInnerTexts();
 };
 let h = await offeredTo('EMP-2847', 'mno');
 ok('Audience: the MNO forms (Commercial only) are not offered to Tom in Operations', h.length === 0, h.join(', '));
@@ -353,9 +367,7 @@ await (await field('Partner')).locator('input').fill('robi.com.bd');
 await (await field('Sender')).locator('input').fill('partner@robi.com.bd');
 await (await field('Subject')).locator('input').fill('Bundle offer');
 await (await field('Request details')).locator('textarea').fill('Joint data bundle.');
-await page.getByRole('button', { name: /^Next/ }).click();
-await settle(2000);
-await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+await submitBtn().click();
 await settle(3000);
 const after = (await one(`select count(*)::int n from public.form_submissions where form_template_id = $1 and submitted_by = 'EMP-2847'`, [mnoReq])).n;
 ok('Audience: raising a form outside your department by its address is refused, with a reason',
@@ -368,7 +380,7 @@ const find = async (term, cls = '') => {
   if (cls) await page.locator('select[aria-label="Classification"]').selectOption(cls);
   if (term) await page.locator('input[aria-label="Find a form"]').fill(term);
   await settle(600);
-  return page.locator('h3').allInnerTexts();
+  return page.locator('article h2').allInnerTexts();
 };
 h = await find('per diem');
 ok('Search: "per diem" (a keyword) finds Travel & Expense Reimbursement', h.length === 1 && h[0] === 'Travel & Expense Reimbursement', h.join(', '));
@@ -384,14 +396,14 @@ ok('Classification: Budgetary on the HR tab lists the two allowances, not leave 
 h = await find('sim', 'operational');
 ok('Classification: Operational with "sim" lists both SIM forms', h.includes('New SIM Requisition') && h.includes('SIM Transfer') && h.length === 2, h.join(', '));
 h = await find('', 'regulatory');
-await page.getByRole('button', { name: 'Finance', exact: true }).click();
+await page.getByRole('tab', { name: /^Finance\b/ }).click();
 await settle(500);
-h = await page.locator('h3').allInnerTexts();
+h = await page.locator('article h2').allInnerTexts();
 ok('Classification: Regulatory on the Finance tab is the fraud transfer alone', h.length === 1 && h[0] === 'Fraud Incident Fund Transfer', h.join(', '));
-await page.getByRole('button', { name: 'Commercial', exact: true }).click();
+await page.getByRole('tab', { name: /^Commercial\b/ }).click();
 await page.locator('select[aria-label="Classification"]').selectOption('');
 await settle(500);
-h = await page.locator('h3').allInnerTexts();
+h = await page.locator('article h2').allInnerTexts();
 ok("Tabs: Tom's Commercial tab has the campaign forms open to everyone and not the MNO ones",
   h.includes('Campaign NFA') && h.includes('Campaign Request') && !h.some((x) => /MNO|Extension/.test(x)), h.join(', '));
 h = await find('IT System');

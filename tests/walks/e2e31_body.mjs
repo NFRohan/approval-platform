@@ -33,12 +33,8 @@ ok('Delete removes it, and the list with it', drafts1 === drafts0 - 1 && (await 
 // ---------------------------------------------------------------- from the form, once reopened
 const d2 = await mkDraft();
 await page.goto(`${BASE}/forms/${d2.form_template_id}?draft=${d2.id}&as=${TOM}`); await settle(3500);
-for (let i = 0; i < 8 && !(await page.getByRole('button', { name: 'Delete draft' }).count()); i++) {
-  const next = page.getByRole('button', { name: /^Next/ });
-  if (!(await next.count())) break;
-  await next.click(); await settle(900);
-}
-ok('a reopened draft offers Delete draft beside Update draft', (await page.getByRole('button', { name: 'Delete draft' }).count()) === 1);
+ok('a reopened draft offers Delete draft beside Update draft', (await page.getByRole('button', { name: 'Delete draft' }).count()) === 1
+  && (await page.getByRole('button', { name: /^Update draft$/ }).count()) === 1);
 await page.getByRole('button', { name: 'Delete draft' }).click(); await settle(400);
 await page.getByRole('button', { name: /^Delete$/ }).click(); await settle(2500);
 ok('...which deletes it and goes back to My Submissions', !(await one(`select 1 x from public.form_submissions where id = $1`, [d2.id])) && page.url().includes('/submissions'), page.url());

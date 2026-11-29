@@ -56,10 +56,7 @@ const capex = await formId('Capital Expenditure Request');
 const quoteV1 = Buffer.concat([Buffer.from('%PDF-1.4\n% quotation v1\n'), Buffer.from(Array.from({ length: 3000 }, (_, i) => (i * 37 + 11) % 256))]);
 await page.goto(`${BASE}/forms/${capex}?as=EMP-2847`);
 await settle(3000);
-for (let i = 0; i < 4 && !(await page.getByText('Project', { exact: true }).count()); i++) {
-  await page.getByRole('button', { name: /^Next/ }).first().click().catch(() => {});
-  await settle(900);
-}
+await page.getByText('Project', { exact: true }).first().waitFor({ timeout: 15000 });
 await (await field('Project')).locator('input').fill('QA warehouse racking');
 await (await field('Classification')).locator('select').selectOption('Budgetary');
 await (await field('Amount')).locator('input').fill('85000');
@@ -67,11 +64,7 @@ await (await field('Justification')).locator('textarea').fill('Racking for the n
 await (await field('Quotation')).locator('input[type="file"]').setInputFiles({ name: 'acme-quotation.pdf', mimeType: 'application/pdf', buffer: quoteV1 });
 await settle(500);
 ok('a file chosen on a form field shows its name before submitting', (await text()).includes('acme-quotation.pdf'));
-for (let i = 0; i < 5 && !(await page.getByRole('button', { name: /Confirm & Submit/ }).count()); i++) {
-  await page.getByRole('button', { name: /Next|Continue/ }).first().click().catch(() => {});
-  await settle(900);
-}
-await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await page.waitForURL(/\/status\//, { timeout: 20000 }).catch(() => {});
 await settle(3000);
 const sub = page.url().includes('/status/') ? page.url().split('/status/')[1].split('?')[0] : null;

@@ -68,14 +68,12 @@ async function fillStep(answers) {
 async function raiseUI(form, who, answers, { priority } = {}) {
   await page.goto(`${BASE}/forms/${await formId(form)}?as=${who}`);
   await settle(3000);
-  for (let i = 0; i < 6; i++) {
-    if (await page.getByRole('button', { name: /Confirm & Submit/ }).count()) break;
-    await fillStep(answers);
-    await page.getByRole('button', { name: /Next|Continue/ }).first().click().catch(() => {});
-    await settle(1200);
-  }
+  // One page: every field is on it. A second pass fills any a first answer revealed.
+  await page.getByRole('button', { name: /^Submit request$/ }).waitFor({ timeout: 15000 });
+  for (let i = 0; i < 2; i++) { await fillStep(answers); await settle(600); }
+  await settle(1000);
   if (priority) await page.locator('select[aria-label="Priority"]').selectOption(priority);
-  await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+  await page.getByRole('button', { name: /^Submit request$/ }).click();
   await page.waitForURL(/\/status\//, { timeout: 20000 });
   await settle(2500);
   return page.url().split('/status/')[1].split('?')[0];

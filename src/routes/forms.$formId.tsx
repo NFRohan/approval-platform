@@ -2,7 +2,8 @@ import { useCurrentUser } from "@/contexts/CurrentUserContext";
 import { setCrumbLabel } from "@/lib/crumb";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, ChevronLeft, ChevronRight, Link2, Loader2, Sparkles, User } from "lucide-react";
+import { ChevronLeft, FileText, Link2, Loader2, Share2, Sparkles, User, Users } from "lucide-react";
+import { PRIMARY } from "@/components/admin/kit";
 import { db } from "@/lib/db";
 import { validateField } from "@/lib/validateField";
 import { evaluateFormula } from "@/lib/formula";
@@ -10,7 +11,7 @@ import { toast } from "sonner";
 import { FieldRenderer } from "@/components/builder/FieldRenderer";
 import { WordImport } from "@/components/WordImport";
 import type { FieldKind, PlacedField } from "@/components/builder/types";
-import { DEFAULT_LABELS, isEmbedded, isPermission } from "@/components/builder/palette";
+import { DEFAULT_LABELS, isEmbedded, isLayout, isPermission } from "@/components/builder/palette";
 import { type ApprovalSlab } from "@/lib/approvalSlabs";
 import { resolveWatcher } from "@/lib/routing";
 import { addWorkingDays, loadOrgHolidays } from "@/lib/workdays";
@@ -62,9 +63,10 @@ type PlanStep = {
   lane_label: string | null;
 };
 
-type WizardStep = {
+// One card of the form: the answers under one of its section headings.
+type FormSection = {
   title: string;
-  subtitle: string;
+  icon: typeof FileText;
   fields: PlacedField[];
 };
 
@@ -145,7 +147,6 @@ function FillFormPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [savingDraft, setSavingDraft] = useState(false);
-  const [stepIndex, setStepIndex] = useState(0);
   const [employeeData, setEmployeeData] = useState<EmployeeRow | null>(null);
   const [approvalRules, setApprovalRules] = useState<ApproverRule[]>([]);
   const [notifRules, setNotifRules] = useState<NotifRule[]>([]);
@@ -227,21 +228,23 @@ function FillFormPage() {
     return () => { cancel = true; };
   }, [formId]);
 
-  const steps: WizardStep[] = useMemo(() => {
+  // The form as one page of cards, as the design lays it out: who it is
+  // for, any linked forms, then the form's own sections, each card titled
+  // by the section heading the builder put there.
+  const sections: FormSection[] = useMemo(() => {
+    const out: FormSection[] = [];
     const employeeFields = fields.filter((f) => f.kind === "employee" || f.kind.startsWith("gen_"));
+    if (employeeFields.length > 0) out.push({ title: "Employee details", icon: Users, fields: employeeFields });
     const linkedFields = fields.filter((f) => isEmbedded(f.kind));
-    const mainFields = fields.filter(
-      (f) => !isPermission(f.kind) && !f.kind.startsWith("gen_") && !isEmbedded(f.kind) && f.kind !== "employee"
-    );
-    const result: WizardStep[] = [];
-    if (employeeFields.length > 0)
-      result.push({ title: "Employee Details", subtitle: "Who this request is for", fields: employeeFields });
-    if (linkedFields.length > 0)
-      result.push({ title: "Linked Forms", subtitle: "Confirm auto-linked workflows", fields: linkedFields });
-    if (mainFields.length > 0)
-      result.push({ title: "Form Details", subtitle: "The details of the request", fields: mainFields });
-    result.push({ title: "Review & Submit", subtitle: "Confirm your answers before submitting", fields: [] });
-    return result;
+    if (linkedFields.length > 0) out.push({ title: "Linked forms", icon: Link2, fields: linkedFields });
+    let current: FormSection | null = null;
+    for (const f of fields) {
+      if (isPermission(f.kind) || f.kind.startsWith("gen_") || isEmbedded(f.kind) || f.kind === "employee") continue;
+      if (isLayout(f.kind)) { current = { title: f.label, icon: FileText, fields: [] }; out.push(current); continue; }
+      if (!current) { current = { title: "Details", icon: FileText, fields: [] }; out.push(current); }
+      current.fields.push(f);
+    }
+    return out.filter((sec) => sec.fields.length > 0);
   }, [fields]);
 
   // The person filling the form in, so the fields marked "auto-filled"
@@ -295,15 +298,14 @@ function FillFormPage() {
   }, [currentUser.employee_id]);
 
   // Who will be asked, from the planner the chain is built from, given
-  // the answers on screen. Fetched when the review step is reached, so
-  // what it shows is what submitting will do.
+  // the answers on screen — worked out again as they change (an amount can
+  // add a step), a moment after the typing stops.
   const [plan, setPlan] = useState<PlanStep[] | null>(null);
-  const onReview = steps.length > 0 && stepIndex === steps.length - 1;
+  const previewKey = loading ? "" : JSON.stringify(answerRows("preview").map((r) => [r.field_name, r.value]));
   useEffect(() => {
-    if (!onReview || !currentUser.employee_id) return;
+    if (loading || !currentUser.employee_id) return;
     let cancelled = false;
-    setPlan(null);
-    (async () => {
+    const t = window.setTimeout(async () => {
       const answers: Record<string, string> = {};
       for (const r of answerRows("preview")) if (r.field_name) answers[r.field_name] = r.value;
       const { data, error } = await db.rpc("preview_approval_chain", {
@@ -312,10 +314,7 @@ function FillFormPage() {
         p_answers: answers,
       });
       if (cancelled) return;
-      if (error) {
-        setPlan([]);
-        return;
-      }
+      if (error) { setPlan([]); return; }
       const steps = (data ?? []) as PlanStep[];
       // Roles resolve to people this screen may not have named yet.
       const missing = Array.from(new Set(steps.map((x) => x.approver))).filter((id) => !empMap[id]);
@@ -329,10 +328,10 @@ function FillFormPage() {
         });
       }
       setPlan(steps);
-    })();
-    return () => { cancelled = true; };
+    }, plan === null ? 0 : 600);
+    return () => { cancelled = true; window.clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onReview, currentUser.employee_id, formId]);
+  }, [previewKey, currentUser.employee_id, formId, loading]);
 
   function setValue(id: string, v: unknown) {
     setValues((prev) => ({ ...prev, [id]: v }));
@@ -364,16 +363,6 @@ function FillFormPage() {
       return field.required && !genValue(field.kind) ? `${field.label} is required` : null;
     }
     return validateField(field, values[field.id]);
-  }
-
-  function handleNext() {
-    const current = steps[stepIndex];
-    const problems = current.fields.map(problemWith).filter(Boolean) as string[];
-    if (problems.length > 0) {
-      toast.error(problems[0]);
-      return;
-    }
-    setStepIndex((i) => Math.min(i + 1, steps.length - 1));
   }
 
   // Values are stored against the field's label rather than its id,
@@ -510,10 +499,10 @@ function FillFormPage() {
     // and a single-step form was never checked once.
     const firstBad = fields.find((fl) => problemWith(fl) !== null);
     if (firstBad) {
-      const offending = steps.findIndex((st) => st.fields.some((fl) => fl.id === firstBad.id));
-      // Land on the step that needs attention rather than naming a
-      // field the submitter cannot see from here.
-      if (offending >= 0 && offending !== stepIndex) setStepIndex(offending);
+      // Bring the card that needs attention into view, rather than naming
+      // a field the submitter has to go and find.
+      const at = sections.findIndex((sec) => sec.fields.some((fl) => fl.id === firstBad.id));
+      if (at >= 0) document.getElementById(`form-section-${at}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
       toast.error(problemWith(firstBad)!);
       return;
     }
@@ -627,27 +616,69 @@ function FillFormPage() {
     );
   }
 
-  if (steps.length === 0) {
+  if (sections.length === 0) {
     return <div className="flex items-center justify-center min-h-screen text-sm" style={{ color: "#5D6878" }}>This form has no fields.</div>;
   }
 
-  const current = steps[stepIndex];
-  const isLastStep = stepIndex === steps.length - 1;
+  const cardStyle: React.CSSProperties = { border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)", overflow: "hidden" };
+  const cardHead = (title: React.ReactNode, Icon: typeof FileText, aside?: React.ReactNode) => (
+    <div className="flex items-center" style={{ gap: 12, padding: "12px 20px", borderBottom: "1px solid #EDF1F5" }}>
+      <span style={{ width: 30, height: 30, borderRadius: 8, background: "#F3F6FA", border: "1px solid #E7ECF2", color: "#3B4553", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <Icon size={14} strokeWidth={1.6} />
+      </span>
+      <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>{title}</h2>
+      {aside && <span style={{ marginLeft: "auto" }}>{aside}</span>}
+    </div>
+  );
+  const grid: React.CSSProperties = { padding: "18px 20px 20px", display: "grid", gap: "16px 18px" };
+  const control: React.CSSProperties = { height: 38, boxSizing: "border-box", width: "100%", padding: "0 12px", border: "1px solid #E3E8EF", borderRadius: 9, background: "#FFFFFF", fontSize: 13.5, color: "#1B2230" };
+  const btn: React.CSSProperties = { height: 40, borderRadius: 10, fontSize: 14, padding: "0 16px", display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" };
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--color-zinc-50)" }}>
-      {/* Header */}
-      <div className="bg-white flex items-center gap-3" style={{ height: 56, padding: "0 24px", borderBottom: "1px solid #E3E8EF" }}>
-        <span className="rounded-full" style={{ width: 10, height: 10, background: "var(--color-brand-500)", boxShadow: "0 0 0 4px color-mix(in oklab, var(--color-brand-500) 10%, transparent)" }} />
-        <span className="font-medium text-[14px]" style={{ color: "#1B2230" }}>{formName}</span>
-        <span className="ml-auto text-[12px]" style={{ color: "#5D6878" }}>
-          Submitting as <span className="font-medium" style={{ color: "#1B2230" }}>{currentUser.name}</span>
-        </span>
+    <div className="mx-auto flex flex-col" style={{ maxWidth: 1180, padding: "14px 28px 48px", gap: 16 }}>
+      <Link to="/forms" className="inline-flex items-center hover:underline" style={{ gap: 6, alignSelf: "flex-start", fontSize: 13, color: "#5D6878", padding: "4px 2px" }}>
+        <ChevronLeft size={14} strokeWidth={1.6} /> Available Forms
+      </Link>
+
+      {/* What it is, who is raising it, and the two ways out — kept in view. */}
+      <div className="flex flex-wrap items-center justify-between" data-testid="form-head"
+        style={{ gap: 12, position: "sticky", top: 0, zIndex: 5, margin: "-8px -4px 0", padding: "10px 4px", background: "#F6F8FB" }}>
+        <div className="flex items-center" style={{ gap: 14 }}>
+          <span style={{ width: 42, height: 42, borderRadius: 11, background: "#FFFFFF", border: "1px solid #E3E8EF", color: "#3B4553", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <FileText size={17} strokeWidth={1.5} />
+          </span>
+          <div className="flex flex-col" style={{ gap: 3 }}>
+            <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230" }}>{formName}</h1>
+            <span style={{ fontSize: 12.5, color: "#5D6878" }}>Submitting as <span style={{ color: "#1B2230" }}>{currentUser.name}</span></span>
+          </div>
+        </div>
+        <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
+          {openDraft && (confirmDiscard ? (
+            <span className="inline-flex items-center gap-1.5" style={{ fontSize: 12.5 }}>
+              <span style={{ color: "#4A5668" }}>Delete this draft?</span>
+              <button onClick={discardDraft} style={{ ...btn, height: 32, fontSize: 12.5, padding: "0 12px", border: 0, background: "#B4372D", color: "#fff" }}>Delete</button>
+              <button onClick={() => setConfirmDiscard(false)} style={{ ...btn, height: 32, fontSize: 12.5, padding: "0 12px", border: "1px solid #E3E8EF", background: "#fff", color: "#4A5668" }}>Keep</button>
+            </span>
+          ) : (
+            <button onClick={() => setConfirmDiscard(true)} style={{ ...btn, border: "1px solid transparent", background: "transparent", color: "#B4372D" }}>
+              Delete draft
+            </button>
+          ))}
+          <button onClick={handleSaveDraft} disabled={savingDraft || submitting}
+            style={{ ...btn, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#344050", cursor: savingDraft ? "not-allowed" : "pointer" }}>
+            {savingDraft ? "Saving…" : openDraft ? "Update draft" : "Save draft"}
+          </button>
+          <button onClick={handleSubmit} disabled={submitting}
+            style={{ ...btn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500, padding: "0 20px", opacity: submitting ? 0.7 : 1, cursor: submitting ? "not-allowed" : "pointer" }}>
+            {submitting && <Loader2 size={14} className="animate-spin" />}
+            {submitting ? "Submitting…" : "Submit request"}
+          </button>
+        </div>
       </div>
 
       {draftOrigin && (
         <div data-testid="draft-origin" className="flex items-center gap-2 flex-wrap"
-             style={{ padding: "10px 24px", background: "#EEF1FD", borderBottom: "1px solid #D3DAF7", fontSize: 13, color: "#33449F" }}>
+             style={{ padding: "12px 16px", borderRadius: 12, background: "#EEF1FD", border: "1px solid #D3DAF7", fontSize: 13.5, color: "#33449F" }}>
           <span>
             Started for you when{" "}
             <Link to="/status/$submissionId" params={{ submissionId: draftOrigin.id }} style={{ fontWeight: 500, color: "#33449F", textDecoration: "underline" }}>
@@ -658,174 +689,81 @@ function FillFormPage() {
         </div>
       )}
 
-      {/* Step progress */}
-      <div className="bg-white" style={{ borderBottom: "1px solid #F0F3F7", padding: "16px 24px" }}>
-        <div style={{ maxWidth: 600, margin: "0 auto" }}>
-          <div className="flex items-center">
-            {steps.map((s, i) => (
-              <div key={i} className="flex items-center" style={{ flex: i < steps.length - 1 ? 1 : "none" }}>
-                <div className="flex flex-col items-center gap-1">
-                  <div
-                    className="flex items-center justify-center rounded-full font-medium transition-all duration-200"
-                    style={{
-                      width: 28, height: 28, fontSize: 12,
-                      background: i <= stepIndex ? "var(--color-brand-500)" : "#F0F3F7",
-                      color: i <= stepIndex ? "#fff" : "#8A94A3",
-                      border: i === stepIndex ? "2px solid var(--color-brand-600)" : "2px solid transparent",
-                    }}
-                  >
-                    {i < stepIndex ? <CheckCircle2 size={13} /> : i + 1}
-                  </div>
-                  <span className="text-[10px] font-medium whitespace-nowrap" style={{ color: i === stepIndex ? "var(--color-brand-600)" : i < stepIndex ? "#4A5668" : "#8A94A3" }}>
-                    {s.title}
-                  </span>
-                </div>
-                {i < steps.length - 1 && (
-                  <div className="flex-1 h-px mx-2 mb-4 transition-all duration-200" style={{ background: i < stepIndex ? "var(--color-brand-400)" : "#E3E8EF" }} />
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Content */}
-      <div style={{ padding: "32px 24px 100px" }}>
-        <div style={{ maxWidth: 600, margin: "0 auto" }}>
-          <div className="mb-6">
-            <h2 className="font-medium text-[18px]" style={{ color: "#1B2230" }}>{current.title}</h2>
-            <p className="text-[13px] mt-1" style={{ color: "#5D6878" }}>{current.subtitle}</p>
-          </div>
-
-          {isLastStep ? (
-            <>
-            <div className="rounded-xl bg-white mb-5" style={{ border: "1px solid #E3E8EF", padding: "14px 16px" }}>
-              <div className="flex gap-6 flex-wrap">
-                <label className="flex flex-col gap-1" style={{ minWidth: 180 }}>
-                  <span className="text-[11px] font-medium uppercase tracking-wider" style={{ color: "#4A5668" }}>Priority</span>
-                  <select
-                    value={priority}
-                    onChange={(e) => setPriority(e.target.value as typeof priority)}
-                    aria-label="Priority"
-                    className="rounded-md bg-white"
-                    style={{ padding: "7px 10px", fontSize: 13, border: "1px solid #E3E8EF" }}
-                  >
-                    <option value="normal">Normal</option>
-                    <option value="high">High — a day less at each step</option>
-                    <option value="urgent">Urgent — half the time at each step</option>
-                  </select>
-                </label>
-                <div className="flex flex-col gap-1 flex-1" style={{ minWidth: 240, maxWidth: "100%" }}>
-                  <span className="text-[11px] font-medium uppercase tracking-wider" style={{ color: "#4A5668" }}>Copy people on it</span>
-                  <div className="flex flex-wrap gap-1.5 items-center">
-                    {cc.map((id) => (
-                      <span key={id} className="inline-flex items-center gap-1 rounded-full text-[12px]" style={{ padding: "2px 8px", background: "#F0F3F7", border: "1px solid #E3E8EF" }}>
-                        {people.find((p) => p.employee_id === id)?.name ?? id}
-                        <button onClick={() => setCcList((l) => l.filter((x) => x !== id))} aria-label="Remove" style={{ color: "#5D6878" }}>×</button>
-                      </span>
-                    ))}
-                    <select
-                      value=""
-                      onChange={(e) => { const v = e.target.value; if (v) setCcList((l) => (l.includes(v) ? l : [...l, v])); }}
-                      aria-label="Copy somebody"
-                      className="rounded-md bg-white"
-                      // Sized to the card, not to its longest name and title.
-                      style={{ padding: "6px 8px", fontSize: 12.5, border: "1px solid #E3E8EF", width: "100%", maxWidth: "100%", minWidth: 0 }}
-                    >
-                      <option value="">Add somebody…</option>
-                      {people.filter((p) => p.employee_id !== currentUser.employee_id && !cc.includes(p.employee_id)).map((p) => (
-                        <option key={p.employee_id} value={p.employee_id}>{p.name}{p.designation ? ` — ${p.designation}` : ""}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <span className="text-[11px]" style={{ color: "#8A94A3" }}>They are told when it is raised and when it is decided, and can open it and its documents.</span>
-                </div>
-              </div>
-            </div>
-            <SummaryStep fields={fields} values={values} genValue={genValue} plan={plan} notifRules={notifRules} employeeData={employeeData} empMap={empMap} requester={currentUser.employee_id} lineManager={lineManager} formCreator={formCreator} />
-            </>
-          ) : (
-            <div className="flex flex-col gap-3.5">
-              {/* Importing a vetted Word NFA is for the campaign and NFA forms that come as one. */}
-              {stepIndex === 0 && /NFA|Campaign/i.test(formName) && (
-                <WordImport
-                  templateId={formId}
-                  formId={formId}
-                  showSample={/NFA/.test(formName)}
-                  onApply={(found) => setValues((v) => ({ ...v, ...Object.fromEntries(found.map((m) => [m.fieldId, m.value])) }))}
-                />
-              )}
-              {current.fields.map((f) =>
-                f.kind.startsWith("gen_") ? (
-                  <GenFieldDisplay key={f.id} field={f} value={genValue(f.kind)} />
-                ) : (
-                  <FieldRenderer key={f.id} field={f} value={values[f.id]} onChange={(v) => setValue(f.id, v)} allFields={fields} allValues={values} />
-                )
-              )}
-            </div>
+      <div className="flex flex-wrap items-start" style={{ gap: 16 }}>
+        <div className="flex flex-col" style={{ flex: "999 1 560px", minWidth: 0, gap: 16 }}>
+          {/* Importing a vetted Word NFA is for the campaign and NFA forms that come as one. */}
+          {/NFA|Campaign/i.test(formName) && (
+            <WordImport
+              templateId={formId}
+              formId={formId}
+              showSample={/NFA/.test(formName)}
+              onApply={(found) => setValues((v) => ({ ...v, ...Object.fromEntries(found.map((m) => [m.fieldId, m.value])) }))}
+            />
           )}
 
-          {/* Navigation */}
-          <div className="flex items-center justify-between mt-8">
-            <button
-              onClick={stepIndex === 0 ? () => window.history.back() : () => setStepIndex((i) => i - 1)}
-              className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium border bg-white"
-              style={{ padding: "8px 14px", borderColor: "#E3E8EF", color: "#344050" }}
-            >
-              <ChevronLeft size={14} />
-              {stepIndex === 0 ? "Cancel" : "Back"}
-            </button>
+          {sections.map((sec, si) => (
+            <section key={si} id={`form-section-${si}`} style={cardStyle} data-testid="form-section">
+              {cardHead(sec.title, sec.icon)}
+              <div className="grid-cols-1 md:grid-cols-2" style={grid}>
+                {sec.fields.map((f) =>
+                  f.kind.startsWith("gen_") ? (
+                    <GenFieldDisplay key={f.id} field={f} value={genValue(f.kind)} />
+                  ) : (
+                    <FieldRenderer key={f.id} flat field={f} value={values[f.id]} onChange={(v) => setValue(f.id, v)} allFields={fields} allValues={values} />
+                  ),
+                )}
+              </div>
+            </section>
+          ))}
 
-            <div className="flex items-center gap-3">
-              <span className="text-[12px]" style={{ color: "#8A94A3" }}>Step {stepIndex + 1} of {steps.length}</span>
-              {openDraft && (confirmDiscard ? (
-                <span className="inline-flex items-center gap-1.5" style={{ fontSize: 12.5, marginRight: 4 }}>
-                  <span style={{ color: "#4A5668" }}>Delete this draft?</span>
-                  <button onClick={discardDraft} className="rounded-md text-white" style={{ padding: "6px 10px", fontSize: 12.5, background: "#B91C1C" }}>Delete</button>
-                  <button onClick={() => setConfirmDiscard(false)} className="rounded-md bg-white" style={{ padding: "6px 10px", fontSize: 12.5, border: "1px solid #E3E8EF", color: "#4A5668" }}>Keep</button>
+          {/* How urgent it is, and who it is copied to. */}
+          <section style={cardStyle} data-testid="form-sharing">
+            {cardHead("Sharing", Share2)}
+            <div className="grid-cols-1 md:grid-cols-2" style={grid}>
+              <label className="flex flex-col" style={{ gap: 7 }}>
+                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>Priority</span>
+                <select value={priority} onChange={(e) => setPriority(e.target.value as typeof priority)} aria-label="Priority" style={control}>
+                  <option value="normal">Normal</option>
+                  <option value="high">High — a day less at each step</option>
+                  <option value="urgent">Urgent — half the time at each step</option>
+                </select>
+              </label>
+              <div className="flex flex-col" style={{ gap: 7, minWidth: 0 }}>
+                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>
+                  Copy people on it <span style={{ fontSize: 12, fontWeight: 400, color: "#8A94A3", marginLeft: 6 }}>Optional</span>
                 </span>
-              ) : (
-                <button onClick={() => setConfirmDiscard(true)} className="rounded-md bg-white"
-                        style={{ padding: "10px 12px", fontSize: 13.5, color: "#B91C1C", border: "1px solid transparent" }}>
-                  Delete draft
-                </button>
-              ))}
-              {isLastStep ? (
-                <>
-                <button
-                  onClick={handleSaveDraft}
-                  disabled={savingDraft || submitting}
-                  className="rounded-md font-medium bg-white"
-                  style={{
-                    padding: "10px 16px", fontSize: 13.5, color: "#4A5668",
-                    border: "1px solid #E3E8EF", marginRight: 8,
-                    cursor: savingDraft ? "not-allowed" : "pointer",
-                  }}
+                <select
+                  value=""
+                  onChange={(e) => { const v = e.target.value; if (v) setCcList((l) => (l.includes(v) ? l : [...l, v])); }}
+                  aria-label="Copy somebody"
+                  style={control}
                 >
-                  {savingDraft ? "Saving…" : openDraft ? "Update draft" : "Save draft"}
-                </button>
-                <button
-                  onClick={handleSubmit}
-                  disabled={submitting}
-                  className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-white"
-                  style={{ padding: "8px 18px", background: "var(--color-brand-500)", opacity: submitting ? 0.7 : 1, cursor: submitting ? "not-allowed" : "pointer" }}
-                >
-                  {submitting ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}
-                  {submitting ? "Submitting…" : "Confirm & Submit"}
-                </button>
-                </>
-              ) : (
-                <button
-                  onClick={handleNext}
-                  className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-white"
-                  style={{ padding: "8px 16px", background: "var(--color-brand-500)" }}
-                >
-                  Next <ChevronRight size={14} />
-                </button>
-              )}
+                  <option value="">Add somebody…</option>
+                  {people.filter((p) => p.employee_id !== currentUser.employee_id && !cc.includes(p.employee_id)).map((p) => (
+                    <option key={p.employee_id} value={p.employee_id}>{p.name}{p.designation ? ` — ${p.designation}` : ""}</option>
+                  ))}
+                </select>
+                {cc.length > 0 && (
+                  <div className="flex flex-wrap" style={{ gap: 6 }}>
+                    {cc.map((id) => (
+                      <span key={id} className="inline-flex items-center" style={{ gap: 4, height: 26, padding: "0 4px 0 9px", borderRadius: 7, background: "#F3F6FA", border: "1px solid #E7ECF2", fontSize: 12.5, color: "#1B2230" }}>
+                        {people.find((p) => p.employee_id === id)?.name ?? id}
+                        <button onClick={() => setCcList((l) => l.filter((x) => x !== id))} aria-label="Remove"
+                          style={{ width: 20, height: 20, border: 0, background: "transparent", color: "#5D6878", borderRadius: 5 }}>×</button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <span style={{ fontSize: 12.5, color: "#5D6878" }}>They are told when it is raised and when it is decided, and can open it and its documents.</span>
+              </div>
             </div>
-          </div>
+          </section>
         </div>
+
+        <aside className="flex flex-col" style={{ flex: "1 1 300px", minWidth: 0, gap: 16, position: "sticky", top: 70 }}>
+          <ApproversRail plan={plan} notifRules={notifRules} empMap={empMap} requester={currentUser.employee_id} lineManager={lineManager} formCreator={formCreator}
+            gatePass={fields.some((f) => isEmbedded(f.kind)) ? employeeData?.gate_pass_card_number ?? null : null} />
+        </aside>
       </div>
     </div>
   );
@@ -833,48 +771,40 @@ function FillFormPage() {
 
 function GenFieldDisplay({ field, value }: { field: PlacedField; value: string }) {
   return (
-    <div className="rounded-[10px]" style={{ background: "#fff", border: "1px solid #D3DAF7", padding: "14px 16px" }}>
-      <div className="flex items-center gap-2 mb-2">
-        <span className="inline-flex items-center justify-center rounded-md" style={{ width: 22, height: 22, background: "#EEF1FD", color: "#3A4FC0" }}>
-          <Sparkles size={12} />
-        </span>
-        <span className="font-medium text-[13px]" style={{ color: "#1B2230" }}>{field.label}</span>
-        <span className="inline-flex items-center gap-1 rounded-full font-medium ml-auto" style={{ padding: "2px 8px", fontSize: 11, background: "#EFF6FF", color: "#1D4ED8", border: "1px solid #BFDBFE" }}>
-          <Sparkles size={10} /> Auto-filled
+    <div className="placed-field flex flex-col" style={{ gap: 7, minWidth: 0 }}>
+      <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
+        <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{field.label}</span>
+        <span className="inline-flex items-center" style={{ gap: 4, height: 20, padding: "0 7px", borderRadius: 6, background: "#EEF1FD", color: "#3A4FC0", fontSize: 11.5 }}>
+          <Sparkles size={11} /> Auto-filled
         </span>
       </div>
-      <div className="rounded-md text-[13px]" style={{ padding: "9px 12px", background: "#FBFCFD", border: "1px solid #E3E8EF", color: value ? "#1B2230" : "#8A94A3", fontStyle: value ? "normal" : "italic" }}>
+      <div style={{ minHeight: 38, boxSizing: "border-box", padding: "9px 12px", borderRadius: 9, background: "#FBFCFD", border: "1px solid #E3E8EF", fontSize: 13.5, color: value ? "#1B2230" : "#8A94A3", fontStyle: value ? "normal" : "italic" }}>
         {value || "Will auto-populate from Employee ID"}
       </div>
     </div>
   );
 }
 
-function SummaryStep({ fields, values, genValue, plan, notifRules, employeeData, empMap, requester, lineManager, formCreator }: {
-  fields: PlacedField[];
-  values: Record<string, unknown>;
-  genValue: (kind: FieldKind) => string;
+/**
+ * Who will approve it, worked out from the answers on screen by the same
+ * planner the chain is built from — so what it shows is what submitting
+ * will do. Recomputed as the answers change (an amount can add a step).
+ */
+function ApproversRail({ plan, notifRules, empMap, requester, lineManager, formCreator, gatePass }: {
   plan: PlanStep[] | null;
   notifRules: NotifRule[];
-  employeeData: EmployeeRow | null;
   empMap: Record<string, { name: string; designation: string | null }>;
   requester: string | null;
   lineManager: string | null;
   formCreator: string | null;
+  gatePass: string | null;
 }) {
-  const displayFields = fields.filter((f) => !isPermission(f.kind) && !isEmbedded(f.kind));
-  const hasLinked = fields.some((f) => isEmbedded(f.kind));
-  const cardNumber = employeeData?.gate_pass_card_number;
-
   // The plan, phase by phase. A phase with one track is a sequence; one
   // with several runs them at the same time.
   const phases: { idx: number; rows: PlanStep[]; lanes: number; quorum: number | null; label: string | null }[] = [];
   for (const st of plan ?? []) {
     let ph = phases.find((p) => p.idx === st.step_index);
-    if (!ph) {
-      ph = { idx: st.step_index, rows: [], lanes: 0, quorum: null, label: null };
-      phases.push(ph);
-    }
+    if (!ph) { ph = { idx: st.step_index, rows: [], lanes: 0, quorum: null, label: null }; phases.push(ph); }
     ph.rows.push(st);
     ph.quorum = ph.quorum ?? st.quorum;
     ph.label = ph.label ?? st.stage_label;
@@ -885,141 +815,109 @@ function SummaryStep({ fields, values, genValue, plan, notifRules, employeeData,
   // approvers are told by their own notification instead, and nobody twice.
   const firstApprovers = new Set((plan ?? []).filter((x) => x.step_index === 0 && x.lane_step === 0).map((x) => x.approver));
   const seen = new Set<string>();
-  const resolvedNotifRules: NotifRule[] = notifRules.flatMap((r) => {
+  const notified = notifRules.flatMap((r) => {
     const who = resolveWatcher(r, { requester, lineManager, formCreator });
     if (!who || firstApprovers.has(who) || seen.has(who)) return [];
     seen.add(who);
-    return [{ ...r, notifyee_user_id: who, employee: empMap[who] }];
+    return [{ id: who, name: empMap[who]?.name ?? who }];
   });
 
-  const personRow = (st: PlanStep, key: string, last: boolean, prefix?: string) => (
-    <div key={key} className="flex items-center justify-between gap-3" style={{ padding: "10px 16px", borderBottom: last ? "none" : "1px solid #F0F3F7" }}>
-      <div className="flex items-center gap-2.5">
-        <span className="inline-flex items-center justify-center rounded-full font-medium" style={{ width: 28, height: 28, background: "#EEF1FD", color: "#3A4FC0", fontSize: 11 }}>
-          <User size={12} />
-        </span>
-        <div>
-          <div className="text-[13px] font-medium" style={{ color: "#1B2230" }}>{empMap[st.approver]?.name ?? st.approver}</div>
-          <div className="text-[11px]" style={{ color: "#5D6878" }}>
-            {[prefix, empMap[st.approver]?.designation].filter(Boolean).join(" — ")}
-          </div>
-        </div>
-      </div>
-      <div className="text-right">
-        <div className="text-[11px]" style={{ color: "#5D6878" }}>Due by</div>
-        <div className="text-[12px] font-medium" style={{ color: "#344050" }}>{deadline(st.days)}</div>
-      </div>
-    </div>
-  );
-
-  function displayValue(f: PlacedField): string {
-    if (f.kind.startsWith("gen_")) return genValue(f.kind) || "—";
-    // A calculated field has no answer of its own; the review shows its result.
-    if (f.kind === "calculation" && f.formula) {
-      const r = evaluateFormula(f.formula, fields, values, f.id);
-      return r === null ? "—" : r.toLocaleString("en-US", { maximumFractionDigits: 4 });
-    }
-    const v = values[f.id];
-    if (v === undefined || v === null || v === "") return "—";
-    if (typeof v === "boolean") return v ? "Yes" : "No";
-    if (typeof v === "object") {
-      const obj = v as Record<string, unknown>;
-      if ("from" in obj || "to" in obj) return `${obj.from ?? "?"} → ${obj.to ?? "?"}`;
-      if ("name" in obj) return String((obj as { name?: string }).name ?? "");
-    }
-    return String(v);
-  }
-
+  const initials = (n: string) => n.split(/\s+/).map((x) => x[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
   // Working days, as the database will count them when the step opens.
-  function deadline(days: number | null) {
-    const d = addWorkingDays(new Date(), days ?? 7);
-    return fmtDate(d);
-  }
+  const due = (days: number | null) => fmtDate(addWorkingDays(new Date(), days ?? 7)).slice(0, 5);
+  const card: React.CSSProperties = { border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)", overflow: "hidden" };
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Answers */}
-      <div className="rounded-xl bg-white overflow-hidden" style={{ border: "1px solid #E3E8EF" }}>
-        <div style={{ padding: "12px 16px", borderBottom: "1px solid #F0F3F7", background: "#FBFCFD" }}>
-          <span className="text-[11px] font-medium uppercase tracking-wider" style={{ color: "#4A5668" }}>Your Answers</span>
+    <>
+      <section style={card} data-testid="who-will-approve">
+        <div style={{ padding: "14px 18px", borderBottom: "1px solid #EDF1F5" }}>
+          <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>Who will approve</h2>
         </div>
-        <div>
-          {displayFields.map((f, i) => (
-            <div key={f.id} className="flex items-start justify-between gap-4" style={{ padding: "10px 16px", borderBottom: i < displayFields.length - 1 ? "1px solid #F0F3F7" : "none" }}>
-              <span className="text-[12px]" style={{ color: "#5D6878", minWidth: 140 }}>{f.label}</span>
-              <span className="text-[13px] font-medium text-right" style={{ color: "#1B2230" }}>{displayValue(f)}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Gate pass notice */}
-      {hasLinked && cardNumber && (
-        <div className="rounded-xl flex items-start gap-3" style={{ padding: "14px 16px", background: "#FFFBEB", border: "1px solid #FDE68A" }}>
-          <Link2 size={14} style={{ color: "#B45309", marginTop: 1, flexShrink: 0 }} />
-          <div>
-            <div className="text-[13px] font-medium" style={{ color: "#92400E" }}>Gate Pass Revocation will be auto-submitted</div>
-            <div className="text-[12px] mt-0.5" style={{ color: "#B45309" }}>Card #{cardNumber} will be revoked upon full approval of this form.</div>
-          </div>
-        </div>
-      )}
-
-      {/* Who approves — the plan the chain will be built from */}
-      <div className="rounded-xl bg-white overflow-hidden" style={{ border: "1px solid #E3E8EF" }}>
-        <div style={{ padding: "12px 16px", borderBottom: "1px solid #F0F3F7", background: "#FBFCFD" }}>
-          <span className="text-[11px] font-medium uppercase tracking-wider" style={{ color: "#4A5668" }}>Who will approve</span>
-        </div>
-        {plan === null ? (
-          <div style={{ padding: "12px 16px", fontSize: 12.5, color: "#8A94A3" }}>Working out who will be asked…</div>
-        ) : phases.length === 0 ? (
-          <div style={{ padding: "12px 16px", fontSize: 12.5, color: "#8A94A3" }}>Nobody — this form has no approvers set up.</div>
-        ) : (
-          <div>
-            {phases.map((ph, pi) => {
-              const lastPhase = pi === phases.length - 1;
-              if (ph.lanes === 1) {
-                return ph.rows.map((st, ri) => personRow(st, `${pi}-${ri}`, lastPhase && ri === ph.rows.length - 1, st.stage_label ?? undefined));
-              }
-              const laneSizes: Record<number, number> = {};
-              ph.rows.forEach((r) => { laneSizes[r.lane] = (laneSizes[r.lane] ?? 0) + 1; });
-              return (
-                <div key={pi} style={{ borderBottom: lastPhase ? "none" : "1px solid #F0F3F7" }}>
-                  <div style={{ padding: "8px 16px", background: "#FFFBEB", fontSize: 11.5, color: "#92400E", fontWeight: 500 }}>
-                    {ph.label ? `${ph.label} — ` : ""}at the same time ·{" "}
-                    {ph.quorum ? `any ${ph.quorum} of ${ph.lanes} must clear` : `all ${ph.lanes} must clear`}
-                  </div>
-                  {ph.rows.map((st, ri) =>
-                    personRow(
-                      st,
-                      `${pi}-${ri}`,
-                      ri === ph.rows.length - 1,
-                      st.lane_label
-                        ? laneSizes[st.lane] > 1 ? `${st.lane_label} · ${st.lane_step + 1} of ${laneSizes[st.lane]}` : st.lane_label
-                        : undefined,
-                    ),
+        <div style={{ padding: "16px 18px 14px" }}>
+          {plan === null ? (
+            <div style={{ fontSize: 13, color: "#8A94A3" }}>Working out who will be asked…</div>
+          ) : phases.length === 0 ? (
+            <div style={{ fontSize: 13, color: "#8A94A3" }}>Nobody — this form has no approvers set up.</div>
+          ) : phases.map((ph, pi) => {
+            const last = pi === phases.length - 1;
+            const laneSizes: Record<number, number> = {};
+            ph.rows.forEach((r) => { laneSizes[r.lane] = (laneSizes[r.lane] ?? 0) + 1; });
+            const together = ph.lanes > 1;
+            const title = together
+              ? ph.label ?? "Together"
+              : ph.label ?? ph.rows[0]?.stage_label ?? empMap[ph.rows[0]?.approver]?.designation ?? "Approval";
+            // Several tracks at once: how many of them must clear.
+            const clears = together ? (ph.quorum ? `${ph.quorum} of ${ph.lanes}` : `all ${ph.lanes}`) : null;
+            return (
+              <div key={pi} style={{ position: "relative", paddingLeft: 32, paddingBottom: last ? 0 : 14 }}>
+                {!last && <span style={{ position: "absolute", left: 10, top: 26, bottom: -2, width: 1.5, background: "#E3E8EF" }} />}
+                <span style={{ position: "absolute", left: 0, top: 2, width: 22, height: 22, borderRadius: "50%", background: "#FFFFFF", border: "1.5px solid #CBD3DE", color: "#4A5668", fontSize: 11, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  {pi + 1}
+                </span>
+                <div className="flex flex-wrap items-center" style={{ gap: 6, minHeight: 26 }}>
+                  <span style={{ fontSize: 13, color: "#1B2230", fontWeight: 500 }}>{title}</span>
+                  {clears && (
+                    <span title={`At the same time: ${ph.quorum ? `any ${ph.quorum} of ${ph.lanes} must clear` : `all ${ph.lanes} must clear`}`}
+                      style={{ fontSize: 12, color: "#8A5300", background: "#FFF5E5", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>{clears}</span>
                   )}
+                  {!together && ph.quorum && ph.rows.length > 1 && (
+                    <span style={{ fontSize: 12, color: "#8A5300", background: "#FFF5E5", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>{ph.quorum} of {ph.rows.length}</span>
+                  )}
+                  <span style={{ marginLeft: "auto", fontSize: 12, color: "#5D6878", fontVariantNumeric: "tabular-nums" }}>
+                    {due(Math.max(...ph.rows.map((r) => r.days ?? 7)))}
+                  </span>
                 </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                {together && <div style={{ fontSize: 12, color: "#5D6878" }}>At the same time</div>}
+                <ul style={{ listStyle: "none", margin: "2px 0 0", padding: 0 }}>
+                  {ph.rows.map((st, ri) => {
+                    const name = empMap[st.approver]?.name ?? st.approver;
+                    const sub = st.lane_label
+                      ? laneSizes[st.lane] > 1 ? `${st.lane_label} · ${st.lane_step + 1} of ${laneSizes[st.lane]}` : st.lane_label
+                      : together ? empMap[st.approver]?.designation ?? null : null;
+                    return (
+                      <li key={ri} className="flex items-center" style={{ gap: 10, padding: "5px 0" }}>
+                        <span style={{ width: 28, height: 28, borderRadius: "50%", background: "#EEF2F6", color: "#344050", fontSize: 10.5, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                          {initials(name)}
+                        </span>
+                        <span className="flex flex-col min-w-0" style={{ flex: 1 }}>
+                          <span title={empMap[st.approver]?.designation ?? undefined} style={{ fontSize: 13, color: "#1B2230" }}>{name}</span>
+                          {sub && <span style={{ fontSize: 12, color: "#5D6878" }}>{sub}</span>}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
-      {/* Who gets notified */}
-      {resolvedNotifRules.length > 0 && (
-        <div className="rounded-xl bg-white overflow-hidden" style={{ border: "1px solid #E3E8EF" }}>
-          <div style={{ padding: "12px 16px", borderBottom: "1px solid #F0F3F7", background: "#FBFCFD" }}>
-            <span className="text-[11px] font-medium uppercase tracking-wider" style={{ color: "#4A5668" }}>Who will be notified</span>
+      {notified.length > 0 && (
+        <section style={card}>
+          <div style={{ padding: "14px 18px", borderBottom: "1px solid #EDF1F5" }}>
+            <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>Who will be notified</h2>
           </div>
-          <div className="flex flex-wrap gap-2" style={{ padding: "12px 16px" }}>
-            {resolvedNotifRules.map((r, i) => (
-              <span key={i} className="inline-flex items-center gap-1.5 rounded-full text-[12px] font-medium" style={{ padding: "4px 10px", background: "#F0F3F7", color: "#344050", border: "1px solid #E3E8EF" }}>
-                <User size={11} /> {r.employee?.name ?? r.notifyee_user_id}
+          <div className="flex flex-wrap" style={{ gap: 6, padding: "14px 18px" }}>
+            {notified.map((n) => (
+              <span key={n.id} className="inline-flex items-center" style={{ gap: 6, height: 26, padding: "0 9px", borderRadius: 7, background: "#F3F6FA", border: "1px solid #E7ECF2", fontSize: 12.5, color: "#1B2230" }}>
+                <User size={11} /> {n.name}
               </span>
             ))}
           </div>
+        </section>
+      )}
+
+      {/* Gate pass notice */}
+      {gatePass && (
+        <div className="flex items-start gap-3" style={{ padding: "14px 16px", borderRadius: 14, background: "#FDF4E3", border: "1px solid #F3DFB5" }}>
+          <Link2 size={14} style={{ color: "#8A5300", marginTop: 2, flexShrink: 0 }} />
+          <div>
+            <div style={{ fontSize: 13.5, fontWeight: 500, color: "#8A5300" }}>Gate Pass Revocation will be auto-submitted</div>
+            <div style={{ fontSize: 12.5, marginTop: 2, color: "#8A5300" }}>Card #{gatePass} will be revoked upon full approval of this form.</div>
+          </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

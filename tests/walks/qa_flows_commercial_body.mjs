@@ -39,13 +39,12 @@ async function approveRest(sub, label, max = 6) {
   }
   return seen;
 }
+// The form is one page: wait for what is wanted to be on it.
 async function nextTo(re, max = 5) {
-  for (let i = 0; i < max && !(await re()); i++) {
-    await page.getByRole('button', { name: /^Next/ }).first().click().catch(() => {});
-    await settle(800);
-  }
+  for (let i = 0; i < max && !(await re()); i++) await settle(800);
 }
-const whoPanel = async () => { const b = await text(); return b.slice(b.search(/Who will approve/i)); };
+// Who will approve, recomputed a moment after the answers change.
+const whoPanel = async () => { await settle(1500); return page.locator('[data-testid="who-will-approve"]').innerText(); };
 
 // ================================================================ the campaign request
 const reqForm = await formId('Campaign Request');
@@ -57,24 +56,19 @@ await (await field('Approval route')).locator('select').selectOption('Regular');
 await (await field('Budget')).locator('input').fill('800000');
 await (await field('Business case')).locator('textarea').fill('Wallet top-ups dip in winter; a 5% cashback lifts them.');
 await page.locator('[data-reviewer="EMP-0411"] input').check();
-await page.getByRole('button', { name: /^Next/ }).first().click();
-await settle(3500);
+await settle(1000);
 let who = await whoPanel();
-ok('campaign review (regular): no CXO first — Business Finance (Tanvir) then the head',
+ok('campaign form, Who will approve (regular): no CXO first — Business Finance (Tanvir) then the head',
   // Hana Kim is the COO and also the Commercial department's head, so she
   // is on the regular route — second, as the head, never first.
   !/Exceptional approval/.test(who) && who.includes('Tanvir Hasan')
   && (!who.includes('Hana Kim') || who.indexOf('Tanvir Hasan') < who.indexOf('Hana Kim')), who.slice(0, 400));
-await page.getByRole('button', { name: /^Back/ }).first().click();
-await settle(900);
 await (await field('Approval route')).locator('select').selectOption('Exceptional');
-await page.getByRole('button', { name: /^Next/ }).first().click();
-await settle(3500);
 who = await whoPanel();
-ok('campaign review (exceptional): the CXO approves first, then Tanvir',
+ok('campaign form, Who will approve (exceptional): the CXO approves first, then Tanvir',
   /Exceptional approval/.test(who) && who.includes('Hana Kim') && who.indexOf('Hana Kim') < who.indexOf('Tanvir Hasan'), who.slice(0, 400));
 await shot('qa-campaign-review');
-await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await page.waitForURL(/\/status\//, { timeout: 20000 }).catch(() => {});
 await settle(2500);
 const reqSub = page.url().includes('/status/') ? page.url().split('/status/')[1].split('?')[0] : null;
@@ -148,9 +142,9 @@ await (await field('Cost center')).locator('input').fill('CC-4410');
 await (await field('GL code')).locator('input').fill('5120-01');
 await (await field('Product')).locator('input').fill('Add Money');
 await (await field('Campaign beneficiary')).locator('input').fill('Customers');
-await nextTo(async () => (await page.getByRole('button', { name: /Confirm & Submit/ }).count()) > 0);
+await nextTo(async () => (await page.getByRole('button', { name: /^Submit request$/ }).count()) > 0);
 await settle(2500);
-await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await page.waitForURL(/\/status\//, { timeout: 20000 }).catch(() => {});
 await settle(2500);
 ok('NFA: Mitu submits the same draft, not a second request', (await subStatus(nfaDraft.id)) !== 'draft'
@@ -265,18 +259,12 @@ ok('MNO NFA: preloaded with the partner, subject and request',
   && /joint campaign/.test(await (await field('Request details')).locator('textarea').inputValue()));
 await (await field('NFA type')).locator('select').selectOption('Information only');
 await (await field('Total cost')).locator('input').fill('450000');
-await page.getByRole('button', { name: /^Next/ }).first().click();
-await settle(3500);
 who = await whoPanel();
-ok('MNO NFA review: "Information only" has no SO configuration step', !/SO configuration/.test(who) && who.includes('Nusrat Jahan'), who.slice(0, 400));
-await page.getByRole('button', { name: /^Back/ }).first().click();
-await settle(900);
+ok('MNO NFA, Who will approve: "Information only" has no SO configuration step', !/SO configuration/.test(who) && who.includes('Nusrat Jahan'), who.slice(0, 400));
 await (await field('NFA type')).locator('select').selectOption('Requires SO configuration');
-await page.getByRole('button', { name: /^Next/ }).first().click();
-await settle(3500);
 who = await whoPanel();
-ok('MNO NFA review: "Requires SO configuration" adds SO configuration (Omar) last', /SO configuration/.test(who) && who.lastIndexOf('Omar Reyes') > who.indexOf('Nusrat Jahan'), who.slice(0, 500));
-await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+ok('MNO NFA, Who will approve: "Requires SO configuration" adds SO configuration (Omar) last', /SO configuration/.test(who) && who.lastIndexOf('Omar Reyes') > who.indexOf('Nusrat Jahan'), who.slice(0, 500));
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await page.waitForURL(/\/status\//, { timeout: 20000 }).catch(() => {});
 await settle(2500);
 const mnoChain = await rows(`select approver_user_id a, stage_label st from public.approval_requests where submission_id = $1 order by step_index, lane, lane_step`, [mnoDraft.id]);

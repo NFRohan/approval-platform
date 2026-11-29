@@ -27,29 +27,25 @@ const fileFetch = (href) => page.evaluate(async (h) => { const r = await fetch(h
 // ---------------------------------------------------------------- Tom declares
 const giftForm = await formId('Gift & Hospitality Declaration');
 await go(`/forms/${giftForm}`, 'EMP-2847', 3000);
-await page.getByRole('button', { name: /^Next/ }).first().click();
-await settle(900);
 await (await field('Declaration type')).locator('select').selectOption('Gift received');
 await (await field('Counterparty')).locator('input').fill('Apex Telecom Ltd');
 await (await field('Event date')).locator('input[data-date]').fill('2026-11-18');
 await (await field('Value')).locator('input').fill('75000');
 await (await field('Reference number')).locator('input').fill('GH-2026-114');
 await (await field('Supporting document')).locator('input[type="file"]').setInputFiles({ name: 'apex-gift-invoice.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 Apex gift hamper invoice BDT 75,000') });
-await settle(400);
-await page.getByRole('button', { name: /^Next/ }).first().click();
-await settle(3500);
+await settle(2500);
 let body = await text();
-let who = body.slice(body.search(/Who will approve/i));
-ok('ABC review: Sam first, then any 2 of the 3 compliance officers at once',
-  who.indexOf('Sam Lindqvist') >= 0 && /Compliance review — at the same time · any 2 of 3 must clear/.test(who)
+let who = await page.locator('[data-testid="who-will-approve"]').innerText();
+ok('ABC form, Who will approve: Sam first, then any 2 of the 3 compliance officers at once',
+  who.indexOf('Sam Lindqvist') >= 0 && /Compliance review\s*2 of 3/.test(who) && /At the same time/.test(who)
   && ['Lena Ortiz', 'Kofi Mensah', 'Ravi Shah'].every((n) => who.includes(n)) && who.indexOf('Lena Ortiz') > who.indexOf('Sam Lindqvist'), who.slice(0, 500));
-ok('ABC review: then finance by value — 75,000 climbs past the 50,000 band to the Head of Finance',
+ok('ABC form, Who will approve: then finance by value — 75,000 climbs past the 50,000 band to the Head of Finance',
   who.includes('Raj Patel') && who.includes('Dana Whitfield') && who.indexOf('Raj Patel') > who.indexOf('Ravi Shah'), who.slice(0, 700));
 await page.locator('select[aria-label="Copy somebody"]').selectOption('EMP-3120');
 await settle(500);
-ok('ABC review: Tom copies Mei Sun', (await text()).includes('Mei Sun'));
+ok('ABC form: Tom copies Mei Sun', (await page.locator('[data-testid="form-sharing"] button[aria-label="Remove"]').locator('xpath=..').allInnerTexts()).some((t) => t.includes('Mei Sun')));
 await shot('qa-abc-review');
-await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await page.waitForURL(/\/status\//, { timeout: 20000 }).catch(() => {});
 await settle(2500);
 const sub = page.url().includes('/status/') ? page.url().split('/status/')[1].split('?')[0] : null;

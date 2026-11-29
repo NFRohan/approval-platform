@@ -160,17 +160,18 @@ await page.goto(`${BASE}/forms?as=EMP-2847`);
 await settle(3000);
 await page.locator('input[aria-label="Find a form"]').fill('qa-roundtrip');
 await settle(600);
-const card = page.locator('div.rounded-xl', { has: page.getByRole('heading', { name: FORM, exact: true }) });
+const card = page.locator('article', { has: page.getByRole('heading', { name: FORM, exact: true }) });
 ok('Raise: Tom finds the new form by its keyword, marked Operational', (await card.count()) === 1 && /Operational/.test(await card.innerText()));
-await card.getByRole('link', { name: /Fill Form/ }).click();
+await card.getByRole('link', { name: /Fill form/i }).click();
 await page.waitForURL(/\/forms\/[0-9a-f-]{36}/, { timeout: 15000 });
 await settle(3000);
 t = await text();
-ok('Raise: it opens on its details, every field rendered', (await heading()) === 'Form Details'
+const cards = async () => (await page.locator('section[data-testid="form-section"] h2').allInnerTexts()).map((x) => x.trim());
+ok('Raise: it opens on one page with its details card, every field rendered', (await cards()).includes('Details')
   && ['Asset tag', 'Site', 'Units', 'Unit cost', 'Line total', 'Needed by', 'Accessories', 'I confirm the asset is for work use', 'Quotation', 'Business reason'].every((l) => t.includes(l)), t.slice(0, 600));
-await page.getByRole('button', { name: /^Next/ }).click();
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await settle(700);
-ok('Raise: an empty required field blocks the step', /Asset tag is required/.test(await toasts()), await toasts());
+ok('Raise: an empty required field blocks submitting, and the form stays open', /Asset tag is required/.test(await toasts()) && /\/forms\/[0-9a-f-]{36}/.test(page.url()), `${await toasts()} — ${page.url()}`);
 await (await field('Asset tag')).locator('input').fill('AT-0042');
 await (await field('Site')).locator('select').selectOption('Chattogram');
 await (await field('Units')).locator('input').fill('12');
@@ -180,20 +181,18 @@ await (await field('Accessories')).locator('label').filter({ hasText: 'Mouse' })
 await page.locator('label').filter({ hasText: 'I confirm the asset is for work use' }).locator('input[type="checkbox"]').check();
 await (await field('Quotation')).locator('input[type="file"]').setInputFiles(pdf('asset-quote.pdf'));
 await (await field('Business reason')).locator('textarea').fill('Replacement for a failed laptop');
-await page.getByRole('button', { name: /^Next/ }).click();
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await settle(900);
-ok('Raise: the range set in the builder is enforced (12 units, at most 10)',
-  (await heading()) === 'Form Details' && /Units must be at most 10/.test(await toasts()), `${await heading()} — ${await toasts()}`);
-if ((await heading()) !== 'Form Details') { await page.getByRole('button', { name: /^Back/ }).click(); await settle(700); }
+ok('Raise: the range set in the builder is enforced (12 units, at most 10), still on the form',
+  /\/forms\/[0-9a-f-]{36}/.test(page.url()) && /Units must be at most 10/.test(await toasts()), `${page.url()} — ${await toasts()}`);
 await (await field('Units')).locator('input').fill('2');
 const calc = await page.getByText('Line total', { exact: true }).first().locator('xpath=ancestor::div[contains(@class,"placed-field")][1]').innerText();
 ok('Raise: the calculated Line total is 2 × 30,000 = 60,000', /60,000/.test(calc), calc);
-await page.getByRole('button', { name: /^Next/ }).click();
 await settle(2500);
-t = await text();
-ok('Raise: the review names everybody who will approve: Farah, Raj, Sam, Lena',
-  ['Farah Haddad', 'Raj Patel', 'Sam Lindqvist', 'Lena Ortiz'].every((n) => t.includes(n)), t.slice(t.search(/Who will approve/i), t.search(/Who will approve/i) + 400));
-await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+t = await page.locator('[data-testid="who-will-approve"]').innerText().catch(() => '');
+ok('Raise: Who will approve names everybody who will approve: Farah, Raj, Sam, Lena',
+  ['Farah Haddad', 'Raj Patel', 'Sam Lindqvist', 'Lena Ortiz'].every((n) => t.includes(n)), t.slice(0, 400));
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await page.waitForURL(/\/status\//, { timeout: 20000 });
 await settle(3000);
 const sub = page.url().split('/status/')[1].split('?')[0];

@@ -618,7 +618,10 @@ $$;
 -- Then three things shape it, two of them from the HR clearance flow
 -- ("layers may be the same person"):
 --   * nobody approves their own request;
---   * the same person twice in a row in a lane is one step — and across
+--   * the same person twice in a lane is one step, asked where they first
+--     come — not only back to back: an exit's own-division track is line
+--     manager, HRBP, CXO, and in a small division the CXO is the line
+--     manager, who was asked again after the HRBP; and the same across
 --     two single-lane phases, which is how a sequence is laid out;
 --   * a phase or lane left with nobody in it disappears.
 -- ---------------------------------------------------------------------
@@ -775,12 +778,12 @@ begin
   f0 as (
     select * from c where appr is not null and appr is distinct from p_requester
   ),
-  -- The same person twice in a row in a lane is one step.
+  -- The same person twice in a lane is one step, where they first come.
   f1 as (
-    select f0.*, lag(appr) over (partition by phase, ln order by ord) as prev from f0
+    select f0.*, row_number() over (partition by phase, ln, appr order by ord) as nth from f0
   ),
   f as (
-    select * from f1 where prev is distinct from appr
+    select * from f1 where nth = 1
   ),
   lanes as (
     select phase, ln, min(ord) as first_ord,
@@ -1184,16 +1187,35 @@ begin
     perform app.log_event(p_request_id, v_req.subject_type, v_req.subject_id,
                           p_actor, 'approved', p_comment);
 
-    -- The next step in this lane, if there is one.
-    select * into v_next
-      from public.approval_requests
-     where subject_id = v_req.subject_id
-       and step_index = v_req.step_index
-       and lane = v_req.lane
-       and lane_step > v_req.lane_step
-       and status = 'waiting'
-     order by lane_step
-     limit 1;
+    -- The next step in this lane, if there is one. Somebody who has
+    -- already approved earlier in this lane is not asked again (a chain
+    -- built before the planner left them out still holds the step): it is
+    -- recorded as theirs, with their signature, and the lane moves on.
+    loop
+      select * into v_next
+        from public.approval_requests
+       where subject_id = v_req.subject_id
+         and step_index = v_req.step_index
+         and lane = v_req.lane
+         and lane_step > v_req.lane_step
+         and status = 'waiting'
+       order by lane_step
+       limit 1;
+      exit when not found;
+      exit when not exists (
+        select 1 from public.approval_requests a
+         where a.subject_id = v_req.subject_id and a.step_index = v_req.step_index and a.lane = v_req.lane
+           and a.lane_step < v_next.lane_step and a.status = 'approved' and a.approver_user_id = v_next.approver_user_id);
+      update public.approval_requests n
+         set status = 'approved', acted_at = now(), comment = 'Already approved earlier in this track',
+             signature = (select a.signature from public.approval_requests a
+                           where a.subject_id = n.subject_id and a.step_index = n.step_index and a.lane = n.lane
+                             and a.approver_user_id = n.approver_user_id and a.status = 'approved' and a.signature is not null
+                           order by a.lane_step limit 1),
+             signed_at = case when n.require_signature then now() end
+       where n.id = v_next.id;
+      perform app.log_event(v_next.id, v_req.subject_type, v_req.subject_id, null, 'approved', 'Already approved earlier in this track');
+    end loop;
 
     if found then
       update public.approval_requests set status = 'pending' where id = v_next.id;

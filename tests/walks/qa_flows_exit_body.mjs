@@ -80,14 +80,14 @@ const exitForm = await formId('Employee Exit Clearance');
 await go(`/forms/${exitForm}`, 'EMP-2847', 3000);
 let body = await text();
 ok('exit form: Tom is named on it without typing', body.includes('Tom Bexley'), body.slice(0, 300));
-await page.getByRole('button', { name: /^Next/ }).first().click();
+// Submitting with nothing filled: refused, still on the form.
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await settle(900);
-// Next with nothing filled: refused, still on the details.
-await page.getByRole('button', { name: /^Next/ }).first().click();
-await settle(500);
-const refused = (await page.locator('[data-sonner-toast]').allInnerTexts()).some((t) => /Reason for leaving is required/.test(t)) && /Step 2 of 3/.test(await text());
+const refused = (await page.locator('[data-sonner-toast]').allInnerTexts()).some((t) => /Reason for leaving is required/.test(t)) && /\/forms\//.test(page.url());
 body = await text();
-ok('exit form: moving on with required answers missing is refused', refused && /Before you leave/i.test(body), body.slice(body.indexOf('Form Details'), body.indexOf('Form Details') + 400));
+const cards = await page.locator('section[data-testid="form-section"] h2').allInnerTexts();
+ok('exit form: submitting with required answers missing is refused, still on the form', refused, `${page.url()} ${(await page.locator('[data-sonner-toast]').allInnerTexts()).join(' | ')}`);
+ok('exit form: the "Before you leave" card is on the form', cards.some((t) => /Before you leave/i.test(t)), cards.join(' | '));
 ok('exit form: the leaver\'s own "Before you leave" checklist is on the form',
   ['I have handed over my work, with a signed-off handover note', 'I have returned company property', 'I have handed over official social media and portal accounts', 'I have left or handed over official chat groups']
     .every((t) => body.includes(t)));
@@ -106,18 +106,16 @@ await (await field('Account number')).locator('input').fill('1011100123456');
 await (await field('Handover note')).locator('input[type="file"]').setInputFiles({ name: 'tom-handover.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 Tom handover note') });
 await settle(400);
 await page.getByLabel(/I confirm all company assets will be returned/).check();
-await page.getByRole('button', { name: /^Next/ }).first().click();
-await settle(3500);
-body = await text();
-const who = body.slice(body.search(/Who will approve/i));
-ok('exit review: five departments clear at the same time', /Departmental clearance — at the same time · all 5 must clear/.test(who), who.slice(0, 300));
-ok('exit review: the own-division chain is line manager, HRBP, CXO (Sam once, as line manager and head)',
+await settle(2500);
+const who = await page.locator('[data-testid="who-will-approve"]').innerText();
+ok('exit form, Who will approve: five departments clear at the same time', /Departmental clearance\s*all 5/.test(who) && /At the same time/.test(who), who.slice(0, 300));
+ok('exit form, Who will approve: the own-division chain is line manager, HRBP, CXO (Sam once, as line manager and head)',
   /Own division · 1 of 3/.test(who) && /Own division · 3 of 3/.test(who) && !/of 4/.test(who) && (who.match(/Sam Lindqvist/g) ?? []).length === 1
   && who.includes('Nadia Okonjo') && who.includes('Hana Kim'), who.slice(0, 600));
-ok('exit review: then HR\'s final settlement, then Payroll',
+ok('exit form, Who will approve: then HR\'s final settlement, then Payroll',
   who.indexOf('Priya Raman') > who.indexOf('Omar Reyes') && who.indexOf('Zara Ahmed') > who.indexOf('Priya Raman'), who.slice(0, 900));
 await shot('qa-exit-review');
-await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await page.waitForURL(/\/status\//, { timeout: 20000 }).catch(() => {});
 await settle(2500);
 const sub = page.url().includes('/status/') ? page.url().split('/status/')[1].split('?')[0] : null;

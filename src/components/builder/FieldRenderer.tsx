@@ -19,10 +19,10 @@ function iconForKind(kind: FieldKind) {
 
 const inputStyle: React.CSSProperties = {
   width: "100%",
-  padding: "8px 10px",
-  fontSize: 13,
+  padding: "9px 12px",
+  fontSize: 13.5,
   border: "1px solid #E3E8EF",
-  borderRadius: 6,
+  borderRadius: 9,
   background: "#fff",
   color: "#1B2230",
   boxSizing: "border-box",
@@ -36,19 +36,71 @@ type EmployeeRow = {
   department: string | null;
 };
 
+/** Answers that want the whole width of a two-column form. */
+export const WIDE_KINDS = new Set<FieldKind>(["textarea", "file", "signature", "checkbox", "multi_select", "daterange", "employee", "reviewer", "calculation",
+  "linked_asset_return", "linked_gate_pass_revocation", "linked_office_access"]);
+
 export function FieldRenderer({
   field,
   value,
   onChange,
   allFields = [],
   allValues = {},
+  flat = false,
 }: {
   field: PlacedField;
   value: unknown;
   onChange: (v: unknown) => void;
   allFields?: PlacedField[];
   allValues?: Record<string, unknown>;
+  /**
+   * As the design lays out a form being filled: a label above its input,
+   * in a grid inside the section's card. Without it each field is a card
+   * of its own, as the builder's canvas and preview draw it.
+   */
+  flat?: boolean;
 }) {
+  if (flat && !isLayout(field.kind)) {
+    const smart = isSmart(field.kind) && field.kind !== "calculation";
+    const linked = isEmbedded(field.kind);
+    if (field.kind === "checkbox") {
+      return (
+        <div className="placed-field" style={{ gridColumn: "1 / -1" }}>
+          <label className="flex items-start gap-3 cursor-pointer" style={{ fontSize: 13.5, color: "#1B2230" }}>
+            <input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked)}
+              style={{ width: 16, height: 16, marginTop: 2, flexShrink: 0, cursor: "pointer" }} />
+            <span>
+              {field.label}
+              {field.required && <span aria-hidden style={{ color: "#B4372D", marginLeft: 3 }}>*</span>}
+            </span>
+          </label>
+          {field.helper && <div style={{ marginLeft: 28, marginTop: 4, fontSize: 12.5, color: "#5D6878" }}>{field.helper}</div>}
+        </div>
+      );
+    }
+    return (
+      <div className="placed-field flex flex-col" style={{ gap: 7, minWidth: 0, gridColumn: WIDE_KINDS.has(field.kind) ? "1 / -1" : undefined }}>
+        <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
+          <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{field.label}</span>
+          {/* Nothing to fill in a calculated answer, so nothing optional about it. */}
+          {!field.required && field.kind !== "calculation" && <span style={{ fontSize: 12, color: "#8A94A3" }}>Optional</span>}
+          {smart && (
+            <span className="inline-flex items-center" style={{ gap: 4, height: 20, padding: "0 7px", borderRadius: 6, background: "#EEF1FD", color: "#3A4FC0", fontSize: 11.5 }}>
+              <Zap size={11} /> Smart field
+            </span>
+          )}
+          {linked && (
+            <span className="inline-flex items-center" style={{ gap: 4, height: 20, padding: "0 7px", borderRadius: 6, background: "#EEF1FD", color: "#3A4FC0", fontSize: 11.5 }}>
+              <Link2 size={11} /> Embedded
+            </span>
+          )}
+        </div>
+        <FieldInput field={field} value={value} onChange={onChange} allFields={allFields} allValues={allValues} />
+        {field.helper && <div style={{ fontSize: 12.5, color: "#5D6878" }}>{field.helper}</div>}
+      </div>
+    );
+  }
+
   if (isLayout(field.kind)) {
     return (
       <div className="flex items-center gap-3 my-1">

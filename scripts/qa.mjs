@@ -322,31 +322,30 @@ async function fillStep() {
   return n;
 }
 
-async function walkToReview() {
-  for (let i = 0; i < 6; i += 1) {
+// The form is one page: every field, and the Save draft and Submit request
+// buttons, are on it at once. A second pass fills any field an earlier
+// answer revealed.
+async function fillForm() {
+  for (let i = 0; i < 2; i += 1) {
     await fillStep();
-    if (await page.getByRole('button', { name: /Save draft|Update draft/ }).count()) return true;
-    const next = page.getByRole('button', { name: /^Next/ });
-    if (!(await next.count())) return false;
-    await next.first().click();
-    await page.waitForTimeout(1100);
+    await page.waitForTimeout(700);
   }
-  return false;
+  return (await page.getByRole('button', { name: /^Submit request$/ }).count()) > 0;
 }
 
 await check('an auto-filled field is actually filled in', async () => {
-  const text = (await page.locator('body').innerText()).replace(/s+/g, ' ');
+  const text = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
   const at = text.indexOf('Auto-filled');
   if (at < 0) return 'this form has no auto-filled field';
   const after = text.slice(at + 'Auto-filled'.length, at + 60).trim();
-  if (/^(Cancel|Step|Next)/.test(after) || !after) {
+  if (/^Will auto-populate/.test(after) || !after) {
     throw new Error('an auto-filled field is empty, so a required field has no way to be filled');
   }
   return after.split(' ').slice(0, 2).join(' ');
 });
 
-await check('a draft can be saved from the review step', async () => {
-  if (!(await walkToReview())) throw new Error('could not reach the review step');
+await check('a draft can be saved from the form', async () => {
+  if (!(await fillForm())) throw new Error('the form has no Submit request button');
   await page.getByRole('button', { name: /Save draft|Update draft/ }).first().click();
   await page.waitForTimeout(3000);
   return 'saved';
@@ -364,32 +363,25 @@ await check('the draft shows up in My Submissions and reopens with its answers',
   await page.goto(`${BASE}${link}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(3000);
 
-  // The draft button lives on the review step, so getting there is part
-  // of the check rather than something to do before it.
-  for (let i = 0; i < 6; i += 1) {
-    if (await page.getByRole('button', { name: /Save draft|Update draft/ }).count()) break;
-    const next = page.getByRole('button', { name: /^Next/ });
-    if (!(await next.count())) break;
-    await next.first().click();
-    await page.waitForTimeout(1000);
-  }
+  // The draft button sits in the form's header, on screen with the fields.
+  await page.getByRole('button', { name: /Save draft|Update draft/ }).first().waitFor({ timeout: 15000 }).catch(() => {});
 
   const label = await page.getByRole('button', { name: /Save draft|Update draft/ }).first().innerText().catch(() => '');
   if (!/Update draft/.test(label)) {
     throw new Error(`reopening offered "${label.trim()}" — the draft was not picked up from the url`);
   }
 
-  // And the answers themselves came back.
-  const review = (await page.locator('body').innerText()).replace(/s+/g, ' ');
-  if (!review.includes('QA check')) {
+  // And the answers themselves came back, into the fields on the page.
+  const answers = await page.locator('input, textarea').evaluateAll((els) => els.map((e) => e.value).join(' '));
+  if (!answers.includes('QA check')) {
     throw new Error('the draft reopened empty — its saved answers did not come back');
   }
   return 'reopened with answers intact';
 });
 
 await check('a filled form can actually be submitted', async () => {
-  if (!(await walkToReview())) throw new Error('could not reach the review step');
-  await page.getByRole('button', { name: /Confirm & Submit/ }).first().click();
+  if (!(await fillForm())) throw new Error('the form has no Submit request button');
+  await page.getByRole('button', { name: /^Submit request$/ }).first().click();
   await page.waitForURL((u) => u.pathname.startsWith('/status/'), { timeout: 25000 });
   await page.waitForTimeout(2500);
   const text = await page.locator('body').innerText();

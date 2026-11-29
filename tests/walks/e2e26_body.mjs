@@ -4,11 +4,11 @@ const forms = await rows(`select id, name from public.form_templates where tenan
 let native = 0;
 for (const f of forms) {
   await page.goto(`${BASE}/forms/${f.id}?as=EMP-2847`); await settle(2000);
-  for (let i = 0; i < 2; i++) { native += await page.locator('input[type="date"]').count(); await page.getByRole('button', { name: /^Next/ }).first().click().catch(() => {}); await settle(700); }
+  // One page: every field is on screen at once.
+  native += await page.locator('input[type="date"]').count();
 }
 ok('no form uses the browser\'s own date picker', native === 0, String(native));
 await page.goto(`${BASE}/forms/${leave.id}?as=EMP-2847`); await settle(3000);
-for (let i = 0; i < 3 && (await page.locator('input[data-date]').count()) === 0; i++) { await page.getByRole('button', { name: /^Next/ }).first().click(); await settle(1000); }
 const d = page.locator('input[data-date]').first();
 ok('a date field shows the format it wants', (await d.getAttribute('placeholder')) === 'dd/mm/yyyy');
 await d.click(); await d.pressSequentially('02112026'); await page.keyboard.press('Tab'); await settle(300);

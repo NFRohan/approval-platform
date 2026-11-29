@@ -103,18 +103,13 @@ ok('the signature shows on the timeline', (await page.locator('img[alt="Signatur
 const travel = await formId('Travel & Expense Reimbursement');
 await page.goto(`${BASE}/forms/${travel}?as=EMP-2847`);
 await settle(2500);
-for (let i = 0; i < 4 && !(await page.locator('input[type="number"]').count()); i++) {
-  await page.getByRole('button', { name: /Next|Continue/ }).first().click().catch(() => {});
-  await settle(600);
-}
 await (await field('Purpose of travel')).locator('input').fill('Supplier audit, Sylhet');
 await page.locator('input[data-date]').first().fill('2026-12-01');
 await page.locator('input[type="number"]').first().fill('45000');
-await page.getByRole('button', { name: /Next|Continue/ }).first().click();
 await settle(2500);
-await page.locator('select[aria-label="Priority"]').selectOption('urgent');
+await page.locator('[data-testid="form-sharing"] select[aria-label="Priority"]').selectOption('urgent');
 await page.locator('select[aria-label="Copy somebody"]').selectOption('EMP-3120');
-await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await page.waitForURL(/\/status\//, { timeout: 20000 });
 await settle(2000);
 const claim = page.url().split('/status/')[1].split('?')[0];

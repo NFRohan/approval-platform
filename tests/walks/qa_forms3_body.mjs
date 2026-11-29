@@ -6,7 +6,6 @@ const toasts = async () => (await page.locator('[data-sonner-toast]').allInnerTe
 const heading = async () => (await page.locator('h2').first().innerText().catch(() => '')).trim();
 const valuesOf = async (sub) => Object.fromEntries((await rows(
   `select field_name, value from public.submission_values where submission_id = $1`, [sub])).map((r) => [r.field_name, r.value]));
-const next = async () => { await page.getByRole('button', { name: /^Next/ }).click(); await settle(900); };
 const pdf = (name) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 QA ' + name) });
 
 // ---------------------------------------------------------------- a draft, saved and left
@@ -15,12 +14,10 @@ const mineOn = async (form) => (await one(`select count(*)::int n from public.fo
 const leaveBefore = await mineOn(leave);
 await page.goto(`${BASE}/forms/${leave}?as=EMP-2847`);
 await settle(3000);
-await next();
 await (await field('Leave type')).locator('select').selectOption('Sick');
 await (await field('From')).locator('input').fill('2026-12-21');
 await (await field('To')).locator('input').fill('2026-12-22');
 await (await field('Reason')).locator('textarea').fill('Dentist, then rest');
-await next();
 await settle(1500);
 await page.getByRole('button', { name: /^Save draft$/ }).click();
 await settle(2500);
@@ -48,7 +45,6 @@ ok('Draft: My Submissions lists it as a draft', (await draftLink.count()) === 1 
 await draftLink.click();
 await page.waitForURL(/draft=/, { timeout: 15000 });
 await settle(3000);
-await next();
 ok('Draft: resuming brings every answer back',
   (await (await field('Leave type')).locator('select').inputValue()) === 'Sick'
   // Dates are entered and shown dd/MM/yyyy (DateInput).
@@ -56,9 +52,8 @@ ok('Draft: resuming brings every answer back',
   && (await (await field('To')).locator('input').inputValue()) === '22/12/2026'
   && (await (await field('Reason')).locator('textarea').inputValue()) === 'Dentist, then rest');
 await (await field('To')).locator('input').fill('2026-12-23');
-await next();
 await settle(1500);
-await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await page.waitForURL(/\/status\//, { timeout: 20000 });
 await settle(2500);
 const submittedId = page.url().split('/status/')[1].split('?')[0];
@@ -74,7 +69,6 @@ ok('Draft: the status page shows its reference', (await text()).includes(s?.ref_
 const night = await formId('Night Allowance');
 await page.goto(`${BASE}/forms/${night}?as=EMP-2847`);
 await settle(3000);
-await next();
 {
   const box = await field('Period');
   await box.locator('input[data-date]').nth(0).fill('2026-11-16');
@@ -83,7 +77,6 @@ await next();
 await (await field('Nights worked')).locator('input').fill('3');
 await (await field('Rate per night')).locator('input').fill('1000');
 await (await field('Note')).locator('textarea').fill('Month-end close');
-await next();
 await settle(1500);
 await page.getByRole('button', { name: /^Save draft$/ }).click();
 await settle(2500);
@@ -93,7 +86,6 @@ await settle(3000);
 await page.locator(`a[href*="draft=${nDraft}"]`).click();
 await page.waitForURL(/draft=/, { timeout: 15000 });
 await settle(3000);
-await next();
 {
   const box = await field('Period');
   const from = await box.locator('input[data-date]').nth(0).inputValue();
@@ -103,9 +95,8 @@ await next();
 ok('Draft: resumed numbers and notes are back', (await (await field('Nights worked')).locator('input').inputValue()) === '3'
   && (await (await field('Note')).locator('textarea').inputValue()) === 'Month-end close');
 await (await field('Nights worked')).locator('input').fill('5');
-await next();
 await settle(1500);
-await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await page.waitForURL(/\/status\//, { timeout: 20000 });
 await settle(2500);
 const nightSub = page.url().split('/status/')[1].split('?')[0];
@@ -117,13 +108,11 @@ ok('Draft: the resumed allowance is submitted with its period intact and the new
 const gift = await formId('Gift & Hospitality Declaration');
 await page.goto(`${BASE}/forms/${gift}?as=EMP-2847`);
 await settle(3000);
-await next();
 await (await field('Declaration type')).locator('select').selectOption('Gift received');
 await (await field('Counterparty')).locator('input').fill('Acme Supplies Ltd');
 await (await field('Event date')).locator('input').fill('2026-11-20');
 await (await field('Value')).locator('input').fill('4500');
 await (await field('Supporting document')).locator('input[type="file"]').setInputFiles(pdf('gift-photo.pdf'));
-await next();
 await settle(1500);
 await page.getByRole('button', { name: /^Save draft$/ }).click();
 await settle(3000);
@@ -132,11 +121,9 @@ ok('Draft: a file chosen before saving is attached to the draft',
   (await one(`select count(*)::int n from public.attachments where submission_id = $1 and file_name = 'gift-photo.pdf'`, [gDraft])).n === 1);
 await page.goto(`${BASE}/forms/${gift}?draft=${gDraft}&as=EMP-2847`);
 await settle(3000);
-await next();
 ok('Draft: ...and shows on the form when it is resumed', (await (await field('Supporting document')).innerText()).includes('gift-photo.pdf'));
-await next();
 await settle(1500);
-await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await page.waitForURL(/\/status\//, { timeout: 20000 });
 await settle(2500);
 ok('Draft: submitting it does not attach the file twice',
@@ -157,14 +144,12 @@ ok('Copy: a new draft is made, linked to the original', copyId && copyId !== sub
   && (await one(`select status from public.form_submissions where id = $1`, [copyId]))?.status === 'draft'
   && (await one(`select count(*)::int n from public.submission_links where from_id = $1 and to_id = $2`, [copyId, submittedId])).n === 1);
 ok('Copy: ...with the same answers', cv['Leave type'] === 'Sick' && cv['To'] === '2026-12-23' && cv['Reason'] === 'Dentist, then rest', JSON.stringify(cv));
-await next();
 ok('Copy: ...which the form opens with', (await (await field('Reason')).locator('textarea').inputValue()) === 'Dentist, then rest'
   && (await (await field('Leave type')).locator('select').inputValue()) === 'Sick');
 await (await field('From')).locator('input').fill('2027-01-04');
 await (await field('To')).locator('input').fill('2027-01-05');
-await next();
 await settle(1500);
-await page.getByRole('button', { name: /Confirm & Submit/ }).click();
+await page.getByRole('button', { name: /^Submit request$/ }).click();
 await page.waitForURL(/\/status\//, { timeout: 20000 });
 await settle(2500);
 ok('Copy: the copy is submitted as its own request with a new reference',
@@ -184,7 +169,6 @@ const found = await page.locator('[data-testid="word-found"]').innerText().catch
 ok('Word: the document is read and what it found is listed', /business case/i.test(found) && found.includes('Winter Cashback 2026'), found.slice(0, 200));
 await page.locator('button[name="word-apply"]').click();
 await settle(800);
-await next();
 const wv = async (label, kind = 'input') => (await field(label)).locator(kind).first().inputValue();
 ok('Word: applying fills the campaign name, dates, KPIs and cost',
   (await wv('Campaign name')) === 'Winter Cashback 2026'
