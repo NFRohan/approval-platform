@@ -278,7 +278,9 @@ export const switchPersona = createServerFn({ method: 'POST' })
     }
   });
 
-export type Persona = { employee_id: string; name: string; designation: string | null; department: string | null; roles: string[] };
+export type Persona = { employee_id: string; name: string; designation: string | null; department: string | null; roles: string[];
+  /** In the demonstration's cast (tenants.persona_cast); everyone is, when no cast is set. */
+  in_cast: boolean };
 
 /** Who an evaluation's login can act as, with the roles each holds. */
 export const listPersonas = createServerFn({ method: 'GET' })
@@ -290,11 +292,13 @@ export const listPersonas = createServerFn({ method: 'GET' })
       const { rows } = await client.query(
         // Roles given to them or to their department (app.held_roles).
         `select e.employee_id, e.name, e.designation, e.department,
-                coalesce(array_agg(r.name order by r.name) filter (where r.id is not null), '{}') as roles
+                coalesce(array_agg(r.name order by r.name) filter (where r.id is not null), '{}') as roles,
+                coalesce(cardinality(t.persona_cast), 0) = 0 or e.employee_id = any(t.persona_cast) as in_cast
            from public.employees e
-           left join public.roles r on r.tenant_id = e.tenant_id and r.id in (select app.held_roles(e.employee_id, e.tenant_id))
+           join public.tenants t on t.id = e.tenant_id
+           left join public.roles r on r.tenant_id = e.tenant_id and r.status = 'active' and r.id in (select app.held_roles(e.employee_id, e.tenant_id))
           where e.tenant_id = $1 and e.active
-          group by e.employee_id, e.name, e.designation, e.department
+          group by e.employee_id, e.name, e.designation, e.department, t.persona_cast
           order by e.name`, [session.tenantId]);
       return rows as Persona[];
     } finally {

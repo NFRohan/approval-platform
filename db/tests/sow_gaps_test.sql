@@ -873,7 +873,21 @@ begin
   raise notice 'pass: an unused draft form can be deleted by whoever builds it; a published one or one with requests cannot';
 end $$;
 
+-- A demonstration cast and archived roles (012_demo_cast.sql).
+reset role;
+do $$
+declare v_t uuid; v_role uuid;
+begin
+  v_t := current_setting('t.tpl')::uuid;
+  insert into public.roles (tenant_id, name, permissions, status) values (v_t, 'QA set-aside role', array['audit.view'], 'active') returning id into v_role;
+  update public.roles set status = 'archived' where id = v_role;
+  if (select status from public.roles where id = v_role) <> 'archived' then raise exception 'FAIL: a role cannot be archived'; end if;
+  delete from public.roles where id = v_role;
+  raise notice 'pass: a role can be archived (and so grants nothing)';
+end $$;
+
 delete from public.tenants where id = current_setting('t.tpl')::uuid;
 select set_config('app.is_staff', 'false', false);
 
 do $$ begin raise notice 'ALL SOW GAP TESTS PASSED'; end $$;
+

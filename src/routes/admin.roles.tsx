@@ -44,7 +44,8 @@ function RolesPage() {
 
   const load = useCallback(async () => {
     const [r, e, h, g, d, o, f] = await Promise.all([
-      db.from("roles").select("id, name, description, permissions, status, pending_name, pending_permissions, scope_department, pending_scope, created_by, changed_by, approved_by").order("name"),
+      // Archived roles are set aside: they grant nothing and are not listed.
+      db.from("roles").select("id, name, description, permissions, status, pending_name, pending_permissions, scope_department, pending_scope, created_by, changed_by, approved_by").neq("status", "archived").order("name"),
       db.from("employees").select("employee_id, name, designation, active").order("name"),
       db.from("employee_roles").select("employee_id, role_id"),
       db.from("role_groups").select("role_id, department"),

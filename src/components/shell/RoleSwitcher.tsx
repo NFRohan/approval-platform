@@ -38,7 +38,14 @@ export function RoleSwitcher() {
     if (canSwitch && people === null) void listPersonas().then(setPeople);
   }, [canSwitch, people]);
 
-  const all = useMemo(() => people ?? users.map((u) => ({ ...u, department: null, roles: [] as string[] })), [people, users]);
+  // With a demonstration cast set, the switcher offers that cast (and
+  // whoever is current); "Show everyone" lifts it for the rest.
+  const [everyone, setEveryone] = useState(false);
+  const hasCast = !!people && people.some((p) => !p.in_cast);
+  const all = useMemo(() => {
+    const list = people ?? users.map((u) => ({ ...u, department: null, roles: [] as string[], in_cast: true }));
+    return everyone || !hasCast ? list : list.filter((p) => p.in_cast || p.employee_id === currentUser.employee_id);
+  }, [people, users, everyone, hasCast, currentUser.employee_id]);
   const departments = useMemo(() => {
     const n = new Map<string, number>();
     for (const p of all) n.set(p.department ?? "Other", (n.get(p.department ?? "Other") ?? 0) + 1);
@@ -161,6 +168,15 @@ export function RoleSwitcher() {
             </div>
           ))}
         </div>
+        {hasCast && (
+          <div style={{ padding: "6px 10px 2px" }}>
+            <button type="button" data-testid="persona-everyone"
+              onClick={(e) => { e.preventDefault(); setEveryone(!everyone); setDept(""); }}
+              style={{ fontSize: 12, color: "#4338CA", background: "none", border: "none", padding: 0, cursor: "pointer" }}>
+              {everyone ? "Show the demo cast only" : `Show everyone (${people?.length ?? 0})`}
+            </button>
+          </div>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void navigate({ to: "/account" })} className="flex items-center gap-2 cursor-pointer">
           <UserRound size={14} /> <span className="text-[13px]">Account and two-step sign-in</span>
