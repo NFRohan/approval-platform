@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
-import { useEffect, useState, useCallback, type ReactNode } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { ChevronDown, ChevronUp, Inbox, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { db } from "@/lib/db";
@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { todayInOrg } from "@/lib/workdays";
 import { listAttachments, type AttachmentInfo } from "@/lib/attachment-fn";
 import { AttachmentLink } from "@/components/AttachmentLink";
+import { formatValue } from "@/components/AnswerValue";
 import { SignaturePad } from "@/components/SignaturePad";
 import { ClearanceChecklist } from "@/components/ClearanceChecklist";
 import { fmtDate as fmtDateLib } from "@/lib/dates";
@@ -65,96 +66,6 @@ type SubVal = { field_name: string | null; value: string | null };
 
 function fmtDate(iso?: string | null) {
   return fmtDateLib(iso);
-}
-
-function formatValue(raw: string | null): ReactNode {
-  if (raw === null || raw === undefined || raw.trim() === "") {
-    return <span style={{ color: "#A1A1AA" }}>—</span>;
-  }
-
-  // Boolean-like strings
-  if (raw === "true" || raw === "Yes") {
-    return (
-      <span
-        className="inline-flex items-center gap-1 font-medium"
-        style={{ color: "#16A34A", fontSize: 13 }}
-      >
-        <span style={{ fontSize: 15 }}>✓</span> Yes
-      </span>
-    );
-  }
-  if (raw === "false" || raw === "No") {
-    return <span style={{ color: "#A1A1AA" }}>No</span>;
-  }
-
-  // Try JSON
-  try {
-    const parsed = JSON.parse(raw);
-
-    // "6000" parses as a number, so it never reached the catch below
-    // that adds thousand separators.
-    // An identifier that happens to be all digits — a bank account, a phone
-    // number, anything led by 0 — stays exactly as typed.
-    if (typeof parsed === "number") {
-      const digits = raw.trim().replace(/\..*$/, "");
-      if (digits.length > 10 || /^0\d/.test(digits)) return raw.trim();
-      return parsed.toLocaleString("en-US", { maximumFractionDigits: 4 });
-    }
-
-    // Array → pill badges
-    if (Array.isArray(parsed)) {
-      if (parsed.length === 0) return <span style={{ color: "#A1A1AA" }}>—</span>;
-      return (
-        <div className="flex flex-wrap gap-1">
-          {parsed.map((item, i) => (
-            <span
-              key={i}
-              style={{
-                padding: "2px 9px",
-                fontSize: 11.5,
-                borderRadius: 9999,
-                background: "#F4F4F5",
-                color: "#3F3F46",
-                border: "1px solid #E4E4E7",
-              }}
-            >
-              {String(item)}
-            </span>
-          ))}
-        </div>
-      );
-    }
-
-    // Employee object
-    if (parsed.employee_id && parsed.name) {
-      return (
-        <span>
-          <span style={{ fontWeight: 500, color: "#18181B" }}>{parsed.name}</span>
-          <span style={{ color: "#71717A", marginLeft: 6 }}>
-            {parsed.employee_id}
-            {parsed.designation ? ` · ${parsed.designation}` : ""}
-            {parsed.department ? ` · ${parsed.department}` : ""}
-          </span>
-        </span>
-      );
-    }
-
-    // Date range
-    if (parsed.from && parsed.to) {
-      return `${fmtDate(parsed.from)} – ${fmtDate(parsed.to)}`;
-    }
-
-    return raw;
-  } catch {
-    // A date answer, written the one way dates are written here.
-    if (/^\d{4}-\d{2}-\d{2}$/.test(raw.trim())) return fmtDateLib(raw.trim());
-    // Pure number → add thousand separators
-    if (/^\d+(\.\d+)?$/.test(raw.trim())) {
-      const n = parseFloat(raw);
-      return n.toLocaleString("en-US");
-    }
-    return raw;
-  }
 }
 
 // What an approver mostly does is approve or reject; the other five are
@@ -1162,7 +1073,7 @@ function ApprovalsInbox() {
                               >
                                 {v.field_name}
                               </div>
-                              <div style={{ flex: 1, fontSize: 13, color: "#18181B", lineHeight: 1.5 }}>
+                              <div style={{ flex: 1, fontSize: 13, color: "#18181B", lineHeight: 1.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                                 {(() => {
                                   // A file question answers with the file,
                                   // not just the name it was uploaded as.

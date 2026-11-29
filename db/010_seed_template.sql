@@ -205,8 +205,8 @@ insert into public.approval_rules
    '{"field": "Approval route", "op": "eq", "value": "Exceptional"}'),
   ('11111111-0000-4000-8000-000000000011', 'EMP-0410', 2, false, 'business_finance',  1, 0, null, null, 'Business finance review', null),
   ('11111111-0000-4000-8000-000000000011', null,       2, false, 'department_head',   2, 0, null, null, null, null),
-  -- The telecom team checks a partner's request ...
-  ('11111111-0000-4000-8000-000000000012', 'EMP-0520', 2, false, 'telecom_check',     0, 0, null, null, 'Telecom check', null),
+  -- The telecom point of contact checks a partner's request (it is raised in the partner's name) ...
+  ('11111111-0000-4000-8000-000000000012', 'EMP-0415', 2, false, 'telecom_check',     0, 0, null, null, 'Telecom check', null),
   -- ... and the NFA after it goes to the heads, then to SO for
   -- configuration when it needs it.
   ('11111111-0000-4000-8000-000000000013', null,       2, false, 'department_head',   0, 0, null, null, 'Head of department', null),

@@ -16,6 +16,7 @@ import { answerQuestion, cancelSubmission, copySubmission, recallSubmission } fr
 import { CcPanel, DocumentsPanel, LinksPanel, NotesPanel } from "@/components/ticket/TicketPanels";
 import { ProcessMap } from "@/components/ProcessMap";
 import { ClearanceChecklist } from "@/components/ClearanceChecklist";
+import { SubmissionDetails } from "@/components/SubmissionDetails";
 import { fmtDateTime as fmtDateTimeLib } from "@/lib/dates";
 import { downloadSheet } from "@/lib/sheet-fn";
 import { listAttachments } from "@/lib/attachment-fn";
@@ -797,6 +798,8 @@ function StatusPage() {
           <span className="text-[13px] font-medium" style={{ color: "#4338CA" }}>Open →</span>
         </Link>
       )}
+
+      <SubmissionDetails submissionId={submissionId} formTemplateId={submission.form_template_id ?? null} />
 
       <LinksPanel submissionId={submissionId} actor={currentUser.employee_id} canWrite={involved && !closed} parentId={submission.parent_submission_id ?? null} />
 

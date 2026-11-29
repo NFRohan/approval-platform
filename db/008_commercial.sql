@@ -495,8 +495,58 @@ begin
      set inbound_domains = (select coalesce(array_agg(distinct lower(trim(d))), '{}') from unnest(coalesce(p_domains, '{}')) d where trim(d) <> ''),
          inbound_poc = p_poc, inbound_form = nullif(trim(p_form), '')
    where id = app.current_tenant();
+  -- The telecom check on a partner's ticket is the point of contact's.
+  if p_poc is not null then
+    update public.approval_rules r set approver_user_id = p_poc
+      from public.form_templates f
+     where f.id = r.form_template_id and f.tenant_id = app.current_tenant()
+       and f.name = coalesce(nullif(trim(p_form), ''), 'MNO Campaign Request') and r.label = 'telecom_check';
+  end if;
   perform app.audit('inbound_settings_changed', 'tenant', null::uuid, array_to_string(p_domains, ', '));
 end $$;
+
+-- The partner a mail comes from, as the requester of its ticket.
+--
+-- "MNO partner shares campaign request via email ... Email is converted
+-- to AMS ticket which lands at telecom team for checking" (SOW,
+-- Commercial, chart 1). The ticket is the partner's request, so it is
+-- raised in the partner's name — Grameenphone, Robi — under External
+-- partners, and the telecom point of contact checks it. It was raised in
+-- the point of contact's own name, which left them nothing to approve
+-- and somebody else checking their "request". A partner never signs in
+-- and has no work email, so nothing is mailed to it.
+create or replace function app.partner_requester(p_domain text)
+returns text
+language plpgsql
+security definer
+set search_path = public, app, pg_temp
+as $$
+declare
+  v_label text := lower(split_part(coalesce(p_domain, ''), '.', 1));
+  v_id    text := 'PARTNER-' || upper(regexp_replace(v_label, '[^a-z0-9]', '', 'g'));
+begin
+  if v_label = '' then return null; end if;
+  insert into public.employees (tenant_id, employee_id, name, designation, department, active)
+  values (app.current_tenant(), v_id,
+          case v_label when 'grameenphone' then 'Grameenphone' when 'gp' then 'Grameenphone'
+                       when 'robi' then 'Robi Axiata' when 'airtel' then 'Airtel Bangladesh'
+                       when 'banglalink' then 'Banglalink' when 'teletalk' then 'Teletalk'
+                       else initcap(v_label) end,
+          'MNO partner (' || lower(p_domain) || ')', 'External partners', false)
+  on conflict (employee_id, tenant_id) do nothing;
+  return v_id;
+end $$;
+
+-- Is this requester an outside partner rather than somebody here?
+create or replace function app.is_partner(p_employee text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, app, pg_temp
+as $$
+  select coalesce(p_employee like 'PARTNER-%', false)
+$$;
 
 -- One message, for the tenant in context. Called by the server for the
 -- inbound webhook and for the "simulate" button, never by the browser.
@@ -550,13 +600,15 @@ begin
     if v_tpl is null or t.inbound_poc is null then
       v_outcome := 'rejected'; v_reason := 'no form or point of contact is set for partner mail';
     else
+      v_author := app.partner_requester(v_domain);
       perform set_config('app.on_behalf', 'true', true);
       insert into public.form_submissions (tenant_id, form_template_id, submitted_by, status, submitted_at)
-      values (t.id, v_tpl, t.inbound_poc, 'submitted', now()) returning id into v_sub;
+      values (t.id, v_tpl, coalesce(v_author, t.inbound_poc), 'submitted', now()) returning id into v_sub;
       perform set_config('app.on_behalf', 'false', true);
       insert into public.submission_values (tenant_id, submission_id, field_name, value)
       select t.id, v_sub, k, v from (values
-        ('Partner', v_domain), ('Sender', v_addr), ('Subject', coalesce(p_subject, '')),
+        ('Partner', coalesce((select name from public.employees where tenant_id = t.id and employee_id = v_author), v_domain)),
+        ('Sender', v_addr), ('Subject', coalesce(p_subject, '')),
         ('Request details', coalesce(left(p_body, 8000), ''))) x(k, v);
       perform public.build_approval_chain('form_submission', v_sub, v_tpl);
       perform app.log_event(null, 'form_submission', v_sub, null, 'email_received', p_subject, v_addr);

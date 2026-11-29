@@ -267,25 +267,45 @@ begin
   perform pg_temp.as_emp(null);
   v := app.receive_mail('Ayesha Siddiqua <ayesha@grameenphone.com>', 'Eid data bundle cashback', 'Please run a 10% cashback on bundles.', array['brief.pdf']);
   if v ->> 'outcome' <> 'ticket' then raise exception 'FAIL: partner mail did not become a ticket: %', v; end if;
-  if (select submitted_by from public.form_submissions where id = (v ->> 'submission_id')::uuid) <> 'EMP-0415' then
-    raise exception 'FAIL: the ticket is not the point of contact''s';
+  if (select submitted_by from public.form_submissions where id = (v ->> 'submission_id')::uuid) <> 'PARTNER-GRAMEENPHONE' then
+    raise exception 'FAIL: the ticket is not raised in the partner''s name';
   end if;
-  if (select approver_user_id from public.approval_requests where submission_id = (v ->> 'submission_id')::uuid and status = 'pending') <> 'EMP-0520' then
-    raise exception 'FAIL: the ticket did not land with the telecom team';
+  if not exists (select 1 from public.employees where tenant_id = current_setting('t.tpl')::uuid and employee_id = 'PARTNER-GRAMEENPHONE'
+                  and name = 'Grameenphone' and department = 'External partners' and not active and email is null) then
+    raise exception 'FAIL: the partner is not on record as an outside partner who never signs in and is never mailed';
   end if;
-  if (select value from public.submission_values where submission_id = (v ->> 'submission_id')::uuid and field_name = 'Partner') <> 'grameenphone.com' then
+  if (select approver_user_id from public.approval_requests where submission_id = (v ->> 'submission_id')::uuid and status = 'pending') <> 'EMP-0415' then
+    raise exception 'FAIL: the ticket did not land with the telecom point of contact';
+  end if;
+  if (select value from public.submission_values where submission_id = (v ->> 'submission_id')::uuid and field_name = 'Partner') <> 'Grameenphone' then
     raise exception 'FAIL: the ticket does not say which partner';
   end if;
-  raise notice 'pass: mail from a partner domain becomes a ticket for the telecom team';
+  raise notice 'pass: mail from a partner domain becomes Grameenphone''s ticket, for the telecom point of contact to check';
 
   v2 := app.receive_mail('so.team@example.com', 'UAT passed — ' || (v ->> 'reference'), 'All test cases passed.', array['uat.xlsx']);
   select count(*) into n from public.ticket_notes where submission_id = (v ->> 'submission_id')::uuid and body like '%UAT passed%';
   if v2 ->> 'outcome' <> 'note' or n <> 1 then raise exception 'FAIL: a mail quoting the ticket was not added to it: %', v2; end if;
   raise notice 'pass: a UAT result mailed back with the reference lands on the ticket';
 
+  -- A second mail from the same partner is the same partner.
+  v3 := app.receive_mail('noreply@grameenphone.com', 'Second request', 'Another one.', null);
+  if (select count(*) from public.employees where tenant_id = current_setting('t.tpl')::uuid and employee_id like 'PARTNER-%') <> 1 then
+    raise exception 'FAIL: the partner was put on record twice';
+  end if;
+
+  -- Checked and approved, the NFA after it is started for the point of
+  -- contact: "Ticket created by POC from telecom team".
+  perform pg_temp.as_emp('EMP-0415');
+  perform public.act_on_approval((select id from public.approval_requests where submission_id = (v ->> 'submission_id')::uuid and status = 'pending'), 'approve', 'Details check out.');
+  if (select submitted_by from public.form_submissions where parent_submission_id = (v ->> 'submission_id')::uuid and status = 'draft') is distinct from 'EMP-0415' then
+    raise exception 'FAIL: the follow-up NFA was not started for the telecom point of contact';
+  end if;
+  raise notice 'pass: once the point of contact approves, the NFA after it is started in their name';
+  perform pg_temp.as_emp(null);
+
   v3 := app.receive_mail('someone@gmail.com', 'Hello', 'Spam', null);
   if v3 ->> 'outcome' <> 'rejected' then raise exception 'FAIL: mail from outside was turned into a ticket'; end if;
-  if (select count(*) from public.inbound_mail where tenant_id = current_setting('t.tpl')::uuid) <> 3 then
+  if (select count(*) from public.inbound_mail where tenant_id = current_setting('t.tpl')::uuid) <> 4 then
     raise exception 'FAIL: not every message was logged';
   end if;
   raise notice 'pass: other mail is refused, and every message is logged with what was done with it';

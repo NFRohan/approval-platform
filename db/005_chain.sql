@@ -1797,6 +1797,17 @@ begin
     return null;
   end if;
 
+  -- A partner's ticket is followed by an NFA the telecom point of
+  -- contact raises: "Ticket created by POC from telecom team" (SOW,
+  -- Commercial, chart 1). The partner never signs in to raise it.
+  if app.is_partner(v_parent.submitted_by) then
+    v_parent.submitted_by := coalesce(
+      (select inbound_poc from public.tenants where id = app.current_tenant()),
+      (select ar.approver_user_id from public.approval_requests ar
+        where ar.submission_id = p_submission and ar.status = 'approved'
+        order by ar.acted_at desc nulls last limit 1));
+  end if;
+
   -- In the requester's name, whoever approved: see app.stamp_actor().
   perform set_config('app.on_behalf', 'true', true);
   insert into public.form_submissions

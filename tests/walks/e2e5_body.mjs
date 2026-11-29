@@ -163,12 +163,12 @@ await page.locator('button[name="send-inbound"]').click();
 await settle(3500);
 const ticket = await one(`select s.id, s.ref_number, s.submitted_by from public.inbound_mail m join public.form_submissions s on s.id = m.submission_id
    where m.tenant_id = $1 and m.outcome = 'ticket' order by m.received_at desc limit 1`, [tenant]);
-ok('a partner\'s email becomes a ticket for the telecom team', ticket?.submitted_by === 'EMP-0415'
-  && (await live(ticket.id)) === 'EMP-0520', JSON.stringify(ticket));
-await approveAs('EMP-0520', ticket.id);
+ok('a partner\'s email becomes the partner\'s ticket, for the telecom point of contact to check', ticket?.submitted_by === 'PARTNER-GRAMEENPHONE'
+  && (await live(ticket.id)) === 'EMP-0415', JSON.stringify(ticket));
+await approveAs('EMP-0415', ticket.id);
 const nfaDraft = await one(`select s.status, s.submitted_by from public.form_submissions s where s.parent_submission_id = $1`, [ticket.id]);
 ok('...approving it starts the NFA for the point of contact, preloaded', nfaDraft?.status === 'draft' && nfaDraft.submitted_by === 'EMP-0415'
-  && (await one(`select value from public.submission_values v join public.form_submissions s on s.id = v.submission_id where s.parent_submission_id = $1 and v.field_name = 'Partner'`, [ticket.id]))?.value === 'grameenphone.com');
+  && (await one(`select value from public.submission_values v join public.form_submissions s on s.id = v.submission_id where s.parent_submission_id = $1 and v.field_name = 'Partner'`, [ticket.id]))?.value === 'Grameenphone');
 await page.goto(BASE + '/admin/email?as=EMP-0445');
 await settle(2500);
 await page.getByRole('tab', { name: 'Inbound' }).click();

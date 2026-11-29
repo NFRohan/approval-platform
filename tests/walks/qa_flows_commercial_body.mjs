@@ -229,9 +229,13 @@ await page.locator('button[name="send-inbound"]').click();
 await settle(3500);
 const ticket = await one(`select s.id, s.ref_number, s.submitted_by from public.inbound_mail m join public.form_submissions s on s.id = m.submission_id
    where m.tenant_id = $1 and m.outcome = 'ticket' order by m.received_at desc limit 1`, [tenant]);
-ok('MNO: the partner\'s mail becomes a ticket raised for Shahriar, with the telecom team', ticket?.submitted_by === 'EMP-0415' && (await live(ticket.id)) === 'EMP-0520', JSON.stringify(ticket));
+ok('MNO: the partner\'s mail becomes Grameenphone\'s ticket, for Shahriar (telecom) to check', ticket?.submitted_by === 'PARTNER-GRAMEENPHONE' && (await live(ticket.id)) === 'EMP-0415', JSON.stringify(ticket));
 ok('MNO: the inbound log shows it raised', /Ticket raised/.test(await page.locator('[data-testid="inbound-log"]').innerText()) && (await page.locator('[data-testid="inbound-log"]').innerText()).includes(ticket?.ref_number));
-await approveIn('EMP-0520', ticket.id, 'MNO: telecom check (Omar)');
+// Its page shows the mail itself, and who it came from.
+await go(`/status/${ticket.id}`, 'EMP-0415', 3500);
+const det = await page.locator('[data-testid="submission-details"]').innerText().catch(() => '');
+ok('MNO: the ticket page shows the email: partner, sender, subject and text', /Grameenphone/.test(det) && /@grameenphone\.com/.test(det) && /Eid data bundle cashback/.test(det) && /joint campaign/.test(det), det.slice(0, 400));
+await approveIn('EMP-0415', ticket.id, 'MNO: telecom check (Shahriar)');
 const mnoDraft = await one(`select s.id, s.status, s.submitted_by, t.name from public.form_submissions s join public.form_templates t on t.id = s.form_template_id where s.parent_submission_id = $1`, [ticket.id]);
 ok('MNO: approval opens the MNO NFA draft for Shahriar', mnoDraft?.name === 'MNO Campaign NFA' && mnoDraft.status === 'draft' && mnoDraft.submitted_by === 'EMP-0415', JSON.stringify(mnoDraft));
 ok('MNO: Shahriar is told', (await told('EMP-0415', 'request.followup', mnoDraft?.id)) === 1);
@@ -240,7 +244,7 @@ await page.getByText('This is still a draft').click();
 await settle(3500);
 await nextTo(async () => (await page.getByText('NFA type', { exact: true }).count()) > 0);
 ok('MNO NFA: preloaded with the partner, subject and request',
-  (await (await field('Partner')).locator('input').inputValue()) === 'grameenphone.com'
+  (await (await field('Partner')).locator('input').inputValue()) === 'Grameenphone'
   && /Eid data bundle cashback/.test(await (await field('Subject')).locator('input').inputValue())
   && /joint campaign/.test(await (await field('Request details')).locator('textarea').inputValue()));
 await (await field('NFA type')).locator('select').selectOption('Information only');
