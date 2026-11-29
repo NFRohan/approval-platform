@@ -69,6 +69,31 @@ function when(iso?: string | null) {
   return iso ? fmtDateTime(iso) : undefined;
 }
 
+// "SLA for response ... at least a mechanism to track the time taken at
+// each approval stage so that delays can be identified" (SOW v1.1, ABC
+// Portal). How long a step was with its approver: from when it reached
+// them — the step before it decided, or the request was raised — to
+// their decision, or to now while it waits.
+export function spell(ms: number): string {
+  const h = Math.floor(ms / 3_600_000);
+  if (h < 1) return "under an hour";
+  if (h < 24) return `${h} h`;
+  const d = Math.floor(h / 24), rest = h % 24;
+  return `${d} day${d === 1 ? "" : "s"}${d < 3 && rest ? ` ${rest} h` : ""}`;
+}
+function timeWith(start: string | null | undefined, r: ChainRow): string | undefined {
+  if (!start) return undefined;
+  const from = new Date(start).getTime();
+  if (r.acted_at && (r.status === "approved" || r.status === "rejected")) {
+    const ms = new Date(r.acted_at).getTime() - from;
+    return ms >= 0 ? `took ${spell(ms)}` : undefined;
+  }
+  if (r.status === "pending" || r.status === "clarification") return `with them ${spell(Math.max(0, Date.now() - from))}`;
+  return undefined;
+}
+const latest = (xs: (string | null | undefined)[]) =>
+  xs.filter(Boolean).sort((a, b) => new Date(b!).getTime() - new Date(a!).getTime())[0] ?? null;
+
 function actionLabel(state: StepState) {
   return state === "completed" ? "Approved"
     : state === "rejected" ? "Rejected"
@@ -89,7 +114,7 @@ function phaseState(rows: ChainRow[]): StepState {
   return "locked";
 }
 
-export function buildTimeline(rows: ChainRow[], people: Record<string, Person>): Step[] {
+export function buildTimeline(rows: ChainRow[], people: Record<string, Person>, raisedAt?: string | null): Step[] {
   const sorted = [...rows].sort(
     (a, b) =>
       (a.step_index ?? 0) - (b.step_index ?? 0) ||
@@ -106,6 +131,24 @@ export function buildTimeline(rows: ChainRow[], people: Record<string, Person>):
 
   const out: Step[] = [];
   let n = 0;
+
+  // When each step reached its approver: the phase began when the one
+  // before it finished; within a lane, when the step before decided.
+  const startOf = new Map<string, string | null>();
+  {
+    let phaseStart: string | null = raisedAt ?? null;
+    const byPhase = new Map<number, ChainRow[]>();
+    for (const r of sorted) byPhase.set(r.step_index ?? 0, [...(byPhase.get(r.step_index ?? 0) ?? []), r]);
+    for (const [, prs] of [...byPhase.entries()].sort((a, b) => a[0] - b[0])) {
+      const lanes = new Map<number, ChainRow[]>();
+      for (const r of prs) lanes.set(r.lane ?? 0, [...(lanes.get(r.lane ?? 0) ?? []), r]);
+      for (const lane of lanes.values()) {
+        let at = phaseStart;
+        for (const r of lane) { startOf.set(r.id, at); at = r.acted_at ?? at; }
+      }
+      phaseStart = latest(prs.map((r) => r.acted_at)) ?? phaseStart;
+    }
+  }
 
   const approverFor = (r: ChainRow, laneSize: number): Approver => {
     const who = r.approver_user_id ? people[r.approver_user_id] : undefined;
@@ -124,6 +167,7 @@ export function buildTimeline(rows: ChainRow[], people: Record<string, Person>):
       initials: initials(name),
       state,
       actionAt: when(r.acted_at),
+      took: timeWith(startOf.get(r.id), r),
       actionLabel: actionLabel(state),
       comment: r.comment || undefined,
       signature: r.signature || undefined,
@@ -150,6 +194,7 @@ export function buildTimeline(rows: ChainRow[], people: Record<string, Person>):
           state: a.state,
           approver: a,
           actionAt: a.actionAt,
+          took: a.took,
           actionLabel: a.actionLabel,
           comment: a.comment,
         });

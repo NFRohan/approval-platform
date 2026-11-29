@@ -446,7 +446,7 @@ function StatusPage() {
   );
 
   // Phases, lanes and steps, drawn the way the engine runs them.
-  const steps: Step[] = buildTimeline(approvals, employees);
+  const steps: Step[] = buildTimeline(approvals, employees, submission?.submitted_at ?? null);
 
   const activity = approvals
     .filter((r) => r.acted_at)

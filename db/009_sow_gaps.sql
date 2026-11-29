@@ -1293,6 +1293,7 @@ begin
          ["textarea","Purpose",true,{}],
          ["money","Amount",true,{}],
          ["date","Date of donation",true,{}],
+         ["text","Reference number",false,{"helper":"The recipient''s receipt, letter or agreement number, so the donation can be found by it"}],
          ["select","Linked to a public official or a pending business decision?",true,{"options":["No","Yes"]}],
          ["textarea","If yes, explain",false,{}],
          ["file","Supporting document",false,{"helper":"The request letter, receipt or agreement; describe and tag it once attached"}]]',
@@ -1668,3 +1669,27 @@ create trigger form_templates_default_owner before insert on public.form_templat
   for each row execute function app.default_form_owner();
 
 commit;
+
+-- ---------------------------------------------------------------------
+-- The donation form gains a reference number: "To track document based
+-- on date and/or reference number ... queries are often raised based on
+-- a transaction date, event date, approval date, or reference number
+-- rather than the ticket number" (SOW v1.1, ABC Portal, Date and
+-- Reference number). The gift form had one; the donation form did not.
+-- Added after the date, once, where a form lacks it.
+-- ---------------------------------------------------------------------
+do $$
+declare f record; v_at int;
+begin
+  for f in select t.id, t.tenant_id from public.form_templates t
+            where t.name = 'Political & Charitable Donation'
+              and not exists (select 1 from public.form_fields x where x.form_template_id = t.id and x.field_name = 'Reference number')
+  loop
+    select coalesce(max(order_index), -1) + 1 into v_at from public.form_fields
+     where form_template_id = f.id and field_name = 'Date of donation';
+    update public.form_fields set order_index = order_index + 1 where form_template_id = f.id and order_index >= v_at;
+    insert into public.form_fields (tenant_id, form_template_id, field_type, field_name, order_index, is_required, field_config)
+    values (f.tenant_id, f.id, 'text', 'Reference number', v_at, false,
+            '{"helper":"The recipient''s receipt, letter or agreement number, so the donation can be found by it"}');
+  end loop;
+end $$;

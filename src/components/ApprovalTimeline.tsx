@@ -121,6 +121,8 @@ export interface Approver {
   initials: string;
   state: StepState;
   actionAt?: string;
+  /** How long it was with them: "took 1 day 4 h", "with them 3 h". */
+  took?: string;
   actionLabel?: string;
   comment?: string;
   deadline?: string;
@@ -135,6 +137,7 @@ export interface SingleStep {
   state: StepState;
   approver: Approver;
   actionAt?: string;
+  took?: string;
   actionLabel?: string;
   comment?: string;
   lockedReason?: string;
@@ -297,6 +300,11 @@ function ApproverCard({ approver }: { approver: Approver }) {
             <Clock size={11} stroke="#A1A1AA" /> {approver.actionAt}
           </div>
         )}
+        {approver.took && (
+          <div data-testid="step-took" style={{ fontSize: 11, color: /with them/.test(approver.took) ? "#A16207" : "#71717A" }}>
+            {approver.took.charAt(0).toUpperCase() + approver.took.slice(1)}
+          </div>
+        )}
         {!approver.actionAt && approver.deadline && (
           <div style={{ fontSize: 11, color: "#A16207", display: "flex", alignItems: "center", gap: 4 }}>
             <Clock size={11} stroke="#A16207" /> Target {approver.deadline}
@@ -364,7 +372,7 @@ function SingleBody({ step }: { step: SingleStep }) {
         </div>
       </div>
 
-      {step.actionAt && (
+      {(step.actionAt || step.took) && (
         <div
           className="flex items-center gap-2.5 flex-wrap"
           style={{
@@ -381,10 +389,20 @@ function SingleBody({ step }: { step: SingleStep }) {
               <span style={{ color: "#A1A1AA" }}>·</span>
             </>
           )}
-          <span className="inline-flex items-center" style={{ gap: 4 }}>
-            <Clock size={12} stroke="#A1A1AA" />
-            {step.actionAt}
-          </span>
+          {step.actionAt && (
+            <span className="inline-flex items-center" style={{ gap: 4 }}>
+              <Clock size={12} stroke="#A1A1AA" />
+              {step.actionAt}
+            </span>
+          )}
+          {step.took && (
+            <>
+              {step.actionAt && <span style={{ color: "#A1A1AA" }}>·</span>}
+              <span data-testid="step-took" style={{ color: /with them/.test(step.took) ? "#A16207" : "#52525B" }}>
+                {step.took.charAt(0).toUpperCase() + step.took.slice(1)}
+              </span>
+            </>
+          )}
         </div>
       )}
 

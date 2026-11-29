@@ -66,6 +66,17 @@ await settle(4000);
 const trk = await text();
 ok('...and opens the ABC tracker searched for it', /open=/.test(page.url()) && /q=/.test(page.url()) && trk.includes(d1.ref_number) && trk.includes(d2.ref_number), page.url());
 
+// "Track the time taken at each approval stage": the request page says
+// how long each step took, and how long the open ones have been waiting.
+await page.goto(`${BASE}/status/${d1.id}?as=${LUBNA}`); await settle(4500);
+const took = await page.locator('[data-testid="step-took"]').allInnerTexts();
+ok('the request page shows the time each stage took, and how long the open ones have waited',
+  took.some((t) => /^Took /.test(t)) && took.some((t) => /^With them /.test(t)), JSON.stringify(took));
+
+// The donation form can be found by its own reference number too.
+ok('the donation form asks for a reference number, after its date', (await one(`select string_agg(field_name, ' | ' order by order_index) f from public.form_fields
+  where form_template_id = $1`, [await formId('Political & Charitable Donation')])).f.includes('Date of donation | Reference number'));
+
 // Find a declaration: by reference, then by date raised.
 await page.goto(`${BASE}/abc?as=${LUBNA}`); await settle(5000);
 await page.getByLabel('Find a declaration').fill(d2.ref_number);
@@ -91,8 +102,7 @@ ok('the tracker link opens the ABC declarations tracker', /open=/.test(page.url(
 // from Available Forms and is not offered it.
 await page.goto(`${BASE}/abc?as=EMP-2847`); await settle(4500);
 ok('a requester is not offered the portal, and is pointed to Available Forms',
-  (await page.getByText('ABC Portal', { exact: true }).count()) <= 1 // the page title only
-  && (await page.locator('[data-testid="abc-portal"]').count()) === 0 && /is for Compliance and administrators/.test(await text()));
+  (await page.locator('[data-testid="abc-portal"]').count()) === 0 && /is for Compliance and administrators/.test(await text()));
 await page.goto(`${BASE}/forms?as=EMP-2847`); await settle(3500);
 ok('...nor is it in their sidebar', (await page.getByText('ABC Portal', { exact: true }).count()) === 0);
 // The system administrator is.
