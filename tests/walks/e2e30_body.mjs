@@ -59,7 +59,7 @@ const role = await one(`select id from public.roles where tenant_id = $1 and nam
 await asPerson('EMP-0445', `select public.propose_role_change($1, 'Workflow settings', array['forms.settings', 'reports.view', 'audit.view'])`, [role.id]);
 await page.goto(`${BASE}/approvals?as=${officer}`); await settle(3500);
 t = await text();
-ok('the security officer finds the role change in Pending Approvals, with what it adds', t.includes('Change to role: Workflow settings') && t.includes('adds audit.view'), t.slice(0, 500));
+ok('the security officer finds the role change in Pending Approvals, with what it adds', t.includes('Change to role: Workflow settings') && t.includes('Adds: audit.view'), t.slice(0, 500));
 await page.locator('[data-admin-item="role"]').first().getByRole('button', { name: 'Approve' }).click(); await settle(2500);
 const perms = (await one(`select permissions from public.roles where id = $1`, [role.id])).permissions;
 ok('approving it there changes the role', perms.includes('audit.view'), perms.join());

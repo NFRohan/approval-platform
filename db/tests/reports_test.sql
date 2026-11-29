@@ -187,7 +187,7 @@ begin
   -- It is in Farah's queue, with what it adds; not in Lena's.
   perform pg_temp.as_emp('EMP-0445');
   perform pg_temp.check('the column change is in the administrator''s queue',
-    (select detail from public.admin_queue() where kind = 'report' and id = v_id), 'adds status');
+    (select detail from public.admin_queue() where kind = 'report' and id = v_id), 'Adds: status');
   perform pg_temp.as_emp('EMP-0830');
   perform pg_temp.check('...and not in the queue of whoever asked', (select count(*)::int from public.admin_queue() where id = v_id), 0);
 
@@ -215,7 +215,7 @@ begin
   perform pg_temp.as_emp((select er.employee_id from public.employee_roles er join public.roles r on r.id = er.role_id
                            where r.tenant_id = current_setting('t.tpl')::uuid and r.name = 'Security officer' limit 1));
   perform pg_temp.check('the role change is in the security officer''s queue',
-    (select detail from public.admin_queue() where kind = 'role' and id = v_role), 'adds audit.view');
+    (select detail from public.admin_queue() where kind = 'role' and id = v_role), 'Adds: audit.view');
   perform public.decide_role(v_role, true);
   if not exists (select 1 from public.notifications where tenant_id = current_setting('t.tpl')::uuid
                    and recipient_id = 'EMP-0445' and kind = 'admin.decided' and entity_id = v_role and title like '%was approved') then

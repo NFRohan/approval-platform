@@ -474,11 +474,11 @@ as $$
     union all
     select 'role', r.id, 'Change to role: ' || r.name,
            concat_ws(' · ',
-             case when r.pending_name is not null and r.pending_name <> r.name then 'renamed to ' || r.pending_name end,
-             nullif('adds ' || array_to_string(array(select unnest(r.pending_permissions) except select unnest(r.permissions)), ', '), 'adds '),
-             nullif('removes ' || array_to_string(array(select unnest(r.permissions) except select unnest(r.pending_permissions)), ', '), 'removes '),
+             case when r.pending_name is not null and r.pending_name <> r.name then 'Renamed to: ' || r.pending_name end,
+             nullif('Adds: ' || array_to_string(array(select unnest(r.pending_permissions) except select unnest(r.permissions)), ', '), 'Adds: '),
+             nullif('Removes: ' || array_to_string(array(select unnest(r.permissions) except select unnest(r.pending_permissions)), ', '), 'Removes: '),
              case when r.pending_scope is distinct from r.scope_department
-                  then coalesce('limited to ' || r.pending_scope, 'organisation-wide') end),
+                  then 'Scope: ' || coalesce(r.pending_scope, 'organisation-wide') end),
            null, r.changed_by, app.employee_name(r.changed_by), r.updated_at
       from public.roles r, me
      where r.tenant_id = app.current_tenant() and r.status = 'active' and r.pending_permissions is not null
@@ -486,9 +486,9 @@ as $$
     union all
     select 'report', t.id, 'Column change: ' || t.name,
            concat_ws(' · ',
-             nullif('adds ' || array_to_string(array(select replace(c, '_', ' ') from unnest(t.pending_columns) c except select replace(c, '_', ' ') from unnest(t.columns) c), ', '), 'adds '),
-             nullif('removes ' || array_to_string(array(select replace(c, '_', ' ') from unnest(t.columns) c except select replace(c, '_', ' ') from unnest(t.pending_columns) c), ', '), 'removes '),
-             case when t.pending_columns <> t.columns and t.pending_columns::text[] @> t.columns and t.columns @> t.pending_columns then 'reorders the columns' end),
+             nullif('Adds: ' || array_to_string(array(select replace(c, '_', ' ') from unnest(t.pending_columns) c except select replace(c, '_', ' ') from unnest(t.columns) c), ', '), 'Adds: '),
+             nullif('Removes: ' || array_to_string(array(select replace(c, '_', ' ') from unnest(t.columns) c except select replace(c, '_', ' ') from unnest(t.pending_columns) c), ', '), 'Removes: '),
+             case when t.pending_columns <> t.columns and t.pending_columns::text[] @> t.columns and t.columns @> t.pending_columns then 'Column order changed' end),
            t.change_note, t.change_requested_by, app.employee_name(t.change_requested_by), t.updated_at
       from public.report_templates t, me
      where t.tenant_id = app.current_tenant() and t.pending_columns is not null
