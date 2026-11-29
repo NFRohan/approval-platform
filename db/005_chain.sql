@@ -1464,7 +1464,7 @@ begin
     p_to, 'approval.turn',
     'An approval was forwarded to you',
     app.subject_label(v_req.subject_type, v_req.subject_id)
-      || ' was forwarded by ' || coalesce(v_req.approver_user_id, 'another approver') || '.',
+      || ' was forwarded by ' || coalesce(app.employee_name(v_req.approver_user_id), v_req.approver_user_id, 'another approver') || '.',
     v_req.subject_type, v_req.subject_id);
 
   perform app.set_subject_status(v_req.subject_type, v_req.subject_id,

@@ -211,7 +211,7 @@ await dlg.getByRole('button', { name: 'Confirm' }).click();
 await settle(2500);
 const fstep = await one(`select approver_user_id, reassigned_from, status, step_index from public.approval_requests where submission_id = $1 order by step_index limit 1`, [fw]);
 ok('forwarded: the step is Ivan\'s now, keeping its place', fstep.approver_user_id === IVAN && fstep.reassigned_from === SAM && fstep.status === 'pending' && fstep.step_index === 0, JSON.stringify(fstep));
-ok('...Ivan is told', (await notes(IVAN, fw, 'approval.turn')).some((n) => /forwarded/.test(n.title)));
+ok('...Ivan is told, by whom', (await notes(IVAN, fw, 'approval.turn')).some((n) => /forwarded/.test(n.title) && /forwarded by Sam Lindqvist/.test(n.body)), JSON.stringify(await notes(IVAN, fw, 'approval.turn')));
 await page.goto(`${BASE}/approvals?as=${IVAN}`);
 await settle(3000);
 ok("...and Ivan's card says it was forwarded from Sam, with Sam's note",

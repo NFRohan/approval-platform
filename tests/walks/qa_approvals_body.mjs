@@ -204,6 +204,15 @@ for (let i = 0; i < 13; i++) {
 b = await bell('EMP-9001');
 const ivanUnread = await unreadDb('EMP-9001');
 ok(`with ${ivanUnread} unread the badge shows them all`, b.count === ivanUnread, `badge ${b.count}, unread ${ivanUnread}`);
+// A long list used to run off the bottom of the window, out of reach.
+const list = page.locator('[data-testid="notification-list"]');
+const geo = await list.evaluate((el) => ({ sh: el.scrollHeight, ch: el.clientHeight, bottom: el.parentElement.getBoundingClientRect().bottom, vh: window.innerHeight }));
+ok('the notification panel fits the window, its list scrolling', geo.sh > geo.ch && geo.bottom <= geo.vh, JSON.stringify(geo));
+const last = list.locator(':scope > *').last();
+await last.scrollIntoViewIfNeeded();
+await settle(400);
+const lb = await last.boundingBox();
+ok('...and the oldest one can be scrolled to', !!lb && lb.y + lb.height <= geo.vh + 1, JSON.stringify(lb));
 await page.getByRole('button', { name: 'Mark all read' }).click();
 await settle(2000);
 ok('...and Mark all read leaves none unread', (await unreadDb('EMP-9001')) === 0, `${await unreadDb('EMP-9001')} still unread`);

@@ -284,14 +284,14 @@ function NotificationsDropdown({
       ref={panelRef}
       // Hung from the bell on a desk; on a phone the bell is not at the edge,
       // so a 380px panel ran off the left — there it spans the screen instead.
-      className="absolute right-0 top-[44px] w-[380px] bg-white rounded-xl border z-50 max-sm:fixed max-sm:left-2 max-sm:right-2 max-sm:top-[60px] max-sm:w-auto"
+      className="absolute right-0 top-[44px] w-[380px] bg-white rounded-xl border z-50 flex flex-col max-h-[calc(100vh-64px)] overflow-hidden max-sm:fixed max-sm:left-2 max-sm:right-2 max-sm:top-[60px] max-sm:w-auto max-sm:max-h-[calc(100vh-72px)]"
       style={{
         borderColor: "var(--color-zinc-200)",
         boxShadow: "0 12px 32px -8px rgba(0,0,0,0.18), 0 4px 8px -2px rgba(0,0,0,0.06)",
       }}
     >
       <div
-        className="flex items-center justify-between border-b"
+        className="flex items-center justify-between border-b shrink-0"
         style={{ padding: "12px 16px", borderColor: "var(--color-zinc-200)" }}
       >
         <div className="text-[13px] font-semibold text-zinc-900">
@@ -312,6 +312,8 @@ function NotificationsDropdown({
           Nothing here yet.
         </div>
       )}
+      {/* The list scrolls; the header and footer stay put. */}
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain" data-testid="notification-list">
       {(notes ?? []).map((n, i) => {
         const open = hasTarget(n);
         return (
@@ -350,8 +352,9 @@ function NotificationsDropdown({
         </NoteRow>
         );
       })}
+      </div>
       <div
-        className="text-center border-t"
+        className="text-center border-t shrink-0"
         style={{ padding: "10px 16px", borderColor: "var(--color-zinc-200)" }}
       >
         <span className="text-[11.5px]" style={{ color: "var(--color-zinc-400)" }}>
