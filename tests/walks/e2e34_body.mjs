@@ -56,6 +56,8 @@ ok('...one accessor cleared: "1 of 2 cleared", with who', /1 of 2 cleared/.test(
 ok('...none cleared yet: "0 of 2 cleared"', /0 of 2 cleared/.test(await page.locator('[data-testid="abc-clearance"] > div', { hasText: d2.ref_number }).innerText()));
 ok('...and Lubna can clear it from here', (await row1.getByRole('link', { name: 'Clear it' }).count()) === 1);
 ok('...the one still with its line manager is not at clearance yet', !clr.includes(d3.ref_number));
+const way = await page.locator('[data-testid="abc-on-the-way"]').innerText().catch(() => '');
+ok('...but is listed as on its way to the accessors, with whom it is now', way.includes(d3.ref_number), way);
 
 const rep = await page.locator('[data-testid="abc-repeats"]').innerText().catch(() => '');
 const northgate = (await one(`select count(*)::int n from public.submission_values v join public.form_submissions s on s.id = v.submission_id

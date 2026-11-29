@@ -122,11 +122,11 @@ function AbcPortal() {
       const openIds = list.filter((x) => OPEN.has(x.status)).slice(0, 200).map((x) => x.id);
       const { data: st } = openIds.length
         ? await db.from("approval_requests").select("id, submission_id, approver_user_id, stage_label, lane_label, deadline_at, status, step_index, quorum, acted_at, created_at")
-            .in("submission_id", openIds).in("status", ["pending", "clarification", "approved"])
+            .in("submission_id", openIds).in("status", ["pending", "clarification", "approved", "waiting"])
         : { data: [] };
       if (!live) return;
       setPhases((st ?? []) as Phase[]);
-      setSteps(((st ?? []) as Step[]).filter((x) => x.status !== "approved"));
+      setSteps(((st ?? []) as Step[]).filter((x) => x.status === "pending" || x.status === "clarification"));
 
       // Each declaration's counterparty, value, type and date: the form's
       // first plain text, money, choice and date questions.
@@ -224,14 +224,14 @@ function AbcPortal() {
     for (const [sid, rows] of bySub) {
       const sub = subById.get(sid);
       if (!sub || !OPEN.has(sub.status)) continue;
-      const live = rows.filter((r) => r.status !== "approved");
+      const live = rows.filter((r) => r.status === "pending" || r.status === "clarification");
       if (!live.length) continue;
       const step = Math.min(...live.map((r) => r.step_index ?? 0));
-      const phase = rows.filter((r) => (r.step_index ?? 0) === step);
+      const phase = rows.filter((r) => (r.step_index ?? 0) === step && r.status !== "waiting");
       if (phase.length < 2) continue;
       const cleared = phase.filter((r) => r.status === "approved");
       const need = phase[0].quorum ?? phase.length;
-      const open = phase.filter((r) => r.status !== "approved");
+      const open = phase.filter((r) => r.status === "pending" || r.status === "clarification");
       const since = phase.map((r) => String(r.created_at ?? "")).filter(Boolean).sort()[0] ?? null;
       const due = open.map((r) => String(r.deadline_at ?? "")).filter(Boolean).sort()[0] ?? null;
       const mineRow = open.find((r) => r.approver_user_id === me);
@@ -240,6 +240,27 @@ function AbcPortal() {
     // Soonest due first, then oldest.
     return out.sort((a, b) => String(a.due ?? "9").localeCompare(String(b.due ?? "9")) || String(a.since ?? "").localeCompare(String(b.since ?? "")));
   }, [phases, subById, me]);
+
+  // On the way: declarations still with an earlier step (the line manager)
+  // whose route comes to the accessors next. They are in nobody's
+  // clearance queue yet, which read as "missing".
+  const onTheWay = useMemo(() => {
+    const bySub = new Map<string, Phase[]>();
+    for (const p of phases) bySub.set(p.submission_id, [...(bySub.get(p.submission_id) ?? []), p]);
+    const out: { sub: Sub; withWhom: string[] }[] = [];
+    for (const [sid, rows] of bySub) {
+      const sub = subById.get(sid);
+      if (!sub || !OPEN.has(sub.status)) continue;
+      const live = rows.filter((r) => r.status === "pending" || r.status === "clarification");
+      if (!live.length) continue;
+      const step = Math.min(...live.map((r) => r.step_index ?? 0));
+      if (rows.filter((r) => (r.step_index ?? 0) === step).length > 1) continue; // at clearance already
+      const groupAhead = [...new Set(rows.filter((r) => (r.step_index ?? 0) > step).map((r) => r.step_index ?? 0))]
+        .some((k) => rows.filter((r) => (r.step_index ?? 0) === k).length > 1);
+      if (groupAhead) out.push({ sub, withWhom: live.filter((r) => (r.step_index ?? 0) === step).map((r) => r.approver_user_id) });
+    }
+    return out;
+  }, [phases, subById]);
 
   // Repeat counterparties: "Same vendor/person may appear in different ABC
   // cases ... Tagging enables quick retrieval of all related records."
@@ -398,6 +419,19 @@ function AbcPortal() {
                     </div>
                   );
                 })}
+              </div>
+            )}
+            {onTheWay.length > 0 && (
+              <div data-testid="abc-on-the-way" style={{ marginTop: 12, paddingTop: 10, borderTop: "1px dashed #E4E4E7", fontSize: 12.5, color: "#52525B" }}>
+                <span style={{ fontWeight: 600, color: "#18181B" }}>On the way:</span>{" "}
+                {onTheWay.map((o, i) => (
+                  <span key={o.sub.id}>
+                    {i > 0 && ", "}
+                    <Link to="/status/$submissionId" params={{ submissionId: o.sub.id }} style={{ color: "#4338CA" }}>{o.sub.ref_number}</Link>
+                    {" "}({nameOf(o.sub.submitted_by).split(" ")[0]}, with {o.withWhom.map((w) => nameOf(w).split(" ")[0]).join(", ")})
+                  </span>
+                ))}
+                <span style={{ color: "#71717A" }}> — still with the line manager; they come to the accessors once approved.</span>
               </div>
             )}
           </Card>
