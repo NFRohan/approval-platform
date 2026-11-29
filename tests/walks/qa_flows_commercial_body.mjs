@@ -239,6 +239,12 @@ await approveIn('EMP-0415', ticket.id, 'MNO: telecom check (Shahriar)');
 const mnoDraft = await one(`select s.id, s.status, s.submitted_by, t.name from public.form_submissions s join public.form_templates t on t.id = s.form_template_id where s.parent_submission_id = $1`, [ticket.id]);
 ok('MNO: approval opens the MNO NFA draft for Shahriar', mnoDraft?.name === 'MNO Campaign NFA' && mnoDraft.status === 'draft' && mnoDraft.submitted_by === 'EMP-0415', JSON.stringify(mnoDraft));
 ok('MNO: Shahriar is told', (await told('EMP-0415', 'request.followup', mnoDraft?.id)) === 1);
+// Approving takes him straight into it, saying where it came from and
+// that it is already saved.
+await settle(2500);
+ok('MNO: approving takes Shahriar straight into the NFA draft', page.url().includes(`draft=${mnoDraft?.id}`), page.url());
+const origin = await page.locator('[data-testid="draft-origin"]').innerText().catch(() => '');
+ok('...which says it was started from his ticket and is already saved', origin.includes(ticket.ref_number) && /already saved as a draft/.test(origin), origin);
 await go(`/status/${mnoDraft.id}`, 'EMP-0415', 3500);
 await page.getByText('This is still a draft').click();
 await settle(3500);

@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { ChevronDown, ChevronUp, Inbox, Clock } from "lucide-react";
 import { toast } from "sonner";
@@ -498,6 +498,7 @@ function ApprovalsInbox() {
   // decides. What used to live here recomputed the submission's status
   // by counting siblings, which was wrong the moment steps had an order:
   // it read "waiting" as "not approved yet" and completed nothing.
+  const navigate = useNavigate();
   const act = async (
     row: Row,
     action: "approve" | "reject" | "clarification" | "resume",
@@ -561,8 +562,24 @@ function ApprovalsInbox() {
       return;
     }
     if (!(await act(row, "approve", undefined, signed))) return;
-    toast.success("Approved — it has moved to the next approver");
     setSigning(null);
+    // Approving can start the request that follows it for the approver
+    // themselves — the telecom point of contact's NFA after a partner's
+    // ticket. The database made that draft with the approval, so it is
+    // safe whatever happens to this tab; take them straight into it
+    // rather than leaving them to find it in My Submissions.
+    if (row.submission_id) {
+      const { data: next } = await db.from("form_submissions").select("id, form_template_id")
+        .eq("parent_submission_id", row.submission_id).eq("status", "draft")
+        .eq("submitted_by", currentUser.employee_id).order("submitted_at", { ascending: false }).limit(1);
+      const draft = ((next ?? []) as { id: string; form_template_id: string }[])[0];
+      if (draft) {
+        toast.success("Approved. Its follow-up has been started for you: check it and submit.");
+        void navigate({ to: "/forms/$formId", params: { formId: draft.form_template_id }, search: { draft: draft.id } });
+        return;
+      }
+    }
+    toast.success("Approved — it has moved to the next approver");
     fadeAndRemove(row.id);
   };
 

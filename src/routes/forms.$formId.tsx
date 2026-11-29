@@ -1,6 +1,6 @@
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
 import { setCrumbLabel } from "@/lib/crumb";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, ChevronLeft, ChevronRight, Link2, Loader2, Sparkles, User } from "lucide-react";
 import { db } from "@/lib/db";
@@ -91,6 +91,23 @@ function FillFormPage() {
   // moment a draft is first saved, so saving twice updates one row
   // rather than leaving a trail of abandoned ones.
   const [openDraft, setOpenDraft] = useState<string | null>(draftId ?? null);
+  // A draft started for this person when an earlier request was approved
+  // (an MNO ticket's NFA, say): say where it came from, and that it is
+  // already saved — it was made by the database with the approval, so a
+  // closed tab or a crash loses nothing; it waits in My Submissions.
+  const [draftOrigin, setDraftOrigin] = useState<{ ref: string | null; id: string } | null>(null);
+  useEffect(() => {
+    if (!openDraft) { setDraftOrigin(null); return; }
+    let live = true;
+    void (async () => {
+      const { data: d } = await db.from("form_submissions").select("parent_submission_id").eq("id", openDraft).maybeSingle();
+      const parentId = (d as { parent_submission_id: string | null } | null)?.parent_submission_id;
+      if (!parentId) { if (live) setDraftOrigin(null); return; }
+      const { data: p } = await db.from("form_submissions").select("ref_number").eq("id", parentId).maybeSingle();
+      if (live) setDraftOrigin({ id: parentId, ref: (p as { ref_number: string | null } | null)?.ref_number ?? null });
+    })();
+    return () => { live = false; };
+  }, [openDraft]);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const discardDraft = async () => {
     if (!openDraft) return;
@@ -627,6 +644,19 @@ function FillFormPage() {
           Submitting as <span className="font-medium" style={{ color: "#18181B" }}>{currentUser.name}</span>
         </span>
       </div>
+
+      {draftOrigin && (
+        <div data-testid="draft-origin" className="flex items-center gap-2 flex-wrap"
+             style={{ padding: "10px 24px", background: "#EEF2FF", borderBottom: "1px solid #C7D2FE", fontSize: 13, color: "#3730A3" }}>
+          <span>
+            Started for you when{" "}
+            <Link to="/status/$submissionId" params={{ submissionId: draftOrigin.id }} style={{ fontWeight: 600, color: "#3730A3", textDecoration: "underline" }}>
+              {draftOrigin.ref ?? "the earlier request"}
+            </Link>{" "}
+            was approved, with its details filled in. It is already saved as a draft: if you leave, it waits in My Submissions.
+          </span>
+        </div>
+      )}
 
       {/* Step progress */}
       <div className="bg-white" style={{ borderBottom: "1px solid #F4F4F5", padding: "16px 24px" }}>
