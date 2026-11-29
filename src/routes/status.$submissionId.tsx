@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
-import { Award, Clipboard, Clock, FileText, Link2, MessageCircleQuestion, Undo2, XCircle, FileDown, FileSpreadsheet } from "lucide-react";
+import { Activity, ArrowLeft, Award, ChevronDown, Clock, Download, FileText, GitBranch, Link2, MessageCircleQuestion, Undo2, XCircle, FileDown, FileSpreadsheet } from "lucide-react";
 import { toast } from "sonner";
 import { db } from "@/lib/db";
 import { StatusBadge, type StatusKey } from "@/components/StatusBadge";
@@ -22,6 +22,10 @@ import { downloadSheet } from "@/lib/sheet-fn";
 import { listAttachments } from "@/lib/attachment-fn";
 import { Archive } from "lucide-react";
 import { unarchiveSubmission } from "@/lib/audit-fn";
+import { StepMenuItems, useStepActions, type StepRef } from "@/components/StepActions";
+import { CARD, PRIMARY } from "@/components/admin/kit";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { todayInOrg } from "@/lib/workdays";
 
 export const Route = createFileRoute("/status/$submissionId")({
   head: () => ({
@@ -99,6 +103,7 @@ const EVENT_TEXT: Record<string, string> = {
 
 type ApprovalRow = ChainRow & {
   submission_id: string | null;
+  require_signature?: boolean | null;
   acted_at: string | null;
   comment: string | null;
   deadline_at: string | null;
@@ -198,6 +203,18 @@ function StatusPage() {
   }, [submissionId]);
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
+
+  // The people who have delegated their approvals to this person today:
+  // their steps are this person's to act on too (the database checks).
+  const [standingInFor, setStandingInFor] = useState<string[]>([]);
+  useEffect(() => {
+    const today = todayInOrg();
+    void db.from("delegation_rules").select("delegator_id, start_date, end_date")
+      .eq("delegate_id", currentUser.employee_id)
+      .then(({ data }) => setStandingInFor(((data ?? []) as { delegator_id: string; start_date: string | null; end_date: string | null }[])
+        .filter((d) => (!d.start_date || String(d.start_date).slice(0, 10) <= today) && (!d.end_date || String(d.end_date).slice(0, 10) >= today))
+        .map((d) => d.delegator_id)));
+  }, [currentUser.employee_id]);
 
   const loadAll = useCallback(async () => {
     const { data: sub } = await db
@@ -342,6 +359,17 @@ function StatusPage() {
     };
   }, [submissionId, loadAll]);
 
+  // Deciding from here: the same actions as the queue. Once the step has
+  // moved on, back to the queue; when it is still here (on hold, a
+  // question asked, resumed), the page simply refreshes.
+  const actions = useStepActions({
+    onDone: (_step, outcome) => {
+      if (outcome === "asked" || outcome === "resumed" || outcome === "clarification") void loadAll();
+      else void navigate({ to: "/approvals" });
+    },
+    onChecklistOpen: () => document.getElementById("request-checklist")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+  });
+
   useEffect(() => {
     const form = submission?.form_template_id;
     if (!form) return;
@@ -441,7 +469,7 @@ function StatusPage() {
   // except finding the queue again through the sidebar.
   const myOpenStep = approvals.find(
     (r) =>
-      r.approver_user_id === currentUser.employee_id &&
+      (r.approver_user_id === currentUser.employee_id || standingInFor.includes(r.approver_user_id ?? "")) &&
       (r.status === "pending" || r.status === "clarification"),
   );
 
@@ -541,33 +569,64 @@ function StatusPage() {
     }
   }
 
+  // Where it stands: who holds it now, and how far along the route.
+  const openSteps = approvals.filter((r) => r.status === "pending" || r.status === "clarification");
+  const phases = Array.from(new Set(approvals.map((r) => r.step_index ?? 0))).sort((a, b) => a - b);
+  const atPhase = openSteps.length ? Math.min(...openSteps.map((r) => r.step_index ?? 0)) : null;
+  const currentLabel = openSteps.length
+    ? (openSteps[0].stage_label ?? openSteps[0].lane_label ?? employees[openSteps[0].approver_user_id ?? ""]?.designation ?? "Approval")
+    : overall === "completed" ? "Completed" : overall === "rejected" ? "Rejected" : overall === "cancelled" ? "Cancelled" : overall === "draft" ? "Draft" : "—";
+  const currentSub = openSteps.length
+    ? `${openSteps.map((r) => nameOf(r.approver_user_id)).join(", ")} · Step ${phases.indexOf(atPhase ?? 0) + 1} of ${phases.length}`
+    : null;
+  const myStepRef: StepRef | null = myOpenStep ? {
+    id: myOpenStep.id, submission_id: submissionId, subject_id: submissionId, subject_type: "form_submission",
+    approver_user_id: myOpenStep.approver_user_id, require_signature: myOpenStep.require_signature ?? null,
+    label: `${form?.name ?? "Request"} · ${refCode}`,
+  } : null;
+  const pill = (bg: string, fg: string): React.CSSProperties => ({ display: "inline-flex", alignItems: "center", gap: 6, height: 22, padding: "0 8px", borderRadius: 6, fontSize: 12.5, background: bg, color: fg, whiteSpace: "nowrap" });
+  const btn: React.CSSProperties = { height: 34, padding: "0 14px", borderRadius: 8, fontSize: 13.5, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, whiteSpace: "nowrap" };
+  const SEG = { flex: "1 1 220px", padding: "14px 20px", minWidth: 0 } as const;
+  const panelHead: React.CSSProperties = { display: "flex", alignItems: "center", gap: 8, padding: "14px 18px", borderBottom: "1px solid #EDF1F5", fontSize: 14.5, fontWeight: 500, color: "#1B2230" };
+  const banner = (bg: string, bd: string): React.CSSProperties => ({ display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", borderRadius: 14, background: bg, border: `1px solid ${bd}`, textDecoration: "none", marginBottom: 16 });
+  const checklistFirst = !!myOpenStep;
+  const checklist = (
+    <div id="request-checklist">
+      <ClearanceChecklist
+        submissionId={submissionId}
+        title="Clearance checklist"
+        style={{ ...CARD, padding: "16px 18px", marginBottom: 16 }}
+      />
+    </div>
+  );
+
   return (
-    <div className="max-w-4xl mx-auto" style={{ padding: "32px 28px 56px" }}>
+    <div className="mx-auto" style={{ padding: "18px 28px 40px", maxWidth: 1480 }}>
       {/* Back to where this person came from: their own requests, or the
           approvals queue for an approver (it said "Back to forms" to everyone). */}
       <Link
         to={isRequester ? "/submissions" : "/approvals"}
-        className="inline-flex items-center text-sm mb-6"
-        style={{ color: "#5D6878" }}
+        className="inline-flex items-center gap-1.5 hover:underline"
+        style={{ color: "#5D6878", fontSize: 13.5, marginBottom: 16 }}
       >
-        ← Back to {isRequester ? "My Submissions" : "Approvals"}
+        <ArrowLeft size={14} strokeWidth={1.6} /> Back to {isRequester ? "My Submissions" : "Approvals"}
       </Link>
 
       {submission.archived_at && (
-        <div role="status" className="rounded-xl flex items-start gap-3" data-testid="archived-banner"
-          style={{ padding: "12px 16px", marginBottom: 16, background: "#F0F3F7", border: "1px solid #E3E8EF", color: "#344050", fontSize: 13, lineHeight: 1.5 }}>
+        <div role="status" className="flex items-start gap-3" data-testid="archived-banner"
+          style={{ padding: "12px 16px", marginBottom: 16, borderRadius: 14, background: "#F0F3F7", border: "1px solid #E3E8EF", color: "#344050", fontSize: 13.5, lineHeight: 1.5 }}>
           <Archive size={16} style={{ marginTop: 2, color: "#5D6878", flex: "none" }} />
           <div style={{ flex: 1 }}>
             {submission.legacy_ref ? (
-              <><strong>Migrated from {submission.legacy_source}</strong>, where it was {submission.legacy_ref}
+              <><strong style={{ fontWeight: 500 }}>Migrated from {submission.legacy_source}</strong>, where it was {submission.legacy_ref}
                 {submission.closed_at ? `, closed ${fmtDateTimeLib(submission.closed_at)}` : ""}. Brought over {fmtDateTimeLib(submission.archived_at)} as an archived record — read only.</>
             ) : (
-              <><strong>Archived</strong> {fmtDateTimeLib(submission.archived_at)}: settled long enough ago that retention has taken it out of the working lists.
+              <><strong style={{ fontWeight: 500 }}>Archived</strong> {fmtDateTimeLib(submission.archived_at)}: settled long enough ago that retention has taken it out of the working lists.
                 It is kept, read only, for the organisation's retention period.</>
             )}
           </div>
           {!submission.legacy_ref && can("records.manage") && (
-            <button type="button" className="rounded-md" style={{ padding: "4px 10px", fontSize: 12, border: "1px solid #CFD7E2", background: "#fff", cursor: "pointer", whiteSpace: "nowrap" }}
+            <button type="button" style={{ ...btn, height: 30, border: "1px solid #CFD7E2", background: "#fff" }}
               onClick={async () => {
                 const r = await unarchiveSubmission({ data: { id: submission.id } });
                 if (!r.ok) { toast.error(r.error); return; }
@@ -580,483 +639,352 @@ function StatusPage() {
         </div>
       )}
 
-      {/* Header */}
-      <div
-        className="rounded-xl bg-white"
-        style={{ border: "1px solid #E3E8EF", padding: 24, marginBottom: 28 }}
-      >
-        <div className="flex items-start justify-between gap-6 flex-wrap">
-          {/* At least 300px before the actions sit beside it: on a phone they wrap below instead of squeezing the title. */}
-          <div style={{ minWidth: 0, flex: "1 1 300px" }}>
-            <div className="flex items-center gap-2.5 mb-2.5">
-              <span
-                className="font-mono"
-                style={{
-                  fontSize: 12,
-                  color: "#5D6878",
-                  padding: "3px 8px",
-                  background: "#F0F3F7",
-                  borderRadius: 4,
-                  letterSpacing: "0.02em",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {refCode}
-              </span>
-              <span style={{ fontSize: 12, color: "#8A94A3" }}>Reference</span>
-            </div>
-            <h1
-              style={{
-                margin: "0 0 14px 0",
-                fontSize: 22,
-                fontWeight: 500,
-                color: "#1B2230",
-                letterSpacing: "-0.005em",
-              }}
-            >
-              {form?.name || "Submission"}
-            </h1>
-            <div
-              className="grid"
-              style={{
-                gridTemplateColumns: "auto 1fr",
-                columnGap: 24,
-                rowGap: 8,
-                fontSize: 13,
-                maxWidth: 620,
-              }}
-            >
-              <div style={{ color: "#8A94A3" }}>Submitted</div>
-              <div style={{ color: "#344050" }}>{fmtDateTime(submission.submitted_at)}</div>
-              <div style={{ color: "#8A94A3" }}>Submitted by</div>
-              <div style={{ color: "#344050" }}>
-                <span style={{ fontWeight: 500, color: "#1B2230" }}>
-                  {submitter?.name || submission.submitted_by}
-                </span>
-                {submission.submitted_by && (
-                  <span style={{ color: "#8A94A3" }}> · {submission.submitted_by}</span>
+      {/* Header: what it is, where it stands, and — for whoever holds it — the decision */}
+      <section style={{ ...CARD, marginBottom: 16, overflow: "hidden" }} data-testid="request-header">
+        <div className="flex items-start justify-between flex-wrap" style={{ gap: 14, padding: "18px 20px" }}>
+          <div className="flex items-start min-w-0" style={{ gap: 14, flex: "1 1 320px" }}>
+            <span style={{ width: 42, height: 42, borderRadius: 10, background: "#F3F6FA", border: "1px solid #E7ECF2", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "#3B4553" }}>
+              <FileText size={17} strokeWidth={1.5} />
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
+                <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230", letterSpacing: "-0.01em" }}>{form?.name || "Submission"}</h1>
+                <StatusBadge status={overall} size="sm" />
+                {myOpenStep && (
+                  <span style={myOpenStep.status === "clarification" ? pill("#FDF4E3", "#8A5300") : pill("#FDF4E3", "#8A5300")} data-testid="waiting-on-you">
+                    <Clock size={12} strokeWidth={1.7} /> {myOpenStep.status === "clarification" ? "On hold with you" : "Waiting on you"}
+                  </span>
                 )}
-                {submitter?.designation && (
-                  <>
-                    <br />
-                    <span style={{ color: "#5D6878" }}>
-                      {submitter.designation}
-                      {submitter.department ? `, ${submitter.department}` : ""}
-                    </span>
-                  </>
+                {submission.flag && <span style={pill("#FCEFF6", "#A4245F")}>{submission.flag}</span>}
+                {submission.priority && submission.priority !== "normal" && (
+                  <span style={submission.priority === "urgent" ? pill("#FCEDEB", "#B4372D") : pill("#FDF4E3", "#8A5300")}>
+                    {submission.priority === "urgent" ? "Urgent" : "High priority"}
+                  </span>
                 )}
+              </div>
+              <div style={{ marginTop: 3, fontSize: 12.5, color: "#5D6878" }}>
+                Reference <span style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "0.03em" }}>{refCode}</span>
               </div>
             </div>
           </div>
-          <div className="flex flex-col items-end gap-2" style={{ flexShrink: 0 }}>
-            <div className="flex items-center gap-1.5 flex-wrap justify-end">
-              {submission.flag && (
-                <span className="rounded-full text-[11.5px] font-medium" style={{ padding: "2px 10px", background: "#FDF2F8", color: "#BE185D", border: "1px solid #FBCFE8" }}>
-                  {submission.flag}
-                </span>
+
+          {myStepRef && (
+            <div className="flex items-center flex-wrap" style={{ gap: 8 }} data-testid="request-actions">
+              {myOpenStep?.status === "clarification" ? (
+                <button onClick={() => void actions.resume(myStepRef)} style={{ ...btn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500 }}>
+                  Resume
+                </button>
+              ) : (
+                <>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button style={{ ...btn, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#344050" }} className="hover:bg-[#F3F6FA]">
+                        More actions <ChevronDown size={13} strokeWidth={1.6} />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-52">
+                      <StepMenuItems step={myStepRef} open={actions.open} />
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  <button onClick={() => void actions.open("reject", myStepRef)} className="hover:bg-[#FCF5F4]"
+                    style={{ ...btn, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#B4372D" }}>
+                    Reject
+                  </button>
+                  <button onClick={() => void actions.approve(myStepRef)} style={{ ...btn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500 }}>
+                    Approve
+                  </button>
+                </>
               )}
-              {submission.priority && submission.priority !== "normal" && (
-                <span className="rounded-full text-[11.5px] font-medium" style={{
-                  padding: "2px 10px",
-                  background: submission.priority === "urgent" ? "#FEF2F2" : "#FFFBEB",
-                  color: submission.priority === "urgent" ? "#B91C1C" : "#B45309",
-                  border: `1px solid ${submission.priority === "urgent" ? "#FECACA" : "#FDE68A"}`,
-                }}>
-                  {submission.priority === "urgent" ? "Urgent" : "High priority"}
-                </span>
-              )}
-              <StatusBadge status={overall} size="lg" showIcon />
-            </div>
-            {/* The whole request — answers, every decision, signatures — as
-                one document to file or forward. */}
-            <a
-              href={`/records/${submission.id}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md"
-              style={{ padding: "5px 10px", fontSize: 12, fontWeight: 500, color: "#344050", border: "1px solid #E3E8EF", background: "#fff", textDecoration: "none" }}
-            >
-              <FileDown size={13} /> Approval record (PDF)
-            </a>
-            <button
-              type="button"
-              onClick={() => void exportTicket()}
-              className="inline-flex items-center gap-1.5 rounded-md"
-              style={{ padding: "5px 10px", fontSize: 12, fontWeight: 500, color: "#344050", border: "1px solid #E3E8EF", background: "#fff" }}
-            >
-              <FileSpreadsheet size={13} /> History (Excel)
-            </button>
-            {/* Finance's page for paying it: PO lines wrapped in full,
-                the total in words, every approval. */}
-            {(form?.category === "Finance" || form?.category === "Commercial") && (
-              <a
-                href={`/topsheet/${submission.id}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md"
-                style={{ padding: "5px 10px", fontSize: 12, fontWeight: 500, color: "#344050", border: "1px solid #E3E8EF", background: "#fff", textDecoration: "none" }}
-              >
-                <FileDown size={13} /> Payment top sheet
-              </a>
-            )}
-            {campaignId && (
-              <Link
-                to="/campaigns/$campaignId"
-                params={{ campaignId }}
-                className="inline-flex items-center gap-1.5 rounded-md"
-                style={{ padding: "5px 10px", fontSize: 12, fontWeight: 500, color: "#33449F", border: "1px solid #D3DAF7", background: "#EEF1FD", textDecoration: "none" }}
-              >
-                Open the campaign →
-              </Link>
-            )}
-            <button
-              onClick={copy}
-              disabled={busy}
-              className="rounded-md text-[12.5px] font-medium"
-              style={{ padding: "5px 10px", border: "1px solid #E3E8EF", background: "#fff", color: "#344050" }}
-            >
-              Copy to a new request
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Waiting on the person reading it */}
-      {myOpenStep && (
-        <Link
-          to="/approvals"
-          search={{ focus: submissionId }}
-          className="flex items-center gap-3 rounded-xl mb-6"
-          style={{ padding: "16px 20px", background: "#EEF1FD", border: "1px solid #D3DAF7", textDecoration: "none" }}
-        >
-          <Clock size={20} style={{ color: "#3A4FC0", flexShrink: 0 }} />
-          <div className="flex-1 min-w-0">
-            <div className="font-medium text-[14px]" style={{ color: "#33449F" }}>
-              {myOpenStep.status === "clarification"
-                ? "You put this on hold"
-                : "This is waiting on you"}
-            </div>
-            <div className="text-[12px]" style={{ color: "#3A4FC0" }}>
-              {myOpenStep.status === "clarification"
-                ? "Open it in your queue to resume it"
-                : "Open it in your queue to approve, reject or ask for clarification"}
-            </div>
-          </div>
-          <span className="text-[13px] font-medium" style={{ color: "#3A4FC0" }}>Open →</span>
-        </Link>
-      )}
-
-      {/* Done. A clearance (a form whose departments tick checklists) ends
-          in a clearance certificate; any other request in its approval
-          record — the "PDF copy of the approved request" the scope asks
-          for, which is also emailed to the requester. */}
-      {overall === "completed" && (isClearance ? (
-        <Link
-          to="/certificate/$submissionId"
-          params={{ submissionId }}
-          className="flex items-center gap-3 rounded-xl mb-6"
-          style={{ padding: "16px 20px", background: "#F0FDF4", border: "1px solid #86EFAC", textDecoration: "none" }}
-        >
-          <Award size={20} style={{ color: "#16A34A", flexShrink: 0 }} />
-          <div className="flex-1 min-w-0">
-            <div className="font-medium text-[14px]" style={{ color: "#15803D" }}>Clearance complete</div>
-            <div className="text-[12px]" style={{ color: "#16A34A" }}>Every department has cleared it — the clearance certificate is ready to view and print</div>
-          </div>
-          <span className="text-[13px] font-medium shrink-0" style={{ color: "#15803D" }}>View certificate →</span>
-        </Link>
-      ) : (
-        <a
-          href={`/records/${submissionId}`}
-          className="flex items-center gap-3 rounded-xl mb-6"
-          style={{ padding: "16px 20px", background: "#F0FDF4", border: "1px solid #86EFAC", textDecoration: "none" }}
-        >
-          <Award size={20} style={{ color: "#16A34A", flexShrink: 0 }} />
-          <div className="flex-1 min-w-0">
-            <div className="font-medium text-[14px]" style={{ color: "#15803D" }}>All approvals complete</div>
-            <div className="text-[12px]" style={{ color: "#16A34A" }}>The approval record — who approved it and when — is ready, and was emailed to the requester</div>
-          </div>
-          <span className="text-[13px] font-medium shrink-0" style={{ color: "#15803D" }}>Approval record (PDF) →</span>
-        </a>
-      ))}
-
-      {/* A draft is finished on the form, not here */}
-      {submission.status === "draft" && isRequester && submission.form_template_id && (
-        <Link
-          to="/forms/$formId"
-          params={{ formId: submission.form_template_id }}
-          search={{ draft: submission.id }}
-          className="flex items-center gap-3 rounded-xl mb-6"
-          style={{ padding: "16px 20px", background: "#EEF1FD", border: "1px solid #D3DAF7", textDecoration: "none" }}
-        >
-          <FileText size={20} style={{ color: "#3A4FC0", flexShrink: 0 }} />
-          <div className="flex-1 min-w-0">
-            <div className="font-medium text-[14px]" style={{ color: "#33449F" }}>This is still a draft</div>
-            <div className="text-[12px]" style={{ color: "#3A4FC0" }}>
-              {parent ? "It was started for you with the details already filled in. " : ""}Open it to check it and submit.
-            </div>
-          </div>
-          <span className="text-[13px] font-medium" style={{ color: "#3A4FC0" }}>Open →</span>
-        </Link>
-      )}
-
-      <SubmissionDetails submissionId={submissionId} formTemplateId={submission.form_template_id ?? null} />
-
-      <LinksPanel submissionId={submissionId} actor={currentUser.employee_id} canWrite={involved && !closed} parentId={submission.parent_submission_id ?? null} />
-
-      {/* The requester can take it back until somebody approves */}
-      {canWithdraw && (
-        <div className="rounded-xl bg-white mb-6" style={{ border: "1px solid #E3E8EF", padding: "14px 16px" }}>
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="text-[13px]" style={{ color: "#344050" }}>
-              Nobody has approved this yet, so you can still take it back to edit, or cancel it.
-            </div>
-            <div className="flex gap-2">
-              <button
-                onClick={recall}
-                disabled={busy}
-                className="inline-flex items-center gap-1.5 rounded-md text-[13px] font-medium"
-                style={{ padding: "7px 12px", border: "1px solid #E3E8EF", background: "#fff", color: "#1B2230" }}
-              >
-                <Undo2 size={13} /> Take back to edit
-              </button>
-              <button
-                onClick={() => setCancelling((v) => !v)}
-                disabled={busy}
-                className="inline-flex items-center gap-1.5 rounded-md text-[13px] font-medium"
-                style={{ padding: "7px 12px", border: "1px solid #FECACA", background: "#fff", color: "#B91C1C" }}
-              >
-                <XCircle size={13} /> Cancel request
-              </button>
-            </div>
-          </div>
-          {cancelling && (
-            <div className="flex gap-2 mt-3">
-              <input
-                value={cancelReason}
-                onChange={(e) => setCancelReason(e.target.value)}
-                placeholder="Why is it being cancelled? (optional)"
-                className="flex-1 rounded-md text-[13px]"
-                style={{ padding: "7px 10px", border: "1px solid #E3E8EF" }}
-              />
-              <button
-                onClick={cancel}
-                disabled={busy}
-                className="rounded-md text-[13px] font-medium"
-                style={{ padding: "7px 12px", background: "#DC2626", color: "#fff" }}
-              >
-                Confirm cancel
-              </button>
             </div>
           )}
         </div>
-      )}
 
-      {/* What each department checks before it clears (exit clearance). */}
-      <ClearanceChecklist
-        submissionId={submissionId}
-        title="Clearance checklist"
-        style={{ border: "1px solid #E3E8EF", padding: "14px 16px", background: "#fff", borderRadius: 12, marginBottom: 24 }}
-      />
-
-      {/* Questions between approvers */}
-      {queries.length > 0 && (
-        <div className="rounded-xl bg-white mb-6" style={{ border: "1px solid #E3E8EF", padding: "14px 16px" }}>
-          <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider mb-3" style={{ color: "#4A5668" }}>
-            <MessageCircleQuestion size={13} /> Questions between approvers
+        <div className="flex flex-wrap" style={{ borderTop: "1px solid #EDF1F5" }}>
+          <div style={SEG}>
+            <div style={{ fontSize: 12.5, color: "#5D6878" }}>Submitted</div>
+            <div style={{ marginTop: 2, fontSize: 13.5, color: "#1B2230", fontVariantNumeric: "tabular-nums" }}>{fmtDateTime(submission.submitted_at)}</div>
           </div>
-          <div className="flex flex-col gap-3">
-            {queries.map((q) => (
-              <div key={q.id} className="rounded-lg" style={{ padding: "10px 12px", background: "#FBFCFD", border: "1px solid #F0F3F7" }}>
-                <div className="text-[12px]" style={{ color: "#5D6878" }}>
-                  {nameOf(q.asked_by)} asked {nameOf(q.asked_to)} · {fmtDateTime(q.created_at)}
-                </div>
-                <div className="text-[13.5px] mt-1" style={{ color: "#1B2230" }}>{q.question}</div>
-                {q.answer ? (
-                  <div className="text-[13px] mt-2" style={{ color: "#344050", paddingLeft: 10, borderLeft: "2px solid #D3DAF7" }}>
-                    {q.answer}
-                    <span className="text-[11.5px]" style={{ color: "#8A94A3" }}> — {nameOf(q.asked_to)}, {fmtDateTime(q.answered_at)}</span>
-                  </div>
-                ) : q.asked_to === currentUser.employee_id ? (
-                  <div className="flex gap-2 mt-2">
-                    <input
-                      value={answers[q.id] ?? ""}
-                      onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
-                      placeholder="Your answer"
-                      className="flex-1 rounded-md text-[13px]"
-                      style={{ padding: "7px 10px", border: "1px solid #E3E8EF", background: "#fff" }}
-                    />
-                    <button
-                      onClick={() => answer(q)}
-                      disabled={busy}
-                      className="rounded-md text-[13px] font-medium"
-                      style={{ padding: "7px 12px", background: "var(--color-brand-500)", color: "#fff" }}
-                    >
-                      Answer
-                    </button>
-                  </div>
-                ) : (
-                  <div className="text-[12px] mt-1.5" style={{ color: "#B45309" }}>Waiting for an answer</div>
-                )}
+          <div style={{ ...SEG, borderLeft: "1px solid #EDF1F5" }}>
+            <div style={{ fontSize: 12.5, color: "#5D6878" }}>Submitted by</div>
+            <div style={{ marginTop: 2, fontSize: 13.5, color: "#1B2230" }}>
+              {submitter?.name || submission.submitted_by}
+              {submission.submitted_by && <span style={{ color: "#5D6878" }}> · {submission.submitted_by}</span>}
+            </div>
+            {submitter?.designation && (
+              <div style={{ fontSize: 12.5, color: "#5D6878" }}>{submitter.designation}{submitter.department ? `, ${submitter.department}` : ""}</div>
+            )}
+          </div>
+          <div style={{ ...SEG, borderLeft: "1px solid #EDF1F5" }}>
+            <div style={{ fontSize: 12.5, color: "#5D6878" }}>Current step</div>
+            <div style={{ marginTop: 2, fontSize: 13.5, color: "#1B2230" }}>{currentLabel}</div>
+            {currentSub && <div style={{ fontSize: 12.5, color: "#5D6878" }}>{currentSub}</div>}
+          </div>
+        </div>
+      </section>
+
+      <div className="grid gap-4 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
+        {/* ---------------------------------------------------------------- the request */}
+        <div className="min-w-0">
+          {/* Done. A clearance (a form whose departments tick checklists) ends
+              in a clearance certificate; any other request in its approval
+              record — the "PDF copy of the approved request" the scope asks
+              for, which is also emailed to the requester. */}
+          {overall === "completed" && (isClearance ? (
+            <Link to="/certificate/$submissionId" params={{ submissionId }} style={banner("#EAF6EF", "#CDEBDB")}>
+              <Award size={18} style={{ color: "#1F6B47", flexShrink: 0 }} />
+              <div className="flex-1 min-w-0">
+                <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1F6B47" }}>Clearance complete</div>
+                <div style={{ fontSize: 12.5, color: "#23784F" }}>Every department has cleared it — the clearance certificate is ready to view and print</div>
               </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <DocumentsPanel submissionId={submissionId} actor={currentUser.employee_id} canWrite={(involved || submission.status === "draft") && !closed} fileFields={fileFields} />
-      <CcPanel submissionId={submissionId} actor={currentUser.employee_id} isRequester={isRequester && !closed} />
-      <NotesPanel submissionId={submissionId} actor={currentUser.employee_id} canWrite={involved} />
-
-      {/* Timeline, or the same route as a flowchart */}
-      {steps.length > 0 && (
-        <div className="flex gap-1 mb-4" role="tablist" aria-label="Route view">
-          {(["timeline", "map"] as const).map((v) => (
-            <button
-              key={v}
-              role="tab"
-              aria-selected={view === v}
-              onClick={() => setView(v)}
-              className="rounded-md text-[12.5px] font-medium"
-              style={{
-                padding: "5px 12px",
-                border: `1px solid ${view === v ? "#D3DAF7" : "#E3E8EF"}`,
-                background: view === v ? "#EEF1FD" : "#fff",
-                color: view === v ? "#3A4FC0" : "#4A5668",
-              }}
-            >
-              {v === "timeline" ? "Timeline" : "Process map"}
-            </button>
+              <span className="shrink-0" style={{ fontSize: 13, fontWeight: 500, color: "#1F6B47" }}>View certificate →</span>
+            </Link>
+          ) : (
+            <a href={`/records/${submissionId}`} style={banner("#EAF6EF", "#CDEBDB")}>
+              <Award size={18} style={{ color: "#1F6B47", flexShrink: 0 }} />
+              <div className="flex-1 min-w-0">
+                <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1F6B47" }}>All approvals complete</div>
+                <div style={{ fontSize: 12.5, color: "#23784F" }}>The approval record — who approved it and when — is ready, and was emailed to the requester</div>
+              </div>
+              <span className="shrink-0" style={{ fontSize: 13, fontWeight: 500, color: "#1F6B47" }}>Approval record (PDF) →</span>
+            </a>
           ))}
-        </div>
-      )}
-      {steps.length > 0 && view === "map" ? (
-        <div className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", padding: 16 }}>
-          <ProcessMap rows={approvals} people={employees} />
-        </div>
-      ) : steps.length > 0 ? (
-        <ApprovalTimeline steps={steps} />
-      ) : (
-        <div
-          className="rounded-xl bg-white text-sm text-zinc-500"
-          style={{ border: "1px solid #E3E8EF", padding: 24 }}
-        >
-          No approvers configured for this submission.
-        </div>
-      )}
 
-      {/* Auto-linked submissions — only shown if form actually has linked fields */}
-      {linkedFieldTypes.length > 0 && (
-        <div
-          style={{
-            marginTop: 24,
-            marginLeft: 56,
-            border: "1px dashed #CFD7E2",
-            borderRadius: 10,
-            padding: 14,
-            background: "#FBFCFD",
-          }}
-        >
-          <div className="flex items-center gap-2 mb-2.5">
-            <Link2 size={13} stroke="#5D6878" />
-            <span
-              style={{
-                fontSize: 10.5,
-                fontWeight: 500,
-                letterSpacing: "0.10em",
-                textTransform: "uppercase",
-                color: "#5D6878",
-              }}
-            >
-              Auto-linked submission{linkedFieldTypes.length > 1 ? "s" : ""}
-            </span>
-          </div>
-          <div className="flex flex-col gap-2.5">
-            {linkedFieldTypes.map((ft) => {
-              const label = LINKED_LABELS[ft] ?? ft;
-              const isGatePass = ft === "linked_gate_pass_revocation";
-              return (
-                <div key={ft} className="flex items-start justify-between gap-3 flex-wrap">
-                  <div className="flex items-center gap-2.5" style={{ minWidth: 0 }}>
-                    <span
-                      className="inline-flex items-center justify-center"
-                      style={{ width: 32, height: 32, borderRadius: 8, background: "#fff", border: "1px solid #E3E8EF" }}
+          {/* A draft is finished on the form, not here */}
+          {submission.status === "draft" && isRequester && submission.form_template_id && (
+            <Link to="/forms/$formId" params={{ formId: submission.form_template_id }} search={{ draft: submission.id }} style={banner("#EEF1FD", "#D3DAF7")}>
+              <FileText size={18} style={{ color: "#3A4FC0", flexShrink: 0 }} />
+              <div className="flex-1 min-w-0">
+                <div style={{ fontSize: 13.5, fontWeight: 500, color: "#33449F" }}>This is still a draft</div>
+                <div style={{ fontSize: 12.5, color: "#3A4FC0" }}>
+                  {parent ? "It was started for you with the details already filled in. " : ""}Open it to check it and submit.
+                </div>
+              </div>
+              <span style={{ fontSize: 13, fontWeight: 500, color: "#3A4FC0" }}>Open →</span>
+            </Link>
+          )}
+
+          {/* The requester can take it back until somebody approves */}
+          {canWithdraw && (
+            <section style={{ ...CARD, padding: "14px 18px", marginBottom: 16 }}>
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <div style={{ fontSize: 13.5, color: "#344050" }}>
+                  Nobody has approved this yet, so you can still take it back to edit, or cancel it.
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={recall} disabled={busy} style={{ ...btn, border: "1px solid #E3E8EF", background: "#fff", color: "#1B2230" }}>
+                    <Undo2 size={13} /> Take back to edit
+                  </button>
+                  <button onClick={() => setCancelling((v) => !v)} disabled={busy} style={{ ...btn, border: "1px solid #E3E8EF", background: "#fff", color: "#B4372D" }}>
+                    <XCircle size={13} /> Cancel request
+                  </button>
+                </div>
+              </div>
+              {cancelling && (
+                <div className="flex gap-2 mt-3">
+                  <input
+                    value={cancelReason}
+                    onChange={(e) => setCancelReason(e.target.value)}
+                    placeholder="Why is it being cancelled? (optional)"
+                    className="flex-1"
+                    style={{ height: 34, padding: "0 11px", fontSize: 13.5, border: "1px solid #E3E8EF", borderRadius: 8 }}
+                  />
+                  <button onClick={cancel} disabled={busy} style={{ ...btn, border: 0, background: "#B4372D", color: "#fff", fontWeight: 500 }}>
+                    Confirm cancel
+                  </button>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Whoever holds it ticks their part before deciding: it comes first for them. */}
+          {checklistFirst && checklist}
+
+          <SubmissionDetails submissionId={submissionId} formTemplateId={submission.form_template_id ?? null} />
+
+          {!checklistFirst && checklist}
+
+          {/* Timeline, or the same route as a flowchart */}
+          <section style={{ ...CARD, marginBottom: 16, overflow: "hidden" }} data-testid="approval-progress">
+            <div style={{ ...panelHead, justifyContent: "space-between" }}>
+              <span className="flex items-center gap-2"><GitBranch size={15} strokeWidth={1.6} style={{ color: "#5D6878" }} /> Approval progress</span>
+              {steps.length > 0 && (
+                <div className="inline-flex" role="tablist" aria-label="Route view" style={{ padding: 2, borderRadius: 8, background: "#F3F6FA", border: "1px solid #E7ECF2" }}>
+                  {(["timeline", "map"] as const).map((v) => (
+                    <button
+                      key={v}
+                      role="tab"
+                      aria-selected={view === v}
+                      onClick={() => setView(v)}
+                      style={{ height: 26, padding: "0 10px", borderRadius: 6, border: 0, fontSize: 12.5,
+                        background: view === v ? "#FFFFFF" : "transparent", color: view === v ? "#1B2230" : "#5D6878",
+                        boxShadow: view === v ? "0 1px 2px rgba(30,45,70,0.08)" : "none" }}
                     >
-                      <FileText size={15} stroke="#4A5668" />
-                    </span>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>
-                        {label} — Submitted
-                      </div>
-                      {isGatePass && gatePassCardNum && (
-                        <div style={{ fontSize: 12, color: "#5D6878", marginTop: 2 }}>
-                          Card {gatePassCardNum} will be revoked upon full approval
-                        </div>
-                      )}
+                      {v === "timeline" ? "Timeline" : "Process map"}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div style={{ padding: "16px 18px" }}>
+              {steps.length > 0 && view === "map" ? (
+                <ProcessMap rows={approvals} people={employees} />
+              ) : steps.length > 0 ? (
+                <ApprovalTimeline steps={steps} />
+              ) : (
+                <div style={{ fontSize: 13.5, color: "#5D6878" }}>No approvers configured for this submission.</div>
+              )}
+            </div>
+          </section>
+
+          {/* Questions between approvers */}
+          {queries.length > 0 && (
+            <section style={{ ...CARD, marginBottom: 16, overflow: "hidden" }}>
+              <div style={panelHead}><MessageCircleQuestion size={15} strokeWidth={1.6} style={{ color: "#5D6878" }} /> Questions between approvers</div>
+              <div className="flex flex-col">
+                {queries.map((q, qi) => (
+                  <div key={q.id} style={{ padding: "12px 18px", borderTop: qi ? "1px solid #F0F3F7" : undefined }}>
+                    <div style={{ fontSize: 12.5, color: "#5D6878" }}>
+                      {nameOf(q.asked_by)} asked {nameOf(q.asked_to)} · {fmtDateTime(q.created_at)}
                     </div>
+                    <div style={{ fontSize: 13.5, marginTop: 2, color: "#1B2230" }}>{q.question}</div>
+                    {q.answer ? (
+                      <div style={{ fontSize: 13.5, marginTop: 8, color: "#344050", paddingLeft: 10, borderLeft: "2px solid #D3DAF7" }}>
+                        {q.answer}
+                        <span style={{ fontSize: 12, color: "#8A94A3" }}> — {nameOf(q.asked_to)}, {fmtDateTime(q.answered_at)}</span>
+                      </div>
+                    ) : q.asked_to === currentUser.employee_id ? (
+                      <div className="flex gap-2 mt-2">
+                        <input
+                          value={answers[q.id] ?? ""}
+                          onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
+                          placeholder="Your answer"
+                          className="flex-1"
+                          style={{ height: 34, padding: "0 11px", fontSize: 13.5, border: "1px solid #E3E8EF", borderRadius: 8, background: "#fff" }}
+                        />
+                        <button onClick={() => answer(q)} disabled={busy} style={{ ...btn, border: 0, background: PRIMARY, color: "#fff", fontWeight: 500 }}>
+                          Answer
+                        </button>
+                      </div>
+                    ) : (
+                      <div style={{ fontSize: 12.5, marginTop: 6, color: "#8A5300" }}>Waiting for an answer</div>
+                    )}
                   </div>
-                  <StateChip state="pending" />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Auto-linked submissions — only shown if form actually has linked fields */}
+          {linkedFieldTypes.length > 0 && (
+            <section style={{ ...CARD, marginBottom: 16, overflow: "hidden" }}>
+              <div style={panelHead}><Link2 size={15} strokeWidth={1.6} style={{ color: "#5D6878" }} /> Auto-linked submission{linkedFieldTypes.length > 1 ? "s" : ""}</div>
+              <div className="flex flex-col" style={{ padding: "12px 18px", gap: 10 }}>
+                {linkedFieldTypes.map((ft) => {
+                  const label = LINKED_LABELS[ft] ?? ft;
+                  const isGatePass = ft === "linked_gate_pass_revocation";
+                  return (
+                    <div key={ft} className="flex items-start justify-between gap-3 flex-wrap">
+                      <div className="flex items-center gap-2.5" style={{ minWidth: 0 }}>
+                        <span className="inline-flex items-center justify-center" style={{ width: 32, height: 32, borderRadius: 8, background: "#F3F6FA", border: "1px solid #E7ECF2" }}>
+                          <FileText size={15} stroke="#4A5668" />
+                        </span>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{label} — Submitted</div>
+                          {isGatePass && gatePassCardNum && (
+                            <div style={{ fontSize: 12.5, color: "#5D6878", marginTop: 2 }}>Card {gatePassCardNum} will be revoked upon full approval</div>
+                          )}
+                        </div>
+                      </div>
+                      <StateChip state="pending" />
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Activity feed */}
+          <section style={{ ...CARD, overflow: "hidden" }} data-testid="activity-feed">
+            <div style={{ ...panelHead, justifyContent: "space-between" }}>
+              <span className="flex items-center gap-2"><Activity size={15} strokeWidth={1.6} style={{ color: "#5D6878" }} /> Activity feed</span>
+              <span style={{ fontSize: 12.5, fontWeight: 400, color: "#5D6878" }}>{activity.length} events</span>
+            </div>
+            <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
+              {activity.map((ev, i) => (
+                <li key={i} style={{ padding: "12px 18px", borderTop: i ? "1px solid #F0F3F7" : undefined }}>
+                  <div className="flex items-baseline justify-between gap-3 flex-wrap">
+                    <div style={{ fontSize: 13.5, color: "#344050", lineHeight: 1.45 }}>
+                      <span style={{ fontWeight: 500, color: "#1B2230" }}>{ev.who}</span>
+                      <span style={{ color: "#8A94A3" }}> · {ev.role}</span>
+                      <span style={{ marginLeft: 8 }}>{ev.action}</span>
+                    </div>
+                    <span style={{ fontSize: 12, color: "#8A94A3", fontVariantNumeric: "tabular-nums" }}>{fmtDateTime(ev.at)}</span>
+                  </div>
+                </li>
+              ))}
+              {activity.length === 0 && <li style={{ padding: "16px 18px", fontSize: 13.5, color: "#5D6878" }}>No activity yet.</li>}
+            </ol>
+          </section>
+        </div>
+
+        {/* ---------------------------------------------------------------- beside it */}
+        <aside className="min-w-0">
+          <section style={{ ...CARD, marginBottom: 16, overflow: "hidden" }} data-testid="downloads">
+            <div style={panelHead}><Download size={15} strokeWidth={1.6} style={{ color: "#5D6878" }} /> Downloads</div>
+            {(() => {
+              const row: React.CSSProperties = { display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "12px 18px", textAlign: "left", background: "transparent", border: 0, textDecoration: "none", cursor: "pointer" };
+              const face = (title: string, sub: string, Icon: typeof FileDown) => (
+                <>
+                  <span style={{ width: 32, height: 32, borderRadius: 8, background: "#F3F6FA", border: "1px solid #E7ECF2", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "#3B4553" }}>
+                    <Icon size={14} strokeWidth={1.6} />
+                  </span>
+                  <span className="flex flex-col min-w-0" style={{ flex: 1 }}>
+                    <span style={{ fontSize: 13.5, color: "#1B2230" }}>{title}</span>
+                    <span style={{ fontSize: 12.5, color: "#5D6878" }}>{sub}</span>
+                  </span>
+                  <Download size={14} strokeWidth={1.6} style={{ color: "#8A94A3" }} />
+                </>
+              );
+              return (
+                <div className="flex flex-col">
+                  {/* The whole request — answers, every decision, signatures — as one document to file or forward. */}
+                  <a href={`/records/${submission.id}`} target="_blank" rel="noreferrer" className="hover:bg-[#FBFCFD]" style={row} aria-label="Approval record (PDF)">
+                    {face("Approval record", "PDF", FileDown)}
+                  </a>
+                  <button type="button" onClick={() => void exportTicket()} className="hover:bg-[#FBFCFD]" style={{ ...row, borderTop: "1px solid #F0F3F7" }} aria-label="History (Excel)">
+                    {face("History", "Excel", FileSpreadsheet)}
+                  </button>
+                  {/* Finance's page for paying it: PO lines wrapped in full, the total in words, every approval. */}
+                  {(form?.category === "Finance" || form?.category === "Commercial") && (
+                    <a href={`/topsheet/${submission.id}`} target="_blank" rel="noreferrer" className="hover:bg-[#FBFCFD]" style={{ ...row, borderTop: "1px solid #F0F3F7" }} aria-label="Payment top sheet">
+                      {face("Payment top sheet", "PDF", FileDown)}
+                    </a>
+                  )}
                 </div>
               );
-            })}
-          </div>
-        </div>
-      )}
+            })()}
+            <div className="flex flex-wrap" style={{ gap: 8, padding: "12px 18px", borderTop: "1px solid #EDF1F5" }}>
+              {campaignId && (
+                <Link to="/campaigns/$campaignId" params={{ campaignId }}
+                  style={{ ...btn, height: 30, fontSize: 12.5, color: "#33449F", border: "1px solid #D3DAF7", background: "#EEF1FD", textDecoration: "none" }}>
+                  Open the campaign →
+                </Link>
+              )}
+              <button onClick={copy} disabled={busy} style={{ ...btn, height: 30, fontSize: 12.5, border: "1px solid #E3E8EF", background: "#fff", color: "#344050" }}>
+                Copy to a new request
+              </button>
+            </div>
+          </section>
 
-      {/* Activity feed */}
-      <div
-        className="rounded-xl bg-white overflow-hidden"
-        style={{ border: "1px solid #E3E8EF", marginTop: 32 }}
-      >
-        <div
-          className="flex items-center gap-2"
-          style={{
-            padding: "14px 20px",
-            borderBottom: "1px solid #E3E8EF",
-            background: "#FBFCFD",
-          }}
-        >
-          <Clipboard size={14} stroke="#4A5668" />
-          <span
-            style={{
-              fontSize: 11,
-              fontWeight: 500,
-              letterSpacing: "0.10em",
-              textTransform: "uppercase",
-              color: "#4A5668",
-            }}
-          >
-            Activity feed
-          </span>
-          <span style={{ marginLeft: "auto", fontSize: 11, color: "#8A94A3" }}>
-            {activity.length} events
-          </span>
-        </div>
-        <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
-          {activity.map((ev, i) => (
-            <li
-              key={i}
-              style={{
-                padding: "14px 20px",
-                borderBottom: i === activity.length - 1 ? "none" : "1px solid #F0F3F7",
-              }}
-            >
-              <div className="flex items-baseline justify-between gap-3 flex-wrap">
-                <div style={{ fontSize: 13.5, color: "#344050", lineHeight: 1.45 }}>
-                  <span style={{ fontWeight: 500, color: "#1B2230" }}>{ev.who}</span>
-                  <span style={{ color: "#8A94A3" }}> · {ev.role}</span>
-                  <span style={{ marginLeft: 8 }}>{ev.action}</span>
-                </div>
-                <span className="font-mono" style={{ fontSize: 11, color: "#8A94A3" }}>
-                  {fmtDateTime(ev.at)}
-                </span>
-              </div>
-            </li>
-          ))}
-          {activity.length === 0 && (
-            <li style={{ padding: "20px", fontSize: 13, color: "#5D6878" }}>No activity yet.</li>
-          )}
-        </ol>
+          <CcPanel submissionId={submissionId} actor={currentUser.employee_id} isRequester={isRequester && !closed} />
+          <NotesPanel submissionId={submissionId} actor={currentUser.employee_id} canWrite={involved} />
+          <DocumentsPanel submissionId={submissionId} actor={currentUser.employee_id} canWrite={(involved || submission.status === "draft") && !closed} fileFields={fileFields} />
+          <LinksPanel submissionId={submissionId} actor={currentUser.employee_id} canWrite={involved && !closed} parentId={submission.parent_submission_id ?? null} />
+        </aside>
       </div>
+
+      {actions.dialogs}
     </div>
   );
 }
+

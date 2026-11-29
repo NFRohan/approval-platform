@@ -257,9 +257,10 @@ if (night) {
   await page.goto(`${BASE}/approvals?as=EMP-1134`);
   await settle(3000);
   const row = page.locator(`#approval-${await stepOf(night, 'EMP-1134')}`);
-  await row.getByRole('button', { name: 'Show details' }).click();
-  await settle(2000);
-  const rt = await row.innerText();
+  await row.click();
+  await page.waitForURL(/\/status\//, { timeout: 10000 }).catch(() => {});
+  await settle(3000);
+  const rt = await page.locator('[data-testid="submission-details"]').innerText();
   ok('Night Allowance: the approver sees the total, the period as dates, and the nights',
     /Total allowance\s+6,000/.test(rt) && /Period\s+02\/11\/2026\s+–\s+05\/11\/2026/.test(rt) && /Nights worked\s+4/.test(rt), rt.slice(0, 500));
 }

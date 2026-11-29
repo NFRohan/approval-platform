@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
-import { CalendarDays, ChevronDown, ChevronRight, ChevronUp, CornerUpRight, ExternalLink, HelpCircle, Inbox, MessageCircleQuestion, MoreHorizontal, Undo2, UserPlus } from "lucide-react";
+import { CalendarDays, ChevronRight, CornerUpRight, Inbox, MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { db } from "@/lib/db";
 import { OPEN_STATUSES, answerQuestion, askQuestion, returnToApprover } from "@/lib/chain";
@@ -22,13 +22,8 @@ import { ClearanceChecklist } from "@/components/ClearanceChecklist";
 import { fmtDate as fmtDateLib } from "@/lib/dates";
 import { AdminQueue } from "@/components/AdminQueue";
 import { CARD as PANEL, PRIMARY } from "@/components/admin/kit";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { StepMenuItems, useStepActions, type StepRef } from "@/components/StepActions";
 
 export const Route = createFileRoute("/approvals")({
   // A notification that says your approval is needed can name which
@@ -96,29 +91,10 @@ function ApprovalsInbox() {
   const [adminCount, setAdminCount] = useState(0);
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
-  const [expanded, setExpanded] = useState<string | null>(null);
   const { focus } = Route.useSearch();
   const [focused, setFocused] = useState(false);
-  const [values, setValues] = useState<Record<string, SubVal[]>>({});
-  const [attachments, setAttachments] = useState<Record<string, AttachmentInfo[]>>({});
   const [removing, setRemoving] = useState<Set<string>>(new Set());
 
-  const [modal, setModal] = useState<
-    | { kind: "reject" | "clarify" | "forward" | "reviewer" | "return" | "ask"; row: Row }
-    | null
-  >(null);
-  const [comment, setComment] = useState("");
-  const [personId, setPersonId] = useState("");
-  const [people, setPeople] = useState<{ employee_id: string; name: string; designation: string | null }[]>([]);
-  // Who a step may be forwarded to, where its form keeps forwarding inside
-  // the approver's reporting line; null where anybody will do.
-  const [forwardOnly, setForwardOnly] = useState<string[] | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  // The rest of the chain the open dialog is about: who already approved
-  // (somebody to return it to) and who else is on it (somebody to ask).
-  const [chainRows, setChainRows] = useState<
-    { id: string; approver_user_id: string | null; status: string | null; step_index: number | null; lane: number | null; lane_step: number | null }[]
-  >([]);
   // Questions other approvers have asked me, waiting for an answer.
   const [questionRefs, setQuestionRefs] = useState<Record<string, string>>({});
   const [myQuestions, setMyQuestions] = useState<
@@ -126,10 +102,6 @@ function ApprovalsInbox() {
   >([]);
   const [qAnswers, setQAnswers] = useState<Record<string, string>>({});
   const [upcoming, setUpcoming] = useState<{ id: string; submissionId: string | null; label: string; href: string | null }[]>([]);
-  // A step that asks for a signature opens the pad instead of approving.
-  const [signing, setSigning] = useState<Row | null>(null);
-  const [signature, setSignature] = useState<string | null>(null);
-
   const load = useCallback(async () => {
     setLoading(true);
 
@@ -437,36 +409,17 @@ function ApprovalsInbox() {
     load();
   }, [load]);
 
-  // Everyone who could be forwarded to or added as a reviewer.
-  useEffect(() => {
-    (async () => {
-      const { data } = await db
-        .from("employees")
-        .select("employee_id, name, designation")
-        .order("name");
-      setPeople((data ?? []) as { employee_id: string; name: string; designation: string | null }[]);
-    })();
-  }, []);
-
-  const toggleExpand = async (row: Row) => {
-    if (expanded === row.id) {
-      setExpanded(null);
-      return;
-    }
-    setExpanded(row.id);
-    if (row.submission_id && !values[row.submission_id]) {
-      const subId = row.submission_id;
-      const [{ data }, files] = await Promise.all([
-        db.from("submission_values").select("field_name, value").eq("submission_id", subId),
-        listAttachments({ data: { submissionId: subId } }).catch(() => [] as AttachmentInfo[]),
-      ]);
-      setAttachments((a) => ({ ...a, [subId]: files }));
-      setValues((v) => ({ ...v, [subId]: (data || []) as SubVal[] }));
-    }
+  const navigate = useNavigate();
+  // A request opens on its own page: everything about it, and the same
+  // decisions as here. The queue keeps the quick ones on the row.
+  const openRow = (row: Row) => {
+    if (row.submission_id) void navigate({ to: "/status/$submissionId", params: { submissionId: row.submission_id } });
+    else if (row.subject_type === "notice" && row.subject_id) void navigate({ to: "/notices/$noticeId", params: { noticeId: row.subject_id } });
+    else if (row.subject_type === "movement_order") void navigate({ to: "/movement-orders" });
   };
 
-  // Open the request the notification named, once, after the rows land.
-  // Only once, or reopening it after somebody closed it would fight them.
+  // The request a notification named, brought into view and marked, once.
+  const [highlight, setHighlight] = useState<string | null>(null);
   useEffect(() => {
     if (!focus || focused || rows.length === 0) return;
     const row = rows.find((r) => r.subject_id === focus || r.id === focus);
@@ -477,13 +430,12 @@ function ApprovalsInbox() {
       toast.info("That request is no longer waiting on you.");
       return;
     }
-    void toggleExpand(row);
+    setHighlight(row.id);
     requestAnimationFrame(() => {
-      document
-        .getElementById(`approval-${row.id}`)
-        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById(`approval-${row.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
     });
-  }, [focus, focused, rows, toggleExpand]);
+    window.setTimeout(() => setHighlight(null), 2400);
+  }, [focus, focused, rows]);
 
   const fadeAndRemove = (id: string) => {
     setRemoving((s) => new Set(s).add(id));
@@ -497,209 +449,18 @@ function ApprovalsInbox() {
     }, 320);
   };
 
-  // One way to act on a step, whatever kind of thing it is attached to.
-  //
-  // The transition is not done here. Marking the step, opening the next
-  // one and moving the subject's status are three writes that have to
-  // agree, and whether it is even this approver's turn is not a question
-  // a browser should answer — so the client asks, and the database
-  // decides. What used to live here recomputed the submission's status
-  // by counting siblings, which was wrong the moment steps had an order:
-  // it read "waiting" as "not approved yet" and completed nothing.
-  const navigate = useNavigate();
-  const act = async (
-    row: Row,
-    action: "approve" | "reject" | "clarification" | "resume",
-    note?: string,
-    signature?: string | null,
-  ): Promise<boolean> => {
-    const { error } = await db.rpc("act_on_approval", {
-      p_request_id: row.id,
-      p_action: action,
-      p_comment: note?.trim() || null,
-      // Acting for a delegator is still acting as yourself: the database
-      // checks that this person holds a delegation covering the step.
-      p_actor: currentUser.employee_id,
-      p_signature: signature ?? null,
-    });
-    if (error) {
-      toast.error(error.message.charAt(0).toUpperCase() + error.message.slice(1));
-      // An unticked checklist: open the row, where the checklist is.
-      if (/checklist/i.test(error.message) && expanded !== row.id) void toggleExpand(row);
-      return false;
-    }
-
-    const what = row.subjectLabel ?? row.formName ?? "a request";
-    await db.from("activity_log").insert({
-      actor_id: currentUser.employee_id,
-      action:
-        action === "approve" ? "approved"
-        : action === "reject" ? "rejected"
-        : action === "resume" ? "resumed"
-        : "clarification_requested",
-      entity_type: row.subject_type ?? "form_submission",
-      entity_id: row.subject_id,
-      detail:
-        (action === "approve" ? "Approved "
-         : action === "reject" ? "Rejected "
-         : action === "resume" ? "Resumed "
-         : "Requested clarification on ") + what,
-    });
-    return true;
-  };
-
-  const handleApprove = async (row: Row, signed?: string | null) => {
-    // A checklist still open is refused anyway; say so before asking for a
-    // signature, not after it has been drawn.
-    if (row.submission_id && !signed) {
-      const { data } = await db.rpc("checklist_for", { p_submission: row.submission_id });
-      const open = ((data ?? []) as { can_tick: boolean; state: string; items: { done: boolean }[] }[])
-        .filter((t) => t.can_tick && t.state === "open")
-        .reduce((n, t) => n + t.items.filter((i) => !i.done).length, 0);
-      if (open > 0) {
-        // The server's own words, and the row opened on the checklist, as a
-        // refusal from the server would do.
-        toast.error(`Tick the checklist first: ${open} item${open === 1 ? " is" : "s are"} still open`);
-        if (expanded !== row.id) void toggleExpand(row);
-        return;
-      }
-    }
-    if (row.require_signature && !signed) {
-      setSignature(null);
-      setSigning(row);
-      return;
-    }
-    if (!(await act(row, "approve", undefined, signed))) return;
-    setSigning(null);
-    // Approving can start the request that follows it for the approver
-    // themselves — the telecom point of contact's NFA after a partner's
-    // ticket. The database made that draft with the approval, so it is
-    // safe whatever happens to this tab; take them straight into it
-    // rather than leaving them to find it in My Submissions.
-    if (row.submission_id) {
-      const { data: next } = await db.from("form_submissions").select("id, form_template_id")
-        .eq("parent_submission_id", row.submission_id).eq("status", "draft")
-        .eq("submitted_by", currentUser.employee_id).order("submitted_at", { ascending: false }).limit(1);
-      const draft = ((next ?? []) as { id: string; form_template_id: string }[])[0];
-      if (draft) {
-        toast.success("Approved. Its follow-up has been started for you: check it and submit.");
-        void navigate({ to: "/forms/$formId", params: { formId: draft.form_template_id }, search: { draft: draft.id } });
-        return;
-      }
-    }
-    toast.success("Approved — it has moved to the next approver");
-    fadeAndRemove(row.id);
-  };
-
-  // Resuming puts the step back to pending with you, so it stays in the
-  // queue rather than leaving it — reload instead of fading out.
-  const handleResume = async (row: Row) => {
-    if (!(await act(row, "resume"))) return;
-    toast.success("Resumed — it is back with you to decide");
-    void load();
-  };
-
-  // Forwarding moves this step to somebody else and keeps its place in
-  // the chain. Adding a reviewer inserts a step after this one and
-  // shuffles the rest up — both are the database's job, because both
-  // have to leave the chain walkable.
-  const submitPerson = async () => {
-    if (!modal) return;
-    const to = personId.trim();
-    if (!to) {
-      toast.error("Choose somebody first");
-      return;
-    }
-    // The trail and the confirmation should name the person, not the id
-    // the dropdown happens to carry.
-    const toName = people.find((e) => e.employee_id === to)?.name ?? to;
-    setSubmitting(true);
-    const { error } = modal.kind === "forward"
-      ? await db.rpc("reassign_approval", {
-          p_request_id: modal.row.id, p_to: to, p_comment: comment.trim() || null,
-          p_actor: currentUser.employee_id,
-        })
-      : await db.rpc("add_reviewer", {
-          p_request_id: modal.row.id, p_employee: to, p_deadline_days: 7,
-          p_actor: currentUser.employee_id,
-        });
-    if (error) {
-      toast.error(error.message);
-      setSubmitting(false);
-      return;
-    }
-
-    await db.from("activity_log").insert({
-      actor_id: currentUser.employee_id,
-      action: modal.kind === "forward" ? "reassigned" : "reviewer_added",
-      entity_type: modal.row.subject_type ?? "form_submission",
-      entity_id: modal.row.subject_id,
-      detail: (modal.kind === "forward" ? "Forwarded to " : "Added " + toName + " as a reviewer on ")
-        + (modal.kind === "forward" ? toName + " — " + (modal.row.subjectLabel ?? "a request")
-                                    : (modal.row.subjectLabel ?? "a request")),
-    });
-
-    toast.success(modal.kind === "forward"
-      ? "Forwarded — it is with " + toName + " now"
-      : toName + " will review it first; it comes back to you after");
-    // Both hand the step on for now: forwarding for good, a review until
-    // the reviewer has passed it back.
-    fadeAndRemove(modal.row.id);
-    setModal(null);
-    setComment("");
-    setPersonId("");
-    setSubmitting(false);
-  };
-
-  // Return and Ask both choose from the request's own chain.
-  const openChainDialog = async (kind: "return" | "ask", row: Row) => {
-    setComment("");
-    setPersonId("");
-    setChainRows([]);
-    setModal({ kind, row });
-    const { data } = await db
-      .from("approval_requests")
-      .select("id, approver_user_id, status, step_index, lane, lane_step")
-      .eq("subject_id", row.subject_id ?? "")
-      .order("step_index")
-      .order("lane")
-      .order("lane_step");
-    setChainRows((data ?? []) as typeof chainRows);
-  };
-
-  const nameFor = (id: string | null | undefined) =>
-    (id && people.find((p) => p.employee_id === id)?.name) || id || "Somebody";
-
-  const submitChainDialog = async () => {
-    if (!modal) return;
-    if (!personId) {
-      toast.error(modal.kind === "return" ? "Choose who to return it to" : "Choose who to ask");
-      return;
-    }
-    if (!comment.trim()) {
-      toast.error(modal.kind === "return" ? "Say what needs another look" : "Write the question");
-      return;
-    }
-    setSubmitting(true);
-    const { error } = modal.kind === "return"
-      ? await returnToApprover(modal.row.id, personId, currentUser.employee_id, comment)
-      : await askQuestion(modal.row.subject_id ?? "", personId, comment, currentUser.employee_id);
-    setSubmitting(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    if (modal.kind === "return") {
-      const target = chainRows.find((c) => c.id === personId);
-      toast.success("Returned to " + nameFor(target?.approver_user_id) + " — it comes back to you after");
-      fadeAndRemove(modal.row.id);
-    } else {
-      toast.success("Asked " + nameFor(personId) + " — the answer will appear on the request");
-    }
-    setModal(null);
-    setComment("");
-    setPersonId("");
-  };
+  const stepOf = (r: Row): StepRef => ({
+    id: r.id, submission_id: r.submission_id, subject_id: r.subject_id, subject_type: r.subject_type,
+    approver_user_id: r.approver_user_id, require_signature: r.require_signature,
+    label: r.subjectLabel ?? r.formName,
+  });
+  const actions = useStepActions({
+    // Gone from this queue, or (asked, resumed) still here and changed.
+    onDone: (step, outcome) => (outcome === "asked" || outcome === "resumed" ? void load() : fadeAndRemove(step.id)),
+    // The checklist is on the request's page.
+    onChecklistOpen: (step) => { if (step.submission_id) void navigate({ to: "/status/$submissionId", params: { submissionId: step.submission_id } }); },
+  });
+  const nameFor = actions.nameFor;
 
   const answerMine = async (id: string) => {
     const text = (qAnswers[id] ?? "").trim();
@@ -714,32 +475,6 @@ function ApprovalsInbox() {
     }
     toast.success("Answered");
     setMyQuestions((qs) => qs.filter((q) => q.id !== id));
-  };
-
-  const submitModal = async () => {
-    if (!modal) return;
-    if (modal.kind === "forward" || modal.kind === "reviewer") return submitPerson();
-    if (modal.kind === "return" || modal.kind === "ask") return submitChainDialog();
-    if (!comment.trim()) {
-      toast.error("Please provide a reason");
-      return;
-    }
-    setSubmitting(true);
-    const action = modal.kind === "reject" ? "reject" : "clarification";
-    const ok = await act(modal.row, action, comment);
-    if (!ok) {
-      setSubmitting(false);
-      return;
-    }
-    toast.success(
-      modal.kind === "reject"
-        ? "Request rejected — the approvers above were not asked"
-        : "Clarification requested — the request is on hold with you",
-    );
-    fadeAndRemove(modal.row.id);
-    setModal(null);
-    setComment("");
-    setSubmitting(false);
   };
 
   // What is due soon, for the line under the heading.
@@ -823,9 +558,7 @@ function ApprovalsInbox() {
             const isOverdue = r.deadline_at && new Date(r.deadline_at).getTime() < Date.now();
             const due = dayOf(r.deadline_at);
             const soon = !isOverdue && (due === todayDhaka || due === tomorrowDhaka);
-            const isExpanded = expanded === r.id;
             const isRemoving = removing.has(r.id);
-            const submissionVals = r.submission_id ? values[r.submission_id] : undefined;
             const who = r.submitterName || r.submittedBy || "—";
             const initials = who.split(/\s+/).map((x) => x[0]).filter(Boolean).slice(0, 2).join("").toUpperCase() || "?";
             return (
@@ -837,10 +570,11 @@ function ApprovalsInbox() {
                   transition: "opacity 320ms, transform 320ms",
                   opacity: isRemoving ? 0 : 1,
                   transform: isRemoving ? "translateY(-6px)" : "none",
+                  background: highlight === r.id ? "#F3F5FE" : undefined,
                 }}
               >
                 <div
-                  onClick={() => toggleExpand(r)}
+                  onClick={() => openRow(r)}
                   className="flex items-center flex-wrap hover:bg-[#FBFCFD] cursor-pointer"
                   style={{ gap: 14, padding: "16px 20px" }}
                 >
@@ -849,7 +583,14 @@ function ApprovalsInbox() {
                   </span>
                   <div style={{ minWidth: 0, flex: "1 1 320px" }}>
                     <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
-                      <span style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>{r.formName || "Submission"}</span>
+                      {r.submission_id ? (
+                        <Link to="/status/$submissionId" params={{ submissionId: r.submission_id }} onClick={(e) => e.stopPropagation()}
+                          className="hover:underline" style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230", textDecoration: "none" }}>
+                          {r.formName || "Submission"}
+                        </Link>
+                      ) : (
+                        <span style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>{r.formName || "Submission"}</span>
+                      )}
                       {r.subjectRef && (
                         <span style={{ fontSize: 12.5, color: "#8A94A3", letterSpacing: "0.04em", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{r.subjectRef}</span>
                       )}
@@ -881,7 +622,7 @@ function ApprovalsInbox() {
                     {r.status === "clarification" ? (
                       <>
                         <span style={{ ...tag("#FDF4E3", "#8A5300"), height: 28 }}>Awaiting clarification</span>
-                        <button onClick={() => handleResume(r)} className="primary-action" style={{ ...chipBtn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500 }}>
+                        <button onClick={() => void actions.resume(stepOf(r))} className="primary-action" style={{ ...chipBtn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500 }}>
                           Resume
                         </button>
                       </>
@@ -913,49 +654,18 @@ function ApprovalsInbox() {
                             </button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-52">
-                            <DropdownMenuItem onSelect={() => { setComment(""); setModal({ kind: "clarify", row: r }); }}>
-                              <HelpCircle size={14} /> Clarify
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => {
-                              setComment("");
-                              setPersonId("");
-                              setForwardOnly(null);
-                              setModal({ kind: "forward", row: r });
-                              void db.rpc("forward_candidates", { p_request: r.id }).then(({ data }) => {
-                                const c = data as { restricted?: boolean; ids?: string[] } | null;
-                                setForwardOnly(c?.restricted ? c.ids ?? [] : null);
-                              });
-                            }}>
-                              <CornerUpRight size={14} /> Forward
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => { setComment(""); setPersonId(""); setModal({ kind: "reviewer", row: r }); }}>
-                              <UserPlus size={14} /> Add reviewer
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => openChainDialog("return", r)}>
-                              <Undo2 size={14} /> Return
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => openChainDialog("ask", r)}>
-                              <MessageCircleQuestion size={14} /> Ask
-                            </DropdownMenuItem>
-                            {r.submission_id && (
-                              <>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem onSelect={() => void navigate({ to: "/status/$submissionId", params: { submissionId: r.submission_id! } })}>
-                                  <ExternalLink size={14} /> Open the request
-                                </DropdownMenuItem>
-                              </>
-                            )}
+                            <StepMenuItems step={stepOf(r)} open={actions.open} />
                           </DropdownMenuContent>
                         </DropdownMenu>
                         <button
-                          onClick={() => { setComment(""); setModal({ kind: "reject", row: r }); }}
+                          onClick={() => void actions.open("reject", stepOf(r))}
                           className="hover:bg-[#FCF5F4]"
                           style={{ ...chipBtn, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#B4372D" }}
                         >
                           Reject
                         </button>
                         <button
-                          onClick={() => handleApprove(r)}
+                          onClick={() => void actions.approve(stepOf(r))}
                           className="primary-action"
                           style={{ ...chipBtn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500 }}
                         >
@@ -963,67 +673,9 @@ function ApprovalsInbox() {
                         </button>
                       </>
                     )}
-                    <button type="button" onClick={() => toggleExpand(r)} aria-expanded={isExpanded}
-                      aria-label={isExpanded ? "Hide details" : "Show details"} title={isExpanded ? "Hide details" : "Show details"}
-                      className="hidden md:inline-flex items-center justify-center hover:bg-[#F3F6FA]"
-                      style={{ width: 28, height: 28, borderRadius: 7, border: 0, background: "transparent", color: "#8A94A3" }}>
-                      {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                    </button>
                   </div>
                 </div>
 
-                {isExpanded && (
-                  <div style={{ borderTop: "1px solid #F0F3F7", background: "#FBFCFD" }}>
-                    {!submissionVals ? (
-                      <div style={{ padding: "16px 20px", fontSize: 13.5, color: "#8A94A3" }}>Loading…</div>
-                    ) : submissionVals.length === 0 ? (
-                      <div style={{ padding: "16px 20px", fontSize: 13.5, color: "#8A94A3" }}>No values submitted.</div>
-                    ) : (
-                      <div style={{ padding: "4px 0 4px 48px" }}>
-                        {submissionVals.map((v, i) => {
-                          // Section headers have no meaningful value — render as divider
-                          const isEmpty = v.value === null || v.value === "";
-                          if (isEmpty) {
-                            return (
-                              <div key={i} style={{ padding: "12px 20px 4px", fontSize: 12.5, fontWeight: 500, color: "#1B2230", borderTop: i > 0 ? "1px solid #EDF1F5" : undefined, marginTop: i > 0 ? 4 : 0 }}>
-                                {v.field_name}
-                              </div>
-                            );
-                          }
-                          return (
-                            <div key={i} className="flex gap-4" style={{ padding: "8px 20px", borderBottom: "1px solid #F0F3F7", alignItems: "flex-start" }}>
-                              <div style={{ width: 200, flexShrink: 0, fontSize: 12.5, color: "#5D6878", paddingTop: 1, lineHeight: 1.5 }}>
-                                {v.field_name}
-                              </div>
-                              <div style={{ flex: 1, fontSize: 13.5, color: "#1B2230", lineHeight: 1.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-                                {(() => {
-                                  // A file question answers with the file,
-                                  // not just the name it was uploaded as.
-                                  const file = r.submission_id
-                                    ? attachments[r.submission_id]?.find((a) => a.field_name === v.field_name)
-                                    : undefined;
-                                  return file ? <AttachmentLink file={file} /> : formatValue(v.value);
-                                })()}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                    {r.submission_id && (
-                      <ClearanceChecklist submissionId={r.submission_id} onlyMine
-                        style={{ padding: "12px 20px 0 68px", borderTop: "1px solid #EDF1F5" }} />
-                    )}
-                    {r.submission_id && (
-                      <div style={{ padding: "12px 20px 14px 68px", borderTop: "1px solid #EDF1F5" }}>
-                        <Link to="/status/$submissionId" params={{ submissionId: r.submission_id }}
-                          className="inline-flex items-center hover:underline" style={{ gap: 4, fontSize: 13, color: "#3A4FC0" }}>
-                          View full timeline <ChevronRight size={13} strokeWidth={1.6} />
-                        </Link>
-                      </div>
-                    )}
-                  </div>
-                )}
               </div>
             );
           })}
@@ -1058,152 +710,7 @@ function ApprovalsInbox() {
         </section>
       )}
 
-      <Dialog open={!!signing} onOpenChange={(o) => !o && setSigning(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>This step needs your signature</DialogTitle>
-          </DialogHeader>
-          <SignaturePad onChange={setSignature} />
-          <DialogFooter>
-            <button
-              onClick={() => setSigning(null)}
-              style={{ height: 34, padding: "0 14px", borderRadius: 8, fontSize: 13.5, color: "#344050", border: "1px solid #E3E8EF", background: "#FFFFFF" }}
-            >
-              Cancel
-            </button>
-            <button
-              onClick={() => signing && handleApprove(signing, signature)}
-              disabled={!signature}
-              style={{ height: 34, padding: "0 14px", borderRadius: 8, fontSize: 13.5, fontWeight: 500, color: "#FFFFFF", border: 0, background: PRIMARY, opacity: signature ? 1 : 0.5 }}
-            >
-              Sign and approve
-            </button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={!!modal} onOpenChange={(o) => !o && setModal(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {modal?.kind === "reject" ? "Reason for rejection"
-                : modal?.kind === "clarify" ? "What clarification is needed?"
-                : modal?.kind === "forward" ? "Forward this step to somebody else"
-                : modal?.kind === "return" ? "Return it to an earlier approver"
-                : modal?.kind === "ask" ? "Ask another approver a question"
-                : "Ask somebody to review it before you decide"}
-            </DialogTitle>
-          </DialogHeader>
-          {(modal?.kind === "forward" || modal?.kind === "reviewer") && (
-            <label className="flex flex-col gap-1">
-              <span style={{ fontSize: 11.5, color: "#5D6878" }}>
-                {modal?.kind === "forward" ? "Forward to" : "Reviewer"}
-              </span>
-              <select
-                value={personId}
-                onChange={(e) => setPersonId(e.target.value)}
-                className="bg-white"
-                style={{ height: 36, padding: "0 11px", fontSize: 13.5, border: "1px solid #E3E8EF", borderRadius: 8 }}
-              >
-                <option value="">Choose somebody…</option>
-                {people
-                  // Sending it to whoever already holds it does nothing.
-                  .filter((e) => e.employee_id !== modal?.row.approver_user_id)
-                  .filter((e) => modal?.kind !== "forward" || !forwardOnly || forwardOnly.includes(e.employee_id))
-                  .map((e) => (
-                    <option key={e.employee_id} value={e.employee_id}>
-                      {e.name}
-                      {e.designation ? ` — ${e.designation}` : ""}
-                    </option>
-                  ))}
-              </select>
-              <span style={{ fontSize: 11.5, color: "#8A94A3" }}>
-                {modal?.kind === "forward"
-                  ? forwardOnly
-                    ? "This form forwards only within the reporting line: the people above and below whoever holds the step."
-                    : "The step keeps its place in the chain; only who answers it changes."
-                  : "They are asked first. It comes back to you once they have reviewed it."}
-              </span>
-            </label>
-          )}
-          {modal?.kind === "return" && (
-            <label className="flex flex-col gap-1">
-              <span style={{ fontSize: 11.5, color: "#5D6878" }}>Return to</span>
-              <select
-                value={personId}
-                onChange={(e) => setPersonId(e.target.value)}
-                className="bg-white"
-                style={{ height: 36, padding: "0 11px", fontSize: 13.5, border: "1px solid #E3E8EF", borderRadius: 8 }}
-              >
-                <option value="">Choose somebody who already approved it…</option>
-                {chainRows
-                  .filter((c) => c.status === "approved")
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>{nameFor(c.approver_user_id)}</option>
-                  ))}
-              </select>
-              <span style={{ fontSize: 11.5, color: "#8A94A3" }}>
-                {chainRows.some((c) => c.status === "approved")
-                  ? "It goes back to them, and everyone after them approves it again in order — you included."
-                  : "Nobody has approved this yet, so there is nobody to return it to."}
-              </span>
-            </label>
-          )}
-          {modal?.kind === "ask" && (
-            <label className="flex flex-col gap-1">
-              <span style={{ fontSize: 11.5, color: "#5D6878" }}>Ask</span>
-              <select
-                value={personId}
-                onChange={(e) => setPersonId(e.target.value)}
-                className="bg-white"
-                style={{ height: 36, padding: "0 11px", fontSize: 13.5, border: "1px solid #E3E8EF", borderRadius: 8 }}
-              >
-                <option value="">Choose an approver on this request…</option>
-                {Array.from(new Set(chainRows.map((c) => c.approver_user_id).filter(Boolean) as string[]))
-                  .filter((id) => id !== currentUser.employee_id)
-                  .map((id) => (
-                    <option key={id} value={id}>{nameFor(id)}</option>
-                  ))}
-              </select>
-              <span style={{ fontSize: 11.5, color: "#8A94A3" }}>
-                The request does not wait: it is a question beside it. To ask the requester, use Clarify.
-              </span>
-            </label>
-          )}
-          {modal?.kind !== "reviewer" && <Textarea
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            rows={4}
-            placeholder={
-              modal?.kind === "reject"
-                ? "Explain why this request is being rejected…"
-                : modal?.kind === "clarify" ? "Describe what needs to be clarified…"
-                : modal?.kind === "return" ? "What needs another look?"
-                : modal?.kind === "ask" ? "Your question"
-                : "Why are you forwarding this? (optional)"
-            }
-          />}
-          <DialogFooter>
-            <button
-              onClick={() => setModal(null)}
-              style={{ height: 34, padding: "0 14px", borderRadius: 8, fontSize: 13.5, color: "#344050", border: "1px solid #E3E8EF", background: "#FFFFFF" }}
-            >
-              Cancel
-            </button>
-            <button
-              onClick={submitModal}
-              disabled={submitting}
-              style={{
-                height: 34, padding: "0 14px", borderRadius: 8, fontSize: 13.5, fontWeight: 500, color: "#FFFFFF", border: 0,
-                background: modal?.kind === "reject" ? "#B4372D" : PRIMARY,
-                opacity: submitting ? 0.6 : 1,
-              }}
-            >
-              Confirm
-            </button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {actions.dialogs}
     </div>
   );
 }

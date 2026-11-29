@@ -26,10 +26,11 @@ import { fmtDateTime } from "@/lib/dates";
 
 type Person = { employee_id: string; name: string; designation: string | null };
 
-const card: React.CSSProperties = { border: "1px solid #E3E8EF", padding: "14px 16px" };
-const heading = "flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider mb-3";
-const input: React.CSSProperties = { padding: "7px 10px", fontSize: 13, border: "1px solid #E3E8EF", borderRadius: 6, background: "#fff" };
-const button: React.CSSProperties = { padding: "7px 12px", fontSize: 13, borderRadius: 6, fontWeight: 500 };
+// The design's card: hairline, rounded, a breath of shadow; a calm heading.
+const card: React.CSSProperties = { border: "1px solid #E3E8EF", borderRadius: 14, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", padding: "16px 18px" };
+const heading = "flex items-center gap-2 text-[14.5px] font-medium mb-3";
+const input: React.CSSProperties = { height: 34, padding: "0 11px", fontSize: 13.5, border: "1px solid #E3E8EF", borderRadius: 8, background: "#fff" };
+const button: React.CSSProperties = { height: 34, padding: "0 14px", fontSize: 13.5, borderRadius: 8, fontWeight: 500 };
 
 function usePeople() {
   const [people, setPeople] = useState<Person[]>([]);
@@ -70,8 +71,8 @@ export function NotesPanel({ submissionId, actor, canWrite }: { submissionId: st
   }
 
   return (
-    <div className="rounded-xl bg-white mb-6" style={card}>
-      <div className={heading} style={{ color: "#4A5668" }}><MessageSquare size={13} /> Notes</div>
+    <div className="bg-white mb-4" style={card}>
+      <div className={heading} style={{ color: "#1B2230" }}><MessageSquare size={13} /> Notes</div>
       {notes.length === 0 && <div className="text-[12.5px] mb-2" style={{ color: "#8A94A3" }}>No notes yet.</div>}
       <div className="flex flex-col gap-2.5">
         {notes.map((n) => (
@@ -125,8 +126,8 @@ export function CcPanel({ submissionId, actor, isRequester }: { submissionId: st
   const name = (id: string) => people.find((p) => p.employee_id === id)?.name ?? id;
 
   return (
-    <div className="rounded-xl bg-white mb-6" style={card}>
-      <div className={heading} style={{ color: "#4A5668" }}><Users size={13} /> Copied on this</div>
+    <div className="bg-white mb-4" style={card}>
+      <div className={heading} style={{ color: "#1B2230" }}><Users size={13} /> Copied on this</div>
       <div className="flex flex-wrap gap-2">
         {cc.length === 0 && <span className="text-[12.5px]" style={{ color: "#8A94A3" }}>Nobody is copied.</span>}
         {cc.map((id) => (
@@ -218,8 +219,8 @@ export function LinksPanel({
   if (!canWrite && links.length === 0) return null;
 
   return (
-    <div className="rounded-xl bg-white mb-6" style={card}>
-      <div className={heading} style={{ color: "#4A5668" }}><Link2 size={13} /> Linked requests</div>
+    <div className="bg-white mb-4" style={card}>
+      <div className={heading} style={{ color: "#1B2230" }}><Link2 size={13} /> Linked requests</div>
       <div className="flex flex-col gap-2 text-[13px]">
         {links.length === 0 && <span className="text-[12.5px]" style={{ color: "#8A94A3" }}>Not linked to anything.</span>}
         {links.map((l) => (
@@ -305,8 +306,8 @@ export function DocumentsPanel({
   }
 
   return (
-    <div className="rounded-xl bg-white mb-6" style={card}>
-      <div className={heading} style={{ color: "#4A5668" }}><FileText size={13} /> Documents</div>
+    <div className="bg-white mb-4" style={card}>
+      <div className={heading} style={{ color: "#1B2230" }}><FileText size={13} /> Documents</div>
       {files.length === 0 && <div className="text-[12.5px] mb-2" style={{ color: "#8A94A3" }}>No documents yet.</div>}
       <div className="flex flex-col gap-3">
         {questions.filter((q) => files.some((f) => f.field_name === q)).map((q) => {

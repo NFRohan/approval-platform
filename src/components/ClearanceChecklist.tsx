@@ -69,7 +69,7 @@ export function ClearanceChecklist({
   return (
     <div className="flex flex-col gap-3" style={style}>
       {title && (
-        <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider" style={{ color: "#4A5668" }}>
+        <div className="flex items-center gap-2" style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>
           <ListChecks size={13} /> {title}
         </div>
       )}

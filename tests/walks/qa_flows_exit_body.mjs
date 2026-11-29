@@ -1,6 +1,6 @@
 // ================================================================ QA flows 1: exit clearance, end to end, as the people would
-// Tom raises it through the form; each department's approver ticks their
-// own checklist in the approvals queue and approves; HR signs; Payroll
+// Tom raises it through the form; each department's approver opens the
+// request from the queue, ticks their own checklist there and approves; HR signs; Payroll
 // settles last; Tom gets his certificate. No direct writes: every tick and
 // every decision is a click.
 const go = async (path, who, ms = 3000) => { await page.goto(`${BASE}${path}${path.includes('?') ? '&' : '?'}as=${who}`); await settle(ms); };
@@ -17,11 +17,11 @@ async function queueRow(who, sub) {
   await go('/approvals', who, 3000);
   return { id, row: page.locator(`#approval-${id}`) };
 }
-async function expand(row) {
-  if (!(await row.getByText(/View full timeline/).count())) {
-    await row.getByRole('button', { name: 'Show details' }).click();
-    await settle(2000);
-  }
+// The request's own page, where the checklist is and the same decisions are.
+async function openRequest(who, sub) {
+  const id = await openStep(sub, who);
+  await go(`/status/${sub}`, who, 3500);
+  return { id, row: page.locator('body') };
 }
 // Tick, one click at a time, whatever is still open on the person's own checklist.
 async function tickOpen(row, max = 12) {
@@ -52,14 +52,13 @@ async function signAndApprove() {
 }
 // One department's whole turn: open the row, tick everything, approve.
 async function clearLane(who, sub, label) {
-  const { id, row } = await queueRow(who, sub);
-  const there = id && (await row.count()) === 1;
-  if (!there) { ok(`${label}: the step is in ${who}'s queue`, false, `step ${id}`); return null; }
-  await expand(row);
+  const q = await queueRow(who, sub);
+  if (!q.id || (await q.row.count()) !== 1) { ok(`${label}: the step is in ${who}'s queue`, false, `step ${q.id}`); return null; }
+  const { id, row } = await openRequest(who, sub);
   const ticked = await tickOpen(row);
   await approve(row);
   const st = await status(id);
-  ok(`${label}: ticked ${ticked} item(s) in the queue and approved`, st === 'approved', `status ${st}; ${(await text()).slice(0, 200)}`);
+  ok(`${label}: ticked ${ticked} item(s) on the request and approved`, st === 'approved', `status ${st}; ${(await text()).slice(0, 200)}`);
   return id;
 }
 // The clearance checklist on the status page: [track, "n of m done", state].
@@ -159,20 +158,24 @@ ok('finance: the clearance is in Raj\'s queue', (await row.count()) === 1);
 await approve(row);
 body = await text();
 ok('finance: approving with the checklist open is refused, and says how many are open', /tick the checklist first: 4 items are still open/i.test(body), body.slice(0, 300));
-ok('finance: ...and the row opens on his own checklist only', (await row.innerText()).includes('Unsettled bills') && !(await row.innerText()).includes('Desk keys')
-  && /Tick each item before you approve this step/.test(await row.innerText()));
+await page.waitForURL(/\/status\//, { timeout: 10000 }).catch(() => {});
+await settle(2500);
+row = page.locator('body');
+const cl = page.locator('#request-checklist');
+ok('finance: ...and opens the request on its checklist, only his own items to tick', page.url().includes(`/status/${sub}`) && (await cl.innerText()).includes('Unsettled bills')
+  && (await cl.locator('button[title="Tick it once it is done"]').count()) === 4 && /Tick each item before you approve this step/.test(await cl.innerText()), page.url());
 ok('finance: ...beside the request, with Tom\'s handover note to open', (await row.locator('a', { hasText: 'tom-handover.pdf' }).count()) >= 1, (await row.innerText()).slice(0, 600));
 // The SOW: "checklist ... with remarks". Is there anywhere to write one beside a tick?
-const checklistInputs = await row.locator('input:not([type="checkbox"]), textarea').count();
+const checklistInputs = await cl.locator('input:not([type="checkbox"]), textarea').count();
 ok('finance: an approver can write a note against a checklist item as they tick it', checklistInputs > 0, 'the checklist offers tick/untick only (ClearanceChecklist passes p_note: null)');
 // Three of four, then try again.
 for (let i = 0; i < 3; i++) { await row.locator('button[title="Tick it once it is done"]').first().click(); await settle(1100); }
-ok('finance: ticks show who ticked them', ((await row.innerText()).match(/Raj Patel, \d{2}\/\d{2}\/\d{4}/g) ?? []).length === 3, (await row.innerText()).slice(0, 500));
+ok('finance: ticks show who ticked them', ((await cl.innerText()).match(/Raj Patel, \d{2}\/\d{2}\/\d{4}/g) ?? []).length === 3, (await cl.innerText()).slice(0, 500));
 await approve(row);
 ok('finance: with one item open it is still refused', /1 item is still open/i.test(await text()) && (await status(finStep)) === 'pending');
 // Untick and tick again: the untick is a click too.
 await row.locator('button[title="Untick"]').first().click(); await settle(1100);
-ok('finance: an item can be unticked', ((await row.innerText()).match(/Raj Patel, \d{2}\/\d{2}\/\d{4}/g) ?? []).length === 2);
+ok('finance: an item can be unticked', ((await cl.innerText()).match(/Raj Patel, \d{2}\/\d{2}\/\d{4}/g) ?? []).length === 2);
 await tickOpen(row);
 await approve(row);
 ok('finance: all four ticked, Finance clears', (await status(finStep)) === 'approved');
@@ -193,8 +196,7 @@ ok('exit status: ...and who ticked each item, when', /Raj Patel, \d{2}\/\d{2}\/\
 await clearLane('EMP-3120', sub, 'supply chain (Mei)');
 await clearLane('EMP-0445', sub, 'administration (Farah)');
 // IT: ServiceDesk is not connected here, so Omar ticks it himself.
-const it = await queueRow('EMP-0520', sub);
-await expand(it.row);
+const it = await openRequest('EMP-0520', sub);
 ok('IT: Omar\'s checklist is the ManageEngine clearance', (await it.row.innerText()).includes('IT clearance completed in ManageEngine'));
 await tickOpen(it.row);
 await approve(it.row);
@@ -207,8 +209,7 @@ ok('HR: Priya has nothing to act on yet', (await page.locator(`#approval-${await
 // ---------------------------------------------------------------- own division, in order
 await clearLane('EMP-1134', sub, 'own division: line manager (Sam)');
 ok('own division: next it is with Nadia, the HRBP', (await live(sub)) === 'EMP-0201', await live(sub));
-const nadia = await queueRow('EMP-0201', sub);
-await expand(nadia.row);
+const nadia = await openRequest('EMP-0201', sub);
 ok('own division: Nadia sees the division checklist Sam ticked (6 of 6)', /6 of 6 done/.test(await nadia.row.innerText()), (await nadia.row.innerText()).slice(-500));
 await approve(nadia.row);
 ok('own division: Nadia approves', (await status(nadia.id)) === 'approved');
@@ -234,7 +235,10 @@ if (padFirst) {
   await page.keyboard.press('Escape'); await settle(600);
   if (await page.getByText('This step needs your signature').count()) { await page.getByRole('button', { name: /^Cancel$/ }).first().click().catch(() => {}); await settle(600); }
 }
-await expand(hr.row);
+// Refused from the queue, Priya is on the request with its checklist.
+await page.waitForURL(/\/status\//, { timeout: 10000 }).catch(() => {});
+await settle(2500);
+hr.row = page.locator('body');
 await tickOpen(hr.row, 12);
 await approve(hr.row);
 ok('HR: once ticked, approving asks for a signature', (await page.getByText('This step needs your signature').count()) === 1);
@@ -245,8 +249,7 @@ ok('HR: Priya signs and the final settlement clears', signed?.status === 'approv
 // ---------------------------------------------------------------- Payroll, last
 ok('payroll: then, and only then, Zara', (await live(sub)) === 'EMP-0661', await live(sub));
 ok('exit: not complete before Payroll settles', (await one(`select status from public.form_submissions where id = $1`, [sub])).status !== 'completed');
-const pay = await queueRow('EMP-0661', sub);
-await expand(pay.row);
+const pay = await openRequest('EMP-0661', sub);
 ok('payroll: Zara\'s checklist is the settlement one', /Final settlement calculated/.test(await pay.row.innerText()) && /Paid to the nominated bank account/.test(await pay.row.innerText()));
 ok('payroll: ...beside Tom\'s nominated account', (await pay.row.innerText()).includes('1011100123456'));
 await tickOpen(pay.row);

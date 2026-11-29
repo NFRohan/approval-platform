@@ -42,13 +42,18 @@ await row.getByRole('button', { name: /^Approve$/ }).click();
 await settle(2000);
 let body = await text();
 ok('approving with the checklist open is refused, and says why', /tick the checklist first: 4 items are still open/i.test(body), body.slice(0, 200));
-ok('...and the row opens on the checklist', body.includes('Finance & Accounts') && body.includes('Unsettled bills'));
+// Refused in the queue, it opens the request on its checklist.
+await page.waitForURL(/\/status\//, { timeout: 10000 }).catch(() => {});
+await settle(2500);
+const cl = page.locator('#request-checklist');
+ok('...and the request opens on the checklist', page.url().includes('/status/') && (await cl.innerText()).includes('Finance & Accounts') && (await cl.innerText()).includes('Unsettled bills'), page.url());
 await shot('s9-approvals-checklist');
-for (const item of ['Pending IOU or advance', 'Unsettled bills', 'Other payment or recovery', 'Other outstanding issue']) {
-  await page.getByRole('button', { name: new RegExp(item) }).first().click();
+// His four, ticked one at a time.
+for (let i = 0; i < 4; i++) {
+  await cl.locator('button[title="Tick it once it is done"]').first().click();
   await settle(1200);
 }
-await row.getByRole('button', { name: /^Approve$/ }).click();
+await page.locator('[data-testid="request-actions"]').getByRole('button', { name: /^Approve$/ }).click();
 await settle(3000);
 await page.goto('about:blank');
 await settle(1500);
