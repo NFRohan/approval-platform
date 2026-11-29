@@ -123,7 +123,7 @@ export function DateInput({
             type="button"
             disabled={disabled}
             aria-label="Pick from a calendar"
-            style={{ position: "absolute", right: 6, background: "none", border: "none", padding: 4, color: "#71717A", display: "inline-flex" }}
+            style={{ position: "absolute", right: 6, background: "none", border: "none", padding: 4, color: "#5D6878", display: "inline-flex" }}
           >
             <CalendarDays size={15} />
           </button>

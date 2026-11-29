@@ -57,7 +57,7 @@ function StepDots({ total, current }: { total: number; current: number }) {
             width: i === current ? 20 : 8,
             height: 8,
             borderRadius: 9999,
-            background: i < current ? "var(--color-brand-500)" : i === current ? "var(--color-brand-500)" : "#E4E4E7",
+            background: i < current ? "var(--color-brand-500)" : i === current ? "var(--color-brand-500)" : "#E3E8EF",
             opacity: i < current ? 0.4 : 1,
             transition: "width 200ms, background 200ms",
           }}
@@ -80,10 +80,10 @@ function evalForSummary(
 function SummaryTable({ fields, values }: { fields: PlacedField[]; values: Record<string, unknown> }) {
   const dataFields = fields.filter((f) => !isPermission(f.kind) && !isLayout(f.kind) && !f.kind.startsWith("gen_"));
   return (
-    <div className="rounded-lg overflow-hidden" style={{ border: "1px solid #E4E4E7" }}>
+    <div className="rounded-lg overflow-hidden" style={{ border: "1px solid #E3E8EF" }}>
       <div
-        className="grid uppercase font-semibold"
-        style={{ gridTemplateColumns: "1fr 1.5fr", background: "#FAFAFA", borderBottom: "1px solid #E4E4E7", padding: "8px 12px", fontSize: 10, letterSpacing: "0.06em", color: "#71717A", gap: 8 }}
+        className="grid uppercase font-medium"
+        style={{ gridTemplateColumns: "1fr 1.5fr", background: "#FBFCFD", borderBottom: "1px solid #E3E8EF", padding: "8px 12px", fontSize: 10, letterSpacing: "0.06em", color: "#5D6878", gap: 8 }}
       >
         <span>Field</span>
         <span>Answer</span>
@@ -105,10 +105,10 @@ function SummaryTable({ fields, values }: { fields: PlacedField[]; values: Recor
           <div
             key={f.id}
             className="grid"
-            style={{ gridTemplateColumns: "1fr 1.5fr", padding: "10px 12px", gap: 8, borderBottom: "1px solid #F4F4F5", fontSize: 12.5 }}
+            style={{ gridTemplateColumns: "1fr 1.5fr", padding: "10px 12px", gap: 8, borderBottom: "1px solid #F0F3F7", fontSize: 12.5 }}
           >
-            <span style={{ color: "#71717A", fontWeight: 500 }}>{f.label}</span>
-            <span style={{ color: display === "—" ? "#A1A1AA" : "#18181B", fontWeight: f.kind === "calculation" ? 600 : 400 }}>
+            <span style={{ color: "#5D6878", fontWeight: 500 }}>{f.label}</span>
+            <span style={{ color: display === "—" ? "#8A94A3" : "#1B2230", fontWeight: f.kind === "calculation" ? 600 : 400 }}>
               {display}
             </span>
           </div>
@@ -134,16 +134,16 @@ export function LivePreview({ fields, formName }: { fields: PlacedField[]; formN
 
   if (fields.length === 0) {
     return (
-      <div className="flex-1 flex items-center justify-center" style={{ background: "#FAFAFA" }}>
+      <div className="flex-1 flex items-center justify-center" style={{ background: "#FBFCFD" }}>
         <div className="text-center" style={{ maxWidth: 340 }}>
           <div
             className="inline-flex items-center justify-center rounded-full mx-auto mb-4"
-            style={{ width: 48, height: 48, background: "#F4F4F5", color: "#A1A1AA" }}
+            style={{ width: 48, height: 48, background: "#F0F3F7", color: "#8A94A3" }}
           >
             <Eye size={22} />
           </div>
-          <h3 style={{ fontSize: 15, fontWeight: 600, color: "#18181B", margin: "0 0 8px" }}>No fields to preview</h3>
-          <p style={{ fontSize: 13, color: "#71717A", lineHeight: 1.6, margin: 0 }}>
+          <h3 style={{ fontSize: 15, fontWeight: 500, color: "#1B2230", margin: "0 0 8px" }}>No fields to preview</h3>
+          <p style={{ fontSize: 13, color: "#5D6878", lineHeight: 1.6, margin: 0 }}>
             Switch back to Build mode and drag some fields onto the canvas to see a live preview here.
           </p>
         </div>
@@ -153,7 +153,7 @@ export function LivePreview({ fields, formName }: { fields: PlacedField[]; formN
 
   if (submitted) {
     return (
-      <div className="flex-1 flex items-center justify-center" style={{ background: "#FAFAFA", padding: "40px 24px" }}>
+      <div className="flex-1 flex items-center justify-center" style={{ background: "#FBFCFD", padding: "40px 24px" }}>
         <div
           className="w-full text-center rounded-2xl"
           style={{ maxWidth: 480, background: "#fff", padding: "48px 40px", boxShadow: "0 4px 24px rgba(0,0,0,0.07)" }}
@@ -161,13 +161,13 @@ export function LivePreview({ fields, formName }: { fields: PlacedField[]; formN
           <div className="inline-flex items-center justify-center rounded-full mx-auto mb-5" style={{ width: 56, height: 56, background: "#F0FDF4" }}>
             <CheckCircle2 size={28} style={{ color: "#16A34A" }} />
           </div>
-          <h3 style={{ fontSize: 18, fontWeight: 700, color: "#18181B", margin: "0 0 8px" }}>Submission preview complete</h3>
-          <p style={{ fontSize: 13.5, color: "#71717A", lineHeight: 1.6, margin: "0 0 28px" }}>
+          <h3 style={{ fontSize: 18, fontWeight: 500, color: "#1B2230", margin: "0 0 8px" }}>Submission preview complete</h3>
+          <p style={{ fontSize: 13.5, color: "#5D6878", lineHeight: 1.6, margin: "0 0 28px" }}>
             In production, this would create a submission record and notify the approvers.
           </p>
           <button
             onClick={() => { setSubmitted(false); setStepIndex(0); setValues({}); }}
-            style={{ padding: "9px 20px", fontSize: 13, fontWeight: 500, borderRadius: 8, border: "1px solid #E4E4E7", background: "#fff", color: "#3F3F46", cursor: "pointer" }}
+            style={{ padding: "9px 20px", fontSize: 13, fontWeight: 500, borderRadius: 8, border: "1px solid #E3E8EF", background: "#fff", color: "#344050", cursor: "pointer" }}
           >
             Reset preview
           </button>
@@ -179,7 +179,7 @@ export function LivePreview({ fields, formName }: { fields: PlacedField[]; formN
   return (
     <div
       className="flex-1 scroll-thin overflow-auto"
-      style={{ background: "#FAFAFA", padding: "32px 24px 80px" }}
+      style={{ background: "#FBFCFD", padding: "32px 24px 80px" }}
     >
       {/* Preview banner */}
       <div
@@ -199,18 +199,18 @@ export function LivePreview({ fields, formName }: { fields: PlacedField[]; formN
       >
         {/* Brand header bar */}
         <div style={{ background: "var(--color-brand-500)", padding: "20px 28px 18px" }}>
-          <div style={{ fontSize: 17, fontWeight: 700, color: "#fff", marginBottom: 4 }}>{formName}</div>
+          <div style={{ fontSize: 17, fontWeight: 500, color: "#fff", marginBottom: 4 }}>{formName}</div>
           <div style={{ fontSize: 12.5, color: "rgba(255,255,255,0.75)" }}>HR Department · Admin Services</div>
         </div>
 
         {/* Step progress */}
-        <div className="flex items-center gap-4" style={{ padding: "16px 28px", borderBottom: "1px solid #F4F4F5", background: "#FAFAFA" }}>
+        <div className="flex items-center gap-4" style={{ padding: "16px 28px", borderBottom: "1px solid #F0F3F7", background: "#FBFCFD" }}>
           <StepDots total={steps.length} current={stepIndex} />
           <div className="ml-auto text-right">
-            <div style={{ fontSize: 12, fontWeight: 600, color: "#18181B" }}>
+            <div style={{ fontSize: 12, fontWeight: 500, color: "#1B2230" }}>
               Step {stepIndex + 1} of {steps.length}
             </div>
-            <div style={{ fontSize: 11, color: "#A1A1AA" }}>{currentStep?.title}</div>
+            <div style={{ fontSize: 11, color: "#8A94A3" }}>{currentStep?.title}</div>
           </div>
         </div>
 
@@ -219,8 +219,8 @@ export function LivePreview({ fields, formName }: { fields: PlacedField[]; formN
           {currentStep && (
             <>
               <div style={{ marginBottom: 20 }}>
-                <h2 style={{ fontSize: 15, fontWeight: 700, color: "#18181B", margin: "0 0 4px" }}>{currentStep.title}</h2>
-                <p style={{ fontSize: 12.5, color: "#71717A", margin: 0 }}>{currentStep.subtitle}</p>
+                <h2 style={{ fontSize: 15, fontWeight: 500, color: "#1B2230", margin: "0 0 4px" }}>{currentStep.title}</h2>
+                <p style={{ fontSize: 12.5, color: "#5D6878", margin: 0 }}>{currentStep.subtitle}</p>
               </div>
 
               {isLast ? (
@@ -246,7 +246,7 @@ export function LivePreview({ fields, formName }: { fields: PlacedField[]; formN
         {/* Navigation */}
         <div
           className="flex items-center justify-between"
-          style={{ padding: "16px 28px", borderTop: "1px solid #F4F4F5" }}
+          style={{ padding: "16px 28px", borderTop: "1px solid #F0F3F7" }}
         >
           <button
             onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
@@ -257,9 +257,9 @@ export function LivePreview({ fields, formName }: { fields: PlacedField[]; formN
               fontSize: 13,
               fontWeight: 500,
               borderRadius: 8,
-              border: "1px solid #E4E4E7",
+              border: "1px solid #E3E8EF",
               background: "#fff",
-              color: isFirst ? "#D4D4D8" : "#3F3F46",
+              color: isFirst ? "#CFD7E2" : "#344050",
               cursor: isFirst ? "not-allowed" : "pointer",
             }}
           >
@@ -273,7 +273,7 @@ export function LivePreview({ fields, formName }: { fields: PlacedField[]; formN
               style={{
                 padding: "8px 18px",
                 fontSize: 13,
-                fontWeight: 600,
+                fontWeight: 500,
                 borderRadius: 8,
                 border: "none",
                 background: "var(--color-brand-500)",
@@ -290,7 +290,7 @@ export function LivePreview({ fields, formName }: { fields: PlacedField[]; formN
               style={{
                 padding: "8px 18px",
                 fontSize: 13,
-                fontWeight: 600,
+                fontWeight: 500,
                 borderRadius: 8,
                 border: "none",
                 background: "var(--color-brand-500)",

@@ -14,8 +14,8 @@ export const Route = createFileRoute("/notices/new")({
 const CATEGORIES = ["General", "Policy", "Event", "IT", "HR"];
 
 const inputStyle: React.CSSProperties = {
-  width: "100%", padding: "8px 10px", fontSize: 13, border: "1px solid #E4E4E7",
-  borderRadius: 6, background: "#fff", color: "#18181B", boxSizing: "border-box", fontFamily: "inherit",
+  width: "100%", padding: "8px 10px", fontSize: 13, border: "1px solid #E3E8EF",
+  borderRadius: 6, background: "#fff", color: "#1B2230", boxSizing: "border-box", fontFamily: "inherit",
 };
 
 function NewNoticePage() {
@@ -68,31 +68,31 @@ function NewNoticePage() {
   if (mayPost === false) {
     return (
       <div className="max-w-xl mx-auto text-center" style={{ padding: "64px 24px" }}>
-        <div style={{ fontSize: 16, fontWeight: 600, color: "#18181B" }}>Notices are posted by HR and leadership</div>
-        <p style={{ fontSize: 13.5, color: "#71717A", lineHeight: 1.55, margin: "6px 0 16px" }}>
+        <div style={{ fontSize: 16, fontWeight: 500, color: "#1B2230" }}>Notices are posted by HR and leadership</div>
+        <p style={{ fontSize: 13.5, color: "#5D6878", lineHeight: 1.55, margin: "6px 0 16px" }}>
           HR, department heads, CXOs and administrators post notices; each is approved before it is published.
         </p>
-        <Link to="/notices" className="rounded-md text-sm font-medium inline-block" style={{ padding: "8px 14px", border: "1px solid #E4E4E7", color: "#3F3F46" }}>Back to the notice board</Link>
+        <Link to="/notices" className="rounded-md text-sm font-medium inline-block" style={{ padding: "8px 14px", border: "1px solid #E3E8EF", color: "#344050" }}>Back to the notice board</Link>
       </div>
     );
   }
 
   return (
     <div className="max-w-2xl mx-auto" style={{ padding: "32px 28px 56px" }}>
-      <h1 style={{ fontSize: 22, fontWeight: 700, color: "#18181B", margin: "0 0 20px" }}>New Notice</h1>
-      <div className="flex flex-col gap-4 rounded-xl bg-white" style={{ padding: 20, border: "1px solid #E4E4E7" }}>
+      <h1 style={{ fontSize: 22, fontWeight: 500, color: "#1B2230", margin: "0 0 20px" }}>New Notice</h1>
+      <div className="flex flex-col gap-4 rounded-xl bg-white" style={{ padding: 20, border: "1px solid #E3E8EF" }}>
         <label className="flex flex-col gap-1.5">
-          <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46" }}>Title</span>
+          <span style={{ fontSize: 12, fontWeight: 500, color: "#344050" }}>Title</span>
           <input style={inputStyle} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Office closed for public holiday" />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46" }}>Category</span>
+          <span style={{ fontSize: 12, fontWeight: 500, color: "#344050" }}>Category</span>
           <select style={inputStyle} value={category} onChange={(e) => setCategory(e.target.value)}>
             {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </label>
         <label className="flex flex-col gap-1.5">
-          <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46" }}>Content</span>
+          <span style={{ fontSize: 12, fontWeight: 500, color: "#344050" }}>Content</span>
           <textarea style={{ ...inputStyle, resize: "vertical" }} rows={6} value={content} onChange={(e) => setContent(e.target.value)} />
         </label>
         <button

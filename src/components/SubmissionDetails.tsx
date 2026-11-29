@@ -55,20 +55,20 @@ export function SubmissionDetails({ submissionId, formTemplateId }: { submission
 
   if (!rows || rows.length === 0) return null;
   return (
-    <div className="rounded-xl bg-white mb-6" style={{ border: "1px solid #E4E4E7" }} data-testid="submission-details">
-      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "#52525B", padding: "14px 16px 6px" }}>
+    <div className="rounded-xl bg-white mb-6" style={{ border: "1px solid #E3E8EF" }} data-testid="submission-details">
+      <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider" style={{ color: "#4A5668", padding: "14px 16px 6px" }}>
         <FileText size={13} /> Details
       </div>
       <div style={{ paddingBottom: 6 }}>
         {rows.map((r, i) =>
           r.header ? (
-            <div key={i} style={{ padding: "12px 16px 4px", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.09em", textTransform: "uppercase", color: "#A1A1AA" }}>
+            <div key={i} style={{ padding: "12px 16px 4px", fontSize: 10.5, fontWeight: 500, letterSpacing: "0.09em", textTransform: "uppercase", color: "#8A94A3" }}>
               {r.label}
             </div>
           ) : (
-            <div key={i} className="flex gap-4 max-sm:flex-col max-sm:gap-1" style={{ padding: "8px 16px", borderTop: "1px solid #F4F4F5", alignItems: "flex-start" }}>
-              <div style={{ width: 200, flexShrink: 0, fontSize: 12.5, color: "#71717A", lineHeight: 1.5 }}>{r.label}</div>
-              <div style={{ flex: 1, minWidth: 0, fontSize: 13, color: "#18181B", lineHeight: 1.55, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+            <div key={i} className="flex gap-4 max-sm:flex-col max-sm:gap-1" style={{ padding: "8px 16px", borderTop: "1px solid #F0F3F7", alignItems: "flex-start" }}>
+              <div style={{ width: 200, flexShrink: 0, fontSize: 12.5, color: "#5D6878", lineHeight: 1.5 }}>{r.label}</div>
+              <div style={{ flex: 1, minWidth: 0, fontSize: 13, color: "#1B2230", lineHeight: 1.55, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                 {(() => {
                   const file = files.find((a) => a.field_name === r.label);
                   return file ? <AttachmentLink file={file} /> : formatValue(r.value);

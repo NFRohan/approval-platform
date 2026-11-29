@@ -26,9 +26,9 @@ import { fmtDateTime } from "@/lib/dates";
 
 type Person = { employee_id: string; name: string; designation: string | null };
 
-const card: React.CSSProperties = { border: "1px solid #E4E4E7", padding: "14px 16px" };
-const heading = "flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider mb-3";
-const input: React.CSSProperties = { padding: "7px 10px", fontSize: 13, border: "1px solid #E4E4E7", borderRadius: 6, background: "#fff" };
+const card: React.CSSProperties = { border: "1px solid #E3E8EF", padding: "14px 16px" };
+const heading = "flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider mb-3";
+const input: React.CSSProperties = { padding: "7px 10px", fontSize: 13, border: "1px solid #E3E8EF", borderRadius: 6, background: "#fff" };
 const button: React.CSSProperties = { padding: "7px 12px", fontSize: 13, borderRadius: 6, fontWeight: 500 };
 
 function usePeople() {
@@ -71,13 +71,13 @@ export function NotesPanel({ submissionId, actor, canWrite }: { submissionId: st
 
   return (
     <div className="rounded-xl bg-white mb-6" style={card}>
-      <div className={heading} style={{ color: "#52525B" }}><MessageSquare size={13} /> Notes</div>
-      {notes.length === 0 && <div className="text-[12.5px] mb-2" style={{ color: "#A1A1AA" }}>No notes yet.</div>}
+      <div className={heading} style={{ color: "#4A5668" }}><MessageSquare size={13} /> Notes</div>
+      {notes.length === 0 && <div className="text-[12.5px] mb-2" style={{ color: "#8A94A3" }}>No notes yet.</div>}
       <div className="flex flex-col gap-2.5">
         {notes.map((n) => (
-          <div key={n.id} className="rounded-lg" style={{ padding: "9px 12px", background: "#FAFAFA", border: "1px solid #F4F4F5" }}>
-            <div className="text-[12px]" style={{ color: "#71717A" }}>{name(n.author_id)} · {fmtDateTime(n.created_at)}</div>
-            <div className="text-[13.5px] mt-1" style={{ color: "#18181B", whiteSpace: "pre-wrap" }}>{n.body}</div>
+          <div key={n.id} className="rounded-lg" style={{ padding: "9px 12px", background: "#FBFCFD", border: "1px solid #F0F3F7" }}>
+            <div className="text-[12px]" style={{ color: "#5D6878" }}>{name(n.author_id)} · {fmtDateTime(n.created_at)}</div>
+            <div className="text-[13.5px] mt-1" style={{ color: "#1B2230", whiteSpace: "pre-wrap" }}>{n.body}</div>
           </div>
         ))}
       </div>
@@ -126,14 +126,14 @@ export function CcPanel({ submissionId, actor, isRequester }: { submissionId: st
 
   return (
     <div className="rounded-xl bg-white mb-6" style={card}>
-      <div className={heading} style={{ color: "#52525B" }}><Users size={13} /> Copied on this</div>
+      <div className={heading} style={{ color: "#4A5668" }}><Users size={13} /> Copied on this</div>
       <div className="flex flex-wrap gap-2">
-        {cc.length === 0 && <span className="text-[12.5px]" style={{ color: "#A1A1AA" }}>Nobody is copied.</span>}
+        {cc.length === 0 && <span className="text-[12.5px]" style={{ color: "#8A94A3" }}>Nobody is copied.</span>}
         {cc.map((id) => (
-          <span key={id} className="inline-flex items-center gap-1.5 rounded-full text-[12.5px]" style={{ padding: "3px 10px", background: "#F4F4F5", border: "1px solid #E4E4E7" }}>
+          <span key={id} className="inline-flex items-center gap-1.5 rounded-full text-[12.5px]" style={{ padding: "3px 10px", background: "#F0F3F7", border: "1px solid #E3E8EF" }}>
             {name(id)}
             {isRequester && (
-              <button onClick={() => save(cc.filter((x) => x !== id))} aria-label={`Stop copying ${name(id)}`} style={{ color: "#71717A" }}>
+              <button onClick={() => save(cc.filter((x) => x !== id))} aria-label={`Stop copying ${name(id)}`} style={{ color: "#5D6878" }}>
                 <X size={12} />
               </button>
             )}
@@ -152,7 +152,7 @@ export function CcPanel({ submissionId, actor, isRequester }: { submissionId: st
             onClick={() => { if (adding) { void save([...cc, adding]); setAdding(""); } }}
             disabled={!adding}
             className="inline-flex items-center gap-1"
-            style={{ ...button, border: "1px solid #E4E4E7", background: "#fff", opacity: adding ? 1 : 0.6 }}
+            style={{ ...button, border: "1px solid #E3E8EF", background: "#fff", opacity: adding ? 1 : 0.6 }}
           >
             <UserPlus size={13} /> Copy
           </button>
@@ -219,25 +219,25 @@ export function LinksPanel({
 
   return (
     <div className="rounded-xl bg-white mb-6" style={card}>
-      <div className={heading} style={{ color: "#52525B" }}><Link2 size={13} /> Linked requests</div>
+      <div className={heading} style={{ color: "#4A5668" }}><Link2 size={13} /> Linked requests</div>
       <div className="flex flex-col gap-2 text-[13px]">
-        {links.length === 0 && <span className="text-[12.5px]" style={{ color: "#A1A1AA" }}>Not linked to anything.</span>}
+        {links.length === 0 && <span className="text-[12.5px]" style={{ color: "#8A94A3" }}>Not linked to anything.</span>}
         {links.map((l) => (
           <div key={l.kind + l.id} className="flex items-center gap-2 flex-wrap">
-            <CornerDownRight size={13} style={{ color: "#A1A1AA" }} />
-            <span style={{ color: "#71717A" }}>{l.kind}</span>
+            <CornerDownRight size={13} style={{ color: "#8A94A3" }} />
+            <span style={{ color: "#5D6878" }}>{l.kind}</span>
             {l.status === "draft" && l.kind === "Follow-up" ? (
-              <Link to="/forms/$formId" params={{ formId: l.form_template_id }} search={{ draft: l.id }} style={{ color: "#4338CA" }}>
+              <Link to="/forms/$formId" params={{ formId: l.form_template_id }} search={{ draft: l.id }} style={{ color: "#3A4FC0" }}>
                 {l.name ?? "request"} — a draft ready to check and submit
               </Link>
             ) : (
-              <Link to="/status/$submissionId" params={{ submissionId: l.id }} style={{ color: "#4338CA" }}>
+              <Link to="/status/$submissionId" params={{ submissionId: l.id }} style={{ color: "#3A4FC0" }}>
                 {l.ref_number ?? l.id.slice(0, 8)} · {l.name ?? "request"} · {String(l.status ?? "").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())}
               </Link>
             )}
-            {l.note && l.kind === "Linked" && <span style={{ color: "#A1A1AA" }}>— {l.note}</span>}
+            {l.note && l.kind === "Linked" && <span style={{ color: "#8A94A3" }}>— {l.note}</span>}
             {canWrite && l.kind === "Linked" && (
-              <button onClick={() => remove(l.id)} aria-label="Unlink" style={{ color: "#A1A1AA" }}><X size={12} /></button>
+              <button onClick={() => remove(l.id)} aria-label="Unlink" style={{ color: "#8A94A3" }}><X size={12} /></button>
             )}
           </div>
         ))}
@@ -246,7 +246,7 @@ export function LinksPanel({
         <div className="flex gap-2 mt-3 flex-wrap">
           <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Reference, e.g. AMS-2026-00004" aria-label="Link to reference" style={{ ...input, width: 250 }} />
           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Why (optional)" aria-label="Link note" className="flex-1" style={input} />
-          <button onClick={add} disabled={!ref.trim()} style={{ ...button, border: "1px solid #E4E4E7", background: "#fff", opacity: ref.trim() ? 1 : 0.6 }}>Link</button>
+          <button onClick={add} disabled={!ref.trim()} style={{ ...button, border: "1px solid #E3E8EF", background: "#fff", opacity: ref.trim() ? 1 : 0.6 }}>Link</button>
         </div>
       )}
     </div>
@@ -306,17 +306,17 @@ export function DocumentsPanel({
 
   return (
     <div className="rounded-xl bg-white mb-6" style={card}>
-      <div className={heading} style={{ color: "#52525B" }}><FileText size={13} /> Documents</div>
-      {files.length === 0 && <div className="text-[12.5px] mb-2" style={{ color: "#A1A1AA" }}>No documents yet.</div>}
+      <div className={heading} style={{ color: "#4A5668" }}><FileText size={13} /> Documents</div>
+      {files.length === 0 && <div className="text-[12.5px] mb-2" style={{ color: "#8A94A3" }}>No documents yet.</div>}
       <div className="flex flex-col gap-3">
         {questions.filter((q) => files.some((f) => f.field_name === q)).map((q) => {
           const versions = files.filter((f) => f.field_name === q);
           const current = versions.find((f) => !f.superseded_at) ?? versions[0];
           const older = versions.filter((f) => f.id !== current.id);
           return (
-            <div key={q} className="rounded-lg" style={{ padding: "10px 12px", background: "#FAFAFA", border: "1px solid #F4F4F5" }}>
+            <div key={q} className="rounded-lg" style={{ padding: "10px 12px", background: "#FBFCFD", border: "1px solid #F0F3F7" }}>
               <div className="flex items-center gap-3 flex-wrap">
-                <span className="text-[12px]" style={{ color: "#71717A", minWidth: 120 }}>{q}</span>
+                <span className="text-[12px]" style={{ color: "#5D6878", minWidth: 120 }}>{q}</span>
                 <AttachmentLink file={current} />
                 {current.tags.map((t) => (
                   <span key={t} className="inline-flex items-center gap-1 rounded-full text-[11px]" style={{ padding: "1px 8px", background: "#ECFDF5", color: "#047857", border: "1px solid #A7F3D0" }}>
@@ -326,30 +326,30 @@ export function DocumentsPanel({
                 {canWrite && editing !== current.id && (
                   <button
                     onClick={() => { setEditing(current.id); setDesc(current.description ?? ""); setTags(current.tags.join(", ")); }}
-                    className="text-[12px]" style={{ color: "#4338CA" }}
+                    className="text-[12px]" style={{ color: "#3A4FC0" }}
                   >
                     Describe / tag
                   </button>
                 )}
               </div>
               {current.description && editing !== current.id && (
-                <div className="text-[12.5px] mt-1.5" style={{ color: "#3F3F46" }}>{current.description}</div>
+                <div className="text-[12.5px] mt-1.5" style={{ color: "#344050" }}>{current.description}</div>
               )}
               {editing === current.id && (
                 <div className="flex gap-2 mt-2 flex-wrap">
                   <input value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="What is this document?" aria-label="Document description" className="flex-1" style={input} />
                   <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="tags, comma separated" aria-label="Document tags" style={{ ...input, width: 200 }} />
                   <button onClick={() => saveMeta(current.id)} style={{ ...button, background: "var(--color-brand-500)", color: "#fff" }}>Save</button>
-                  <button onClick={() => setEditing(null)} style={{ ...button, border: "1px solid #E4E4E7", background: "#fff" }}>Cancel</button>
+                  <button onClick={() => setEditing(null)} style={{ ...button, border: "1px solid #E3E8EF", background: "#fff" }}>Cancel</button>
                 </div>
               )}
               {older.length > 0 && (
-                <div className="flex items-center gap-2 flex-wrap mt-2 text-[11.5px]" style={{ color: "#A1A1AA" }}>
+                <div className="flex items-center gap-2 flex-wrap mt-2 text-[11.5px]" style={{ color: "#8A94A3" }}>
                   Earlier versions:
                   {older.map((f) => <AttachmentLink key={f.id} file={f} />)}
                 </div>
               )}
-              <div className="text-[11px] mt-1.5" style={{ color: "#A1A1AA" }}>
+              <div className="text-[11px] mt-1.5" style={{ color: "#8A94A3" }}>
                 Version {current.version}, {fmtDateTime(current.created_at)}
               </div>
             </div>
@@ -357,8 +357,8 @@ export function DocumentsPanel({
         })}
       </div>
       {canWrite && questions.length > 0 && (
-        <div className="mt-3 rounded-lg" style={{ padding: "10px 12px", border: "1px dashed #D4D4D8" }}>
-          <div className="text-[12px] mb-2" style={{ color: "#52525B" }}>
+        <div className="mt-3 rounded-lg" style={{ padding: "10px 12px", border: "1px dashed #CFD7E2" }}>
+          <div className="text-[12px] mb-2" style={{ color: "#4A5668" }}>
             Add a document or a revised version — earlier versions are kept.
           </div>
           <div className="flex gap-2 flex-wrap items-center">
@@ -367,7 +367,7 @@ export function DocumentsPanel({
                 {questions.map((q) => <option key={q} value={q}>{q}</option>)}
               </select>
             )}
-            <label className="inline-flex items-center gap-1.5 rounded-md cursor-pointer" style={{ ...button, border: "1px solid #E4E4E7", background: "#fff" }}>
+            <label className="inline-flex items-center gap-1.5 rounded-md cursor-pointer" style={{ ...button, border: "1px solid #E3E8EF", background: "#fff" }}>
               <Upload size={13} /> {pick ? pick.name : "Choose a file"}
               <input type="file" aria-label="Document file" style={{ display: "none" }} onChange={(e) => { setPick(e.target.files?.[0] ?? null); e.target.value = ""; }} />
             </label>

@@ -207,13 +207,9 @@ ok('trackers: ...holding every request on screen and none Tom may not see', onSc
 
 // ---------------------------------------------------------------- dashboard: the four cards, for three people
 const card = (label) => page.evaluate((l) => {
-  // The stat card, not a panel further down with the same heading.
-  for (const s of document.querySelectorAll('span')) {
-    if (s.textContent.trim() !== l) continue;
-    const v = s.closest('.rounded-xl')?.querySelector('.font-bold')?.textContent.trim();
-    if (v && /^\d+$/.test(v)) return Number(v);
-  }
-  return NaN;
+  // The stat card itself, by its own mark: not a panel further down with the same heading.
+  const v = document.querySelector(`[data-stat="${l}"] [data-stat-value]`)?.textContent.trim();
+  return v && /^\d+$/.test(v) ? Number(v) : NaN;
 }, label);
 for (const who of [TOM, SAM, KOFI]) {
   await quiet();

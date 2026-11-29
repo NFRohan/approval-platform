@@ -170,15 +170,15 @@ function HistoryPage() {
           <h1
             style={{
               fontSize: 26,
-              fontWeight: 700,
+              fontWeight: 500,
               letterSpacing: "-0.02em",
-              color: "#18181B",
+              color: "#1B2230",
               margin: 0,
             }}
           >
             Approval History
           </h1>
-          <p style={{ marginTop: 6, fontSize: 14, color: "#71717A" }}>
+          <p style={{ marginTop: 6, fontSize: 14, color: "#5D6878" }}>
             Requests you've already acted on.
           </p>
         </div>
@@ -186,7 +186,7 @@ function HistoryPage() {
           <button
             onClick={handleExportCsv}
             className="inline-flex items-center gap-1.5 rounded-md shrink-0"
-            style={{ padding: "8px 14px", fontSize: 13, background: "#fff", border: "1px solid #E4E4E7", color: "#3F3F46", cursor: "pointer" }}
+            style={{ padding: "8px 14px", fontSize: 13, background: "#fff", border: "1px solid #E3E8EF", color: "#344050", cursor: "pointer" }}
           >
             <Download size={13} /> Export CSV
           </button>
@@ -205,15 +205,15 @@ function HistoryPage() {
             style={{
               width: 72,
               height: 72,
-              background: "#FAFAFA",
-              border: "1px solid #E4E4E7",
-              color: "#A1A1AA",
+              background: "#FBFCFD",
+              border: "1px solid #E3E8EF",
+              color: "#8A94A3",
               marginBottom: 16,
             }}
           >
             <CheckCircle2 size={32} />
           </div>
-          <div style={{ fontSize: 15, fontWeight: 500, color: "#A1A1AA" }}>
+          <div style={{ fontSize: 15, fontWeight: 500, color: "#8A94A3" }}>
             No approval history yet
           </div>
         </div>
@@ -223,27 +223,27 @@ function HistoryPage() {
             <div
               key={r.id}
               className="rounded-xl bg-white"
-              style={{ border: "1px solid #E4E4E7", padding: 18 }}
+              style={{ border: "1px solid #E3E8EF", padding: 18 }}
             >
               <div className="flex items-start justify-between gap-4">
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div
                     style={{
                       fontSize: 15,
-                      fontWeight: 600,
-                      color: "#18181B",
+                      fontWeight: 500,
+                      color: "#1B2230",
                       marginBottom: 6,
                     }}
                   >
                     {r.formName || "Submission"}
                   </div>
-                  <div style={{ fontSize: 13, color: "#52525B" }}>
+                  <div style={{ fontSize: 13, color: "#4A5668" }}>
                     Submitted by{" "}
-                    <span style={{ fontWeight: 500, color: "#18181B" }}>
+                    <span style={{ fontWeight: 500, color: "#1B2230" }}>
                       {r.submitterName || "—"}
                     </span>
                   </div>
-                  <div style={{ marginTop: 8, fontSize: 12, color: "#71717A" }}>
+                  <div style={{ marginTop: 8, fontSize: 12, color: "#5D6878" }}>
                     Acted {fmt(r.acted_at)}
                   </div>
                   {r.comment && (
@@ -251,11 +251,11 @@ function HistoryPage() {
                       style={{
                         marginTop: 10,
                         padding: 10,
-                        background: "#FAFAFA",
-                        border: "1px solid #F4F4F5",
+                        background: "#FBFCFD",
+                        border: "1px solid #F0F3F7",
                         borderRadius: 8,
                         fontSize: 13,
-                        color: "#3F3F46",
+                        color: "#344050",
                       }}
                     >
                       "{r.comment}"
@@ -269,7 +269,7 @@ function HistoryPage() {
                       to="/status/$submissionId"
                       params={{ submissionId: r.submission_id }}
                       className="text-xs font-medium"
-                      style={{ color: "#4F46E5" }}
+                      style={{ color: "#3A4FC0" }}
                     >
                       View timeline →
                     </Link>

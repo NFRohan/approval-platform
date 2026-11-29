@@ -3,9 +3,9 @@ await page.goto(BASE + '/approvals?as=EMP-0445');
 await settle(4000);
 const box = page.locator('div', { hasText: /^Coming your way/ }).first();
 const items = await page.evaluate(() => {
-  const h = [...document.querySelectorAll('div')].find((d) => d.textContent?.trim() === 'Coming your way');
-  const list = h?.parentElement?.querySelector('.flex.flex-col');
-  return list ? [...list.children].map((c) => ({ text: c.textContent?.trim(), href: c.getAttribute('href') })) : null;
+  // Each row of the "Coming your way" panel, below its heading.
+  const box = document.querySelector('[data-testid="coming-your-way"]');
+  return box ? [...box.children].slice(1).map((c) => ({ text: c.textContent?.trim(), href: c.getAttribute('href') })) : null;
 });
 console.log('  coming:', JSON.stringify(items));
 ok('every request coming Farah\'s way is named, none a bare "Request"', !!items && items.length > 0 && items.every((i) => i.text && i.text !== 'Request'));

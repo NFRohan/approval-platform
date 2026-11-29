@@ -23,10 +23,10 @@ type EmployeeOption = { employee_id: string; name: string; designation: string |
 const input: React.CSSProperties = {
   padding: "6px 8px",
   fontSize: 12.5,
-  border: "1px solid #E4E4E7",
+  border: "1px solid #E3E8EF",
   borderRadius: 6,
   background: "#fff",
-  color: "#18181B",
+  color: "#1B2230",
 };
 
 export function StageEditor({
@@ -66,28 +66,28 @@ export function StageEditor({
   const num = (v: string, lo: number, hi: number) => (v === "" ? null : Math.min(hi, Math.max(lo, Math.round(Number(v) || 0))));
 
   return (
-    <section className="rounded-xl bg-white" style={{ border: "1px solid #E4E4E7", overflow: "hidden" }}>
+    <section className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", overflow: "hidden" }}>
       <fieldset disabled={lock === "all"} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
-      <div style={{ padding: "12px 16px", background: "#FAFAFA", borderBottom: "1px solid #E4E4E7" }}>
-        <div style={{ fontSize: 13, fontWeight: 600, color: "#18181B" }}>Further approval stages</div>
-        <div style={{ fontSize: 12, color: "#71717A", marginTop: 2 }}>
+      <div style={{ padding: "12px 16px", background: "#FBFCFD", borderBottom: "1px solid #E3E8EF" }}>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>Further approval stages</div>
+        <div style={{ fontSize: 12, color: "#5D6878", marginTop: 2 }}>
           Stages run one after another, after the ones above. Everybody in a stage is asked at the
           same time; give people the same track to have them go in order along it.
         </div>
       </div>
 
       {stages.length === 0 && (
-        <div style={{ padding: "16px", fontSize: 12.5, color: "#A1A1AA" }}>No further stages.</div>
+        <div style={{ padding: "16px", fontSize: 12.5, color: "#8A94A3" }}>No further stages.</div>
       )}
 
       {stages.map((stage, si) => {
         const tracks = trackCount(stage);
         return (
-          <div key={stage.id} data-stage={si} style={{ borderTop: si === 0 ? "none" : "1px solid #F4F4F5", padding: "14px 16px" }}>
+          <div key={stage.id} data-stage={si} style={{ borderTop: si === 0 ? "none" : "1px solid #F0F3F7", padding: "14px 16px" }}>
             <div className="flex items-center gap-2 mb-3">
               <span
                 className="inline-flex items-center justify-center rounded-full"
-                style={{ width: 22, height: 22, fontSize: 11, fontWeight: 600, background: "#EEF2FF", color: "#4338CA" }}
+                style={{ width: 22, height: 22, fontSize: 11, fontWeight: 500, background: "#EEF1FD", color: "#3A4FC0" }}
               >
                 {si + 1}
               </span>
@@ -111,7 +111,7 @@ export function StageEditor({
 
             <div className="flex flex-col gap-2">
               {stage.approvers.map((a) => (
-                <div key={a.id} className="rounded-lg" style={{ border: "1px solid #F4F4F5", padding: "8px 10px", background: "#FCFCFD" }}>
+                <div key={a.id} className="rounded-lg" style={{ border: "1px solid #F0F3F7", padding: "8px 10px", background: "#FBFCFD" }}>
                   <div className="flex items-center gap-2 flex-wrap">
                     <select
                       value={a.who}
@@ -135,7 +135,7 @@ export function StageEditor({
                       </optgroup>
                     </select>
                     {stage.approvers.length > 1 && (
-                      <label className="inline-flex items-center gap-1" style={{ fontSize: 11.5, color: "#71717A" }}>
+                      <label className="inline-flex items-center gap-1" style={{ fontSize: 11.5, color: "#5D6878" }}>
                         <GitBranch size={12} />
                         <input
                           value={a.track}
@@ -147,7 +147,7 @@ export function StageEditor({
                         />
                       </label>
                     )}
-                    <label className="inline-flex items-center gap-1" style={{ fontSize: 11.5, color: "#71717A" }}>
+                    <label className="inline-flex items-center gap-1" style={{ fontSize: 11.5, color: "#5D6878" }}>
                       <input
                         type="number"
                         min={1}
@@ -158,7 +158,7 @@ export function StageEditor({
                       />
                       working days
                     </label>
-                    <label className="inline-flex items-center gap-1" style={{ fontSize: 11.5, color: "#71717A" }}
+                    <label className="inline-flex items-center gap-1" style={{ fontSize: 11.5, color: "#5D6878" }}
                       title="Remind whoever holds the step at this interval until it is decided, e.g. every 12 hours">
                       remind every
                       <input
@@ -187,9 +187,9 @@ export function StageEditor({
                       className="inline-flex items-center gap-1 rounded-md"
                       style={{
                         padding: "5px 8px", fontSize: 11.5, cursor: "pointer",
-                        border: `1px solid ${a.condition ? "#C7D2FE" : "#E4E4E7"}`,
-                        background: a.condition ? "#EEF2FF" : "#fff",
-                        color: a.condition ? "#4338CA" : "#71717A",
+                        border: `1px solid ${a.condition ? "#D3DAF7" : "#E3E8EF"}`,
+                        background: a.condition ? "#EEF1FD" : "#fff",
+                        color: a.condition ? "#3A4FC0" : "#5D6878",
                       }}
                     >
                       <Filter size={11} /> {a.condition ? "Only when…" : "Always"}
@@ -203,14 +203,14 @@ export function StageEditor({
                       className="inline-flex items-center gap-1 rounded-md"
                       style={{
                         padding: "5px 8px", fontSize: 11.5, cursor: "pointer",
-                        border: `1px solid ${hasSla(a) ? "#C7D2FE" : "#E4E4E7"}`,
-                        background: hasSla(a) ? "#EEF2FF" : "#fff",
-                        color: hasSla(a) ? "#4338CA" : "#71717A",
+                        border: `1px solid ${hasSla(a) ? "#D3DAF7" : "#E3E8EF"}`,
+                        background: hasSla(a) ? "#EEF1FD" : "#fff",
+                        color: hasSla(a) ? "#3A4FC0" : "#5D6878",
                       }}
                     >
                       <AlarmClock size={11} /> SLA
                     </button>
-                    <label className="inline-flex items-center gap-1" style={{ fontSize: 11.5, color: "#52525B" }}>
+                    <label className="inline-flex items-center gap-1" style={{ fontSize: 11.5, color: "#4A5668" }}>
                       <input
                         type="checkbox"
                         checked={!!a.requireSignature}
@@ -238,7 +238,7 @@ export function StageEditor({
                     </button>
                   </div>
                   {(slaOpen[a.id] ?? hasSla(a)) && (
-                    <div className="flex items-center gap-2 flex-wrap mt-2" style={{ fontSize: 12, color: "#52525B" }} data-sla="">
+                    <div className="flex items-center gap-2 flex-wrap mt-2" style={{ fontSize: 12, color: "#4A5668" }} data-sla="">
                       <span>Before the deadline: warn</span>
                       <input
                         type="number" min={0} max={168}
@@ -275,7 +275,7 @@ export function StageEditor({
                     </div>
                   )}
                   {a.condition && (
-                    <div className="flex items-center gap-2 flex-wrap mt-2" style={{ fontSize: 12, color: "#52525B" }}>
+                    <div className="flex items-center gap-2 flex-wrap mt-2" style={{ fontSize: 12, color: "#4A5668" }}>
                       <span>Only when</span>
                       <select
                         value={a.condition.field}
@@ -317,12 +317,12 @@ export function StageEditor({
                 onClick={() => setStage(stage.id, { approvers: [...stage.approvers, newApprover()] })}
                 disabled={fixed}
                 className="inline-flex items-center gap-1 rounded-md"
-                style={{ padding: "5px 10px", fontSize: 12, border: "1px solid #E4E4E7", background: "#fff", color: "#3F3F46", cursor: "pointer" }}
+                style={{ padding: "5px 10px", fontSize: 12, border: "1px solid #E3E8EF", background: "#fff", color: "#344050", cursor: "pointer" }}
               >
                 <Plus size={12} /> Add someone to this stage
               </button>
               {tracks > 1 && (
-                <label className="inline-flex items-center gap-2" style={{ fontSize: 12, color: "#52525B" }}>
+                <label className="inline-flex items-center gap-2" style={{ fontSize: 12, color: "#4A5668" }}>
                   Clears when
                   <select
                     value={stage.quorum ?? ""}
@@ -343,12 +343,12 @@ export function StageEditor({
         );
       })}
 
-      <div style={{ padding: "12px 16px", borderTop: "1px solid #F4F4F5", background: "#FAFAFA" }}>
+      <div style={{ padding: "12px 16px", borderTop: "1px solid #F0F3F7", background: "#FBFCFD" }}>
         <button
           disabled={fixed}
           onClick={() => onChange([...stages, { id: newId("st"), label: "", quorum: null, approvers: [newApprover()] }])}
           className="inline-flex items-center gap-1 rounded-md"
-          style={{ padding: "6px 12px", fontSize: 12.5, fontWeight: 500, border: "1px solid #C7D2FE", background: "#EEF2FF", color: "#4338CA", cursor: "pointer" }}
+          style={{ padding: "6px 12px", fontSize: 12.5, fontWeight: 500, border: "1px solid #D3DAF7", background: "#EEF1FD", color: "#3A4FC0", cursor: "pointer" }}
         >
           <Plus size={13} /> Add a stage
         </button>

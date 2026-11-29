@@ -10,19 +10,21 @@ export function Bar({ pct, height = 8, budget = true }: { pct: number; height?: 
   return (
     <div style={{ position: "relative", height, background: "#F1F1F3", borderRadius: height / 2 }}>
       <div style={{ width: `${Math.min(100, pct)}%`, height, background: color, borderRadius: height / 2 }} />
-      {budget && <div title="95% of budget" style={{ position: "absolute", left: "95%", top: -2, bottom: -2, width: 1.5, background: "#71717A" }} />}
+      {budget && <div title="95% of budget" style={{ position: "absolute", left: "95%", top: -2, bottom: -2, width: 1.5, background: "#5D6878" }} />}
     </div>
   );
 }
 
 export function Tile({ label, value, sub, warn }: { label: string; value: string; sub?: string; warn?: boolean }) {
   return (
-    <div className="rounded-xl bg-white" style={{ border: "1px solid #E4E4E7", padding: "14px 16px" }}>
-      <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: "#71717A" }}>
-        {warn && <AlertTriangle size={13} style={{ color: "#B45309" }} aria-label="Needs attention" />}{label}
+    <div style={{ border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)", padding: "16px 18px", display: "flex", flexDirection: "column", gap: 10 }}>
+      <div className="flex items-center gap-1.5" style={{ fontSize: 12.5, lineHeight: 1.35, color: "#5D6878" }}>
+        {warn && <AlertTriangle size={13} style={{ color: "#8A5300" }} aria-label="Needs attention" />}{label}
       </div>
-      <div style={{ fontSize: 22, fontWeight: 700, color: "#18181B", marginTop: 4, fontVariantNumeric: "tabular-nums" }}>{value}</div>
-      {sub && <div style={{ fontSize: 11.5, color: "#71717A", marginTop: 2 }}>{sub}</div>}
+      <div>
+        <div style={{ fontSize: 26, lineHeight: 1.1, fontWeight: 500, letterSpacing: "-0.02em", color: warn ? "#8A5300" : "#1B2230", fontVariantNumeric: "tabular-nums" }}>{value}</div>
+        {sub && <div style={{ fontSize: 12.5, color: "#5D6878", marginTop: 4 }}>{sub}</div>}
+      </div>
     </div>
   );
 }
@@ -31,5 +33,5 @@ export function Tile({ label, value, sub, warn }: { label: string; value: string
 export function Uat({ c }: { c: Campaign }) {
   if (c.uat_result === "passed") return <span className="inline-flex items-center gap-1" style={{ fontSize: 11.5, color: "#15803D" }}><CheckCircle2 size={12} /> UAT passed {dmy(isoDay(c.uat_at))}</span>;
   if (c.uat_result === "failed") return <span className="inline-flex items-center gap-1" style={{ fontSize: 11.5, color: "#B91C1C" }}><XCircle size={12} /> UAT failed {dmy(isoDay(c.uat_at))}</span>;
-  return <span style={{ fontSize: 11.5, color: "#A1A1AA" }}>UAT awaited</span>;
+  return <span style={{ fontSize: 11.5, color: "#8A94A3" }}>UAT awaited</span>;
 }

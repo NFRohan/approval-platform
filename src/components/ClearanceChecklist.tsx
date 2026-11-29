@@ -22,7 +22,7 @@ export type ChecklistTrack = {
 
 const STATE: Record<ChecklistTrack["state"], { word: string; color: string; bg: string }> = {
   open: { word: "With them now", color: "#92400E", bg: "#FEF3C7" },
-  waiting: { word: "Not yet", color: "#52525B", bg: "#F4F4F5" },
+  waiting: { word: "Not yet", color: "#4A5668", bg: "#F0F3F7" },
   cleared: { word: "Cleared", color: "#166534", bg: "#DCFCE7" },
 };
 
@@ -69,7 +69,7 @@ export function ClearanceChecklist({
   return (
     <div className="flex flex-col gap-3" style={style}>
       {title && (
-        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "#52525B" }}>
+        <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider" style={{ color: "#4A5668" }}>
           <ListChecks size={13} /> {title}
         </div>
       )}
@@ -77,11 +77,11 @@ export function ClearanceChecklist({
         const done = t.items.filter((i) => i.done).length;
         const s = STATE[t.state];
         return (
-          <div key={t.track} className="rounded-lg bg-white" style={{ border: "1px solid #E4E4E7", padding: "10px 12px" }}>
+          <div key={t.track} className="rounded-lg bg-white" style={{ border: "1px solid #E3E8EF", padding: "10px 12px" }}>
             <div className="flex items-center gap-2" style={{ marginBottom: 6 }}>
-              <ListChecks size={14} style={{ color: "#4F46E5" }} />
-              <span style={{ fontSize: 13, fontWeight: 600, color: "#18181B" }}>{t.track}</span>
-              <span style={{ fontSize: 11.5, color: "#71717A" }}>{done} of {t.items.length} done</span>
+              <ListChecks size={14} style={{ color: "#3A4FC0" }} />
+              <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>{t.track}</span>
+              <span style={{ fontSize: 11.5, color: "#5D6878" }}>{done} of {t.items.length} done</span>
               <span className="rounded-full" style={{ marginLeft: "auto", fontSize: 11, padding: "1px 8px", color: s.color, background: s.bg }}>
                 {s.word}
               </span>
@@ -101,11 +101,11 @@ export function ClearanceChecklist({
                   >
                     {i.done
                       ? <CheckSquare size={16} style={{ color: "#16A34A", flexShrink: 0, marginTop: 1 }} />
-                      : <Square size={16} style={{ color: t.can_tick ? "#4F46E5" : "#A1A1AA", flexShrink: 0, marginTop: 1 }} />}
-                    <span style={{ fontSize: 13, color: i.done ? "#3F3F46" : "#18181B" }}>
+                      : <Square size={16} style={{ color: t.can_tick ? "#3A4FC0" : "#8A94A3", flexShrink: 0, marginTop: 1 }} />}
+                    <span style={{ fontSize: 13, color: i.done ? "#344050" : "#1B2230" }}>
                       {i.item}
                       {i.done && (
-                        <span style={{ display: "block", fontSize: 11.5, color: "#71717A" }}>
+                        <span style={{ display: "block", fontSize: 11.5, color: "#5D6878" }}>
                           {i.done_by_name ?? i.done_by}, {fmtDateTime(i.done_at)}{i.note ? ` — ${i.note}` : ""}
                         </span>
                       )}
@@ -117,7 +117,7 @@ export function ClearanceChecklist({
                       placeholder="Note (optional), saved when you tick it"
                       value={notes[i.id] ?? ""}
                       onChange={(e) => setNotes((n) => ({ ...n, [i.id]: e.target.value }))}
-                      style={{ margin: "0 0 4px 26px", width: "calc(100% - 26px)", padding: "4px 8px", fontSize: 12, border: "1px solid #E4E4E7", borderRadius: 6 }}
+                      style={{ margin: "0 0 4px 26px", width: "calc(100% - 26px)", padding: "4px 8px", fontSize: 12, border: "1px solid #E3E8EF", borderRadius: 6 }}
                     />
                   )}
                   </div>

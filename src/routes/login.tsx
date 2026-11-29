@@ -24,10 +24,10 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
   fontSize: 14,
-  border: "1px solid #E4E4E7",
+  border: "1px solid #E3E8EF",
   borderRadius: 8,
   background: "#fff",
-  color: "#18181B",
+  color: "#1B2230",
   fontFamily: "inherit",
   boxSizing: "border-box",
 };
@@ -149,35 +149,35 @@ function LoginPage() {
   return (
     <div
       className="flex items-center justify-center"
-      style={{ minHeight: "100dvh", background: "#FAFAFA", padding: 24 }}
+      style={{ minHeight: "100dvh", background: "#FBFCFD", padding: 24 }}
     >
       <div style={{ width: "100%", maxWidth: 380 }}>
         <div className="flex items-center gap-2.5" style={{ marginBottom: 22 }}>
           <svg width={30} height={30} viewBox="0 0 100 100" aria-hidden="true">
-            <rect width="100" height="100" rx="22" fill="#4F46E5" />
+            <rect width="100" height="100" rx="22" fill="#3A4FC0" />
             <path
               d="M28 52 L44 68 L74 32" fill="none" stroke="#fff"
               strokeWidth="11" strokeLinecap="round" strokeLinejoin="round"
             />
           </svg>
           <div>
-            <div style={{ fontSize: 15, fontWeight: 650, color: "#18181B", letterSpacing: "-0.01em" }}>
+            <div style={{ fontSize: 15, fontWeight: 650, color: "#1B2230", letterSpacing: "-0.01em" }}>
               Admin Services Portal
             </div>
-            <div style={{ fontSize: 12, color: "#71717A" }}>Sign in</div>
+            <div style={{ fontSize: 12, color: "#5D6878" }}>Sign in</div>
           </div>
         </div>
 
         <div
           className="rounded-xl bg-white"
-          style={{ border: "1px solid #E4E4E7", padding: "22px 22px 24px" }}
+          style={{ border: "1px solid #E3E8EF", padding: "22px 22px 24px" }}
         >
           {arriving ? (
             <div role="status" aria-live="polite" className="flex items-center gap-3" style={{ padding: "18px 2px" }} data-testid="signing-in">
-              <span className="animate-spin rounded-full" style={{ width: 18, height: 18, border: "2px solid #E4E4E7", borderTopColor: "#4F46E5", flex: "none" }} />
+              <span className="animate-spin rounded-full" style={{ width: 18, height: 18, border: "2px solid #E3E8EF", borderTopColor: "#3A4FC0", flex: "none" }} />
               <div>
-                <div style={{ fontSize: 14, fontWeight: 600, color: "#18181B" }}>Signing you in…</div>
-                <div style={{ fontSize: 12.5, color: "#71717A", marginTop: 2 }}>
+                <div style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }}>Signing you in…</div>
+                <div style={{ fontSize: 12.5, color: "#5D6878", marginTop: 2 }}>
                   {arriving === "/staff" ? "Opening the staff console." : "Opening your dashboard."}
                 </div>
               </div>
@@ -185,23 +185,23 @@ function LoginPage() {
           ) : mustChange ? (
             <form onSubmit={submitNewPassword} className="flex flex-col gap-3.5">
               <div>
-                <div style={{ fontSize: 15, fontWeight: 600, color: "#18181B" }}>
+                <div style={{ fontSize: 15, fontWeight: 500, color: "#1B2230" }}>
                   Choose a password
                 </div>
-                <p style={{ fontSize: 12.5, color: "#71717A", margin: "5px 0 0", lineHeight: 1.5 }}>
+                <p style={{ fontSize: 12.5, color: "#5D6878", margin: "5px 0 0", lineHeight: 1.5 }}>
                   The one you were issued works once, and a password lasts 90 days. Pick
                   something only you know, and not one of your last five.
                 </p>
               </div>
               <label className="flex flex-col gap-1.5">
-                <span style={{ fontSize: 12, color: "#52525B" }}>New password</span>
+                <span style={{ fontSize: 12, color: "#4A5668" }}>New password</span>
                 <input
                   type="password" style={inputStyle} autoFocus autoComplete="new-password"
                   value={nextPassword} onChange={(e) => setNextPassword(e.target.value)}
                 />
               </label>
               <label className="flex flex-col gap-1.5">
-                <span style={{ fontSize: 12, color: "#52525B" }}>Confirm new password</span>
+                <span style={{ fontSize: 12, color: "#4A5668" }}>Confirm new password</span>
                 <input
                   type="password" style={inputStyle} autoComplete="new-password"
                   value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
@@ -214,15 +214,15 @@ function LoginPage() {
           ) : needCode ? (
             <form onSubmit={submitCode} className="flex flex-col gap-3.5">
               <div>
-                <div style={{ fontSize: 15, fontWeight: 600, color: "#18181B" }}>
+                <div style={{ fontSize: 15, fontWeight: 500, color: "#1B2230" }}>
                   Two-step verification
                 </div>
-                <p style={{ fontSize: 12.5, color: "#71717A", margin: "5px 0 0", lineHeight: 1.5 }}>
+                <p style={{ fontSize: 12.5, color: "#5D6878", margin: "5px 0 0", lineHeight: 1.5 }}>
                   Enter the six-digit code from your authenticator app.
                 </p>
               </div>
               <label className="flex flex-col gap-1.5">
-                <span style={{ fontSize: 12, color: "#52525B" }}>Code</span>
+                <span style={{ fontSize: 12, color: "#4A5668" }}>Code</span>
                 <input
                   style={{ ...inputStyle, letterSpacing: "0.3em", fontVariantNumeric: "tabular-nums" }}
                   autoFocus autoComplete="one-time-code" inputMode="numeric" maxLength={7}
@@ -237,20 +237,20 @@ function LoginPage() {
               {idle && !error && (
                 <div
                   role="status" className="rounded-md"
-                  style={{ padding: "9px 11px", fontSize: 12.5, color: "#3F3F46", background: "#F4F4F5", border: "1px solid #E4E4E7" }}
+                  style={{ padding: "9px 11px", fontSize: 12.5, color: "#344050", background: "#F0F3F7", border: "1px solid #E3E8EF" }}
                 >
                   You were signed out after 5 minutes without activity.
                 </div>
               )}
               <label className="flex flex-col gap-1.5">
-                <span style={{ fontSize: 12, color: "#52525B" }}>Username</span>
+                <span style={{ fontSize: 12, color: "#4A5668" }}>Username</span>
                 <input
                   style={inputStyle} autoFocus autoComplete="username" spellCheck={false}
                   value={username} onChange={(e) => setUsername(e.target.value)}
                 />
               </label>
               <label className="flex flex-col gap-1.5">
-                <span style={{ fontSize: 12, color: "#52525B" }}>Password</span>
+                <span style={{ fontSize: 12, color: "#4A5668" }}>Password</span>
                 <input
                   type="password" style={inputStyle} autoComplete="current-password"
                   value={password} onChange={(e) => setPassword(e.target.value)}
@@ -261,11 +261,11 @@ function LoginPage() {
               <Submit busy={busy} label="Sign in" />
               {sso && (
                 <>
-                  <div className="flex items-center gap-2" style={{ fontSize: 11.5, color: "#A1A1AA" }}>
-                    <span style={{ flex: 1, height: 1, background: "#E4E4E7" }} /> or <span style={{ flex: 1, height: 1, background: "#E4E4E7" }} />
+                  <div className="flex items-center gap-2" style={{ fontSize: 11.5, color: "#8A94A3" }}>
+                    <span style={{ flex: 1, height: 1, background: "#E3E8EF" }} /> or <span style={{ flex: 1, height: 1, background: "#E3E8EF" }} />
                   </div>
                   <a href="/auth/oidc/start" className="rounded-md text-center font-medium" data-testid="sso"
-                     style={{ padding: "10px 14px", fontSize: 14, border: "1px solid #E4E4E7", color: "#18181B", background: "#fff", textDecoration: "none" }}>
+                     style={{ padding: "10px 14px", fontSize: 14, border: "1px solid #E3E8EF", color: "#1B2230", background: "#fff", textDecoration: "none" }}>
                     Sign in with {sso.label}
                   </a>
                 </>
@@ -274,7 +274,7 @@ function LoginPage() {
           )}
         </div>
 
-        <p style={{ fontSize: 11.5, color: "#A1A1AA", marginTop: 16, lineHeight: 1.55 }}>
+        <p style={{ fontSize: 11.5, color: "#8A94A3", marginTop: 16, lineHeight: 1.55 }}>
           Evaluation accounts expire on their own. If yours has run out, ask for an extension
           rather than a new one — extending keeps everything you have already entered. Staff
           accounts do not expire.
@@ -303,7 +303,7 @@ function Submit({ busy, label }: { busy: boolean; label: string }) {
       disabled={busy}
       className="rounded-md text-white font-medium"
       style={{
-        padding: "10px 14px", fontSize: 14, background: "#4F46E5",
+        padding: "10px 14px", fontSize: 14, background: "#3A4FC0",
         border: "none", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1,
         marginTop: 2,
       }}

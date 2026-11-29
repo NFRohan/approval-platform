@@ -25,9 +25,9 @@ export function AttachmentLink({ file }: { file: AttachmentInfo }) {
       style={{
         padding: "3px 8px",
         fontSize: 12.5,
-        color: file.superseded_at ? "#71717A" : "#4338CA",
-        background: file.superseded_at ? "#F4F4F5" : "#EEF2FF",
-        border: `1px solid ${file.superseded_at ? "#E4E4E7" : "#E0E7FF"}`,
+        color: file.superseded_at ? "#5D6878" : "#3A4FC0",
+        background: file.superseded_at ? "#F0F3F7" : "#EEF1FD",
+        border: `1px solid ${file.superseded_at ? "#E3E8EF" : "#DFE4FB"}`,
         textDecoration: "none",
         maxWidth: "100%",
       }}

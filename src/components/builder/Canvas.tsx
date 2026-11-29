@@ -48,10 +48,10 @@ function Chip({
   icon?: React.ComponentType<{ size?: number }>;
 }) {
   const palettes: Record<string, { bg: string; fg: string; bd: string }> = {
-    brand: { bg: "#EEF2FF", fg: "#4338CA", bd: "#A5B4FC" },
+    brand: { bg: "#EEF1FD", fg: "#3A4FC0", bd: "#9EACEF" },
     blue: { bg: "#EFF6FF", fg: "#1D4ED8", bd: "#BFDBFE" },
     amber: { bg: "#FFFBEB", fg: "#B45309", bd: "#FDE68A" },
-    zinc: { bg: "#F4F4F5", fg: "#52525B", bd: "#E4E4E7" },
+    zinc: { bg: "#F0F3F7", fg: "#4A5668", bd: "#E3E8EF" },
   };
   const p = palettes[color];
   return (
@@ -104,7 +104,7 @@ function SectionHeaderCard({
         {...attributes}
         {...listeners}
         className="absolute cursor-grab"
-        style={{ left: -2, top: "50%", transform: "translateY(-50%)", color: "#D4D4D8", touchAction: "none" }}
+        style={{ left: -2, top: "50%", transform: "translateY(-50%)", color: "#CFD7E2", touchAction: "none" }}
         onClick={(e) => e.stopPropagation()}
       >
         <GripVertical size={14} />
@@ -113,21 +113,21 @@ function SectionHeaderCard({
         className="flex items-center gap-3 rounded-lg"
         style={{
           padding: "10px 14px",
-          border: `1px solid ${selected ? "var(--color-brand-500)" : "#E4E4E7"}`,
-          background: selected ? "#F5F7FF" : "#FAFAFA",
+          border: `1px solid ${selected ? "var(--color-brand-500)" : "#E3E8EF"}`,
+          background: selected ? "#F5F7FF" : "#FBFCFD",
           boxShadow: selected ? "0 0 0 3px rgba(79,70,229,0.08)" : undefined,
         }}
       >
-        <div style={{ flex: 1, height: 1, background: "#D4D4D8" }} />
-        <span style={{ fontSize: 12, fontWeight: 600, color: "#52525B", letterSpacing: "0.08em", textTransform: "uppercase", whiteSpace: "nowrap" }}>
+        <div style={{ flex: 1, height: 1, background: "#CFD7E2" }} />
+        <span style={{ fontSize: 12, fontWeight: 500, color: "#4A5668", letterSpacing: "0.08em", textTransform: "uppercase", whiteSpace: "nowrap" }}>
           {field.label}
         </span>
-        <div style={{ flex: 1, height: 1, background: "#D4D4D8" }} />
+        <div style={{ flex: 1, height: 1, background: "#CFD7E2" }} />
         <button
           onClick={(e) => { e.stopPropagation(); onDuplicate(); }}
           title="Duplicate"
           className="inline-flex items-center justify-center rounded cursor-pointer"
-          style={{ width: 24, height: 24, color: "#A1A1AA", background: "transparent", border: "none" }}
+          style={{ width: 24, height: 24, color: "#8A94A3", background: "transparent", border: "none" }}
         >
           <Copy size={13} />
         </button>
@@ -135,7 +135,7 @@ function SectionHeaderCard({
           onClick={(e) => { e.stopPropagation(); onDelete(); }}
           title="Delete"
           className="inline-flex items-center justify-center rounded cursor-pointer"
-          style={{ width: 24, height: 24, color: "#A1A1AA", background: "transparent", border: "none" }}
+          style={{ width: 24, height: 24, color: "#8A94A3", background: "transparent", border: "none" }}
         >
           <X size={13} />
         </button>
@@ -184,7 +184,7 @@ function PlacedCard({
     transition,
     opacity: isDragging ? 0.5 : 1,
     background: "#fff",
-    border: `1px solid ${selected ? "var(--color-brand-500)" : accent ? "#C7D2FE" : "#E4E4E7"}`,
+    border: `1px solid ${selected ? "var(--color-brand-500)" : accent ? "#D3DAF7" : "#E3E8EF"}`,
     borderRadius: 10,
     padding: "14px 16px",
     boxShadow: selected ? "0 0 0 3px rgba(79,70,229,0.10)" : undefined,
@@ -198,7 +198,7 @@ function PlacedCard({
         {...attributes}
         {...listeners}
         className="absolute cursor-grab"
-        style={{ left: -22, top: 18, color: "#D4D4D8", touchAction: "none" }}
+        style={{ left: -22, top: 18, color: "#CFD7E2", touchAction: "none" }}
         onClick={(e) => e.stopPropagation()}
       >
         <GripVertical size={14} />
@@ -211,14 +211,14 @@ function PlacedCard({
             style={{
               width: 22,
               height: 22,
-              background: accent ? "#EEF2FF" : "#F4F4F5",
-              color: accent ? "#4338CA" : "#52525B",
+              background: accent ? "#EEF1FD" : "#F0F3F7",
+              color: accent ? "#3A4FC0" : "#4A5668",
             }}
           >
             <Icon size={12} />
           </span>
         )}
-        <span className="font-medium" style={{ fontSize: 13, color: "#18181B" }}>
+        <span className="font-medium" style={{ fontSize: 13, color: "#1B2230" }}>
           {field.label}
         </span>
         {field.required && <span style={{ color: "#DC2626", fontSize: 12 }}>*</span>}
@@ -230,7 +230,7 @@ function PlacedCard({
             onClick={(e) => { e.stopPropagation(); onDuplicate(); }}
             title="Duplicate field"
             className="inline-flex items-center justify-center rounded-md cursor-pointer"
-            style={{ width: 24, height: 24, color: "#A1A1AA", background: "transparent", border: "none" }}
+            style={{ width: 24, height: 24, color: "#8A94A3", background: "transparent", border: "none" }}
           >
             <Copy size={13} />
           </button>
@@ -238,7 +238,7 @@ function PlacedCard({
             onClick={(e) => { e.stopPropagation(); onDelete(); }}
             title="Delete field"
             className="inline-flex items-center justify-center rounded-md cursor-pointer"
-            style={{ width: 24, height: 24, color: "#A1A1AA", background: "transparent", border: "none" }}
+            style={{ width: 24, height: 24, color: "#8A94A3", background: "transparent", border: "none" }}
           >
             <X size={14} />
           </button>
@@ -260,7 +260,7 @@ function PlacedCard({
       {renderPreview(field)}
 
       {field.helper && (
-        <div className="mt-2" style={{ fontSize: 11, color: "#71717A" }}>
+        <div className="mt-2" style={{ fontSize: 11, color: "#5D6878" }}>
           {field.helper}
         </div>
       )}
@@ -272,10 +272,10 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "8px 10px",
   fontSize: 13,
-  border: "1px solid #E4E4E7",
+  border: "1px solid #E3E8EF",
   borderRadius: 6,
   background: "#fff",
-  color: "#18181B",
+  color: "#1B2230",
   boxSizing: "border-box",
 };
 
@@ -289,7 +289,7 @@ function renderPreview(field: PlacedField) {
     return (
       <div style={{ position: "relative" }}>
         <input style={{ ...inputStyle, paddingLeft: 34 }} placeholder={field.placeholder || "name@example.com"} readOnly />
-        <Mail size={13} style={{ position: "absolute", left: 10, top: 11, color: "#A1A1AA" }} />
+        <Mail size={13} style={{ position: "absolute", left: 10, top: 11, color: "#8A94A3" }} />
       </div>
     );
   }
@@ -297,7 +297,7 @@ function renderPreview(field: PlacedField) {
     return (
       <div style={{ position: "relative" }}>
         <input style={{ ...inputStyle, paddingLeft: 34 }} placeholder={field.placeholder || "+880 1X-XXXXXXXX"} readOnly />
-        <Phone size={13} style={{ position: "absolute", left: 10, top: 11, color: "#A1A1AA" }} />
+        <Phone size={13} style={{ position: "absolute", left: 10, top: 11, color: "#8A94A3" }} />
       </div>
     );
   }
@@ -312,7 +312,7 @@ function renderPreview(field: PlacedField) {
   }
   if (k === "textarea") {
     return (
-      <div style={{ ...inputStyle, minHeight: 72, color: "#A1A1AA", fontStyle: "italic" }}>
+      <div style={{ ...inputStyle, minHeight: 72, color: "#8A94A3", fontStyle: "italic" }}>
         {field.placeholder || "Brief description…"}
       </div>
     );
@@ -320,16 +320,16 @@ function renderPreview(field: PlacedField) {
   if (k === "date") {
     return (
       <div style={{ ...inputStyle, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <span style={{ color: "#A1A1AA" }}>YYYY-MM-DD</span>
-        <Calendar size={13} style={{ color: "#A1A1AA" }} />
+        <span style={{ color: "#8A94A3" }}>YYYY-MM-DD</span>
+        <Calendar size={13} style={{ color: "#8A94A3" }} />
       </div>
     );
   }
   if (k === "daterange") {
     return (
       <div style={{ ...inputStyle, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <span style={{ color: "#A1A1AA" }}>From → To</span>
-        <CalendarRange size={13} style={{ color: "#A1A1AA" }} />
+        <span style={{ color: "#8A94A3" }}>From → To</span>
+        <CalendarRange size={13} style={{ color: "#8A94A3" }} />
       </div>
     );
   }
@@ -338,8 +338,8 @@ function renderPreview(field: PlacedField) {
     return (
       <>
         <div style={{ ...inputStyle, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <span style={{ color: opts[0] ? "#18181B" : "#A1A1AA" }}>{opts[0] || "Select…"}</span>
-          <ChevronDown size={13} style={{ color: "#A1A1AA" }} />
+          <span style={{ color: opts[0] ? "#1B2230" : "#8A94A3" }}>{opts[0] || "Select…"}</span>
+          <ChevronDown size={13} style={{ color: "#8A94A3" }} />
         </div>
         {opts.length > 1 && (
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -350,16 +350,16 @@ function renderPreview(field: PlacedField) {
                   fontSize: 11,
                   padding: "2px 8px",
                   borderRadius: 9999,
-                  background: i === 0 ? "#EEF2FF" : "#F4F4F5",
-                  color: i === 0 ? "#4338CA" : "#71717A",
-                  border: `1px solid ${i === 0 ? "#C7D2FE" : "#E4E4E7"}`,
+                  background: i === 0 ? "#EEF1FD" : "#F0F3F7",
+                  color: i === 0 ? "#3A4FC0" : "#5D6878",
+                  border: `1px solid ${i === 0 ? "#D3DAF7" : "#E3E8EF"}`,
                 }}
               >
                 {o}
               </span>
             ))}
             {opts.length > 5 && (
-              <span style={{ fontSize: 11, color: "#A1A1AA" }}>+{opts.length - 5} more</span>
+              <span style={{ fontSize: 11, color: "#8A94A3" }}>+{opts.length - 5} more</span>
             )}
           </div>
         )}
@@ -371,12 +371,12 @@ function renderPreview(field: PlacedField) {
     return (
       <div className="flex flex-col gap-2">
         {opts.slice(0, 4).map((o, i) => (
-          <label key={o + i} className="flex items-center gap-2" style={{ fontSize: 12.5, color: "#3F3F46", cursor: "default" }}>
+          <label key={o + i} className="flex items-center gap-2" style={{ fontSize: 12.5, color: "#344050", cursor: "default" }}>
             <input type="checkbox" disabled defaultChecked={i === 0} readOnly style={{ accentColor: "var(--color-brand-500)" }} />
             {o}
           </label>
         ))}
-        {opts.length > 4 && <span style={{ fontSize: 11, color: "#A1A1AA" }}>+{opts.length - 4} more options</span>}
+        {opts.length > 4 && <span style={{ fontSize: 11, color: "#8A94A3" }}>+{opts.length - 4} more options</span>}
       </div>
     );
   }
@@ -388,17 +388,17 @@ function renderPreview(field: PlacedField) {
           <Star
             key={i}
             size={20}
-            style={{ color: i < 3 ? "#F59E0B" : "#D4D4D8" }}
+            style={{ color: i < 3 ? "#F59E0B" : "#CFD7E2" }}
             fill={i < 3 ? "#F59E0B" : "none"}
           />
         ))}
-        <span style={{ fontSize: 11, color: "#A1A1AA", marginLeft: 6 }}>3 / {maxStars}</span>
+        <span style={{ fontSize: 11, color: "#8A94A3", marginLeft: 6 }}>3 / {maxStars}</span>
       </div>
     );
   }
   if (k === "checkbox") {
     return (
-      <label className="flex items-center gap-2" style={{ fontSize: 13, color: "#3F3F46", cursor: "default" }}>
+      <label className="flex items-center gap-2" style={{ fontSize: 13, color: "#344050", cursor: "default" }}>
         <input type="checkbox" disabled readOnly style={{ accentColor: "var(--color-brand-500)" }} />
         <span>{field.placeholder || "I confirm the above"}</span>
       </label>
@@ -408,17 +408,17 @@ function renderPreview(field: PlacedField) {
     return (
       <div
         className="flex items-center gap-3 rounded-lg"
-        style={{ padding: "14px", border: "1px dashed #D4D4D8", background: "#FAFAFA" }}
+        style={{ padding: "14px", border: "1px dashed #CFD7E2", background: "#FBFCFD" }}
       >
         <span
           className="inline-flex items-center justify-center rounded-md"
-          style={{ width: 32, height: 32, background: "#fff", border: "1px solid #E4E4E7", color: "#52525B" }}
+          style={{ width: 32, height: 32, background: "#fff", border: "1px solid #E3E8EF", color: "#4A5668" }}
         >
           <FileUp size={15} />
         </span>
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 13, color: "#18181B", fontWeight: 500 }}>Drag &amp; drop or click to upload</div>
-          <div style={{ fontSize: 11.5, color: "#71717A", marginTop: 2 }}>
+          <div style={{ fontSize: 13, color: "#1B2230", fontWeight: 500 }}>Drag &amp; drop or click to upload</div>
+          <div style={{ fontSize: 11.5, color: "#5D6878", marginTop: 2 }}>
             {field.helper || "Accepts PDF, DOCX · max 4 MB"}
           </div>
         </div>
@@ -429,17 +429,17 @@ function renderPreview(field: PlacedField) {
     return (
       <div
         className="rounded-md flex items-center gap-2.5"
-        style={{ padding: "10px 12px", border: "1px solid #E4E4E7", background: "#FAFAFA" }}
+        style={{ padding: "10px 12px", border: "1px solid #E3E8EF", background: "#FBFCFD" }}
       >
         <span
           className="inline-flex items-center justify-center rounded-full"
-          style={{ width: 28, height: 28, background: "#EEF2FF", color: "#4338CA" }}
+          style={{ width: 28, height: 28, background: "#EEF1FD", color: "#3A4FC0" }}
         >
           <User size={13} />
         </span>
         <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ fontSize: 13, color: "#18181B", fontWeight: 500 }}>Employee lookup</div>
-          <div style={{ fontSize: 11.5, color: "#71717A" }}>Type Employee ID to auto-fill</div>
+          <div style={{ fontSize: 13, color: "#1B2230", fontWeight: 500 }}>Employee lookup</div>
+          <div style={{ fontSize: 11.5, color: "#5D6878" }}>Type Employee ID to auto-fill</div>
         </div>
         <Chip color="blue" icon={Zap}>LDAP</Chip>
       </div>
@@ -449,7 +449,7 @@ function renderPreview(field: PlacedField) {
     return (
       <div
         className="rounded-md flex items-center justify-center gap-2"
-        style={{ padding: "20px", border: "1px dashed #D4D4D8", background: "#FAFAFA", color: "#A1A1AA", fontSize: 12 }}
+        style={{ padding: "20px", border: "1px dashed #CFD7E2", background: "#FBFCFD", color: "#8A94A3", fontSize: 12 }}
       >
         <Pen size={13} />
         <span>Type to sign</span>
@@ -460,7 +460,7 @@ function renderPreview(field: PlacedField) {
     return (
       <div
         className="rounded-md"
-        style={{ padding: "10px 12px", background: "#FAFAFA", border: "1px solid #E4E4E7", fontSize: 12.5, color: "#71717A", fontStyle: "italic" }}
+        style={{ padding: "10px 12px", background: "#FBFCFD", border: "1px solid #E3E8EF", fontSize: 12.5, color: "#5D6878", fontStyle: "italic" }}
       >
         Auto-populated from Employee ID
       </div>
@@ -473,17 +473,17 @@ function renderPreview(field: PlacedField) {
       linked_asset_return: "Asset Return Form",
     };
     return (
-      <div className="rounded-lg" style={{ padding: "12px 14px", border: "1px dashed #C7D2FE", background: "#F5F7FF" }}>
+      <div className="rounded-lg" style={{ padding: "12px 14px", border: "1px dashed #D3DAF7", background: "#F5F7FF" }}>
         <div className="flex items-center gap-2.5">
           <span
             className="inline-flex items-center justify-center rounded-md"
-            style={{ width: 28, height: 28, background: "#fff", border: "1px solid #C7D2FE", color: "#4338CA" }}
+            style={{ width: 28, height: 28, background: "#fff", border: "1px solid #D3DAF7", color: "#3A4FC0" }}
           >
             <Link2 size={13} />
           </span>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 600, color: "#18181B" }}>{labels[k]}</div>
-            <div style={{ fontSize: 11.5, color: "#71717A" }}>Auto-creates a linked submission on save</div>
+            <div style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>{labels[k]}</div>
+            <div style={{ fontSize: 11.5, color: "#5D6878" }}>Auto-creates a linked submission on save</div>
           </div>
         </div>
       </div>
@@ -491,7 +491,7 @@ function renderPreview(field: PlacedField) {
   }
   // permissions
   return (
-    <div className="rounded-md font-mono" style={{ padding: "10px 12px", background: "#FAFAFA", border: "1px solid #E4E4E7", fontSize: 12, color: "#52525B" }}>
+    <div className="rounded-md font-mono" style={{ padding: "10px 12px", background: "#FBFCFD", border: "1px solid #E3E8EF", fontSize: 12, color: "#4A5668" }}>
       {k === "perm_visibility" ? "show_if: <condition>" : k === "perm_edit" ? "editable_by: <role>" : "required_if: <condition>"}
     </div>
   );
@@ -523,33 +523,33 @@ export function Canvas({
       <div style={{ maxWidth: 720, margin: "0 auto" }}>
         {/* Stats bar */}
         <div className="mb-5 flex items-center gap-2.5 flex-wrap">
-          <span className="uppercase font-semibold" style={{ fontSize: 10.5, letterSpacing: "0.10em", color: "#71717A" }}>
+          <span className="uppercase font-medium" style={{ fontSize: 10.5, letterSpacing: "0.10em", color: "#5D6878" }}>
             Form canvas
           </span>
-          <span style={{ color: "#E4E4E7" }}>·</span>
-          <span style={{ fontSize: 11, color: "#A1A1AA" }}>
+          <span style={{ color: "#E3E8EF" }}>·</span>
+          <span style={{ fontSize: 11, color: "#8A94A3" }}>
             {dataFields.length} data field{dataFields.length !== 1 ? "s" : ""}
           </span>
           {dataFields.length > 0 && (
             <>
-              <span style={{ color: "#E4E4E7" }}>·</span>
+              <span style={{ color: "#E3E8EF" }}>·</span>
               {basicCount > 0 && (
-                <span style={{ fontSize: 10.5, padding: "1px 7px", borderRadius: 9999, background: "#F4F4F5", color: "#52525B", border: "1px solid #E4E4E7" }}>
+                <span style={{ fontSize: 10.5, padding: "1px 7px", borderRadius: 9999, background: "#F0F3F7", color: "#4A5668", border: "1px solid #E3E8EF" }}>
                   Basic: {basicCount}
                 </span>
               )}
               {smartCount > 0 && (
-                <span style={{ fontSize: 10.5, padding: "1px 7px", borderRadius: 9999, background: "#EEF2FF", color: "#4338CA", border: "1px solid #A5B4FC" }}>
+                <span style={{ fontSize: 10.5, padding: "1px 7px", borderRadius: 9999, background: "#EEF1FD", color: "#3A4FC0", border: "1px solid #9EACEF" }}>
                   Smart: {smartCount}
                 </span>
               )}
               {embeddedCount > 0 && (
-                <span style={{ fontSize: 10.5, padding: "1px 7px", borderRadius: 9999, background: "#F5F7FF", color: "#4F46E5", border: "1px solid #C7D2FE" }}>
+                <span style={{ fontSize: 10.5, padding: "1px 7px", borderRadius: 9999, background: "#F5F7FF", color: "#3A4FC0", border: "1px solid #D3DAF7" }}>
                   Embedded: {embeddedCount}
                 </span>
               )}
               {layoutCount > 0 && (
-                <span style={{ fontSize: 10.5, padding: "1px 7px", borderRadius: 9999, background: "#F4F4F5", color: "#71717A", border: "1px solid #E4E4E7" }}>
+                <span style={{ fontSize: 10.5, padding: "1px 7px", borderRadius: 9999, background: "#F0F3F7", color: "#5D6878", border: "1px solid #E3E8EF" }}>
                   Sections: {layoutCount}
                 </span>
               )}
@@ -576,9 +576,9 @@ export function Canvas({
             style={{
               marginTop: 6,
               padding: "20px 14px",
-              border: `1.5px dashed ${isOver ? "var(--color-brand-500)" : "#D4D4D8"}`,
+              border: `1.5px dashed ${isOver ? "var(--color-brand-500)" : "#CFD7E2"}`,
               background: isOver ? "#F5F7FF" : "rgba(255,255,255,0.6)",
-              color: isOver ? "#4338CA" : "#A1A1AA",
+              color: isOver ? "#3A4FC0" : "#8A94A3",
               fontSize: 13,
               transition: "all 120ms",
             }}

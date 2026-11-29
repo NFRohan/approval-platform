@@ -151,7 +151,7 @@ function UsersPage() {
               showSecret={(label, value) => { setSecret({ label, value }); void load(); }}
             />
           ))}
-          {shown.length === 0 && <div style={{ fontSize: 13, color: "#A1A1AA", padding: 12 }}>No accounts match.</div>}
+          {shown.length === 0 && <div style={{ fontSize: 13, color: "#8A94A3", padding: 12 }}>No accounts match.</div>}
         </div>
       </Card>
       {manage && <MfaPolicyCard />}
@@ -174,7 +174,7 @@ function MfaPolicyCard() {
     <Card title="Two-step sign-in">
       <div className="flex flex-col gap-2" role="radiogroup" aria-label="Two-step sign-in" data-testid="mfa-policy">
         {choices.map(([v, label, note]) => (
-          <label key={v} className="flex items-start gap-2.5 rounded-lg" style={{ padding: "10px 12px", border: `1px solid ${policy === v ? "#C7D2FE" : "#E4E4E7"}`, background: policy === v ? "#EEF2FF" : "#fff", cursor: "pointer" }}>
+          <label key={v} className="flex items-start gap-2.5 rounded-lg" style={{ padding: "10px 12px", border: `1px solid ${policy === v ? "#D3DAF7" : "#E3E8EF"}`, background: policy === v ? "#EEF1FD" : "#fff", cursor: "pointer" }}>
             <input type="radio" name="mfa-policy" value={v} checked={policy === v} disabled={busy} style={{ marginTop: 2 }}
               onChange={async () => {
                 if (v === "everyone" && !window.confirm("Require two-step sign-in of everybody? Anybody who has not set it up will be asked to before they can do anything.")) return;
@@ -186,8 +186,8 @@ function MfaPolicyCard() {
                 toast.success(`Two-step sign-in: ${label.toLowerCase()}. It applies from each person's next sign-in.`);
               }} />
             <span>
-              <span style={{ fontSize: 13.5, fontWeight: 600, color: "#18181B" }}>{label}</span>
-              <span style={{ display: "block", fontSize: 12.5, color: "#71717A", marginTop: 2 }}>{note}</span>
+              <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{label}</span>
+              <span style={{ display: "block", fontSize: 12.5, color: "#5D6878", marginTop: 2 }}>{note}</span>
             </span>
           </label>
         ))}
@@ -252,11 +252,11 @@ function Register({ employees, directory, onDone }: {
           <input name="username" style={inputStyle} value={username} onChange={(e) => setUsername(e.target.value.toLowerCase())} />
         </Field>
         <div className="flex flex-col gap-1.5">
-          <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46" }}>Signs in with</span>
+          <span style={{ fontSize: 12, fontWeight: 500, color: "#344050" }}>Signs in with</span>
           <label className="flex items-center gap-2" style={{ fontSize: 13 }}>
             <input type="radio" checked={!useDirectory} onChange={() => setUseDirectory(false)} /> A password from here — generated now, changed at first sign-in
           </label>
-          <label className="flex items-center gap-2" style={{ fontSize: 13, color: directory ? undefined : "#A1A1AA" }}>
+          <label className="flex items-center gap-2" style={{ fontSize: 13, color: directory ? undefined : "#8A94A3" }}>
             <input type="radio" disabled={!directory} checked={useDirectory} onChange={() => setUseDirectory(true)} /> Their directory (LDAP) password
             {!directory && " — no directory is connected here"}
           </label>
@@ -282,13 +282,13 @@ function AccountRow({ account: a, self, manage, roles, held, act, showSecret }: 
   const active = roles.filter((r) => r.status === "active");
 
   return (
-    <div className="flex flex-col gap-2" style={{ padding: "12px 4px", borderTop: "1px solid #F4F4F5" }} data-username={a.username}>
+    <div className="flex flex-col gap-2" style={{ padding: "12px 4px", borderTop: "1px solid #F0F3F7" }} data-username={a.username}>
       <div className="flex items-center gap-3 flex-wrap">
         <div style={{ flex: 1, minWidth: 220 }}>
-          <div style={{ fontSize: 13.5, fontWeight: 600, color: "#18181B" }}>
-            {a.username} {self && <span style={{ fontWeight: 400, color: "#71717A" }}>(you)</span>}
+          <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>
+            {a.username} {self && <span style={{ fontWeight: 400, color: "#5D6878" }}>(you)</span>}
           </div>
-          <div style={{ fontSize: 12, color: "#71717A" }}>
+          <div style={{ fontSize: 12, color: "#5D6878" }}>
             {a.employee_name ?? "Evaluation login — acts as any persona"}{a.department ? ` · ${a.department}` : ""}
             {" · "}last sign-in {fmtWhen(a.last_login_at)}
           </div>
@@ -344,7 +344,7 @@ function AccountRow({ account: a, self, manage, roles, held, act, showSecret }: 
       )}
 
       {a.employee_id && (
-        <div className="flex gap-1.5 flex-wrap items-center" style={{ fontSize: 12, color: "#71717A" }}>
+        <div className="flex gap-1.5 flex-wrap items-center" style={{ fontSize: 12, color: "#5D6878" }}>
           Roles:
           {active.map((r) => {
             const has = held.includes(r.id);
@@ -359,8 +359,8 @@ function AccountRow({ account: a, self, manage, roles, held, act, showSecret }: 
                 className="rounded-full"
                 style={{
                   padding: "1px 8px", fontSize: 11, cursor: manage && !self ? "pointer" : "default",
-                  background: has ? "#EEF2FF" : "#fff", color: has ? "#4338CA" : "#A1A1AA",
-                  border: `1px ${has ? "solid" : "dashed"} ${has ? "#C7D2FE" : "#E4E4E7"}`,
+                  background: has ? "#EEF1FD" : "#fff", color: has ? "#3A4FC0" : "#8A94A3",
+                  border: `1px ${has ? "solid" : "dashed"} ${has ? "#D3DAF7" : "#E3E8EF"}`,
                 }}
               >
                 {has ? r.name : `+ ${r.name}`}

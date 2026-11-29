@@ -64,7 +64,13 @@ async function openAction(who, sub, button) {
   await page.goto(`${BASE}/approvals?as=${who}`);
   await settle(3000);
   const row = page.locator(`#approval-${await stepOf(sub, who)}`);
-  await row.getByRole('button', { name: new RegExp(`^${button}$`) }).click();
+  // Approve and Reject are on the row; the rest are under its "Other actions" menu.
+  if (/^(Approve|Reject)$/.test(button)) {
+    await row.getByRole('button', { name: new RegExp(`^${button}$`) }).click();
+  } else {
+    await row.getByRole('button', { name: 'Other actions', exact: true }).click();
+    await page.getByRole('menuitem', { name: new RegExp(`^${button}$`) }).click();
+  }
   await settle(1200);
   return page.getByRole('dialog');
 }
@@ -163,7 +169,7 @@ await page.goto(`${BASE}/approvals?as=${NADIA}`);
 await settle(3000);
 t = await text();
 ok('Nadia\'s queue shows the question for her', /Questions for you from other approvers/.test(t) && t.includes('enough annual leave'));
-const qPanel = page.getByText('Questions for you from other approvers', { exact: true }).locator('xpath=..');
+const qPanel = page.locator('[data-testid="approver-questions"]');
 const qText = await qPanel.innerText();
 ok('...naming the request by the reference everyone else sees', qText.includes(askRef), `looked for ${askRef} in: ${qText.slice(0, 200)}`);
 await qPanel.getByPlaceholder('Your answer').first().fill('Yes, 12 days remain.');

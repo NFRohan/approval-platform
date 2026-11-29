@@ -13,7 +13,7 @@ function fmtDate(iso?: string | null) {
 
 export function formatValue(raw: string | null): ReactNode {
   if (raw === null || raw === undefined || raw.trim() === "") {
-    return <span style={{ color: "#A1A1AA" }}>—</span>;
+    return <span style={{ color: "#8A94A3" }}>—</span>;
   }
 
   // Boolean-like strings
@@ -28,7 +28,7 @@ export function formatValue(raw: string | null): ReactNode {
     );
   }
   if (raw === "false" || raw === "No") {
-    return <span style={{ color: "#A1A1AA" }}>No</span>;
+    return <span style={{ color: "#8A94A3" }}>No</span>;
   }
 
   // Try JSON
@@ -47,7 +47,7 @@ export function formatValue(raw: string | null): ReactNode {
 
     // Array → pill badges
     if (Array.isArray(parsed)) {
-      if (parsed.length === 0) return <span style={{ color: "#A1A1AA" }}>—</span>;
+      if (parsed.length === 0) return <span style={{ color: "#8A94A3" }}>—</span>;
       return (
         <div className="flex flex-wrap gap-1">
           {parsed.map((item, i) => (
@@ -57,9 +57,9 @@ export function formatValue(raw: string | null): ReactNode {
                 padding: "2px 9px",
                 fontSize: 11.5,
                 borderRadius: 9999,
-                background: "#F4F4F5",
-                color: "#3F3F46",
-                border: "1px solid #E4E4E7",
+                background: "#F0F3F7",
+                color: "#344050",
+                border: "1px solid #E3E8EF",
               }}
             >
               {String(item)}
@@ -73,8 +73,8 @@ export function formatValue(raw: string | null): ReactNode {
     if (parsed.employee_id && parsed.name) {
       return (
         <span>
-          <span style={{ fontWeight: 500, color: "#18181B" }}>{parsed.name}</span>
-          <span style={{ color: "#71717A", marginLeft: 6 }}>
+          <span style={{ fontWeight: 500, color: "#1B2230" }}>{parsed.name}</span>
+          <span style={{ color: "#5D6878", marginLeft: 6 }}>
             {parsed.employee_id}
             {parsed.designation ? ` · ${parsed.designation}` : ""}
             {parsed.department ? ` · ${parsed.department}` : ""}

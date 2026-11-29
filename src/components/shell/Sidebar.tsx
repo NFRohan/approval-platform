@@ -26,7 +26,6 @@ import {
   Megaphone as CampaignIcon,
   type LucideIcon,
  Plug, ScrollText, CalendarDays, ListChecks, ClipboardList, FolderSearch, Gift } from "lucide-react";
-import { Avatar } from "./Avatar";
 import { useCurrentUser, type CurrentUser } from "@/contexts/CurrentUserContext";
 import { db } from "@/lib/db";
 
@@ -35,7 +34,7 @@ import { db } from "@/lib/db";
 export function BrandMark({ size = 34, style }: { size?: number; style?: SVGProps<SVGSVGElement>["style"] }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style={style} aria-label="Admin Services Portal">
-      <rect width="100" height="100" rx="22" fill="#4F46E5"/>
+      <rect width="100" height="100" rx="22" fill="#3A4FC0"/>
       <path d="M28 52 L44 68 L74 32" fill="none" stroke="#fff"
             strokeWidth="11" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
@@ -450,79 +449,55 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
     return pathname === to || pathname.startsWith(to + "/");
   };
 
+  // The design's sidebar (docs/design): a deep navy gradient, sections in
+  // sentence case, roomy rows with the current one lifted, the person at
+  // the foot in a card of their own.
+  const W = mobile ? "100%" : collapsed ? 64 : 272;
   return (
     <aside
       className="shrink-0 flex flex-col h-full text-white transition-all"
-      style={{ width: mobile ? "100%" : collapsed ? 60 : 240, background: "var(--color-zinc-900)",
-               paddingTop: mobile ? "env(safe-area-inset-top)" : undefined, paddingBottom: mobile ? "env(safe-area-inset-bottom)" : undefined }}
+      style={{
+        width: W,
+        background: "radial-gradient(120% 45% at 0% 0%, rgba(120,150,220,0.13) 0%, rgba(120,150,220,0) 60%), linear-gradient(180deg, #151B26 0%, #0F141D 55%, #0B0F16 100%)",
+        padding: collapsed ? "18px 10px 16px" : "18px 14px 16px 16px",
+        gap: 18,
+        boxSizing: "border-box",
+        paddingTop: mobile ? "calc(18px + env(safe-area-inset-top))" : undefined,
+        paddingBottom: mobile ? "calc(16px + env(safe-area-inset-bottom))" : undefined,
+      }}
     >
-      {/* logo + collapse toggle */}
-      <div
-        className="flex items-center border-b"
-        style={{
-          padding: collapsed ? "16px 12px" : "18px 16px 14px",
-          borderColor: "var(--color-zinc-800)",
-          gap: 10,
-          justifyContent: collapsed ? "center" : "space-between",
-        }}
-      >
-        {!collapsed && (
-          <div className="flex items-center gap-2.5 min-w-0">
-            <BrandMark
-              size={34}
-              style={{
-                borderRadius: 9,
-                flexShrink: 0,
-                boxShadow: "0 0 0 4px color-mix(in oklab, var(--color-brand-500) 15%, transparent)",
-              }}
-            />
-            <div className="min-w-0">
-              <div className="text-[13.5px] font-semibold text-white truncate" style={{ letterSpacing: "-0.005em" }}>
-                Admin Portal
-              </div>
-              <div className="text-[11px] mt-px truncate" style={{ color: "var(--color-zinc-400)" }}>
-                Internal Services
-              </div>
-            </div>
-          </div>
-        )}
-        {collapsed && (
-          <BrandMark size={34} style={{ borderRadius: 9, flexShrink: 0 }} />
-        )}
-        {!collapsed && !mobile && (
+      {/* the portal, and the way to fold the menu away */}
+      <div className="flex items-center" style={{ gap: 4, justifyContent: collapsed ? "center" : "space-between", flexDirection: collapsed ? "column" : "row" }}>
+        <div className="flex items-center min-w-0" style={{ gap: 10, height: 44, padding: collapsed ? 0 : "0 8px", flex: collapsed ? undefined : 1 }}>
+          <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 8, background: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0F141D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+          </span>
+          {!collapsed && (
+            <span className="flex flex-col min-w-0" style={{ lineHeight: 1.3 }}>
+              <span className="truncate" style={{ fontSize: 14, fontWeight: 500, color: "#FFFFFF" }}>Admin Portal</span>
+              <span className="truncate" style={{ fontSize: 12.5, color: "#8E9AAF" }}>Internal Services</span>
+            </span>
+          )}
+        </div>
+        {!mobile && (
           <button
-            onClick={() => setCollapsed(true)}
-            title="Collapse sidebar"
-            className="inline-flex items-center justify-center rounded-md cursor-pointer shrink-0"
-            style={{ width: 26, height: 26, color: "var(--color-zinc-400)" }}
+            onClick={() => setCollapsed(!collapsed)}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="inline-flex items-center justify-center cursor-pointer shrink-0 hover:bg-white/5"
+            style={{ width: 32, height: 32, borderRadius: 8, color: "#8E9AAF", border: "none", background: "transparent" }}
           >
-            <PanelLeftClose size={15} />
+            {collapsed ? <PanelLeftOpen size={15} strokeWidth={1.5} /> : <PanelLeftClose size={15} strokeWidth={1.5} />}
           </button>
         )}
       </div>
 
-      {collapsed && (
-        <button
-          onClick={() => setCollapsed(false)}
-          title="Expand sidebar"
-          className="inline-flex items-center justify-center cursor-pointer mx-auto"
-          style={{ width: 36, height: 32, marginTop: 6, color: "var(--color-zinc-400)" }}
-        >
-          <PanelLeftOpen size={15} />
-        </button>
-      )}
-
       {/* nav */}
-      <nav className="scroll-thin scroll-dark flex-1 overflow-auto py-2">
+      <nav className="scroll-thin scroll-dark flex-1 overflow-auto flex flex-col" style={{ gap: 18, margin: "0 -4px", padding: "0 4px" }} aria-label="Main">
         {nav.map((sec) => (
-          <div key={sec.section} className="mb-2.5">
+          <div key={sec.section} className="flex flex-col" style={{ gap: 1 }}>
             {!collapsed && (
-              <div
-                className="px-[18px] pt-2.5 pb-1.5 text-[10px] font-semibold uppercase"
-                style={{ letterSpacing: "0.10em", color: "var(--color-zinc-500)" }}
-              >
-                {sec.section}
-              </div>
+              <div style={{ fontSize: 12.5, color: "#8E9AAF", padding: "0 10px 6px" }}>{sec.section}</div>
             )}
             {sec.items.map((it) => {
               const active = isActive(it.to);
@@ -531,6 +506,7 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
                 <button
                   key={it.id}
                   title={collapsed ? it.label : undefined}
+                  aria-current={active ? "page" : undefined}
                   onMouseEnter={() => setHover(it.id)}
                   onMouseLeave={() => setHover(null)}
                   onClick={() => {
@@ -541,59 +517,34 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
                       navigate({ to: it.to });
                     }
                   }}
-                  className="w-full box-border flex items-center gap-2.5 text-[13px] cursor-pointer transition-colors"
+                  className="w-full box-border flex items-center cursor-pointer transition-colors"
                   style={{
-                    padding: collapsed ? "10px 0" : "8px 16px",
-                    paddingLeft: collapsed ? 0 : active ? 13 : 16,
+                    gap: 10,
+                    height: 34,
+                    flexShrink: 0,
+                    padding: collapsed ? 0 : "0 10px",
                     justifyContent: collapsed ? "center" : "flex-start",
-                    color: active || isHover ? "#fff" : "var(--color-zinc-400)",
-                    background: active
-                      ? "color-mix(in oklab, var(--color-brand-500) 12%, transparent)"
-                      : isHover
-                        ? "var(--color-zinc-800)"
-                        : "transparent",
-                    borderLeft: collapsed
-                      ? "none"
-                      : `3px solid ${active ? "var(--color-brand-500)" : "transparent"}`,
-                    fontWeight: active ? 500 : 400,
+                    borderRadius: 8,
                     border: "none",
-                    borderTop: "none",
-                    borderRight: "none",
-                    borderBottom: "none",
+                    fontSize: 14,
+                    fontWeight: active ? 500 : 400,
+                    color: active || isHover ? "#FFFFFF" : "#CDD5E1",
+                    background: active ? "rgba(255,255,255,0.10)" : isHover ? "rgba(255,255,255,0.05)" : "transparent",
+                    boxShadow: active ? "inset 0 0 0 1px rgba(255,255,255,0.07)" : "none",
+                    position: "relative",
                   }}
                 >
-                  <span
-                    className="inline-flex shrink-0"
-                    style={{
-                      color: it.accent
-                        ? "var(--color-brand-500)"
-                        : active || isHover
-                          ? "#fff"
-                          : "var(--color-zinc-400)",
-                    }}
-                  >
-                    <it.Icon size={15} />
+                  <span className="inline-flex shrink-0" style={{ color: active ? "#FFFFFF" : "#8794AB" }}>
+                    <it.Icon size={15} strokeWidth={1.5} />
                   </span>
-                  {!collapsed && (
+                  {!collapsed && <span className="truncate" style={{ flex: 1, textAlign: "left" }}>{it.label}</span>}
+                  {it.badge && (
                     <span
-                      style={{
-                        color: it.accent ? "var(--color-brand-500)" : "inherit",
-                        fontWeight: it.accent ? 500 : "inherit",
-                      }}
+                      style={collapsed
+                        ? { position: "absolute", top: 4, right: 10, width: 7, height: 7, borderRadius: "50%", background: "#6476F2" }
+                        : { minWidth: 20, height: 20, boxSizing: "border-box", padding: "0 6px", borderRadius: 10, background: "#6476F2", color: "#FFFFFF", fontSize: 11.5, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center" }}
                     >
-                      {it.label}
-                    </span>
-                  )}
-                  {!collapsed && it.badge && (
-                    <span
-                      className="ml-auto rounded-full text-white font-semibold"
-                      style={{
-                        padding: "1px 7px",
-                        fontSize: 10.5,
-                        background: "var(--color-brand-500)",
-                      }}
-                    >
-                      {it.badge}
+                      {collapsed ? null : it.badge}
                     </span>
                   )}
                 </button>
@@ -603,36 +554,39 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
         ))}
       </nav>
 
-      {/* user */}
+      {/* who is signed in, and the way out */}
       <div
-        className="flex items-center border-t"
+        className="flex items-center"
         style={{
-          padding: collapsed ? "12px 0" : "12px 14px",
-          borderColor: "var(--color-zinc-800)",
           gap: 10,
+          padding: collapsed ? "8px 0" : 8,
+          borderRadius: 12,
+          background: collapsed ? "transparent" : "rgba(255,255,255,0.06)",
+          boxShadow: collapsed ? "none" : "inset 0 0 0 1px rgba(255,255,255,0.08)",
           justifyContent: collapsed ? "center" : "flex-start",
         }}
       >
-        <Avatar initials={currentUser.initials} size={32} brand />
+        <span style={{ width: 30, height: 30, borderRadius: "50%", background: "rgba(255,255,255,0.12)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11.5, fontWeight: 500, color: "#E6EAF0", flexShrink: 0 }}>
+          {currentUser.initials}
+        </span>
         {!collapsed && (
           <>
-            <div className="min-w-0 flex-1">
-              <div className="text-[12.5px] font-medium text-white truncate">{currentUser.name}</div>
-              <div className="text-[10.5px] truncate" style={{ color: "var(--color-zinc-400)" }}>
-                {currentUser.designation}
-              </div>
+            <div className="min-w-0 flex-1" style={{ lineHeight: 1.35 }}>
+              <div className="truncate" style={{ fontSize: 14, fontWeight: 500, color: "#FFFFFF" }}>{currentUser.name}</div>
+              <div className="truncate" style={{ fontSize: 12.5, color: "#8E9AAF" }}>{currentUser.designation}</div>
             </div>
             <button
               title="Logout"
+              aria-label="Sign out"
               onClick={async () => {
                 setLeaving(true);
                 try { await signOut(); } finally { window.location.replace("/login"); }
               }}
               disabled={leaving}
-              className="inline-flex items-center justify-center rounded-md cursor-pointer"
-              style={{ width: 26, height: 26, opacity: leaving ? 0.5 : 1 }}
+              className="inline-flex items-center justify-center cursor-pointer hover:bg-white/5"
+              style={{ width: 30, height: 30, borderRadius: 8, border: "none", background: "transparent", opacity: leaving ? 0.5 : 1, color: "#8E9AAF" }}
             >
-              <LogOut size={14} style={{ color: "var(--color-zinc-400)" }} />
+              <LogOut size={15} strokeWidth={1.5} />
             </button>
           </>
         )}

@@ -21,8 +21,8 @@ const STATE: Record<string, { label: string; color: string; bg: string; border: 
 };
 
 const input: React.CSSProperties = {
-  padding: "8px 10px", fontSize: 13, border: "1px solid #E4E4E7",
-  borderRadius: 7, background: "#fff", color: "#18181B", fontFamily: "inherit",
+  padding: "8px 10px", fontSize: 13, border: "1px solid #E3E8EF",
+  borderRadius: 7, background: "#fff", color: "#1B2230", fontFamily: "inherit",
 };
 
 function StaffPage() {
@@ -55,7 +55,7 @@ function StaffPage() {
     return (
       <div className="max-w-4xl mx-auto" style={{ padding: "48px 28px" }}>
         <h1 style={{ fontSize: 22, fontWeight: 650, margin: "0 0 8px" }}>Not your console</h1>
-        <p style={{ fontSize: 13.5, color: "#71717A", margin: 0 }}>
+        <p style={{ fontSize: 13.5, color: "#5D6878", margin: 0 }}>
           This page issues and withdraws evaluations. It is for the people who run them,
           not for the people using one.
         </p>
@@ -86,10 +86,10 @@ function StaffPage() {
 
   return (
     <div className="max-w-4xl mx-auto" style={{ padding: "32px 28px 56px" }}>
-      <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", margin: "0 0 6px" }}>
+      <h1 style={{ fontSize: 26, fontWeight: 500, letterSpacing: "-0.02em", margin: "0 0 6px" }}>
         Evaluations
       </h1>
-      <p style={{ fontSize: 13.5, color: "#71717A", marginBottom: 22 }}>
+      <p style={{ fontSize: 13.5, color: "#5D6878", marginBottom: 22 }}>
         Each one is a full clone of the template with its own data and its own login.
         They expire on their own; extending keeps everything already entered.
       </p>
@@ -97,18 +97,18 @@ function StaffPage() {
       {issued && (
         <div
           className="rounded-lg mb-5"
-          style={{ padding: "14px 16px", background: "#EEF2FF", border: "1px solid #C7D2FE" }}
+          style={{ padding: "14px 16px", background: "#EEF1FD", border: "1px solid #D3DAF7" }}
         >
-          <div style={{ fontSize: 12.5, color: "#3730A3", fontWeight: 600, marginBottom: 6 }}>
+          <div style={{ fontSize: 12.5, color: "#33449F", fontWeight: 500, marginBottom: 6 }}>
             Send these now — the password is not stored and cannot be shown again.
           </div>
-          <div className="font-mono" style={{ fontSize: 13, color: "#18181B" }}>
+          <div className="font-mono" style={{ fontSize: 13, color: "#1B2230" }}>
             {issued.username}<br />{issued.password}
           </div>
           <button
             onClick={() => setIssued(null)}
             className="cursor-pointer bg-white rounded-md"
-            style={{ marginTop: 10, padding: "4px 10px", fontSize: 11.5, color: "#3730A3", border: "1px solid #C7D2FE" }}
+            style={{ marginTop: 10, padding: "4px 10px", fontSize: 11.5, color: "#33449F", border: "1px solid #D3DAF7" }}
           >
             I have copied it
           </button>
@@ -118,24 +118,24 @@ function StaffPage() {
       <form
         onSubmit={mint}
         className="rounded-xl bg-white flex flex-wrap items-end gap-3 mb-6"
-        style={{ border: "1px solid #E4E4E7", padding: 16 }}
+        style={{ border: "1px solid #E3E8EF", padding: 16 }}
       >
         <label className="flex flex-col gap-1.5" style={{ flex: "2 1 180px" }}>
-          <span style={{ fontSize: 11.5, color: "#71717A" }}>Who it is for</span>
+          <span style={{ fontSize: 11.5, color: "#5D6878" }}>Who it is for</span>
           <input style={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Northwind Group" />
         </label>
         <label className="flex flex-col gap-1.5" style={{ flex: "2 1 160px" }}>
-          <span style={{ fontSize: 11.5, color: "#71717A" }}>Username</span>
+          <span style={{ fontSize: 11.5, color: "#5D6878" }}>Username</span>
           <input style={input} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="northwind.eval" spellCheck={false} />
         </label>
         <label className="flex flex-col gap-1.5" style={{ width: 96 }}>
-          <span style={{ fontSize: 11.5, color: "#71717A" }}>Days</span>
+          <span style={{ fontSize: 11.5, color: "#5D6878" }}>Days</span>
           <input style={input} type="number" min={1} max={365} value={days} onChange={(e) => setDays(e.target.value)} />
         </label>
         <button
           type="submit" disabled={busy}
           className="rounded-md text-white font-medium"
-          style={{ padding: "9px 15px", fontSize: 13.5, background: "#4F46E5", border: "none", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}
+          style={{ padding: "9px 15px", fontSize: 13.5, background: "#3A4FC0", border: "none", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}
         >
           {busy ? "Issuing…" : "Issue evaluation"}
         </button>
@@ -144,7 +144,7 @@ function StaffPage() {
       {rows === null ? (
         <LoadingRows rows={3} height={72} />
       ) : rows.length === 0 ? (
-        <div className="rounded-xl bg-white text-center" style={{ border: "1px solid #E4E4E7", padding: 36, fontSize: 13, color: "#A1A1AA" }}>
+        <div className="rounded-xl bg-white text-center" style={{ border: "1px solid #E3E8EF", padding: 36, fontSize: 13, color: "#8A94A3" }}>
           No evaluations have been issued yet.
         </div>
       ) : (
@@ -156,11 +156,11 @@ function StaffPage() {
               <div
                 key={r.id}
                 className="rounded-xl bg-white flex items-center gap-3 flex-wrap"
-                style={{ border: "1px solid #E4E4E7", padding: "13px 16px" }}
+                style={{ border: "1px solid #E3E8EF", padding: "13px 16px" }}
               >
                 <div className="min-w-0" style={{ flex: "1 1 220px" }}>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: "#18181B" }}>{r.name}</div>
-                  <div className="font-mono" style={{ fontSize: 11.5, color: "#A1A1AA", marginTop: 2 }}>
+                  <div style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }}>{r.name}</div>
+                  <div className="font-mono" style={{ fontSize: 11.5, color: "#8A94A3", marginTop: 2 }}>
                     {r.username ?? "no account"} · {r.slug}
                   </div>
                 </div>
@@ -172,13 +172,13 @@ function StaffPage() {
                   {state.label}
                 </span>
 
-                <div style={{ fontSize: 11.5, color: soon ? "#B45309" : "#71717A", width: 92, textAlign: "right" }}>
+                <div style={{ fontSize: 11.5, color: soon ? "#B45309" : "#5D6878", width: 92, textAlign: "right" }}>
                   {r.state !== "active"
                     ? "—"
                     : r.daysLeft === 0 ? "expires today" : `${r.daysLeft} days left`}
                 </div>
 
-                <div style={{ fontSize: 11.5, color: "#A1A1AA", width: 108 }}>
+                <div style={{ fontSize: 11.5, color: "#8A94A3", width: 108 }}>
                   {r.lastLoginAt ? `used ${fmtDate(r.lastLoginAt)}` : "never signed in"}
                 </div>
 
@@ -217,8 +217,8 @@ function Action({ children, onClick, danger }: { children: React.ReactNode; onCl
       className="cursor-pointer rounded-md font-medium bg-white"
       style={{
         padding: "5px 10px", fontSize: 11.5,
-        color: danger ? "#B91C1C" : "#52525B",
-        border: `1px solid ${danger ? "#FECACA" : "#E4E4E7"}`,
+        color: danger ? "#B91C1C" : "#4A5668",
+        border: `1px solid ${danger ? "#FECACA" : "#E3E8EF"}`,
       }}
     >
       {children}

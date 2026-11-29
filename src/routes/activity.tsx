@@ -28,7 +28,7 @@ function fmt(iso: string) {
 
 const ACTION_COLORS: Record<string, string> = {
   approved: "#166534", rejected: "#B91C1C", clarification_requested: "#92400E",
-  on_hold: "#92400E", published: "#1D4ED8", created: "#3F3F46", slab_updated: "#7C3AED", configuration_changed: "#7C3AED", status_changed: "#3F3F46",
+  on_hold: "#92400E", published: "#1D4ED8", created: "#344050", slab_updated: "#7C3AED", configuration_changed: "#7C3AED", status_changed: "#344050",
 };
 
 function ActivityPage() {
@@ -66,21 +66,21 @@ function ActivityPage() {
 
   return (
     <div className="max-w-3xl mx-auto" style={{ padding: "32px 28px 56px" }}>
-      <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: "#18181B", margin: "0 0 6px" }}>Activity Log</h1>
-      <p style={{ fontSize: 13.5, color: "#71717A", marginBottom: 20 }}>Every approval, rejection, and status change across the portal.</p>
+      <h1 style={{ fontSize: 26, fontWeight: 500, letterSpacing: "-0.02em", color: "#1B2230", margin: "0 0 6px" }}>Activity Log</h1>
+      <p style={{ fontSize: 13.5, color: "#5D6878", marginBottom: 20 }}>Every approval, rejection, and status change across the portal.</p>
 
       {actor && (
         <div
           className="flex items-center gap-3 rounded-lg mb-4"
-          style={{ padding: "9px 13px", background: "#EEF2FF", border: "1px solid #C7D2FE" }}
+          style={{ padding: "9px 13px", background: "#EEF1FD", border: "1px solid #D3DAF7" }}
         >
-          <span style={{ fontSize: 12.5, color: "#3730A3" }}>
+          <span style={{ fontSize: 12.5, color: "#33449F" }}>
             Showing only what <strong>{actorName}</strong> did.
           </span>
           <button
             onClick={() => navigate({ to: "/activity", search: (prev) => ({ ...prev, actor: undefined }) })}
             className="cursor-pointer bg-white rounded-md"
-            style={{ marginLeft: "auto", padding: "3px 10px", fontSize: 11.5, color: "#3730A3", border: "1px solid #C7D2FE" }}
+            style={{ marginLeft: "auto", padding: "3px 10px", fontSize: 11.5, color: "#33449F", border: "1px solid #D3DAF7" }}
           >
             Show everyone
           </button>
@@ -88,9 +88,9 @@ function ActivityPage() {
       )}
 
       <div className="flex gap-1 flex-wrap mb-5">
-        <button onClick={() => setEntityFilter("all")} style={{ padding: "5px 12px", fontSize: 12, borderRadius: 9999, border: `1px solid ${entityFilter === "all" ? "#18181B" : "#E4E4E7"}`, background: entityFilter === "all" ? "#F4F4F5" : "#fff", cursor: "pointer" }}>All</button>
+        <button onClick={() => setEntityFilter("all")} style={{ padding: "5px 12px", fontSize: 12, borderRadius: 9999, border: `1px solid ${entityFilter === "all" ? "#1B2230" : "#E3E8EF"}`, background: entityFilter === "all" ? "#F0F3F7" : "#fff", cursor: "pointer" }}>All</button>
         {ENTITY_TYPES.map((t) => (
-          <button key={t} onClick={() => setEntityFilter(t)} style={{ padding: "5px 12px", fontSize: 12, borderRadius: 9999, border: `1px solid ${entityFilter === t ? "#18181B" : "#E4E4E7"}`, background: entityFilter === t ? "#F4F4F5" : "#fff", cursor: "pointer", textTransform: "capitalize" }}>
+          <button key={t} onClick={() => setEntityFilter(t)} style={{ padding: "5px 12px", fontSize: 12, borderRadius: 9999, border: `1px solid ${entityFilter === t ? "#1B2230" : "#E3E8EF"}`, background: entityFilter === t ? "#F0F3F7" : "#fff", cursor: "pointer", textTransform: "capitalize" }}>
             {ENTITY_LABELS[t] ?? t.replace(/_/g, " ")}
           </button>
         ))}
@@ -99,19 +99,19 @@ function ActivityPage() {
       {loading ? (
         <div className="text-sm text-zinc-500">Loading…</div>
       ) : visible.length === 0 ? (
-        <div className="rounded-xl text-center" style={{ padding: "64px 24px", border: "1px dashed #E4E4E7", color: "#A1A1AA", fontSize: 13 }}>No activity recorded yet.</div>
+        <div className="rounded-xl text-center" style={{ padding: "64px 24px", border: "1px dashed #E3E8EF", color: "#8A94A3", fontSize: 13 }}>No activity recorded yet.</div>
       ) : (
-        <div className="rounded-xl bg-white overflow-hidden" style={{ border: "1px solid #E4E4E7" }}>
+        <div className="rounded-xl bg-white overflow-hidden" style={{ border: "1px solid #E3E8EF" }}>
           {visible.map((r, i) => (
-            <div key={r.id} className="flex items-start gap-3" style={{ padding: "12px 16px", borderBottom: i < visible.length - 1 ? "1px solid #F4F4F5" : "none" }}>
-              <ActivityIcon size={14} style={{ color: "#A1A1AA", marginTop: 2, flexShrink: 0 }} />
+            <div key={r.id} className="flex items-start gap-3" style={{ padding: "12px 16px", borderBottom: i < visible.length - 1 ? "1px solid #F0F3F7" : "none" }}>
+              <ActivityIcon size={14} style={{ color: "#8A94A3", marginTop: 2, flexShrink: 0 }} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13, color: "#18181B" }}>
-                  <span style={{ fontWeight: 600 }}>{r.actorName ?? r.actor_id}</span>{" "}
-                  <span style={{ color: ACTION_COLORS[r.action] ?? "#52525B", fontWeight: 500 }}>{actionWords(r.action)}</span>
-                  {plainDetail(r.action, r.detail) && <span style={{ color: "#52525B" }}> — {plainDetail(r.action, r.detail)}</span>}
+                <div style={{ fontSize: 13, color: "#1B2230" }}>
+                  <span style={{ fontWeight: 500 }}>{r.actorName ?? r.actor_id}</span>{" "}
+                  <span style={{ color: ACTION_COLORS[r.action] ?? "#4A5668", fontWeight: 500 }}>{actionWords(r.action)}</span>
+                  {plainDetail(r.action, r.detail) && <span style={{ color: "#4A5668" }}> — {plainDetail(r.action, r.detail)}</span>}
                 </div>
-                <div style={{ fontSize: 11.5, color: "#A1A1AA", marginTop: 2 }}>{fmt(r.created_at)} · {entityWord(r.entity_type)}</div>
+                <div style={{ fontSize: 11.5, color: "#8A94A3", marginTop: 2 }}>{fmt(r.created_at)} · {entityWord(r.entity_type)}</div>
               </div>
             </div>
           ))}

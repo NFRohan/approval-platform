@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
-import { ChevronDown, ChevronUp, Inbox, Clock } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronRight, ChevronUp, CornerUpRight, ExternalLink, HelpCircle, Inbox, MessageCircleQuestion, MoreHorizontal, Undo2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { db } from "@/lib/db";
 import { OPEN_STATUSES, answerQuestion, askQuestion, returnToApprover } from "@/lib/chain";
@@ -21,6 +21,14 @@ import { SignaturePad } from "@/components/SignaturePad";
 import { ClearanceChecklist } from "@/components/ClearanceChecklist";
 import { fmtDate as fmtDateLib } from "@/lib/dates";
 import { AdminQueue } from "@/components/AdminQueue";
+import { CARD as PANEL, PRIMARY } from "@/components/admin/kit";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export const Route = createFileRoute("/approvals")({
   // A notification that says your approval is needed can name which
@@ -71,7 +79,7 @@ function fmtDate(iso?: string | null) {
 // What an approver mostly does is approve or reject; the other five are
 // there when needed, quieter, so seven equal buttons do not crowd a card.
 const SECONDARY: React.CSSProperties = {
-  padding: "6px 8px", fontSize: 12.5, color: "#52525B", border: "1px solid transparent", background: "transparent",
+  padding: "6px 8px", fontSize: 12.5, color: "#4A5668", border: "1px solid transparent", background: "transparent",
 };
 
 function ApprovalsPage() {
@@ -734,363 +742,260 @@ function ApprovalsInbox() {
     setSubmitting(false);
   };
 
+  // What is due soon, for the line under the heading.
+  const dayOf = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }) : null);
+  const todayDhaka = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
+  const tomorrowDhaka = new Date(Date.now() + 86_400_000).toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
+  const overdueN = rows.filter((r) => r.status !== "clarification" && r.deadline_at && new Date(r.deadline_at).getTime() < Date.now()).length;
+  const soonN = rows.filter((r) => r.status !== "clarification" && r.deadline_at && new Date(r.deadline_at).getTime() >= Date.now()
+    && [todayDhaka, tomorrowDhaka].includes(dayOf(r.deadline_at) ?? "")).length;
+  const chipBtn: React.CSSProperties = { height: 34, padding: "0 14px", borderRadius: 8, fontSize: 13.5, display: "inline-flex", alignItems: "center", justifyContent: "center", whiteSpace: "nowrap" };
+  const tag = (bg: string, fg: string): React.CSSProperties => ({ display: "inline-flex", alignItems: "center", gap: 5, height: 22, padding: "0 8px", borderRadius: 6, fontSize: 12.5, background: bg, color: fg, whiteSpace: "nowrap" });
+
   return (
-    <div className="max-w-4xl mx-auto" style={{ padding: "32px 28px 56px" }}>
-      <div className="mb-6">
-        <h1
-          style={{
-            fontSize: 26,
-            fontWeight: 700,
-            letterSpacing: "-0.02em",
-            color: "#18181B",
-            margin: 0,
-          }}
-        >
-          Approvals
-        </h1>
-        <p style={{ marginTop: 6, fontSize: 14, color: "#71717A" }}>
-          Pending requests assigned to you ({currentUser.name}).
-        </p>
+    <div className="mx-auto flex flex-col" style={{ padding: "18px 28px 40px", gap: 16, maxWidth: 1480 }}>
+      <div className="flex items-end justify-between flex-wrap" style={{ gap: 12, padding: "4px 2px 0" }}>
+        <div className="flex flex-col" style={{ gap: 3 }}>
+          <div className="flex items-center" style={{ gap: 8 }}>
+            <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230", letterSpacing: "-0.01em" }}>Approvals</h1>
+            {!loading && (
+              <span style={{ fontSize: 12.5, color: "#4A5668", border: "1px solid #E3E8EF", background: "#FFFFFF", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>
+                {rows.length} pending
+              </span>
+            )}
+          </div>
+          <p style={{ margin: 0, fontSize: 13.5, color: "#5D6878" }}>Pending requests assigned to you ({currentUser.name}).</p>
+        </div>
+        {!loading && (overdueN > 0 || soonN > 0) && (
+          <span className="flex items-center" style={{ gap: 12, fontSize: 12.5 }}>
+            {overdueN > 0 && <span className="flex items-center" style={{ gap: 6, color: "#B4372D" }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#D2553F" }} />{overdueN} overdue</span>}
+            {soonN > 0 && <span className="flex items-center" style={{ gap: 6, color: "#8A5300" }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#D99A2B" }} />{soonN} due by tomorrow</span>}
+          </span>
+        )}
       </div>
 
       <AdminQueue employeeId={currentUser.employee_id} onCount={setAdminCount} />
 
       {myQuestions.length > 0 && (
-        <div className="rounded-xl bg-white mb-5" style={{ border: "1px solid #C7D2FE", padding: "14px 16px" }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: "#3730A3", marginBottom: 10 }}>
-            Questions for you from other approvers
+        <section style={{ ...PANEL, overflow: "hidden" }} data-testid="approver-questions">
+          <div style={{ padding: "14px 18px", borderBottom: "1px solid #EDF1F5" }}>
+            <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>Questions for you from other approvers</h2>
           </div>
-          <div className="flex flex-col gap-3">
-            {myQuestions.map((q) => (
-              <div key={q.id} className="rounded-lg" style={{ padding: "10px 12px", background: "#F8FAFF", border: "1px solid #E0E7FF" }}>
-                <div style={{ fontSize: 12, color: "#6366F1" }}>
+          <div className="flex flex-col">
+            {myQuestions.map((q, qi) => (
+              <div key={q.id} style={{ padding: "14px 18px", borderTop: qi ? "1px solid #F0F3F7" : undefined }}>
+                <div style={{ fontSize: 12.5, color: "#5D6878" }}>
                   {nameFor(q.asked_by)} asked about{" "}
                   {q.subject_type === "form_submission" ? (
-                    <Link to="/status/$submissionId" params={{ submissionId: q.subject_id }} style={{ color: "#4338CA", textDecoration: "underline" }}>
+                    <Link to="/status/$submissionId" params={{ submissionId: q.subject_id }} style={{ color: "#3A4FC0" }}>
                       {questionRefs[q.subject_id] || `AMS-${q.subject_id.slice(0, 8).toUpperCase()}`}
                     </Link>
                   ) : (
                     <span>AMS-{q.subject_id.slice(0, 8).toUpperCase()}</span>
                   )}
                 </div>
-                <div style={{ fontSize: 13.5, color: "#18181B", margin: "4px 0 8px" }}>{q.question}</div>
+                <div style={{ fontSize: 13.5, color: "#1B2230", margin: "4px 0 10px" }}>{q.question}</div>
                 <div className="flex gap-2">
                   <input
                     value={qAnswers[q.id] ?? ""}
                     onChange={(e) => setQAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
                     placeholder="Your answer"
-                    className="flex-1 rounded-md"
-                    style={{ padding: "7px 10px", fontSize: 13, border: "1px solid #E4E4E7", background: "#fff" }}
+                    className="flex-1"
+                    style={{ height: 34, padding: "0 11px", fontSize: 13.5, border: "1px solid #E3E8EF", borderRadius: 8, background: "#fff" }}
                   />
-                  <button
-                    onClick={() => answerMine(q.id)}
-                    className="rounded-md text-white font-medium"
-                    style={{ padding: "7px 12px", fontSize: 13, background: "#4F46E5" }}
-                  >
+                  <button onClick={() => answerMine(q.id)} style={{ ...chipBtn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500 }}>
                     Answer
                   </button>
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {loading ? (
-        <div className="text-sm text-zinc-500">Loading…</div>
+        <div style={{ fontSize: 13.5, color: "#5D6878" }}>Loading…</div>
       ) : rows.length === 0 ? (
         adminCount > 0 ? null : <EmptyState />
       ) : (
-        <div className="space-y-3">
-          {rows.map((r) => {
-            const isOverdue =
-              r.deadline_at && new Date(r.deadline_at).getTime() < Date.now();
+        <section style={{ ...PANEL, overflow: "hidden" }} data-testid="approval-list">
+          {rows.map((r, ri) => {
+            const isOverdue = r.deadline_at && new Date(r.deadline_at).getTime() < Date.now();
+            const due = dayOf(r.deadline_at);
+            const soon = !isOverdue && (due === todayDhaka || due === tomorrowDhaka);
             const isExpanded = expanded === r.id;
             const isRemoving = removing.has(r.id);
             const submissionVals = r.submission_id ? values[r.submission_id] : undefined;
+            const who = r.submitterName || r.submittedBy || "—";
+            const initials = who.split(/\s+/).map((x) => x[0]).filter(Boolean).slice(0, 2).join("").toUpperCase() || "?";
             return (
               <div
                 key={r.id}
                 id={`approval-${r.id}`}
-                className="rounded-xl bg-white"
                 style={{
-                  border: "1px solid #E4E4E7",
+                  borderTop: ri ? "1px solid #F0F3F7" : undefined,
                   transition: "opacity 320ms, transform 320ms",
                   opacity: isRemoving ? 0 : 1,
                   transform: isRemoving ? "translateY(-6px)" : "none",
                 }}
               >
-                <button
+                <div
                   onClick={() => toggleExpand(r)}
-                  className="w-full text-left"
-                  style={{ padding: 18, display: "block" }}
+                  className="flex items-center flex-wrap hover:bg-[#FBFCFD] cursor-pointer"
+                  style={{ gap: 14, padding: "16px 20px" }}
                 >
-                  <div className="flex items-start justify-between gap-4 flex-wrap">
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <div
-                        style={{
-                          fontSize: 15,
-                          fontWeight: 600,
-                          color: "#18181B",
-                          marginBottom: 6,
-                        }}
-                      >
-                        {r.formName || "Submission"}
-                        {r.subjectRef && (
-                          <span
-                            className="font-mono"
-                            style={{ marginLeft: 8, fontSize: 11.5, fontWeight: 500, color: "#71717A", whiteSpace: "nowrap", display: "inline-block" }}
-                          >
-                            {r.subjectRef}
-                          </span>
-                        )}
-                        {r.flag && (
-                          <span className="rounded-full" style={{ marginLeft: 8, padding: "1px 8px", fontSize: 11, fontWeight: 600, background: "#FDF2F8", color: "#BE185D", border: "1px solid #FBCFE8" }}>
-                            {r.flag}
-                          </span>
-                        )}
-                        {r.priority && r.priority !== "normal" && (
-                          <span className="rounded-full" style={{ marginLeft: 6, padding: "1px 8px", fontSize: 11, fontWeight: 600,
-                            background: r.priority === "urgent" ? "#FEF2F2" : "#FFFBEB",
-                            color: r.priority === "urgent" ? "#B91C1C" : "#B45309",
-                            border: `1px solid ${r.priority === "urgent" ? "#FECACA" : "#FDE68A"}` }}>
-                            {r.priority === "urgent" ? "Urgent" : "High"}
-                          </span>
-                        )}
-                        {r.require_signature && (
-                          <span className="rounded-full" style={{ marginLeft: 6, padding: "1px 8px", fontSize: 11, fontWeight: 500, background: "#F4F4F5", color: "#52525B", border: "1px solid #E4E4E7" }}>
-                            Signature required
-                          </span>
-                        )}
-                      </div>
-                      <div style={{ fontSize: 13, color: "#52525B" }}>
-                        Submitted by{" "}
-                        <span style={{ fontWeight: 500, color: "#18181B" }}>
-                          {r.submitterName || r.submittedBy || "—"}
-                        </span>
-                        {r.submitterDept && (
-                          <span style={{ color: "#71717A" }}> · {r.submitterDept}</span>
-                        )}
-                      </div>
-                      {r.actingFor && (
-                        <div
-                          className="inline-flex items-center gap-1 rounded-full font-medium mt-1"
-                          style={{ padding: "2px 8px", fontSize: 11, background: "#FFF7ED", color: "#C2410C", border: "1px solid #FED7AA" }}
-                        >
-                          Acting for {r.actingFor}
-                        </div>
+                  <span className="hidden md:flex items-center justify-center" style={{ width: 34, height: 34, borderRadius: "50%", background: "#F0F3F7", color: "#4A5668", fontSize: 11.5, fontWeight: 500, flexShrink: 0 }}>
+                    {initials}
+                  </span>
+                  <div style={{ minWidth: 0, flex: "1 1 320px" }}>
+                    <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
+                      <span style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>{r.formName || "Submission"}</span>
+                      {r.subjectRef && (
+                        <span style={{ fontSize: 12.5, color: "#8A94A3", letterSpacing: "0.04em", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{r.subjectRef}</span>
                       )}
+                      {r.flag && <span style={tag("#FCEFF6", "#A4245F")}>{r.flag}</span>}
+                      {r.priority && r.priority !== "normal" && (
+                        <span style={r.priority === "urgent" ? tag("#FCEDEB", "#B4372D") : tag("#FDF4E3", "#8A5300")}>
+                          {r.priority === "urgent" ? "Urgent" : "High"}
+                        </span>
+                      )}
+                      {r.require_signature && <span style={tag("#F0F3F7", "#4A5668")}>Signature required</span>}
+                    </div>
+                    <div className="flex items-center flex-wrap" style={{ gap: 8, marginTop: 3, fontSize: 13, color: "#5D6878" }}>
+                      <span>
+                        <span style={{ color: "#344050" }}>{who}</span>
+                        {r.submitterDept && <> · {r.submitterDept}</>}
+                        {r.submittedAt && <> · Submitted {fmtDate(r.submittedAt)}</>}
+                      </span>
+                      {r.actingFor && <span style={tag("#FDF4E3", "#8A5300")}>Acting for {r.actingFor}</span>}
                       {/* Came by forwarding: from whom, and why if they said. */}
                       {r.reassigned_from && r.reassigned_from !== r.approver_user_id && (
-                        <div className="mt-1" data-testid="forwarded-from">
-                          <span
-                            className="inline-flex items-center gap-1 rounded-full font-medium"
-                            style={{ padding: "2px 8px", fontSize: 11, background: "#EEF2FF", color: "#4338CA", border: "1px solid #C7D2FE" }}
-                          >
-                            Forwarded from {nameFor(r.reassigned_from)}
-                          </span>
-                          {r.comment && (
-                            <span style={{ fontSize: 12, color: "#52525B", marginLeft: 6 }}>“{r.comment}”</span>
-                          )}
-                        </div>
-                      )}
-                      <div className="flex items-center gap-3 flex-wrap" style={{ marginTop: 8 }}>
-                        <span
-                          className="inline-flex items-center gap-1"
-                          style={{ fontSize: 12, color: "#71717A" }}
-                        >
-                          <Clock size={12} /> Submitted {fmtDate(r.submittedAt)}
+                        <span data-testid="forwarded-from" className="inline-flex items-center flex-wrap" style={{ gap: 6 }}>
+                          <span style={tag("#EEF1FD", "#3A4FC0")}><CornerUpRight size={12} strokeWidth={1.7} /> Forwarded from {nameFor(r.reassigned_from)}</span>
+                          {r.comment && <span style={{ fontSize: 12.5, color: "#4A5668" }}>“{r.comment}”</span>}
                         </span>
-                        <span style={{ fontSize: 12, color: "#71717A" }}>
-                          Deadline {fmtDate(r.deadline_at)}
-                        </span>
-                        {isOverdue && (
-                          <span
-                            className="inline-flex items-center rounded-full font-medium"
-                            style={{
-                              padding: "2px 8px",
-                              fontSize: 11,
-                              background: "#FEF2F2",
-                              color: "#B91C1C",
-                              border: "1px solid #FECACA",
-                            }}
-                          >
-                            Overdue
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="row-actions flex items-center gap-2 flex-wrap md:flex-nowrap md:shrink-0 w-full md:w-auto" onClick={(e) => e.stopPropagation()}>
-                      {r.status === "clarification" ? (
-                        <>
-                          <span
-                            className="inline-flex items-center rounded-full font-medium"
-                            style={{
-                              padding: "2px 8px",
-                              fontSize: 11,
-                              background: "#FFFBEB",
-                              color: "#B45309",
-                              border: "1px solid #FDE68A",
-                            }}
-                          >
-                            Awaiting clarification
-                          </span>
-                          <button
-                            onClick={() => handleResume(r)}
-                            className="rounded-md text-white font-medium"
-                            style={{
-                              padding: "7px 14px",
-                              fontSize: 13,
-                              background: "#4F46E5",
-                              border: "1px solid #4F46E5",
-                            }}
-                          >
-                            Resume
-                          </button>
-                        </>
-                      ) : (
-                      <>
-                      <button
-                        onClick={() => handleApprove(r)}
-                        className="rounded-md text-white font-medium"
-                        style={{
-                          padding: "7px 14px",
-                          fontSize: 13,
-                          background: "#4F46E5",
-                          border: "1px solid #4F46E5",
-                        }}
-                      >
-                        Approve
-                      </button>
-                      <button
-                        onClick={() => {
-                          setComment("");
-                          setModal({ kind: "reject", row: r });
-                        }}
-                        className="rounded-md font-medium bg-white"
-                        style={{
-                          padding: "7px 12px",
-                          fontSize: 13,
-                          color: "#B91C1C",
-                          border: "1px solid #FECACA",
-                        }}
-                      >
-                        Reject
-                      </button>
-                      <span aria-hidden style={{ width: 1, height: 20, background: "#E4E4E7", margin: "0 4px" }} />
-                      <button
-                        onClick={() => {
-                          setComment("");
-                          setModal({ kind: "clarify", row: r });
-                        }}
-                        className="rounded-md font-medium approval-secondary"
-                        style={SECONDARY}
-                      >
-                        Clarify
-                      </button>
-                      <button
-                        onClick={() => {
-                          setComment("");
-                          setPersonId("");
-                          setForwardOnly(null);
-                          setModal({ kind: "forward", row: r });
-                          void db.rpc("forward_candidates", { p_request: r.id }).then(({ data }) => {
-                            const c = data as { restricted?: boolean; ids?: string[] } | null;
-                            setForwardOnly(c?.restricted ? c.ids ?? [] : null);
-                          });
-                        }}
-                        className="rounded-md font-medium approval-secondary"
-                        style={SECONDARY}
-                      >
-                        Forward
-                      </button>
-                      <button
-                        onClick={() => {
-                          setComment("");
-                          setPersonId("");
-                          setModal({ kind: "reviewer", row: r });
-                        }}
-                        className="rounded-md font-medium approval-secondary"
-                        style={SECONDARY}
-                      >
-                        Add reviewer
-                      </button>
-                      <button
-                        onClick={() => openChainDialog("return", r)}
-                        className="rounded-md font-medium approval-secondary"
-                        style={SECONDARY}
-                      >
-                        Return
-                      </button>
-                      <button
-                        onClick={() => openChainDialog("ask", r)}
-                        className="rounded-md font-medium approval-secondary"
-                        style={SECONDARY}
-                      >
-                        Ask
-                      </button>
-                      </>
                       )}
-                      <span style={{ color: "#A1A1AA", marginLeft: 4 }}>
-                        {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                      </span>
                     </div>
                   </div>
-                </button>
+                  <div className="row-actions flex items-center flex-wrap md:flex-nowrap" style={{ gap: 8 }} onClick={(e) => e.stopPropagation()}>
+                    {r.status === "clarification" ? (
+                      <>
+                        <span style={{ ...tag("#FDF4E3", "#8A5300"), height: 28 }}>Awaiting clarification</span>
+                        <button onClick={() => handleResume(r)} className="primary-action" style={{ ...chipBtn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500 }}>
+                          Resume
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <span
+                          title={r.deadline_at ? `Due ${fmtDate(r.deadline_at)}` : undefined}
+                          className="inline-flex items-center"
+                          style={{
+                            gap: 6, height: 28, padding: "0 9px", borderRadius: 7, fontSize: 12.5, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums",
+                            background: isOverdue ? "#FCEDEB" : soon ? "#FDF4E3" : "#FBFCFD",
+                            border: `1px solid ${isOverdue ? "#F3CFCA" : soon ? "#F3DFB5" : "#E3E8EF"}`,
+                            color: isOverdue ? "#B4372D" : soon ? "#8A5300" : "#4A5668",
+                          }}
+                        >
+                          <CalendarDays size={12} strokeWidth={1.6} />
+                          {!r.deadline_at ? "No deadline"
+                            : isOverdue ? <>Overdue · {fmtDate(r.deadline_at)}</>
+                            : due === todayDhaka ? <>Due today</>
+                            : due === tomorrowDhaka ? <>Due tomorrow, {fmtDate(r.deadline_at).slice(0, 5)}</>
+                            : <>Due {fmtDate(r.deadline_at)}</>}
+                        </span>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button aria-label="Other actions" title="Clarify, forward, add a reviewer, return or ask"
+                              className="inline-flex items-center justify-center hover:bg-[#F3F6FA]"
+                              style={{ width: 34, height: 34, borderRadius: 8, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#4A5668" }}>
+                              <MoreHorizontal size={16} strokeWidth={1.6} />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-52">
+                            <DropdownMenuItem onSelect={() => { setComment(""); setModal({ kind: "clarify", row: r }); }}>
+                              <HelpCircle size={14} /> Clarify
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => {
+                              setComment("");
+                              setPersonId("");
+                              setForwardOnly(null);
+                              setModal({ kind: "forward", row: r });
+                              void db.rpc("forward_candidates", { p_request: r.id }).then(({ data }) => {
+                                const c = data as { restricted?: boolean; ids?: string[] } | null;
+                                setForwardOnly(c?.restricted ? c.ids ?? [] : null);
+                              });
+                            }}>
+                              <CornerUpRight size={14} /> Forward
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => { setComment(""); setPersonId(""); setModal({ kind: "reviewer", row: r }); }}>
+                              <UserPlus size={14} /> Add reviewer
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => openChainDialog("return", r)}>
+                              <Undo2 size={14} /> Return
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => openChainDialog("ask", r)}>
+                              <MessageCircleQuestion size={14} /> Ask
+                            </DropdownMenuItem>
+                            {r.submission_id && (
+                              <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem onSelect={() => void navigate({ to: "/status/$submissionId", params: { submissionId: r.submission_id! } })}>
+                                  <ExternalLink size={14} /> Open the request
+                                </DropdownMenuItem>
+                              </>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                        <button
+                          onClick={() => { setComment(""); setModal({ kind: "reject", row: r }); }}
+                          className="hover:bg-[#FCF5F4]"
+                          style={{ ...chipBtn, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#B4372D" }}
+                        >
+                          Reject
+                        </button>
+                        <button
+                          onClick={() => handleApprove(r)}
+                          className="primary-action"
+                          style={{ ...chipBtn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500 }}
+                        >
+                          Approve
+                        </button>
+                      </>
+                    )}
+                    <button type="button" onClick={() => toggleExpand(r)} aria-expanded={isExpanded}
+                      aria-label={isExpanded ? "Hide details" : "Show details"} title={isExpanded ? "Hide details" : "Show details"}
+                      className="hidden md:inline-flex items-center justify-center hover:bg-[#F3F6FA]"
+                      style={{ width: 28, height: 28, borderRadius: 7, border: 0, background: "transparent", color: "#8A94A3" }}>
+                      {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                    </button>
+                  </div>
+                </div>
 
                 {isExpanded && (
-                  <div style={{ borderTop: "1px solid #F4F4F5", background: "#FAFAFA" }}>
+                  <div style={{ borderTop: "1px solid #F0F3F7", background: "#FBFCFD" }}>
                     {!submissionVals ? (
-                      <div style={{ padding: "16px 18px", fontSize: 13, color: "#A1A1AA" }}>Loading…</div>
+                      <div style={{ padding: "16px 20px", fontSize: 13.5, color: "#8A94A3" }}>Loading…</div>
                     ) : submissionVals.length === 0 ? (
-                      <div style={{ padding: "16px 18px", fontSize: 13, color: "#A1A1AA" }}>No values submitted.</div>
+                      <div style={{ padding: "16px 20px", fontSize: 13.5, color: "#8A94A3" }}>No values submitted.</div>
                     ) : (
-                      <div style={{ padding: "4px 0" }}>
+                      <div style={{ padding: "4px 0 4px 48px" }}>
                         {submissionVals.map((v, i) => {
                           // Section headers have no meaningful value — render as divider
                           const isEmpty = v.value === null || v.value === "";
                           if (isEmpty) {
                             return (
-                              <div
-                                key={i}
-                                style={{
-                                  padding: "10px 18px 4px",
-                                  fontSize: 10.5,
-                                  fontWeight: 700,
-                                  letterSpacing: "0.09em",
-                                  textTransform: "uppercase",
-                                  color: "#A1A1AA",
-                                  borderTop: i > 0 ? "1px solid #F0F0F0" : undefined,
-                                  marginTop: i > 0 ? 4 : 0,
-                                }}
-                              >
+                              <div key={i} style={{ padding: "12px 20px 4px", fontSize: 12.5, fontWeight: 500, color: "#1B2230", borderTop: i > 0 ? "1px solid #EDF1F5" : undefined, marginTop: i > 0 ? 4 : 0 }}>
                                 {v.field_name}
                               </div>
                             );
                           }
                           return (
-                            <div
-                              key={i}
-                              className="flex gap-4"
-                              style={{
-                                padding: "8px 18px",
-                                borderBottom: "1px solid #F4F4F5",
-                                alignItems: "flex-start",
-                              }}
-                            >
-                              <div
-                                style={{
-                                  width: 180,
-                                  flexShrink: 0,
-                                  fontSize: 12.5,
-                                  color: "#71717A",
-                                  paddingTop: 1,
-                                  lineHeight: 1.5,
-                                }}
-                              >
+                            <div key={i} className="flex gap-4" style={{ padding: "8px 20px", borderBottom: "1px solid #F0F3F7", alignItems: "flex-start" }}>
+                              <div style={{ width: 200, flexShrink: 0, fontSize: 12.5, color: "#5D6878", paddingTop: 1, lineHeight: 1.5 }}>
                                 {v.field_name}
                               </div>
-                              <div style={{ flex: 1, fontSize: 13, color: "#18181B", lineHeight: 1.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                              <div style={{ flex: 1, fontSize: 13.5, color: "#1B2230", lineHeight: 1.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                                 {(() => {
                                   // A file question answers with the file,
                                   // not just the name it was uploaded as.
@@ -1107,17 +1012,13 @@ function ApprovalsInbox() {
                     )}
                     {r.submission_id && (
                       <ClearanceChecklist submissionId={r.submission_id} onlyMine
-                        style={{ padding: "12px 18px 0", borderTop: "1px solid #F0F0F0" }} />
+                        style={{ padding: "12px 20px 0 68px", borderTop: "1px solid #EDF1F5" }} />
                     )}
                     {r.submission_id && (
-                      <div style={{ padding: "12px 18px", borderTop: "1px solid #F0F0F0" }}>
-                        <Link
-                          to="/status/$submissionId"
-                          params={{ submissionId: r.submission_id }}
-                          className="text-sm font-medium"
-                          style={{ color: "#4F46E5" }}
-                        >
-                          View full timeline →
+                      <div style={{ padding: "12px 20px 14px 68px", borderTop: "1px solid #EDF1F5" }}>
+                        <Link to="/status/$submissionId" params={{ submissionId: r.submission_id }}
+                          className="inline-flex items-center hover:underline" style={{ gap: 4, fontSize: 13, color: "#3A4FC0" }}>
+                          View full timeline <ChevronRight size={13} strokeWidth={1.6} />
                         </Link>
                       </div>
                     )}
@@ -1126,29 +1027,35 @@ function ApprovalsInbox() {
               </div>
             );
           })}
-        </div>
+        </section>
       )}
 
       {upcoming.length > 0 && (
-        <div className="rounded-xl bg-white mt-8" style={{ border: "1px solid #E4E4E7", padding: "14px 16px" }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: "#18181B" }}>Coming your way</div>
-          <div style={{ fontSize: 12, color: "#71717A", margin: "2px 0 10px" }}>
-            Requests that will reach you once the approvers before you have acted.
+        <section style={{ ...PANEL, overflow: "hidden" }} data-testid="coming-your-way">
+          <div className="flex items-center justify-between" style={{ gap: 12, padding: "14px 20px", borderBottom: "1px solid #EDF1F5" }}>
+            <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>Coming your way</h2>
+            <span style={{ fontSize: 12.5, color: "#5D6878" }}>Once the approvers before you have acted</span>
           </div>
-          <div className="flex flex-col gap-1.5">
-            {upcoming.map((u) =>
-              u.submissionId ? (
-                <Link key={u.id} to="/status/$submissionId" params={{ submissionId: u.submissionId }} style={{ fontSize: 13, color: "#4338CA" }}>
-                  {u.label}
-                </Link>
-              ) : u.href ? (
-                <a key={u.id} href={u.href} style={{ fontSize: 13, color: "#4338CA" }}>{u.label}</a>
-              ) : (
-                <span key={u.id} style={{ fontSize: 13, color: "#3F3F46" }}>{u.label}</span>
-              ),
-            )}
-          </div>
-        </div>
+          {upcoming.map((u, ui) => {
+            const [kind, ...rest] = u.label.split(" · ");
+            const what = rest.join(" · ");
+            const face = (
+              <>
+                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{what || kind}</span>
+                {what && <span style={{ fontSize: 12.5, color: "#5D6878" }}>{kind}</span>}
+                <ChevronRight size={14} strokeWidth={1.6} style={{ color: "#B4BDC9", marginLeft: "auto" }} />
+              </>
+            );
+            const rowStyle: React.CSSProperties = { display: "flex", alignItems: "center", gap: 8, padding: "12px 20px", borderTop: ui ? "1px solid #F0F3F7" : undefined, textDecoration: "none" };
+            return u.submissionId ? (
+              <Link key={u.id} to="/status/$submissionId" params={{ submissionId: u.submissionId }} className="hover:bg-[#FBFCFD]" style={rowStyle}>{face}</Link>
+            ) : u.href ? (
+              <a key={u.id} href={u.href} className="hover:bg-[#FBFCFD]" style={rowStyle}>{face}</a>
+            ) : (
+              <div key={u.id} style={rowStyle}>{face}</div>
+            );
+          })}
+        </section>
       )}
 
       <Dialog open={!!signing} onOpenChange={(o) => !o && setSigning(null)}>
@@ -1160,16 +1067,14 @@ function ApprovalsInbox() {
           <DialogFooter>
             <button
               onClick={() => setSigning(null)}
-              className="rounded-md font-medium bg-white"
-              style={{ padding: "7px 12px", fontSize: 13, color: "#52525B", border: "1px solid #E4E4E7" }}
+              style={{ height: 34, padding: "0 14px", borderRadius: 8, fontSize: 13.5, color: "#344050", border: "1px solid #E3E8EF", background: "#FFFFFF" }}
             >
               Cancel
             </button>
             <button
               onClick={() => signing && handleApprove(signing, signature)}
               disabled={!signature}
-              className="rounded-md text-white font-medium"
-              style={{ padding: "7px 14px", fontSize: 13, background: "#4F46E5", opacity: signature ? 1 : 0.5 }}
+              style={{ height: 34, padding: "0 14px", borderRadius: 8, fontSize: 13.5, fontWeight: 500, color: "#FFFFFF", border: 0, background: PRIMARY, opacity: signature ? 1 : 0.5 }}
             >
               Sign and approve
             </button>
@@ -1191,14 +1096,14 @@ function ApprovalsInbox() {
           </DialogHeader>
           {(modal?.kind === "forward" || modal?.kind === "reviewer") && (
             <label className="flex flex-col gap-1">
-              <span style={{ fontSize: 11.5, color: "#71717A" }}>
+              <span style={{ fontSize: 11.5, color: "#5D6878" }}>
                 {modal?.kind === "forward" ? "Forward to" : "Reviewer"}
               </span>
               <select
                 value={personId}
                 onChange={(e) => setPersonId(e.target.value)}
-                className="rounded-md bg-white"
-                style={{ padding: "8px 10px", fontSize: 13, border: "1px solid #E4E4E7" }}
+                className="bg-white"
+                style={{ height: 36, padding: "0 11px", fontSize: 13.5, border: "1px solid #E3E8EF", borderRadius: 8 }}
               >
                 <option value="">Choose somebody…</option>
                 {people
@@ -1212,7 +1117,7 @@ function ApprovalsInbox() {
                     </option>
                   ))}
               </select>
-              <span style={{ fontSize: 11.5, color: "#A1A1AA" }}>
+              <span style={{ fontSize: 11.5, color: "#8A94A3" }}>
                 {modal?.kind === "forward"
                   ? forwardOnly
                     ? "This form forwards only within the reporting line: the people above and below whoever holds the step."
@@ -1223,12 +1128,12 @@ function ApprovalsInbox() {
           )}
           {modal?.kind === "return" && (
             <label className="flex flex-col gap-1">
-              <span style={{ fontSize: 11.5, color: "#71717A" }}>Return to</span>
+              <span style={{ fontSize: 11.5, color: "#5D6878" }}>Return to</span>
               <select
                 value={personId}
                 onChange={(e) => setPersonId(e.target.value)}
-                className="rounded-md bg-white"
-                style={{ padding: "8px 10px", fontSize: 13, border: "1px solid #E4E4E7" }}
+                className="bg-white"
+                style={{ height: 36, padding: "0 11px", fontSize: 13.5, border: "1px solid #E3E8EF", borderRadius: 8 }}
               >
                 <option value="">Choose somebody who already approved it…</option>
                 {chainRows
@@ -1237,7 +1142,7 @@ function ApprovalsInbox() {
                     <option key={c.id} value={c.id}>{nameFor(c.approver_user_id)}</option>
                   ))}
               </select>
-              <span style={{ fontSize: 11.5, color: "#A1A1AA" }}>
+              <span style={{ fontSize: 11.5, color: "#8A94A3" }}>
                 {chainRows.some((c) => c.status === "approved")
                   ? "It goes back to them, and everyone after them approves it again in order — you included."
                   : "Nobody has approved this yet, so there is nobody to return it to."}
@@ -1246,12 +1151,12 @@ function ApprovalsInbox() {
           )}
           {modal?.kind === "ask" && (
             <label className="flex flex-col gap-1">
-              <span style={{ fontSize: 11.5, color: "#71717A" }}>Ask</span>
+              <span style={{ fontSize: 11.5, color: "#5D6878" }}>Ask</span>
               <select
                 value={personId}
                 onChange={(e) => setPersonId(e.target.value)}
-                className="rounded-md bg-white"
-                style={{ padding: "8px 10px", fontSize: 13, border: "1px solid #E4E4E7" }}
+                className="bg-white"
+                style={{ height: 36, padding: "0 11px", fontSize: 13.5, border: "1px solid #E3E8EF", borderRadius: 8 }}
               >
                 <option value="">Choose an approver on this request…</option>
                 {Array.from(new Set(chainRows.map((c) => c.approver_user_id).filter(Boolean) as string[]))
@@ -1260,7 +1165,7 @@ function ApprovalsInbox() {
                     <option key={id} value={id}>{nameFor(id)}</option>
                   ))}
               </select>
-              <span style={{ fontSize: 11.5, color: "#A1A1AA" }}>
+              <span style={{ fontSize: 11.5, color: "#8A94A3" }}>
                 The request does not wait: it is a question beside it. To ask the requester, use Clarify.
               </span>
             </label>
@@ -1281,26 +1186,16 @@ function ApprovalsInbox() {
           <DialogFooter>
             <button
               onClick={() => setModal(null)}
-              className="rounded-md font-medium bg-white"
-              style={{
-                padding: "7px 12px",
-                fontSize: 13,
-                color: "#52525B",
-                border: "1px solid #E4E4E7",
-              }}
+              style={{ height: 34, padding: "0 14px", borderRadius: 8, fontSize: 13.5, color: "#344050", border: "1px solid #E3E8EF", background: "#FFFFFF" }}
             >
               Cancel
             </button>
             <button
               onClick={submitModal}
               disabled={submitting}
-              className="rounded-md text-white font-medium"
               style={{
-                padding: "7px 14px",
-                fontSize: 13,
-                background: modal?.kind === "reject" ? "#B91C1C" : "#4F46E5",
-                border: "1px solid",
-                borderColor: modal?.kind === "reject" ? "#B91C1C" : "#4F46E5",
+                height: 34, padding: "0 14px", borderRadius: 8, fontSize: 13.5, fontWeight: 500, color: "#FFFFFF", border: 0,
+                background: modal?.kind === "reject" ? "#B4372D" : PRIMARY,
                 opacity: submitting ? 0.6 : 1,
               }}
             >
@@ -1324,18 +1219,18 @@ function EmptyState() {
         style={{
           width: 72,
           height: 72,
-          background: "#FAFAFA",
-          border: "1px solid #E4E4E7",
-          color: "#A1A1AA",
+          background: "#FBFCFD",
+          border: "1px solid #E3E8EF",
+          color: "#8A94A3",
           marginBottom: 16,
         }}
       >
         <Inbox size={32} />
       </div>
-      <div style={{ fontSize: 15, fontWeight: 500, color: "#A1A1AA" }}>
+      <div style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>
         No pending approvals
       </div>
-      <div style={{ fontSize: 13, color: "#A1A1AA", marginTop: 6 }}>
+      <div style={{ fontSize: 13.5, color: "#5D6878", marginTop: 4 }}>
         You're all caught up.
       </div>
     </div>

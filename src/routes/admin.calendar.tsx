@@ -81,7 +81,7 @@ function CalendarPage() {
 
   return (
     <div className="mx-auto" style={{ maxWidth: 1280, padding: "28px 28px 56px" }}>
-      <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: INK, margin: 0 }}>Working Calendar</h1>
+      <h1 style={{ fontSize: 26, fontWeight: 500, letterSpacing: "-0.02em", color: INK, margin: 0 }}>Working Calendar</h1>
       <p style={{ marginTop: 6, fontSize: 14, color: MUTED, marginBottom: 18, maxWidth: 820 }}>
         The days no deadline counts. Fridays and Saturdays, and the government's holidays — the Eid and Puja breaks among them — so a three-day
         approval asked for before Eid is due after it. Days that depend on the moon are provisional until it is sighted; move them here when it is.
@@ -95,12 +95,12 @@ function CalendarPage() {
         {canManage && GOV_YEARS.includes(year) && (
           <Button small busy={busy} onClick={() => void loadGov()} name="load-gov"><Download size={12} /> Load the government's {year} list</Button>
         )}
-        <div className="flex items-center gap-3 flex-wrap" style={{ marginLeft: "auto", fontSize: 12, color: "#3F3F46" }}>
+        <div className="flex items-center gap-3 flex-wrap" style={{ marginLeft: "auto", fontSize: 12, color: "#344050" }}>
           {Object.values(KINDS).map((k) => (
             <span key={k.label} className="inline-flex items-center gap-1.5"><span style={{ width: 14, height: 4, borderRadius: 2, background: k.color }} />{k.label}</span>
           ))}
-          <span className="inline-flex items-center gap-1.5"><span style={{ width: 12, height: 12, borderRadius: 3, border: "1px dashed #71717A" }} />Provisional (the moon)</span>
-          <span className="inline-flex items-center gap-1.5"><span style={{ width: 12, height: 12, borderRadius: 3, background: "#F4F4F5" }} />Weekend</span>
+          <span className="inline-flex items-center gap-1.5"><span style={{ width: 12, height: 12, borderRadius: 3, border: "1px dashed #5D6878" }} />Provisional (the moon)</span>
+          <span className="inline-flex items-center gap-1.5"><span style={{ width: 12, height: 12, borderRadius: 3, background: "#F0F3F7" }} />Weekend</span>
         </div>
       </div>
 
@@ -110,10 +110,10 @@ function CalendarPage() {
             const first = new Date(Date.UTC(year, m, 1)).getUTCDay();
             const days = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
             return (
-              <section key={name} className="rounded-xl bg-white" style={{ border: "1px solid #E4E4E7", padding: "10px 12px" }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: INK, marginBottom: 6 }}>{name}</div>
+              <section key={name} className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", padding: "10px 12px" }}>
+                <div style={{ fontSize: 13, fontWeight: 500, color: INK, marginBottom: 6 }}>{name}</div>
                 <div className="grid" style={{ gridTemplateColumns: "repeat(7, 1fr)", gap: 2 }}>
-                  {DOW.map((d) => <div key={d} style={{ fontSize: 10, color: (d === "Fri" || d === "Sat") ? "#A1A1AA" : MUTED, textAlign: "center" }}>{d.slice(0, 2)}</div>)}
+                  {DOW.map((d) => <div key={d} style={{ fontSize: 10, color: (d === "Fri" || d === "Sat") ? "#8A94A3" : MUTED, textAlign: "center" }}>{d.slice(0, 2)}</div>)}
                   {Array.from({ length: first }, (_, i) => <div key={`b${i}`} />)}
                   {Array.from({ length: days }, (_, i) => {
                     const day = iso(year, m, i + 1);
@@ -127,9 +127,9 @@ function CalendarPage() {
                         aria-label={`${fmtDate(day)}${h ? `, ${h.name}` : we ? ", weekend" : ""}`}
                         style={{
                           position: "relative", height: 28, borderRadius: 5, fontSize: 11.5, cursor: "pointer", fontVariantNumeric: "tabular-nums",
-                          color: we && !h ? "#A1A1AA" : INK, fontWeight: h ? 600 : 400,
-                          background: k ? `color-mix(in oklab, ${k.color} 16%, white)` : we ? "#F4F4F5" : "#fff",
-                          border: on ? "2px solid #18181B" : h?.provisional ? `1px dashed ${MUTED}` : day === today ? "1px solid #18181B" : "1px solid transparent",
+                          color: we && !h ? "#8A94A3" : INK, fontWeight: h ? 600 : 400,
+                          background: k ? `color-mix(in oklab, ${k.color} 16%, white)` : we ? "#F0F3F7" : "#fff",
+                          border: on ? "2px solid #1B2230" : h?.provisional ? `1px dashed ${MUTED}` : day === today ? "1px solid #1B2230" : "1px solid transparent",
                         }}>
                         {i + 1}
                         {k && <span style={{ position: "absolute", left: 4, right: 4, bottom: 2, height: 3, borderRadius: 2, background: k.color }} />}
@@ -145,9 +145,9 @@ function CalendarPage() {
         <div className="flex flex-col gap-4">
           <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
             {[["Working days", stats.working], ["Holidays on weekdays", stats.offWeekday], ["Provisional", stats.provisional]].map(([l, v]) => (
-              <div key={l as string} className="rounded-xl bg-white" style={{ border: "1px solid #E4E4E7", padding: "10px 12px" }}>
+              <div key={l as string} className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", padding: "10px 12px" }}>
                 <div style={{ fontSize: 11, color: MUTED }}>{l}</div>
-                <div style={{ fontSize: 20, fontWeight: 700, color: INK, fontVariantNumeric: "tabular-nums" }}>{v}</div>
+                <div style={{ fontSize: 20, fontWeight: 500, color: INK, fontVariantNumeric: "tabular-nums" }}>{v}</div>
               </div>
             ))}
           </div>
@@ -158,7 +158,7 @@ function CalendarPage() {
               {inYear.length === 0 && <div style={{ color: MUTED, fontSize: 13 }}>None in the calendar for {year}.</div>}
               {inYear.map((h) => (
                 <button key={h.id} type="button" onClick={() => setSelected(h.on_date)} className="w-full text-left flex items-start gap-2"
-                  style={{ padding: "6px 4px", borderTop: "1px solid #F4F4F5", background: "none", cursor: "pointer", opacity: h.on_date < today ? 0.55 : 1 }}>
+                  style={{ padding: "6px 4px", borderTop: "1px solid #F0F3F7", background: "none", cursor: "pointer", opacity: h.on_date < today ? 0.55 : 1 }}>
                   <span style={{ width: 4, alignSelf: "stretch", borderRadius: 2, background: KINDS[h.kind].color, flex: "none" }} />
                   <span style={{ fontSize: 12, color: MUTED, width: 78, flex: "none", fontVariantNumeric: "tabular-nums" }}>{fmtDate(h.on_date)}<br />{DOW[weekday(h.on_date)]}</span>
                   <span style={{ fontSize: 12.5, color: INK }}>
@@ -208,7 +208,7 @@ function DayEditor({ day, holiday, canManage, onDone }: { day: string; holiday: 
       {weekend && !holiday ? (
         <div style={{ fontSize: 13, color: MUTED }}>The weekend — never counted.</div>
       ) : !canManage ? (
-        <div style={{ fontSize: 13, color: "#3F3F46" }}>
+        <div style={{ fontSize: 13, color: "#344050" }}>
           {holiday ? <>{holiday.name} <Pill>{KINDS[holiday.kind].label}</Pill></> : "A working day."}
         </div>
       ) : (
@@ -222,7 +222,7 @@ function DayEditor({ day, holiday, canManage, onDone }: { day: string; holiday: 
             </Field>
             <Field label={holiday ? "On (move it)" : "On"}><DateInput aria-label="Holiday date" style={inputStyle} value={to} onChange={(iso) => setTo(iso)} /></Field>
           </div>
-          <label className="flex items-center gap-2" style={{ fontSize: 12.5, color: "#3F3F46" }}>
+          <label className="flex items-center gap-2" style={{ fontSize: 12.5, color: "#344050" }}>
             <input type="checkbox" aria-label="Provisional" checked={provisional} onChange={(e) => setProvisional(e.target.checked)} /> Provisional — depends on the moon
           </label>
           <div className="flex gap-2">
@@ -250,7 +250,7 @@ function DeadlineCheck({ byDay }: { byDay: Map<string, Holiday> }) {
         <Field label="Asked on"><DateInput aria-label="Asked on" style={inputStyle} value={from} onChange={(iso) => setFrom(iso || todayInOrg())} /></Field>
         <Field label="Working days"><input type="number" min={0} max={60} aria-label="Working days" style={inputStyle} value={days} onChange={(e) => setDays(Number(e.target.value))} /></Field>
       </div>
-      <div style={{ marginTop: 12, fontSize: 13, color: "#3F3F46" }} data-testid="deadline-result">
+      <div style={{ marginTop: 12, fontSize: 13, color: "#344050" }} data-testid="deadline-result">
         Due <strong style={{ color: INK }}>{fmtDate(due)}</strong>, a {DOW[weekday(due)]}
         {skipped.length > 0 && <div style={{ fontSize: 12, color: MUTED, marginTop: 4 }}>Stepping over {skipped.map((h) => h.name).filter((v, i, a) => a.indexOf(v) === i).join(", ")}.</div>}
       </div>

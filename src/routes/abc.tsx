@@ -288,7 +288,7 @@ function AbcPortal() {
   if (allowed === false) {
     return (
       <Page title="ABC Portal">
-        <Card><div style={{ fontSize: 13.5, color: "#52525B" }}>The ABC Portal is for Compliance and administrators. To declare a gift, hospitality or a donation, use <Link to="/forms" style={{ color: "#4338CA" }}>Available Forms</Link>.</div></Card>
+        <Card><div style={{ fontSize: 13.5, color: "#4A5668" }}>The ABC Portal is for Compliance and administrators. To declare a gift, hospitality or a donation, use <Link to="/forms" style={{ color: "#3A4FC0" }}>Available Forms</Link>.</div></Card>
       </Page>
     );
   }
@@ -296,15 +296,15 @@ function AbcPortal() {
   if (forms && forms.length === 0) {
     return (
       <Page title="ABC Portal" intro="Anti-bribery and corruption declarations.">
-        <Card><div style={{ fontSize: 13.5, color: "#52525B" }}>No published form is marked as an ABC form yet. A form joins the portal when its keywords include <strong>abc</strong> (Form Builder › Form settings › Keywords).</div></Card>
+        <Card><div style={{ fontSize: 13.5, color: "#4A5668" }}>No published form is marked as an ABC form yet. A form joins the portal when its keywords include <strong>abc</strong> (Form Builder › Form settings › Keywords).</div></Card>
       </Page>
     );
   }
 
   const stat = (label: string, value: number | string, tone?: string) => (
-    <div className="rounded-xl bg-white" style={{ border: "1px solid #E4E4E7", padding: "14px 16px" }}>
-      <div style={{ fontSize: 12, color: "#71717A" }}>{label}</div>
-      <div style={{ fontSize: 26, fontWeight: 700, color: tone ?? "#18181B", marginTop: 2 }}>{value}</div>
+    <div className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", padding: "14px 16px" }}>
+      <div style={{ fontSize: 12, color: "#5D6878" }}>{label}</div>
+      <div style={{ fontSize: 26, fontWeight: 500, color: tone ?? "#1B2230", marginTop: 2 }}>{value}</div>
     </div>
   );
 
@@ -325,7 +325,7 @@ function AbcPortal() {
             raised or decided between two dates. Results open in the tracker. */}
         <form
           className="rounded-xl bg-white mb-5 flex flex-wrap items-end gap-2"
-          style={{ border: "1px solid #E4E4E7", padding: "14px 16px" }}
+          style={{ border: "1px solid #E3E8EF", padding: "14px 16px" }}
           data-testid="abc-find"
           onSubmit={(e) => {
             e.preventDefault();
@@ -338,28 +338,28 @@ function AbcPortal() {
           }}
         >
           <label className="flex flex-col gap-1" style={{ flex: "1 1 260px" }}>
-            <span style={{ fontSize: 12, color: "#71717A" }}>Find a declaration</span>
+            <span style={{ fontSize: 12, color: "#5D6878" }}>Find a declaration</span>
             <input aria-label="Find a declaration" placeholder="Reference number, counterparty, person or any answer"
                    value={find.q} onChange={(e) => setFind({ ...find, q: e.target.value })}
-                   style={{ padding: "8px 10px", fontSize: 13, border: "1px solid #E4E4E7", borderRadius: 6 }} />
+                   style={{ padding: "8px 10px", fontSize: 13, border: "1px solid #E3E8EF", borderRadius: 6 }} />
           </label>
           <label className="flex flex-col gap-1">
-            <span style={{ fontSize: 12, color: "#71717A" }}>Dated by</span>
+            <span style={{ fontSize: 12, color: "#5D6878" }}>Dated by</span>
             <select aria-label="Dated by" value={find.on} onChange={(e) => setFind({ ...find, on: e.target.value as "raised" | "decided" })}
-                    style={{ padding: "8px 10px", fontSize: 13, border: "1px solid #E4E4E7", borderRadius: 6, background: "#fff" }}>
+                    style={{ padding: "8px 10px", fontSize: 13, border: "1px solid #E3E8EF", borderRadius: 6, background: "#fff" }}>
               <option value="raised">Raised</option>
               <option value="decided">Approval or rejection</option>
             </select>
           </label>
           <label className="flex flex-col gap-1">
-            <span style={{ fontSize: 12, color: "#71717A" }}>From</span>
+            <span style={{ fontSize: 12, color: "#5D6878" }}>From</span>
             <input type="date" aria-label="From date" value={find.from} onChange={(e) => setFind({ ...find, from: e.target.value })}
-                   style={{ padding: "7px 10px", fontSize: 13, border: "1px solid #E4E4E7", borderRadius: 6 }} />
+                   style={{ padding: "7px 10px", fontSize: 13, border: "1px solid #E3E8EF", borderRadius: 6 }} />
           </label>
           <label className="flex flex-col gap-1">
-            <span style={{ fontSize: 12, color: "#71717A" }}>To</span>
+            <span style={{ fontSize: 12, color: "#5D6878" }}>To</span>
             <input type="date" aria-label="To date" value={find.to} onChange={(e) => setFind({ ...find, to: e.target.value })}
-                   style={{ padding: "7px 10px", fontSize: 13, border: "1px solid #E4E4E7", borderRadius: 6 }} />
+                   style={{ padding: "7px 10px", fontSize: 13, border: "1px solid #E3E8EF", borderRadius: 6 }} />
           </label>
           <button type="submit" className="inline-flex items-center gap-1 rounded-md text-[13px] font-medium"
                   style={{ padding: "8px 14px", background: "var(--color-brand-500)", color: "#fff" }}>
@@ -370,27 +370,27 @@ function AbcPortal() {
         <div className="flex flex-col gap-5 mb-5">
           {/* Awaiting clearance: the accessors' queue */}
           <Card style={{ marginBottom: 0 }} title={<span className="inline-flex items-center gap-2">Awaiting clearance {clearance.length > 0 && <Pill tone="amber">{clearance.length}</Pill>}</span>}
-                aside={<span style={{ fontSize: 12, color: "#71717A" }}>Any two accessors clear it for the approver</span>}>
+                aside={<span style={{ fontSize: 12, color: "#5D6878" }}>Any two accessors clear it for the approver</span>}>
             {clearance.length === 0 ? (
-              <div style={{ fontSize: 13, color: "#A1A1AA" }} data-testid="abc-clearance-empty">Nothing is waiting for accessor clearance.</div>
+              <div style={{ fontSize: 13, color: "#8A94A3" }} data-testid="abc-clearance-empty">Nothing is waiting for accessor clearance.</div>
             ) : (
               <div className="flex flex-col" data-testid="abc-clearance">
                 {clearance.map((c) => {
                   const f = facts.get(c.sub.id) ?? {};
                   const late = !!c.due && new Date(c.due) < new Date();
                   return (
-                    <div key={c.sub.id} className="flex items-start justify-between gap-3 flex-wrap" style={{ padding: "11px 0", borderTop: "1px solid #F4F4F5" }}>
+                    <div key={c.sub.id} className="flex items-start justify-between gap-3 flex-wrap" style={{ padding: "11px 0", borderTop: "1px solid #F0F3F7" }}>
                       <div className="min-w-0" style={{ flex: "1 1 240px" }}>
-                        <div style={{ fontSize: 13.5, fontWeight: 500, color: "#18181B" }}>
-                          <Link to="/status/$submissionId" params={{ submissionId: c.sub.id }} style={{ color: "#4338CA" }}>{c.sub.ref_number}</Link>
+                        <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>
+                          <Link to="/status/$submissionId" params={{ submissionId: c.sub.id }} style={{ color: "#3A4FC0" }}>{c.sub.ref_number}</Link>
                           {" · "}{nameOf(c.sub.submitted_by)}
-                          <span style={{ color: "#A1A1AA", fontWeight: 400 }}>{people.get(c.sub.submitted_by ?? "")?.department ? ` · ${people.get(c.sub.submitted_by ?? "")?.department}` : ""}</span>
+                          <span style={{ color: "#8A94A3", fontWeight: 400 }}>{people.get(c.sub.submitted_by ?? "")?.department ? ` · ${people.get(c.sub.submitted_by ?? "")?.department}` : ""}</span>
                         </div>
-                        <div style={{ fontSize: 12, color: "#52525B", marginTop: 2 }}>
+                        <div style={{ fontSize: 12, color: "#4A5668", marginTop: 2 }}>
                           {[f.kind, f.counterparty, f.value != null ? `BDT ${f.value.toLocaleString("en-IN")}` : null, f.date ? fmtDate(f.date) : null].filter(Boolean).join(" · ") || formName.get(c.sub.form_template_id)}
                         </div>
                         <div className="flex items-center gap-2 flex-wrap" style={{ marginTop: 6 }} data-testid="abc-clearance-progress">
-                          <span style={{ fontSize: 12, fontWeight: 600, color: c.cleared.length ? "#15803D" : "#B45309" }}>
+                          <span style={{ fontSize: 12, fontWeight: 500, color: c.cleared.length ? "#15803D" : "#B45309" }}>
                             {c.cleared.length} of {c.need} cleared
                           </span>
                           {c.rows.map((r) => (
@@ -402,7 +402,7 @@ function AbcPortal() {
                       </div>
                       <div className="flex flex-col items-end gap-1.5">
                         {c.due && (
-                          <span className="inline-flex items-center gap-1" style={{ fontSize: 12, color: late ? "#B91C1C" : "#71717A", fontWeight: late ? 600 : 400 }}>
+                          <span className="inline-flex items-center gap-1" style={{ fontSize: 12, color: late ? "#B91C1C" : "#5D6878", fontWeight: late ? 600 : 400 }}>
                             <Clock size={12} /> {late ? "Overdue since" : "Due"} {fmtDate(c.due)}
                           </span>
                         )}
@@ -413,7 +413,7 @@ function AbcPortal() {
                             Clear it
                           </Link>
                         ) : (
-                          <span style={{ fontSize: 12, color: "#A1A1AA" }}>{c.cleared.some((r) => r.approver_user_id === me) ? "You cleared it" : "Not with you"}</span>
+                          <span style={{ fontSize: 12, color: "#8A94A3" }}>{c.cleared.some((r) => r.approver_user_id === me) ? "You cleared it" : "Not with you"}</span>
                         )}
                       </div>
                     </div>
@@ -422,41 +422,41 @@ function AbcPortal() {
               </div>
             )}
             {onTheWay.length > 0 && (
-              <div data-testid="abc-on-the-way" style={{ marginTop: 12, paddingTop: 10, borderTop: "1px dashed #E4E4E7", fontSize: 12.5, color: "#52525B" }}>
-                <span style={{ fontWeight: 600, color: "#18181B" }}>On the way:</span>{" "}
+              <div data-testid="abc-on-the-way" style={{ marginTop: 12, paddingTop: 10, borderTop: "1px dashed #E3E8EF", fontSize: 12.5, color: "#4A5668" }}>
+                <span style={{ fontWeight: 500, color: "#1B2230" }}>On the way:</span>{" "}
                 {onTheWay.map((o, i) => (
                   <span key={o.sub.id}>
                     {i > 0 && ", "}
-                    <Link to="/status/$submissionId" params={{ submissionId: o.sub.id }} style={{ color: "#4338CA" }}>{o.sub.ref_number}</Link>
+                    <Link to="/status/$submissionId" params={{ submissionId: o.sub.id }} style={{ color: "#3A4FC0" }}>{o.sub.ref_number}</Link>
                     {" "}({nameOf(o.sub.submitted_by).split(" ")[0]}, with {o.withWhom.map((w) => nameOf(w).split(" ")[0]).join(", ")})
                   </span>
                 ))}
-                <span style={{ color: "#71717A" }}> — still with the line manager; they come to the accessors once approved.</span>
+                <span style={{ color: "#5D6878" }}> — still with the line manager; they come to the accessors once approved.</span>
               </div>
             )}
           </Card>
 
           {/* Repeat counterparties */}
           <Card style={{ marginBottom: 0 }} title="Repeat counterparties"
-                aside={<span style={{ fontSize: 12, color: "#71717A" }}>In more than one declaration</span>}>
+                aside={<span style={{ fontSize: 12, color: "#5D6878" }}>In more than one declaration</span>}>
             {repeats.length === 0 ? (
-              <div style={{ fontSize: 13, color: "#A1A1AA" }} data-testid="abc-repeats-empty">No counterparty appears in more than one declaration.</div>
+              <div style={{ fontSize: 13, color: "#8A94A3" }} data-testid="abc-repeats-empty">No counterparty appears in more than one declaration.</div>
             ) : (
               <div className="flex flex-col" data-testid="abc-repeats">
                 {repeats.map((g) => (
                   <Link key={g.name} to="/trackers" search={(tracker ? { open: tracker, q: g.name } : { q: g.name }) as never}
                         className="flex items-center justify-between gap-3"
-                        style={{ padding: "10px 0", borderTop: "1px solid #F4F4F5", textDecoration: "none", color: "#18181B" }}>
+                        style={{ padding: "10px 0", borderTop: "1px solid #F0F3F7", textDecoration: "none", color: "#1B2230" }}>
                     <div className="min-w-0">
                       <div style={{ fontSize: 13.5, fontWeight: 500 }}>{g.name}</div>
-                      <div style={{ fontSize: 12, color: "#71717A" }}>
+                      <div style={{ fontSize: 12, color: "#5D6878" }}>
                         {[...new Set(g.subs.map((x) => nameOf(x.submitted_by).split(" ")[0]))].slice(0, 4).join(", ")}
                         {" · latest "}{g.subs[0].ref_number}
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <div style={{ fontSize: 13.5, fontWeight: 600, color: g.subs.length >= 3 ? "#B91C1C" : "#B45309" }}>{g.subs.length} declarations</div>
-                      {g.total > 0 && <div style={{ fontSize: 12, color: "#71717A" }}>BDT {g.total.toLocaleString("en-IN")}</div>}
+                      <div style={{ fontSize: 13.5, fontWeight: 500, color: g.subs.length >= 3 ? "#B91C1C" : "#B45309" }}>{g.subs.length} declarations</div>
+                      {g.total > 0 && <div style={{ fontSize: 12, color: "#5D6878" }}>BDT {g.total.toLocaleString("en-IN")}</div>}
                     </div>
                   </Link>
                 ))}
@@ -467,15 +467,15 @@ function AbcPortal() {
 
         {/* The declarations this person can see */}
         <Card title="Declarations" aside={tracker
-          ? <Link to="/trackers" search={{ open: tracker }} style={{ fontSize: 13, color: "#4338CA" }}>Open the ABC tracker →</Link>
-          : <Link to="/trackers" style={{ fontSize: 13, color: "#4338CA" }}>Trackers →</Link>}>
+          ? <Link to="/trackers" search={{ open: tracker }} style={{ fontSize: 13, color: "#3A4FC0" }}>Open the ABC tracker →</Link>
+          : <Link to="/trackers" style={{ fontSize: 13, color: "#3A4FC0" }}>Trackers →</Link>}>
           {subs.length === 0 ? (
-            <div style={{ fontSize: 13, color: "#A1A1AA" }}>None you can see yet.</div>
+            <div style={{ fontSize: 13, color: "#8A94A3" }}>None you can see yet.</div>
           ) : (
             <div className="overflow-x-auto" data-testid="abc-declarations">
               <table className="w-full" style={{ fontSize: 13, borderCollapse: "collapse", minWidth: 620 }}>
                 <thead>
-                  <tr style={{ textAlign: "left", color: "#71717A", fontSize: 12 }}>
+                  <tr style={{ textAlign: "left", color: "#5D6878", fontSize: 12 }}>
                     <th style={{ padding: "6px 8px", fontWeight: 500 }}>Reference</th>
                     <th style={{ padding: "6px 8px", fontWeight: 500 }}>Form</th>
                     <th style={{ padding: "6px 8px", fontWeight: 500 }}>Raised by</th>
@@ -488,18 +488,18 @@ function AbcPortal() {
                   {subs.slice(0, 12).map((s) => {
                     const at = steps.filter((x) => x.submission_id === s.id);
                     return (
-                      <tr key={s.id} style={{ borderTop: "1px solid #F4F4F5" }}>
+                      <tr key={s.id} style={{ borderTop: "1px solid #F0F3F7" }}>
                         <td style={{ padding: "8px" }}>
-                          <Link to="/status/$submissionId" params={{ submissionId: s.id }} style={{ color: "#4338CA", fontFamily: "var(--font-mono, monospace)", fontSize: 12.5 }}>{s.ref_number ?? "—"}</Link>
+                          <Link to="/status/$submissionId" params={{ submissionId: s.id }} style={{ color: "#3A4FC0", fontFamily: "var(--font-mono, monospace)", fontSize: 12.5 }}>{s.ref_number ?? "—"}</Link>
                         </td>
                         <td style={{ padding: "8px" }}>{formName.get(s.form_template_id)}</td>
                         <td style={{ padding: "8px" }}>
                           {nameOf(s.submitted_by)}
-                          <span style={{ color: "#A1A1AA" }}>{people.get(s.submitted_by ?? "")?.department ? ` · ${people.get(s.submitted_by ?? "")?.department}` : ""}</span>
+                          <span style={{ color: "#8A94A3" }}>{people.get(s.submitted_by ?? "")?.department ? ` · ${people.get(s.submitted_by ?? "")?.department}` : ""}</span>
                         </td>
-                        <td style={{ padding: "8px", color: "#52525B" }}>{fmtDate(s.submitted_at)}</td>
+                        <td style={{ padding: "8px", color: "#4A5668" }}>{fmtDate(s.submitted_at)}</td>
                         <td style={{ padding: "8px" }}><StatusBadge status={s.status as StatusKey} size="sm" /></td>
-                        <td style={{ padding: "8px", color: "#52525B" }}>
+                        <td style={{ padding: "8px", color: "#4A5668" }}>
                           {at.length ? `${at.map((x) => nameOf(x.approver_user_id).split(" ")[0]).join(", ")} · ${at[0].stage_label ?? at[0].lane_label ?? "approval"}` : "—"}
                         </td>
                       </tr>
@@ -508,7 +508,7 @@ function AbcPortal() {
                 </tbody>
               </table>
               {subs.length > 12 && (
-                <div style={{ fontSize: 12.5, color: "#71717A", paddingTop: 10 }}>
+                <div style={{ fontSize: 12.5, color: "#5D6878", paddingTop: 10 }}>
                   Showing the latest 12 of {subs.length}. The tracker has all of them, with filters, reminders and Excel export.
                 </div>
               )}
@@ -517,17 +517,17 @@ function AbcPortal() {
         </Card>
 
         {/* Latest documents */}
-        <Card title="Latest documents" aside={<Link to="/documents" style={{ fontSize: 13, color: "#4338CA" }}>Search all documents →</Link>}>
+        <Card title="Latest documents" aside={<Link to="/documents" style={{ fontSize: 13, color: "#3A4FC0" }}>Search all documents →</Link>}>
           {docs.length === 0 ? (
-            <div style={{ fontSize: 13, color: "#A1A1AA" }}>No documents on ABC declarations you can see.</div>
+            <div style={{ fontSize: 13, color: "#8A94A3" }}>No documents on ABC declarations you can see.</div>
           ) : (
             <div className="flex flex-col" data-testid="abc-documents">
               {docs.map((d) => (
-                <div key={d.id} className="flex items-start justify-between gap-3 flex-wrap" style={{ padding: "9px 0", borderTop: "1px solid #F4F4F5" }}>
+                <div key={d.id} className="flex items-start justify-between gap-3 flex-wrap" style={{ padding: "9px 0", borderTop: "1px solid #F0F3F7" }}>
                   <div className="min-w-0">
                     <AttachmentLink file={d} />
-                    <div style={{ fontSize: 12, color: "#71717A", marginTop: 2 }}>
-                      {d.form} · <Link to="/status/$submissionId" params={{ submissionId: d.submission_id }} style={{ color: "#4338CA" }}>{d.ref_number}</Link>
+                    <div style={{ fontSize: 12, color: "#5D6878", marginTop: 2 }}>
+                      {d.form} · <Link to="/status/$submissionId" params={{ submissionId: d.submission_id }} style={{ color: "#3A4FC0" }}>{d.ref_number}</Link>
                       {d.version > 1 ? ` · version ${d.version}` : ""}{d.description ? ` · ${d.description}` : ""}
                     </div>
                   </div>
@@ -540,19 +540,19 @@ function AbcPortal() {
 
         {/* The ABC forms and how each is routed — for reference; people
             declare from Available Forms. */}
-        <Card title="Forms and routes" aside={<Link to="/builder" style={{ fontSize: 13, color: "#4338CA" }}>Form Builder →</Link>}>
+        <Card title="Forms and routes" aside={<Link to="/builder" style={{ fontSize: 13, color: "#3A4FC0" }}>Form Builder →</Link>}>
           <div className="flex flex-col" data-testid="abc-forms">
             {(forms ?? []).map((f) => (
-              <div key={f.id} className="flex items-start justify-between gap-3 flex-wrap" style={{ padding: "9px 0", borderTop: "1px solid #F4F4F5" }}>
-                <div className="inline-flex items-center gap-2" style={{ fontSize: 13.5, fontWeight: 500, color: "#18181B", minWidth: 220 }}>
+              <div key={f.id} className="flex items-start justify-between gap-3 flex-wrap" style={{ padding: "9px 0", borderTop: "1px solid #F0F3F7" }}>
+                <div className="inline-flex items-center gap-2" style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230", minWidth: 220 }}>
                   {f.name} {f.category && <Pill>{f.category}</Pill>}
                 </div>
-                <div style={{ fontSize: 12.5, color: "#52525B", flex: "1 1 320px", lineHeight: 1.6 }}>
+                <div style={{ fontSize: 12.5, color: "#4A5668", flex: "1 1 320px", lineHeight: 1.6 }}>
                   {routeOf(f.id).map((r, i) => (
-                    <span key={i}>{i > 0 && <span style={{ color: "#A1A1AA" }}> → </span>}{r}</span>
+                    <span key={i}>{i > 0 && <span style={{ color: "#8A94A3" }}> → </span>}{r}</span>
                   ))}
                 </div>
-                <span style={{ fontSize: 12, color: "#A1A1AA" }}>{subs.filter((x) => x.form_template_id === f.id).length} on record</span>
+                <span style={{ fontSize: 12, color: "#8A94A3" }}>{subs.filter((x) => x.form_template_id === f.id).length} on record</span>
               </div>
             ))}
           </div>
@@ -569,11 +569,11 @@ function AbcPortal() {
             { to: "/approvals/delegate", Icon: ShieldCheck, title: "Delegation", text: "On leave? Hand your accessor or approver steps to a colleague for the dates you are away." },
           ].map((l) => (
             <Link key={l.title} to={l.to as never} search={("search" in l ? l.search : undefined) as never}
-                  className="rounded-xl bg-white flex gap-3" style={{ border: "1px solid #E4E4E7", padding: 14, textDecoration: "none" }}>
-              <l.Icon size={18} style={{ color: "#4338CA", flexShrink: 0, marginTop: 2 }} />
+                  className="rounded-xl bg-white flex gap-3" style={{ border: "1px solid #E3E8EF", padding: 14, textDecoration: "none" }}>
+              <l.Icon size={18} style={{ color: "#3A4FC0", flexShrink: 0, marginTop: 2 }} />
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: "#18181B" }}>{l.title}</div>
-                <div style={{ fontSize: 12, color: "#71717A", marginTop: 2, lineHeight: 1.5 }}>{l.text}</div>
+                <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{l.title}</div>
+                <div style={{ fontSize: 12, color: "#5D6878", marginTop: 2, lineHeight: 1.5 }}>{l.text}</div>
               </div>
             </Link>
           ))}

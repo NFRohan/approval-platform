@@ -69,7 +69,7 @@ const STATUS_LABELS: Record<string, { label: string; color: string; bg: string }
 
 
 function StatusBadge({ status }: { status: string }) {
-  const s = STATUS_LABELS[status] ?? { label: status, color: "#52525B", bg: "#F4F4F5" };
+  const s = STATUS_LABELS[status] ?? { label: status, color: "#4A5668", bg: "#F0F3F7" };
   return (
     <span
       className="inline-flex items-center rounded-full font-medium"
@@ -97,11 +97,11 @@ function AdminBar({ onNavigate }: { onNavigate: (v: View) => void }) {
 
   return (
     <div className="flex items-center gap-2 flex-wrap mb-5 rounded-lg"
-      style={{ padding: "8px 12px", background: "#EEF2FF", border: "1px solid #C7D2FE" }}>
-      <span style={{ fontSize: 11, fontWeight: 600, color: "#3730A3", marginRight: 4 }}>Inventory</span>
+      style={{ padding: "8px 12px", background: "#EEF1FD", border: "1px solid #D3DAF7" }}>
+      <span style={{ fontSize: 11, fontWeight: 500, color: "#33449F", marginRight: 4 }}>Inventory</span>
       {navItems.map(({ label, view }) => (
         <button key={view} onClick={() => onNavigate(view)}
-          style={{ padding: "3px 10px", fontSize: 12, borderRadius: 4, border: "1px solid #C7D2FE", background: "#fff", color: "#4F46E5", cursor: "pointer" }}>
+          style={{ padding: "3px 10px", fontSize: 12, borderRadius: 4, border: "1px solid #D3DAF7", background: "#fff", color: "#3A4FC0", cursor: "pointer" }}>
           {label}
         </button>
       ))}
@@ -154,13 +154,13 @@ function ItemsView({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="max-w-3xl mx-auto" style={{ padding: "32px 28px 56px" }}>
-      <button onClick={onBack} style={{ fontSize: 12.5, color: "#71717A", background: "none", border: "none", cursor: "pointer", marginBottom: 12 }}>
+      <button onClick={onBack} style={{ fontSize: 12.5, color: "#5D6878", background: "none", border: "none", cursor: "pointer", marginBottom: 12 }}>
         ← Back to Movement Orders
       </button>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: "#18181B", margin: 0 }}>Manage Items</h1>
-          <p style={{ marginTop: 4, fontSize: 13, color: "#71717A" }}>Item catalog used in movement orders.</p>
+          <h1 style={{ fontSize: 22, fontWeight: 500, color: "#1B2230", margin: 0 }}>Manage Items</h1>
+          <p style={{ marginTop: 4, fontSize: 13, color: "#5D6878" }}>Item catalog used in movement orders.</p>
         </div>
         {!adding && !editingId && (
           <button onClick={startAdd} className="inline-flex items-center gap-1.5 rounded-lg"
@@ -174,26 +174,26 @@ function ItemsView({ onBack }: { onBack: () => void }) {
         <div className="rounded-xl bg-white mb-4" style={{ padding: 16, border: "1px solid #4F46E555" }}>
           <div className="flex gap-3 flex-wrap">
             <label className="flex flex-col gap-1 flex-1" style={{ minWidth: 140 }}>
-              <span style={{ fontSize: 11.5, color: "#3F3F46", fontWeight: 500 }}>Name *</span>
+              <span style={{ fontSize: 11.5, color: "#344050", fontWeight: 500 }}>Name *</span>
               <input style={inputStyle} value={formName} onChange={(e) => setFormName(e.target.value)} placeholder="e.g. Office Chair" />
             </label>
             <label className="flex flex-col gap-1 flex-1" style={{ minWidth: 120 }}>
-              <span style={{ fontSize: 11.5, color: "#3F3F46", fontWeight: 500 }}>Type</span>
+              <span style={{ fontSize: 11.5, color: "#344050", fontWeight: 500 }}>Type</span>
               <div style={{ position: "relative" }}>
                 <select style={{ ...inputStyle, appearance: "none" }} value={formType} onChange={(e) => setFormType(e.target.value)}>
                   <option value="">Select…</option>
                   {ITEM_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
-                <ChevronDown size={13} style={{ position: "absolute", right: 10, top: 11, color: "#A1A1AA", pointerEvents: "none" }} />
+                <ChevronDown size={13} style={{ position: "absolute", right: 10, top: 11, color: "#8A94A3", pointerEvents: "none" }} />
               </div>
             </label>
           </div>
           <div className="flex gap-2 mt-3">
             <button onClick={saveItem} disabled={saving}
-              style={{ padding: "6px 14px", fontSize: 12, borderRadius: 6, background: "#4F46E5", color: "#fff", border: "none", cursor: saving ? "not-allowed" : "pointer" }}>
+              style={{ padding: "6px 14px", fontSize: 12, borderRadius: 6, background: "#3A4FC0", color: "#fff", border: "none", cursor: saving ? "not-allowed" : "pointer" }}>
               {saving ? "Saving…" : editingId ? "Save Changes" : "Add Item"}
             </button>
-            <button onClick={cancelForm} style={{ padding: "6px 12px", fontSize: 12, borderRadius: 6, background: "#fff", border: "1px solid #E4E4E7", color: "#52525B", cursor: "pointer" }}>
+            <button onClick={cancelForm} style={{ padding: "6px 12px", fontSize: 12, borderRadius: 6, background: "#fff", border: "1px solid #E3E8EF", color: "#4A5668", cursor: "pointer" }}>
               Cancel
             </button>
           </div>
@@ -201,25 +201,25 @@ function ItemsView({ onBack }: { onBack: () => void }) {
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#A1A1AA", padding: "32px 0" }}>
+        <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#8A94A3", padding: "32px 0" }}>
           <Loader2 size={14} className="animate-spin" /> Loading…
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-xl text-center" style={{ padding: "48px 24px", border: "1px dashed #E4E4E7", color: "#A1A1AA", fontSize: 13 }}>
+        <div className="rounded-xl text-center" style={{ padding: "48px 24px", border: "1px dashed #E3E8EF", color: "#8A94A3", fontSize: 13 }}>
           No items yet. Add one to get started.
         </div>
       ) : (
         <div className="flex flex-col gap-2">
           {items.map((item) => (
             <div key={item.id} className="flex items-center justify-between rounded-xl bg-white"
-              style={{ padding: "12px 16px", border: "1px solid #E4E4E7" }}>
+              style={{ padding: "12px 16px", border: "1px solid #E3E8EF" }}>
               <div>
-                <div style={{ fontSize: 14, fontWeight: 500, color: "#18181B" }}>{item.name}</div>
-                {item.type && <div style={{ fontSize: 12, color: "#71717A", marginTop: 2 }}>{item.type}</div>}
+                <div style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }}>{item.name}</div>
+                {item.type && <div style={{ fontSize: 12, color: "#5D6878", marginTop: 2 }}>{item.type}</div>}
               </div>
               <div className="flex gap-2">
                 <button onClick={() => startEdit(item)}
-                  style={{ padding: "4px 10px", fontSize: 12, borderRadius: 5, background: "#fff", border: "1px solid #E4E4E7", color: "#52525B", cursor: "pointer" }}>Edit</button>
+                  style={{ padding: "4px 10px", fontSize: 12, borderRadius: 5, background: "#fff", border: "1px solid #E3E8EF", color: "#4A5668", cursor: "pointer" }}>Edit</button>
                 <button onClick={() => deleteItem(item.id)}
                   style={{ padding: "4px 10px", fontSize: 12, borderRadius: 5, background: "#fff", border: "1px solid #FECACA", color: "#B91C1C", cursor: "pointer" }}>Delete</button>
               </div>
@@ -275,13 +275,13 @@ function VenuesView({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="max-w-3xl mx-auto" style={{ padding: "32px 28px 56px" }}>
-      <button onClick={onBack} style={{ fontSize: 12.5, color: "#71717A", background: "none", border: "none", cursor: "pointer", marginBottom: 12 }}>
+      <button onClick={onBack} style={{ fontSize: 12.5, color: "#5D6878", background: "none", border: "none", cursor: "pointer", marginBottom: 12 }}>
         ← Back to Movement Orders
       </button>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: "#18181B", margin: 0 }}>Manage Venues</h1>
-          <p style={{ marginTop: 4, fontSize: 13, color: "#71717A" }}>Venue catalog used in movement orders.</p>
+          <h1 style={{ fontSize: 22, fontWeight: 500, color: "#1B2230", margin: 0 }}>Manage Venues</h1>
+          <p style={{ marginTop: 4, fontSize: 13, color: "#5D6878" }}>Venue catalog used in movement orders.</p>
         </div>
         {!adding && !editingId && (
           <button onClick={startAdd} className="inline-flex items-center gap-1.5 rounded-lg"
@@ -295,26 +295,26 @@ function VenuesView({ onBack }: { onBack: () => void }) {
         <div className="rounded-xl bg-white mb-4" style={{ padding: 16, border: "1px solid #4F46E555" }}>
           <div className="flex gap-3 flex-wrap">
             <label className="flex flex-col gap-1 flex-1" style={{ minWidth: 140 }}>
-              <span style={{ fontSize: 11.5, color: "#3F3F46", fontWeight: 500 }}>Name *</span>
+              <span style={{ fontSize: 11.5, color: "#344050", fontWeight: 500 }}>Name *</span>
               <input style={inputStyle} value={formName} onChange={(e) => setFormName(e.target.value)} placeholder="e.g. Ground Floor Storage" />
             </label>
             <label className="flex flex-col gap-1 flex-1" style={{ minWidth: 120 }}>
-              <span style={{ fontSize: 11.5, color: "#3F3F46", fontWeight: 500 }}>Floor</span>
+              <span style={{ fontSize: 11.5, color: "#344050", fontWeight: 500 }}>Floor</span>
               <div style={{ position: "relative" }}>
                 <select style={{ ...inputStyle, appearance: "none" }} value={formFloor} onChange={(e) => setFormFloor(e.target.value)}>
                   <option value="">Select…</option>
                   {FLOORS.map((f) => <option key={f} value={f}>{f}</option>)}
                 </select>
-                <ChevronDown size={13} style={{ position: "absolute", right: 10, top: 11, color: "#A1A1AA", pointerEvents: "none" }} />
+                <ChevronDown size={13} style={{ position: "absolute", right: 10, top: 11, color: "#8A94A3", pointerEvents: "none" }} />
               </div>
             </label>
           </div>
           <div className="flex gap-2 mt-3">
             <button onClick={saveVenue} disabled={saving}
-              style={{ padding: "6px 14px", fontSize: 12, borderRadius: 6, background: "#4F46E5", color: "#fff", border: "none", cursor: saving ? "not-allowed" : "pointer" }}>
+              style={{ padding: "6px 14px", fontSize: 12, borderRadius: 6, background: "#3A4FC0", color: "#fff", border: "none", cursor: saving ? "not-allowed" : "pointer" }}>
               {saving ? "Saving…" : editingId ? "Save Changes" : "Add Venue"}
             </button>
-            <button onClick={cancelForm} style={{ padding: "6px 12px", fontSize: 12, borderRadius: 6, background: "#fff", border: "1px solid #E4E4E7", color: "#52525B", cursor: "pointer" }}>
+            <button onClick={cancelForm} style={{ padding: "6px 12px", fontSize: 12, borderRadius: 6, background: "#fff", border: "1px solid #E3E8EF", color: "#4A5668", cursor: "pointer" }}>
               Cancel
             </button>
           </div>
@@ -322,25 +322,25 @@ function VenuesView({ onBack }: { onBack: () => void }) {
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#A1A1AA", padding: "32px 0" }}>
+        <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#8A94A3", padding: "32px 0" }}>
           <Loader2 size={14} className="animate-spin" /> Loading…
         </div>
       ) : venues.length === 0 ? (
-        <div className="rounded-xl text-center" style={{ padding: "48px 24px", border: "1px dashed #E4E4E7", color: "#A1A1AA", fontSize: 13 }}>
+        <div className="rounded-xl text-center" style={{ padding: "48px 24px", border: "1px dashed #E3E8EF", color: "#8A94A3", fontSize: 13 }}>
           No venues yet. Add one to get started.
         </div>
       ) : (
         <div className="flex flex-col gap-2">
           {venues.map((venue) => (
             <div key={venue.id} className="flex items-center justify-between rounded-xl bg-white"
-              style={{ padding: "12px 16px", border: "1px solid #E4E4E7" }}>
+              style={{ padding: "12px 16px", border: "1px solid #E3E8EF" }}>
               <div>
-                <div style={{ fontSize: 14, fontWeight: 500, color: "#18181B" }}>{venue.name}</div>
-                {venue.floor && <div style={{ fontSize: 12, color: "#71717A", marginTop: 2 }}>{venue.floor}</div>}
+                <div style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }}>{venue.name}</div>
+                {venue.floor && <div style={{ fontSize: 12, color: "#5D6878", marginTop: 2 }}>{venue.floor}</div>}
               </div>
               <div className="flex gap-2">
                 <button onClick={() => startEdit(venue)}
-                  style={{ padding: "4px 10px", fontSize: 12, borderRadius: 5, background: "#fff", border: "1px solid #E4E4E7", color: "#52525B", cursor: "pointer" }}>Edit</button>
+                  style={{ padding: "4px 10px", fontSize: 12, borderRadius: 5, background: "#fff", border: "1px solid #E3E8EF", color: "#4A5668", cursor: "pointer" }}>Edit</button>
                 <button onClick={() => deleteVenue(venue.id)}
                   style={{ padding: "4px 10px", fontSize: 12, borderRadius: 5, background: "#fff", border: "1px solid #FECACA", color: "#B91C1C", cursor: "pointer" }}>Delete</button>
               </div>
@@ -401,7 +401,7 @@ function StockGridView({ onBack }: { onBack: () => void }) {
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto" style={{ padding: "32px 28px" }}>
-        <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#A1A1AA" }}>
+        <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#8A94A3" }}>
           <Loader2 size={14} className="animate-spin" /> Loading…
         </div>
       </div>
@@ -410,16 +410,16 @@ function StockGridView({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="max-w-5xl mx-auto" style={{ padding: "32px 28px 56px" }}>
-      <button onClick={onBack} style={{ fontSize: 12.5, color: "#71717A", background: "none", border: "none", cursor: "pointer", marginBottom: 12 }}>
+      <button onClick={onBack} style={{ fontSize: 12.5, color: "#5D6878", background: "none", border: "none", cursor: "pointer", marginBottom: 12 }}>
         ← Back to Movement Orders
       </button>
       <div className="mb-6">
-        <h1 style={{ fontSize: 22, fontWeight: 700, color: "#18181B", margin: 0 }}>Stock Grid</h1>
-        <p style={{ marginTop: 4, fontSize: 13, color: "#71717A" }}>Click a cell to set stock. Shows total / reserved.</p>
+        <h1 style={{ fontSize: 22, fontWeight: 500, color: "#1B2230", margin: 0 }}>Stock Grid</h1>
+        <p style={{ marginTop: 4, fontSize: 13, color: "#5D6878" }}>Click a cell to set stock. Shows total / reserved.</p>
       </div>
 
       {items.length === 0 || venues.length === 0 ? (
-        <div className="rounded-xl text-center" style={{ padding: "48px 24px", border: "1px dashed #E4E4E7", color: "#A1A1AA", fontSize: 13 }}>
+        <div className="rounded-xl text-center" style={{ padding: "48px 24px", border: "1px dashed #E3E8EF", color: "#8A94A3", fontSize: 13 }}>
           Add items and venues first before managing stock.
         </div>
       ) : (
@@ -427,13 +427,13 @@ function StockGridView({ onBack }: { onBack: () => void }) {
           <table style={{ borderCollapse: "collapse", fontSize: 12, width: "100%" }}>
             <thead>
               <tr>
-                <th style={{ padding: "8px 12px", background: "#F4F4F5", border: "1px solid #E4E4E7", textAlign: "left", fontWeight: 600, color: "#3F3F46", minWidth: 140 }}>
+                <th style={{ padding: "8px 12px", background: "#F0F3F7", border: "1px solid #E3E8EF", textAlign: "left", fontWeight: 500, color: "#344050", minWidth: 140 }}>
                   Item
                 </th>
                 {venues.map((v) => (
-                  <th key={v.id} style={{ padding: "8px 12px", background: "#F4F4F5", border: "1px solid #E4E4E7", fontWeight: 600, color: "#3F3F46", minWidth: 100, textAlign: "center" }}>
+                  <th key={v.id} style={{ padding: "8px 12px", background: "#F0F3F7", border: "1px solid #E3E8EF", fontWeight: 500, color: "#344050", minWidth: 100, textAlign: "center" }}>
                     {v.name}
-                    {v.floor && <div style={{ fontSize: 10, fontWeight: 400, color: "#A1A1AA" }}>{v.floor}</div>}
+                    {v.floor && <div style={{ fontSize: 10, fontWeight: 400, color: "#8A94A3" }}>{v.floor}</div>}
                   </th>
                 ))}
               </tr>
@@ -441,9 +441,9 @@ function StockGridView({ onBack }: { onBack: () => void }) {
             <tbody>
               {items.map((item) => (
                 <tr key={item.id}>
-                  <td style={{ padding: "8px 12px", border: "1px solid #E4E4E7", background: "#FAFAFA", fontWeight: 500, color: "#18181B" }}>
+                  <td style={{ padding: "8px 12px", border: "1px solid #E3E8EF", background: "#FBFCFD", fontWeight: 500, color: "#1B2230" }}>
                     {item.name}
-                    {item.type && <div style={{ fontSize: 10, color: "#A1A1AA" }}>{item.type}</div>}
+                    {item.type && <div style={{ fontSize: 10, color: "#8A94A3" }}>{item.type}</div>}
                   </td>
                   {venues.map((venue) => {
                     const stock = stockMap[`${item.id}:${venue.id}`];
@@ -452,7 +452,7 @@ function StockGridView({ onBack }: { onBack: () => void }) {
                     const isLow = !!stock && available <= 0;
                     return (
                       <td key={venue.id}
-                        style={{ padding: "6px 10px", border: "1px solid #E4E4E7", textAlign: "center", background: isLow ? "#FEF3C7" : "#fff", cursor: "pointer", verticalAlign: "middle" }}
+                        style={{ padding: "6px 10px", border: "1px solid #E3E8EF", textAlign: "center", background: isLow ? "#FEF3C7" : "#fff", cursor: "pointer", verticalAlign: "middle" }}
                         onClick={() => !isEditing && startEdit(item.id, venue.id)}>
                         {isEditing ? (
                           <div className="flex items-center gap-1">
@@ -464,12 +464,12 @@ function StockGridView({ onBack }: { onBack: () => void }) {
                               onKeyDown={(e) => { if (e.key === "Enter") void saveCell(); if (e.key === "Escape") setEditingCell(null); }}
                             />
                             <button onClick={(e) => { e.stopPropagation(); void saveCell(); }} disabled={saving}
-                              style={{ padding: "3px 7px", fontSize: 11, borderRadius: 4, background: "#4F46E5", color: "#fff", border: "none", cursor: "pointer" }}>
+                              style={{ padding: "3px 7px", fontSize: 11, borderRadius: 4, background: "#3A4FC0", color: "#fff", border: "none", cursor: "pointer" }}>
                               {saving ? "…" : "✓"}
                             </button>
                           </div>
                         ) : (
-                          <span style={{ fontSize: 12, color: isLow ? "#92400E" : "#3F3F46" }}>
+                          <span style={{ fontSize: 12, color: isLow ? "#92400E" : "#344050" }}>
                             {stock ? `${stock.quantity} / ${stock.reserved_quantity}` : "—"}
                           </span>
                         )}
@@ -490,10 +490,10 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "8px 10px",
   fontSize: 13,
-  border: "1px solid #E4E4E7",
+  border: "1px solid #E3E8EF",
   borderRadius: 6,
   background: "#fff",
-  color: "#18181B",
+  color: "#1B2230",
   boxSizing: "border-box",
   fontFamily: "inherit",
 };
@@ -568,10 +568,10 @@ function MovementOrdersPage() {
     <div className="max-w-5xl mx-auto" style={{ padding: "32px 28px 56px" }}>
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
-          <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: "#18181B", margin: 0 }}>
+          <h1 style={{ fontSize: 26, fontWeight: 500, letterSpacing: "-0.02em", color: "#1B2230", margin: 0 }}>
             Movement Orders
           </h1>
-          <p style={{ marginTop: 5, fontSize: 13.5, color: "#71717A" }}>
+          <p style={{ marginTop: 5, fontSize: 13.5, color: "#5D6878" }}>
             {isAdmin ? "Manage and process inter-floor item transfer requests." : "Request and track item movements across floors."}
           </p>
         </div>
@@ -592,7 +592,7 @@ function MovementOrdersPage() {
                 downloadCsv(`movement-orders-${new Date().toISOString().slice(0, 10)}.csv`, csv);
               }}
               className="inline-flex items-center gap-1.5 rounded-lg"
-              style={{ padding: "9px 14px", fontSize: 13, background: "#fff", border: "1px solid #E4E4E7", color: "#3F3F46", cursor: "pointer" }}
+              style={{ padding: "9px 14px", fontSize: 13, background: "#fff", border: "1px solid #E3E8EF", color: "#344050", cursor: "pointer" }}
             >
               <Download size={14} /> Export CSV
             </button>
@@ -626,15 +626,15 @@ function MovementOrdersPage() {
                 padding: "5px 12px",
                 fontSize: 12,
                 borderRadius: 9999,
-                border: `1px solid ${active ? (cfg?.color ?? "#18181B") : "#E4E4E7"}`,
-                background: active ? (cfg?.bg ?? "#F4F4F5") : "#fff",
-                color: active ? (cfg?.color ?? "#18181B") : "#52525B",
+                border: `1px solid ${active ? (cfg?.color ?? "#1B2230") : "#E3E8EF"}`,
+                background: active ? (cfg?.bg ?? "#F0F3F7") : "#fff",
+                color: active ? (cfg?.color ?? "#1B2230") : "#4A5668",
                 cursor: "pointer",
                 fontWeight: active ? 600 : 400,
               }}
             >
               {s === "all" ? "All" : STATUS_LABELS[s]?.label ?? s}
-              {s === "all" && <span style={{ marginLeft: 5, color: "#A1A1AA" }}>({orders.length})</span>}
+              {s === "all" && <span style={{ marginLeft: 5, color: "#8A94A3" }}>({orders.length})</span>}
               {s !== "all" && <span style={{ marginLeft: 5, color: "inherit", opacity: 0.6 }}>({orders.filter((o) => o.status === s).length})</span>}
             </button>
           );
@@ -642,11 +642,11 @@ function MovementOrdersPage() {
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#A1A1AA", padding: "48px 0" }}>
+        <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#8A94A3", padding: "48px 0" }}>
           <Loader2 size={14} className="animate-spin" /> Loading…
         </div>
       ) : visible.length === 0 ? (
-        <div className="rounded-xl text-center" style={{ padding: "64px 24px", border: "1px dashed #E4E4E7", color: "#A1A1AA", fontSize: 13 }}>
+        <div className="rounded-xl text-center" style={{ padding: "64px 24px", border: "1px dashed #E3E8EF", color: "#8A94A3", fontSize: 13 }}>
           {filterStatus === "all"
             ? "No movement orders yet."
             : `No orders with status "${STATUS_LABELS[filterStatus]?.label ?? filterStatus}".`}
@@ -843,39 +843,39 @@ function OrderCard({
   const isOverStock = stockInfo !== null && quantityValid && parsedQuantity > stockInfo.quantity;
 
   return (
-    <div className="rounded-xl bg-white" style={{ border: "1px solid #E4E4E7" }}>
+    <div className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF" }}>
       <button className="w-full text-left" onClick={onToggle} style={{ padding: "16px 18px", display: "block" }}>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="flex items-center gap-2.5 flex-wrap mb-1.5">
-              <span style={{ fontWeight: 600, fontSize: 15, color: "#18181B" }}>{order.item_name}</span>
-              {order.item_type && <span style={{ fontSize: 12, color: "#71717A" }}>{order.item_type}</span>}
+              <span style={{ fontWeight: 500, fontSize: 15, color: "#1B2230" }}>{order.item_name}</span>
+              {order.item_type && <span style={{ fontSize: 12, color: "#5D6878" }}>{order.item_type}</span>}
               <StatusBadge status={order.status} />
             </div>
-            <div className="flex items-center gap-1.5" style={{ fontSize: 12.5, color: "#52525B" }}>
-              <MapPin size={12} style={{ color: "#A1A1AA" }} />
+            <div className="flex items-center gap-1.5" style={{ fontSize: 12.5, color: "#4A5668" }}>
+              <MapPin size={12} style={{ color: "#8A94A3" }} />
               {order.source_location}
-              <ArrowRight size={11} style={{ color: "#A1A1AA" }} />
+              <ArrowRight size={11} style={{ color: "#8A94A3" }} />
               {order.destination_location}
-              <span style={{ color: "#D4D4D8", marginLeft: 4 }}>·</span>
-              <Package size={12} style={{ color: "#A1A1AA" }} />
+              <span style={{ color: "#CFD7E2", marginLeft: 4 }}>·</span>
+              <Package size={12} style={{ color: "#8A94A3" }} />
               Qty {order.quantity}
             </div>
-            <div style={{ fontSize: 12, color: "#A1A1AA", marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: "#8A94A3", marginTop: 4 }}>
               Ref: <span className="font-mono">{order.ref_number}</span>
               {" · "}
               {isAdmin ? (
-                <span>Requested by <strong style={{ color: "#52525B" }}>{order.requesterName ?? order.requester_id}</strong></span>
+                <span>Requested by <strong style={{ color: "#4A5668" }}>{order.requesterName ?? order.requester_id}</strong></span>
               ) : null}
               {" · "}{fmtDate(order.created_at)}
             </div>
           </div>
-          <span style={{ color: "#A1A1AA" }}>{expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}</span>
+          <span style={{ color: "#8A94A3" }}>{expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}</span>
         </div>
       </button>
 
       {expanded && (
-        <div style={{ borderTop: "1px solid #F4F4F5", background: "#FAFAFA", padding: "16px 18px" }}>
+        <div style={{ borderTop: "1px solid #F0F3F7", background: "#FBFCFD", padding: "16px 18px" }}>
           {/* Details grid */}
           <div className="grid gap-x-6 gap-y-3 mb-4" style={{ gridTemplateColumns: "repeat(2, 1fr)" }}>
             <DetailItem icon={<Box size={13} />} label="Item Type" value={order.item_type ?? "—"} />
@@ -890,8 +890,8 @@ function OrderCard({
             )}
           </div>
           {order.justification && (
-            <div className="rounded-md mb-4" style={{ padding: "10px 12px", background: "#fff", border: "1px solid #E4E4E7", fontSize: 13, color: "#3F3F46" }}>
-              <span style={{ fontSize: 11, color: "#A1A1AA", display: "block", marginBottom: 3 }}>Justification</span>
+            <div className="rounded-md mb-4" style={{ padding: "10px 12px", background: "#fff", border: "1px solid #E3E8EF", fontSize: 13, color: "#344050" }}>
+              <span style={{ fontSize: 11, color: "#8A94A3", display: "block", marginBottom: 3 }}>Justification</span>
               {order.justification}
             </div>
           )}
@@ -912,7 +912,7 @@ function OrderCard({
                 {othersReserved > 0 && <> · {othersReserved} other pending requests</>}
               </span>
               {isOverStock && (
-                <span style={{ marginLeft: 6, fontSize: 11.5, fontWeight: 600, color: "#92400E", background: "#FEF3C7", padding: "2px 7px", borderRadius: 4 }}>
+                <span style={{ marginLeft: 6, fontSize: 11.5, fontWeight: 500, color: "#92400E", background: "#FEF3C7", padding: "2px 7px", borderRadius: 4 }}>
                   ⚠ Low stock
                 </span>
               )}
@@ -924,54 +924,54 @@ function OrderCard({
             <div className="flex flex-col gap-3 pt-2" style={{ borderTop: "1px solid #F0F0F0" }}>
               <div className="grid gap-3" style={{ gridTemplateColumns: "1fr 1fr" }}>
                 <label className="flex flex-col gap-1">
-                  <span style={{ fontSize: 11, color: "#A1A1AA" }}>Item</span>
+                  <span style={{ fontSize: 11, color: "#8A94A3" }}>Item</span>
                   <div style={{ position: "relative" }}>
                     <select style={{ ...inputStyle, fontSize: 12, appearance: "none" }} value={editItemId} onChange={(e) => setEditItemId(e.target.value)}>
                       <option value="">Select item…</option>
                       {items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
                     </select>
-                    <ChevronDown size={12} style={{ position: "absolute", right: 8, top: 10, color: "#A1A1AA", pointerEvents: "none" }} />
+                    <ChevronDown size={12} style={{ position: "absolute", right: 8, top: 10, color: "#8A94A3", pointerEvents: "none" }} />
                   </div>
                 </label>
                 <label className="flex flex-col gap-1">
-                  <span style={{ fontSize: 11, color: "#A1A1AA" }}>Quantity</span>
+                  <span style={{ fontSize: 11, color: "#8A94A3" }}>Quantity</span>
                   <input type="number" min={1} style={{ ...inputStyle, fontSize: 12 }} value={editQuantity} onChange={(e) => setEditQuantity(e.target.value)} />
                 </label>
                 <label className="flex flex-col gap-1">
-                  <span style={{ fontSize: 11, color: "#A1A1AA" }}>Source venue</span>
+                  <span style={{ fontSize: 11, color: "#8A94A3" }}>Source venue</span>
                   <div style={{ position: "relative" }}>
                     <select style={{ ...inputStyle, fontSize: 12, appearance: "none" }} value={editSourceVenueId} onChange={(e) => setEditSourceVenueId(e.target.value)}>
                       <option value="">Select venue…</option>
                       {venues.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
                     </select>
-                    <ChevronDown size={12} style={{ position: "absolute", right: 8, top: 10, color: "#A1A1AA", pointerEvents: "none" }} />
+                    <ChevronDown size={12} style={{ position: "absolute", right: 8, top: 10, color: "#8A94A3", pointerEvents: "none" }} />
                   </div>
                 </label>
                 <label className="flex flex-col gap-1">
-                  <span style={{ fontSize: 11, color: "#A1A1AA" }}>Destination venue</span>
+                  <span style={{ fontSize: 11, color: "#8A94A3" }}>Destination venue</span>
                   <div style={{ position: "relative" }}>
                     <select style={{ ...inputStyle, fontSize: 12, appearance: "none" }} value={editDestVenueId} onChange={(e) => setEditDestVenueId(e.target.value)}>
                       <option value="">Select venue…</option>
                       {venues.filter((v) => v.id !== editSourceVenueId).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
                     </select>
-                    <ChevronDown size={12} style={{ position: "absolute", right: 8, top: 10, color: "#A1A1AA", pointerEvents: "none" }} />
+                    <ChevronDown size={12} style={{ position: "absolute", right: 8, top: 10, color: "#8A94A3", pointerEvents: "none" }} />
                   </div>
                 </label>
               </div>
               <div className="flex gap-2 items-end flex-wrap">
                 <div className="flex flex-col gap-1 flex-1" style={{ minWidth: 160 }}>
-                  <label style={{ fontSize: 11.5, color: "#71717A" }}>Assign mover (Emp ID)</label>
+                  <label style={{ fontSize: 11.5, color: "#5D6878" }}>Assign mover (Emp ID)</label>
                   <input style={{ ...inputStyle, fontSize: 12 }} placeholder="e.g. EMP-9001" value={moverIdInput} onChange={(e) => setMoverIdInput(e.target.value)} />
                 </div>
                 <div className="flex flex-col gap-1 flex-1">
-                  <label style={{ fontSize: 11.5, color: "#71717A" }}>Comment (optional)</label>
+                  <label style={{ fontSize: 11.5, color: "#5D6878" }}>Comment (optional)</label>
                   <input style={{ ...inputStyle, fontSize: 12 }} placeholder="Notes for requester…" value={comment} onChange={(e) => setComment(e.target.value)} />
                 </div>
               </div>
               <div className="flex gap-2">
                 <button onClick={handleApprove} disabled={actioning || isOverStock || !quantityValid}
                   className="inline-flex items-center gap-1.5 rounded-md font-medium text-white"
-                  style={{ padding: "7px 14px", fontSize: 13, background: "#4F46E5", border: "none", cursor: (actioning || isOverStock || !quantityValid) ? "not-allowed" : "pointer", opacity: (actioning || isOverStock || !quantityValid) ? 0.6 : 1 }}>
+                  style={{ padding: "7px 14px", fontSize: 13, background: "#3A4FC0", border: "none", cursor: (actioning || isOverStock || !quantityValid) ? "not-allowed" : "pointer", opacity: (actioning || isOverStock || !quantityValid) ? 0.6 : 1 }}>
                   <User size={13} /> Approve & Assign Mover
                 </button>
                 <button onClick={handleReject} disabled={actioning}
@@ -981,7 +981,7 @@ function OrderCard({
                 </button>
                 <button onClick={handleOnHold} disabled={actioning}
                   className="inline-flex items-center gap-1.5 rounded-md font-medium"
-                  style={{ padding: "7px 12px", fontSize: 13, color: "#52525B", border: "1px solid #E4E4E7", background: "#fff", cursor: actioning ? "not-allowed" : "pointer" }}>
+                  style={{ padding: "7px 12px", fontSize: 13, color: "#4A5668", border: "1px solid #E3E8EF", background: "#fff", cursor: actioning ? "not-allowed" : "pointer" }}>
                   Clarify
                 </button>
               </div>
@@ -1022,10 +1022,10 @@ function OrderCard({
 function DetailItem({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div>
-      <div className="flex items-center gap-1.5 mb-0.5" style={{ fontSize: 11, color: "#A1A1AA" }}>
+      <div className="flex items-center gap-1.5 mb-0.5" style={{ fontSize: 11, color: "#8A94A3" }}>
         {icon} {label}
       </div>
-      <div style={{ fontSize: 13, color: "#18181B", fontWeight: 500 }}>{value}</div>
+      <div style={{ fontSize: 13, color: "#1B2230", fontWeight: 500 }}>{value}</div>
     </div>
   );
 }
@@ -1113,36 +1113,36 @@ function NewOrderForm({ onCancel, onSaved }: { onCancel: () => void; onSaved: ()
       <div className="mb-6">
         <button
           onClick={onCancel}
-          style={{ fontSize: 12.5, color: "#71717A", background: "none", border: "none", cursor: "pointer", marginBottom: 12 }}
+          style={{ fontSize: 12.5, color: "#5D6878", background: "none", border: "none", cursor: "pointer", marginBottom: 12 }}
         >
           ← Back to Movement Orders
         </button>
-        <h1 style={{ fontSize: 22, fontWeight: 700, color: "#18181B", margin: 0 }}>New Movement Order</h1>
-        <p style={{ marginTop: 5, fontSize: 13, color: "#71717A" }}>
+        <h1 style={{ fontSize: 22, fontWeight: 500, color: "#1B2230", margin: 0 }}>New Movement Order</h1>
+        <p style={{ marginTop: 5, fontSize: 13, color: "#5D6878" }}>
           Request an inter-floor transfer of items within the office building.
         </p>
       </div>
 
-      <div className="flex flex-col gap-5 rounded-xl bg-white" style={{ padding: 24, border: "1px solid #E4E4E7" }}>
+      <div className="flex flex-col gap-5 rounded-xl bg-white" style={{ padding: 24, border: "1px solid #E3E8EF" }}>
         {/* Item details */}
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <Box size={14} style={{ color: "#4F46E5" }} />
-            <span style={{ fontSize: 12, fontWeight: 600, color: "#3F3F46", letterSpacing: "0.04em", textTransform: "uppercase" }}>Item Details</span>
+            <Box size={14} style={{ color: "#3A4FC0" }} />
+            <span style={{ fontSize: 12, fontWeight: 500, color: "#344050", letterSpacing: "0.04em", textTransform: "uppercase" }}>Item Details</span>
           </div>
           <div className="grid gap-4" style={{ gridTemplateColumns: "1fr 1fr" }}>
             <label className="flex flex-col gap-1.5" style={{ gridColumn: "1 / -1" }}>
-              <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46" }}>Item <span style={{ color: "#DC2626" }}>*</span></span>
+              <span style={{ fontSize: 12, fontWeight: 500, color: "#344050" }}>Item <span style={{ color: "#DC2626" }}>*</span></span>
               <div style={{ position: "relative" }}>
                 <select style={{ ...inputStyle, appearance: "none" }} value={selectedItemId} onChange={(e) => setSelectedItemId(e.target.value)}>
                   <option value="">Select item…</option>
                   {items.map((i) => <option key={i.id} value={i.id}>{i.name}{i.type ? ` (${i.type})` : ""}</option>)}
                 </select>
-                <ChevronDown size={13} style={{ position: "absolute", right: 10, top: 11, color: "#A1A1AA", pointerEvents: "none" }} />
+                <ChevronDown size={13} style={{ position: "absolute", right: 10, top: 11, color: "#8A94A3", pointerEvents: "none" }} />
               </div>
             </label>
             <label className="flex flex-col gap-1.5">
-              <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46" }}>Quantity <span style={{ color: "#DC2626" }}>*</span></span>
+              <span style={{ fontSize: 12, fontWeight: 500, color: "#344050" }}>Quantity <span style={{ color: "#DC2626" }}>*</span></span>
               <input type="number" min={1} style={inputStyle} value={quantity} onChange={(e) => setQuantity(e.target.value)} />
             </label>
           </div>
@@ -1151,36 +1151,36 @@ function NewOrderForm({ onCancel, onSaved }: { onCancel: () => void; onSaved: ()
         {/* Location */}
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <MapPin size={14} style={{ color: "#4F46E5" }} />
-            <span style={{ fontSize: 12, fontWeight: 600, color: "#3F3F46", letterSpacing: "0.04em", textTransform: "uppercase" }}>Locations</span>
+            <MapPin size={14} style={{ color: "#3A4FC0" }} />
+            <span style={{ fontSize: 12, fontWeight: 500, color: "#344050", letterSpacing: "0.04em", textTransform: "uppercase" }}>Locations</span>
           </div>
           <div className="grid gap-4 items-start" style={{ gridTemplateColumns: "1fr auto 1fr" }}>
             <label className="flex flex-col gap-1.5">
-              <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46" }}>Source (From) <span style={{ color: "#DC2626" }}>*</span></span>
+              <span style={{ fontSize: 12, fontWeight: 500, color: "#344050" }}>Source (From) <span style={{ color: "#DC2626" }}>*</span></span>
               <div style={{ position: "relative" }}>
                 <select style={{ ...inputStyle, appearance: "none" }} value={sourceVenueId} onChange={(e) => setSourceVenueId(e.target.value)}>
                   <option value="">Select venue…</option>
                   {venues.map((v) => <option key={v.id} value={v.id}>{v.name}{v.floor ? ` – ${v.floor}` : ""}</option>)}
                 </select>
-                <ChevronDown size={13} style={{ position: "absolute", right: 10, top: 11, color: "#A1A1AA", pointerEvents: "none" }} />
+                <ChevronDown size={13} style={{ position: "absolute", right: 10, top: 11, color: "#8A94A3", pointerEvents: "none" }} />
               </div>
               {sourceVenueId && selectedItemId && (
-                <span style={{ fontSize: 11, color: "#71717A" }}>
+                <span style={{ fontSize: 11, color: "#5D6878" }}>
                   {stockLoading ? "Checking stock…" : sourceStock
                     ? `${sourceStock.quantity} in stock${sourceStock.reserved_quantity > 0 ? ` · ${sourceStock.reserved_quantity} pending requests` : ""}`
                     : "No stock record — admin will check."}
                 </span>
               )}
             </label>
-            <ArrowRight size={16} style={{ color: "#A1A1AA", marginTop: 30 }} />
+            <ArrowRight size={16} style={{ color: "#8A94A3", marginTop: 30 }} />
             <label className="flex flex-col gap-1.5">
-              <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46" }}>Destination (To) <span style={{ color: "#DC2626" }}>*</span></span>
+              <span style={{ fontSize: 12, fontWeight: 500, color: "#344050" }}>Destination (To) <span style={{ color: "#DC2626" }}>*</span></span>
               <div style={{ position: "relative" }}>
                 <select style={{ ...inputStyle, appearance: "none" }} value={destVenueId} onChange={(e) => setDestVenueId(e.target.value)}>
                   <option value="">Select venue…</option>
                   {venues.filter((v) => v.id !== sourceVenueId).map((v) => <option key={v.id} value={v.id}>{v.name}{v.floor ? ` – ${v.floor}` : ""}</option>)}
                 </select>
-                <ChevronDown size={13} style={{ position: "absolute", right: 10, top: 11, color: "#A1A1AA", pointerEvents: "none" }} />
+                <ChevronDown size={13} style={{ position: "absolute", right: 10, top: 11, color: "#8A94A3", pointerEvents: "none" }} />
               </div>
             </label>
           </div>
@@ -1205,18 +1205,18 @@ function NewOrderForm({ onCancel, onSaved }: { onCancel: () => void; onSaved: ()
         {/* Additional details */}
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <ClipboardList size={14} style={{ color: "#4F46E5" }} />
-            <span style={{ fontSize: 12, fontWeight: 600, color: "#3F3F46", letterSpacing: "0.04em", textTransform: "uppercase" }}>Additional Details</span>
+            <ClipboardList size={14} style={{ color: "#3A4FC0" }} />
+            <span style={{ fontSize: 12, fontWeight: 500, color: "#344050", letterSpacing: "0.04em", textTransform: "uppercase" }}>Additional Details</span>
           </div>
           <div className="flex flex-col gap-4">
             <label className="flex flex-col gap-1.5">
-              <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46" }}>Justification / Reason</span>
+              <span style={{ fontSize: 12, fontWeight: 500, color: "#344050" }}>Justification / Reason</span>
               <textarea rows={3} style={{ ...inputStyle, resize: "vertical" }} placeholder="Why is this item being moved? Any context…" value={justification} onChange={(e) => setJustification(e.target.value)} />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46" }}>Preferred Date & Time</span>
+              <span style={{ fontSize: 12, fontWeight: 500, color: "#344050" }}>Preferred Date & Time</span>
               <input type="datetime-local" style={inputStyle} value={preferredTime} onChange={(e) => setPreferredTime(e.target.value)} />
-              <span style={{ fontSize: 11, color: "#A1A1AA" }}>The admin will assign the mover accordingly.</span>
+              <span style={{ fontSize: 11, color: "#8A94A3" }}>The admin will assign the mover accordingly.</span>
             </label>
           </div>
         </div>
@@ -1230,7 +1230,7 @@ function NewOrderForm({ onCancel, onSaved }: { onCancel: () => void; onSaved: ()
         </div>
 
         <div className="flex gap-2 justify-end">
-          <button onClick={onCancel} style={{ padding: "8px 16px", borderRadius: 6, fontSize: 13, background: "#fff", border: "1px solid #E4E4E7", color: "#52525B", cursor: "pointer" }}>
+          <button onClick={onCancel} style={{ padding: "8px 16px", borderRadius: 6, fontSize: 13, background: "#fff", border: "1px solid #E3E8EF", color: "#4A5668", cursor: "pointer" }}>
             Cancel
           </button>
           <button

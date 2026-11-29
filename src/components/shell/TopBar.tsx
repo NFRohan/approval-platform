@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCrumbLabel } from "@/lib/crumb";
 import { BrandMark } from "./Sidebar";
-import { Bell, ChevronRight, HelpCircle, KeyRound, LogOut } from "lucide-react";
+import { Bell, HelpCircle, KeyRound, LogOut } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { RoleSwitcher } from "./RoleSwitcher";
 import { GlobalSearch } from "./GlobalSearch";
@@ -221,8 +221,8 @@ const DOT: Record<string, string> = {
   "request.completed": "var(--color-success)",
   "request.followup": "var(--color-success)",
   "approval.returned": "#D97706",
-  "question.asked": "#6366F1",
-  "question.answered": "#6366F1",
+  "question.asked": "#4F6BED",
+  "question.answered": "#4F6BED",
 };
 
 function ago(iso: string): string {
@@ -295,7 +295,7 @@ function NotificationsDropdown({
         className="flex items-center justify-between border-b shrink-0"
         style={{ padding: "12px 16px", borderColor: "var(--color-zinc-200)" }}
       >
-        <div className="text-[13px] font-semibold text-zinc-900">
+        <div className="text-[13px] font-medium text-zinc-900">
           {notes === null ? "Notifications"
             : unread > 0 ? `${unread} unread`
             : "Nothing unread"}
@@ -382,26 +382,23 @@ function AccountMenu() {
   if (!session) return null;
 
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="flex items-center gap-2">
       {/* Staff only. A prospect should not be shown a link to the console
           that issues their own evaluation — and until now the only way
           to reach it at all was to know the path and type it. */}
       {session.isStaff && (
         <Link
           to="/staff"
-          className="hidden md:inline-flex items-center gap-1.5 rounded-lg"
+          className="hidden md:inline-flex items-center gap-1.5"
           style={{
-            padding: "5px 10px", fontSize: 12, fontWeight: 500,
-            color: "var(--color-brand-600)", border: "1px solid var(--color-zinc-200)",
+            height: 34, padding: "0 11px", borderRadius: 9, fontSize: 12.5, fontWeight: 500,
+            color: "#3A4FC0", border: "1px solid #E3E8EF",
             background: "#fff", textDecoration: "none",
           }}
         >
           <KeyRound size={13} /> Evaluations
         </Link>
       )}
-      <div className="text-right hidden md:block" style={{ lineHeight: 1.25 }}>
-        <div className="text-[12px] font-medium text-zinc-900">{session.username}</div>
-      </div>
       <button
         onClick={async () => {
           setLeaving(true);
@@ -413,10 +410,11 @@ function AccountMenu() {
         }}
         disabled={leaving}
         title="Sign out"
-        className="inline-flex items-center justify-center rounded-lg cursor-pointer"
-        style={{ width: 32, height: 32, border: "1px solid var(--color-zinc-200)", background: "#fff" }}
+        aria-label="Sign out"
+        className="inline-flex items-center justify-center cursor-pointer hover:bg-[#F3F6FA]"
+        style={{ width: 34, height: 34, borderRadius: 9, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#5D6878" }}
       >
-        <LogOut size={14} style={{ color: "var(--color-zinc-600)" }} />
+        <LogOut size={15} strokeWidth={1.5} />
       </button>
     </div>
   );
@@ -456,70 +454,72 @@ export function TopBar() {
 
   return (
     <div
-      className="app-topbar shrink-0 flex items-center gap-3 md:gap-6 bg-white border-b relative"
-      style={{ borderColor: "var(--color-zinc-200)" }}
+      className="app-topbar shrink-0 flex items-center gap-3 md:gap-3.5 relative"
+      style={{ background: "#F6F8FB" }}
     >
       {/* On a phone: the app's mark and the page's name, nothing else. */}
       <div className="flex md:hidden items-center gap-2 min-w-0">
         <BrandMark size={28} style={{ borderRadius: 8, flexShrink: 0 }} />
-        <span className="text-[15px] font-semibold text-zinc-900 truncate">{crumbs.length ? crumbs[crumbs.length - 1].label : "Home"}</span>
+        <span className="text-[15px] font-medium truncate" style={{ color: "#1B2230" }}>{crumbs.length ? crumbs[crumbs.length - 1].label : "Home"}</span>
       </div>
-      <div className="hidden md:flex items-center gap-2 shrink-0">
-        <Link to="/" className="text-[11px] text-zinc-400 hover:text-zinc-600">
+      <nav aria-label="Breadcrumb" className="hidden md:flex items-center gap-2 shrink-0" style={{ fontSize: 13.5 }}>
+        <Link to="/" className="hover:underline" style={{ color: "#5D6878" }}>
           Home
         </Link>
         {crumbs.map((crumb, i) => (
           <span key={crumb.label + i} className="flex items-center gap-2">
-            <ChevronRight size={11} className="text-zinc-300" />
+            <span aria-hidden="true" style={{ color: "#B4BDC9" }}>/</span>
             {crumb.to ? (
-              <Link to={crumb.to} className="text-[11px] text-zinc-400 hover:text-zinc-600">
+              <Link to={crumb.to} className="hover:underline" style={{ color: "#5D6878" }}>
                 {crumb.label}
               </Link>
             ) : (
-              <span className="text-[13px] font-semibold text-zinc-900">{crumb.label}</span>
+              <span aria-current="page" style={{ color: "#1B2230", fontWeight: 500 }}>{crumb.label}</span>
             )}
           </span>
         ))}
-      </div>
+      </nav>
 
       <div className="hidden md:contents">
         <GlobalSearch />
       </div>
 
-      <div className="ml-auto flex items-center gap-1 md:gap-2 relative">
+      <div className="flex items-center gap-1.5 md:gap-2 relative max-md:ml-auto">
         <button
           ref={bellRef}
           onClick={() => setNotifOpen((v) => !v)}
           aria-expanded={notifOpen}
           aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
-          className="inline-flex items-center justify-center rounded-lg cursor-pointer relative"
-          style={{ width: 36, height: 36 }}
+          className="inline-flex items-center justify-center cursor-pointer relative hover:bg-[#F3F6FA]"
+          style={{ width: 34, height: 34, borderRadius: 9, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#5D6878" }}
         >
-          <Bell size={16} style={{ color: "var(--color-zinc-700)" }} />
+          <Bell size={15} strokeWidth={1.5} />
+          {/* The count, not only the design's dot: how many is worth knowing. */}
           {unread > 0 && <span
-            className="absolute inline-flex items-center justify-center rounded-full text-white font-semibold border-2 border-white"
+            className="absolute inline-flex items-center justify-center rounded-full text-white"
             style={{
-              top: 3,
-              right: unread > 9 ? 0 : 4,
-              minWidth: 16,
-              height: 16,
-              padding: unread > 9 ? "0 3px" : 0,
-              background: "var(--color-brand-500)",
-              fontSize: 9.5,
+              top: -5,
+              right: -5,
+              minWidth: 17,
+              height: 17,
+              padding: unread > 9 ? "0 4px" : 0,
+              background: "#4F6BED",
+              boxShadow: "0 0 0 2px #F6F8FB",
+              fontSize: 10,
+              fontWeight: 500,
             }}
           >
             {unread > 99 ? "99+" : unread}
           </span>}
         </button>
         <button
-          className="hidden md:inline-flex items-center justify-center rounded-lg cursor-pointer"
-          style={{ width: 36, height: 36 }}
+          aria-label="Help"
+          className="hidden md:inline-flex items-center justify-center cursor-pointer hover:bg-[#F3F6FA]"
+          style={{ width: 34, height: 34, borderRadius: 9, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#5D6878" }}
         >
-          <HelpCircle size={16} style={{ color: "var(--color-zinc-700)" }} />
+          <HelpCircle size={15} strokeWidth={1.5} />
         </button>
-        <span className="mx-1 hidden md:block" style={{ width: 1, height: 22, background: "var(--color-zinc-200)" }} />
         <RoleSwitcher />
-        <span className="mx-1 hidden md:block" style={{ width: 1, height: 22, background: "var(--color-zinc-200)" }} />
         <AccountMenu />
 
         {notifOpen && (

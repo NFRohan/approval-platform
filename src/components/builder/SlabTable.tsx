@@ -83,23 +83,23 @@ export function SlabTable({ formTemplateId }: { formTemplateId?: string | null }
 
   return (
     <div style={{ padding: "12px 16px 16px" }}>
-      <p style={{ fontSize: 11.5, color: "#71717A", lineHeight: 1.45, margin: "0 0 12px" }}>
+      <p style={{ fontSize: 11.5, color: "#5D6878", lineHeight: 1.45, margin: "0 0 12px" }}>
         The amount decides which finance approvers join the chain. Bands are cumulative —
         an amount crosses every band below it, and each one is a separate approval.
       </p>
 
       {loading ? (
-        <p style={{ fontSize: 11.5, color: "#A1A1AA", margin: 0 }}>Loading bands…</p>
+        <p style={{ fontSize: 11.5, color: "#8A94A3", margin: 0 }}>Loading bands…</p>
       ) : slabs.length === 0 ? (
-        <p style={{ fontSize: 11.5, color: "#A1A1AA", margin: 0 }}>
+        <p style={{ fontSize: 11.5, color: "#8A94A3", margin: 0 }}>
           No amount bands are configured for this form, so no finance approver is added
           automatically.
         </p>
       ) : (
-        <div className="rounded-lg overflow-hidden" style={{ border: "1px solid #E4E4E7" }}>
+        <div className="rounded-lg overflow-hidden" style={{ border: "1px solid #E3E8EF" }}>
           <div
-            className="grid uppercase font-semibold"
-            style={{ gridTemplateColumns: "1fr 1fr 1.4fr", background: "#FAFAFA", borderBottom: "1px solid #E4E4E7", padding: "8px 10px", fontSize: 10, letterSpacing: "0.06em", color: "#71717A", gap: 8 }}
+            className="grid uppercase font-medium"
+            style={{ gridTemplateColumns: "1fr 1fr 1.4fr", background: "#FBFCFD", borderBottom: "1px solid #E3E8EF", padding: "8px 10px", fontSize: 10, letterSpacing: "0.06em", color: "#5D6878", gap: 8 }}
           >
             <span>From</span>
             <span>Applies</span>
@@ -109,15 +109,15 @@ export function SlabTable({ formTemplateId }: { formTemplateId?: string | null }
             <div
               key={s.order_index}
               className="grid items-center"
-              style={{ gridTemplateColumns: "1fr 1fr 1.4fr", padding: "10px 10px", gap: 8, borderBottom: i === slabs.length - 1 ? "none" : "1px solid #F4F4F5", fontSize: 11.5 }}
+              style={{ gridTemplateColumns: "1fr 1fr 1.4fr", padding: "10px 10px", gap: 8, borderBottom: i === slabs.length - 1 ? "none" : "1px solid #F0F3F7", fontSize: 11.5 }}
             >
-              <span className="font-mono" style={{ color: "#3F3F46" }}>{money(s.min_amount)}</span>
-              <span style={{ color: "#71717A" }}>and above</span>
+              <span className="font-mono" style={{ color: "#344050" }}>{money(s.min_amount)}</span>
+              <span style={{ color: "#5D6878" }}>and above</span>
               <div>
-                <div className="font-medium" style={{ color: "#18181B" }}>
+                <div className="font-medium" style={{ color: "#1B2230" }}>
                   {s.name ?? s.approver_user_id}
                 </div>
-                <div style={{ color: "#A1A1AA", fontSize: 10.5 }}>{s.designation ?? "—"}</div>
+                <div style={{ color: "#8A94A3", fontSize: 10.5 }}>{s.designation ?? "—"}</div>
               </div>
             </div>
           ))}
@@ -135,7 +135,7 @@ export function SlabBreakdown({ formTemplateId }: { formTemplateId?: string | nu
     <div className="rounded-lg overflow-hidden mt-3" style={{ border: "1px solid #FDE68A", background: "#FFFBEB" }}>
       <div className="flex items-center gap-2" style={{ padding: "8px 12px", borderBottom: "1px solid #FDE68A" }}>
         <DollarSign size={12} style={{ color: "#B45309" }} />
-        <span style={{ fontSize: 11, fontWeight: 600, color: "#B45309", letterSpacing: "0.04em" }}>
+        <span style={{ fontSize: 11, fontWeight: 500, color: "#B45309", letterSpacing: "0.04em" }}>
           AMOUNT BANDS
         </span>
       </div>

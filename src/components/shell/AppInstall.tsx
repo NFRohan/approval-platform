@@ -58,11 +58,11 @@ export function AppInstall() {
       aria-label={body.title}
       data-testid="app-offer"
     >
-      <span className="inline-flex items-center justify-center rounded-lg shrink-0" style={{ width: 36, height: 36, background: "#EEF2FF", color: "#4338CA" }}>
+      <span className="inline-flex items-center justify-center rounded-lg shrink-0" style={{ width: 36, height: 36, background: "#EEF1FD", color: "#3A4FC0" }}>
         <body.Icon size={18} />
       </span>
       <span className="flex-1 min-w-0">
-        <span className="block text-[13.5px] font-semibold text-zinc-900">{body.title}</span>
+        <span className="block text-[13.5px] font-medium text-zinc-900">{body.title}</span>
         <span className="block text-[12px] text-zinc-500 leading-snug">{body.text}</span>
       </span>
       {body.action && (
@@ -75,7 +75,7 @@ export function AppInstall() {
             else { toast.error(r.error ?? "Notifications could not be turned on"); close(); }
             void pushState();
           }}
-          className="shrink-0 rounded-lg text-white font-semibold"
+          className="shrink-0 rounded-lg text-white font-medium"
           style={{ padding: "8px 12px", fontSize: 13, background: "var(--color-brand-600)", border: "none" }}
         >
           {body.action}

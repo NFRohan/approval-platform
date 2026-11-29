@@ -360,7 +360,7 @@ function StatusPage() {
   if (!submission) {
     return (
       <div className="max-w-4xl mx-auto p-10">
-        <h1 className="text-xl font-semibold mb-2">Submission not found</h1>
+        <h1 className="text-xl font-medium mb-2">Submission not found</h1>
         <p className="text-sm text-zinc-500 mb-6">
           We couldn't find a submission with ID{" "}
           <span className="font-mono">{submissionId}</span>.
@@ -548,15 +548,15 @@ function StatusPage() {
       <Link
         to={isRequester ? "/submissions" : "/approvals"}
         className="inline-flex items-center text-sm mb-6"
-        style={{ color: "#71717A" }}
+        style={{ color: "#5D6878" }}
       >
         ← Back to {isRequester ? "My Submissions" : "Approvals"}
       </Link>
 
       {submission.archived_at && (
         <div role="status" className="rounded-xl flex items-start gap-3" data-testid="archived-banner"
-          style={{ padding: "12px 16px", marginBottom: 16, background: "#F4F4F5", border: "1px solid #E4E4E7", color: "#3F3F46", fontSize: 13, lineHeight: 1.5 }}>
-          <Archive size={16} style={{ marginTop: 2, color: "#71717A", flex: "none" }} />
+          style={{ padding: "12px 16px", marginBottom: 16, background: "#F0F3F7", border: "1px solid #E3E8EF", color: "#344050", fontSize: 13, lineHeight: 1.5 }}>
+          <Archive size={16} style={{ marginTop: 2, color: "#5D6878", flex: "none" }} />
           <div style={{ flex: 1 }}>
             {submission.legacy_ref ? (
               <><strong>Migrated from {submission.legacy_source}</strong>, where it was {submission.legacy_ref}
@@ -567,7 +567,7 @@ function StatusPage() {
             )}
           </div>
           {!submission.legacy_ref && can("records.manage") && (
-            <button type="button" className="rounded-md" style={{ padding: "4px 10px", fontSize: 12, border: "1px solid #D4D4D8", background: "#fff", cursor: "pointer", whiteSpace: "nowrap" }}
+            <button type="button" className="rounded-md" style={{ padding: "4px 10px", fontSize: 12, border: "1px solid #CFD7E2", background: "#fff", cursor: "pointer", whiteSpace: "nowrap" }}
               onClick={async () => {
                 const r = await unarchiveSubmission({ data: { id: submission.id } });
                 if (!r.ok) { toast.error(r.error); return; }
@@ -583,7 +583,7 @@ function StatusPage() {
       {/* Header */}
       <div
         className="rounded-xl bg-white"
-        style={{ border: "1px solid #E4E4E7", padding: 24, marginBottom: 28 }}
+        style={{ border: "1px solid #E3E8EF", padding: 24, marginBottom: 28 }}
       >
         <div className="flex items-start justify-between gap-6 flex-wrap">
           {/* At least 300px before the actions sit beside it: on a phone they wrap below instead of squeezing the title. */}
@@ -593,9 +593,9 @@ function StatusPage() {
                 className="font-mono"
                 style={{
                   fontSize: 12,
-                  color: "#71717A",
+                  color: "#5D6878",
                   padding: "3px 8px",
-                  background: "#F4F4F5",
+                  background: "#F0F3F7",
                   borderRadius: 4,
                   letterSpacing: "0.02em",
                   whiteSpace: "nowrap",
@@ -603,14 +603,14 @@ function StatusPage() {
               >
                 {refCode}
               </span>
-              <span style={{ fontSize: 12, color: "#A1A1AA" }}>Reference</span>
+              <span style={{ fontSize: 12, color: "#8A94A3" }}>Reference</span>
             </div>
             <h1
               style={{
                 margin: "0 0 14px 0",
                 fontSize: 22,
-                fontWeight: 600,
-                color: "#18181B",
+                fontWeight: 500,
+                color: "#1B2230",
                 letterSpacing: "-0.005em",
               }}
             >
@@ -626,20 +626,20 @@ function StatusPage() {
                 maxWidth: 620,
               }}
             >
-              <div style={{ color: "#A1A1AA" }}>Submitted</div>
-              <div style={{ color: "#3F3F46" }}>{fmtDateTime(submission.submitted_at)}</div>
-              <div style={{ color: "#A1A1AA" }}>Submitted by</div>
-              <div style={{ color: "#3F3F46" }}>
-                <span style={{ fontWeight: 500, color: "#18181B" }}>
+              <div style={{ color: "#8A94A3" }}>Submitted</div>
+              <div style={{ color: "#344050" }}>{fmtDateTime(submission.submitted_at)}</div>
+              <div style={{ color: "#8A94A3" }}>Submitted by</div>
+              <div style={{ color: "#344050" }}>
+                <span style={{ fontWeight: 500, color: "#1B2230" }}>
                   {submitter?.name || submission.submitted_by}
                 </span>
                 {submission.submitted_by && (
-                  <span style={{ color: "#A1A1AA" }}> · {submission.submitted_by}</span>
+                  <span style={{ color: "#8A94A3" }}> · {submission.submitted_by}</span>
                 )}
                 {submitter?.designation && (
                   <>
                     <br />
-                    <span style={{ color: "#71717A" }}>
+                    <span style={{ color: "#5D6878" }}>
                       {submitter.designation}
                       {submitter.department ? `, ${submitter.department}` : ""}
                     </span>
@@ -651,12 +651,12 @@ function StatusPage() {
           <div className="flex flex-col items-end gap-2" style={{ flexShrink: 0 }}>
             <div className="flex items-center gap-1.5 flex-wrap justify-end">
               {submission.flag && (
-                <span className="rounded-full text-[11.5px] font-semibold" style={{ padding: "2px 10px", background: "#FDF2F8", color: "#BE185D", border: "1px solid #FBCFE8" }}>
+                <span className="rounded-full text-[11.5px] font-medium" style={{ padding: "2px 10px", background: "#FDF2F8", color: "#BE185D", border: "1px solid #FBCFE8" }}>
                   {submission.flag}
                 </span>
               )}
               {submission.priority && submission.priority !== "normal" && (
-                <span className="rounded-full text-[11.5px] font-semibold" style={{
+                <span className="rounded-full text-[11.5px] font-medium" style={{
                   padding: "2px 10px",
                   background: submission.priority === "urgent" ? "#FEF2F2" : "#FFFBEB",
                   color: submission.priority === "urgent" ? "#B91C1C" : "#B45309",
@@ -674,7 +674,7 @@ function StatusPage() {
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-md"
-              style={{ padding: "5px 10px", fontSize: 12, fontWeight: 500, color: "#3F3F46", border: "1px solid #E4E4E7", background: "#fff", textDecoration: "none" }}
+              style={{ padding: "5px 10px", fontSize: 12, fontWeight: 500, color: "#344050", border: "1px solid #E3E8EF", background: "#fff", textDecoration: "none" }}
             >
               <FileDown size={13} /> Approval record (PDF)
             </a>
@@ -682,7 +682,7 @@ function StatusPage() {
               type="button"
               onClick={() => void exportTicket()}
               className="inline-flex items-center gap-1.5 rounded-md"
-              style={{ padding: "5px 10px", fontSize: 12, fontWeight: 500, color: "#3F3F46", border: "1px solid #E4E4E7", background: "#fff" }}
+              style={{ padding: "5px 10px", fontSize: 12, fontWeight: 500, color: "#344050", border: "1px solid #E3E8EF", background: "#fff" }}
             >
               <FileSpreadsheet size={13} /> History (Excel)
             </button>
@@ -694,7 +694,7 @@ function StatusPage() {
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-md"
-                style={{ padding: "5px 10px", fontSize: 12, fontWeight: 500, color: "#3F3F46", border: "1px solid #E4E4E7", background: "#fff", textDecoration: "none" }}
+                style={{ padding: "5px 10px", fontSize: 12, fontWeight: 500, color: "#344050", border: "1px solid #E3E8EF", background: "#fff", textDecoration: "none" }}
               >
                 <FileDown size={13} /> Payment top sheet
               </a>
@@ -704,7 +704,7 @@ function StatusPage() {
                 to="/campaigns/$campaignId"
                 params={{ campaignId }}
                 className="inline-flex items-center gap-1.5 rounded-md"
-                style={{ padding: "5px 10px", fontSize: 12, fontWeight: 500, color: "#3730A3", border: "1px solid #C7D2FE", background: "#EEF2FF", textDecoration: "none" }}
+                style={{ padding: "5px 10px", fontSize: 12, fontWeight: 500, color: "#33449F", border: "1px solid #D3DAF7", background: "#EEF1FD", textDecoration: "none" }}
               >
                 Open the campaign →
               </Link>
@@ -713,7 +713,7 @@ function StatusPage() {
               onClick={copy}
               disabled={busy}
               className="rounded-md text-[12.5px] font-medium"
-              style={{ padding: "5px 10px", border: "1px solid #E4E4E7", background: "#fff", color: "#3F3F46" }}
+              style={{ padding: "5px 10px", border: "1px solid #E3E8EF", background: "#fff", color: "#344050" }}
             >
               Copy to a new request
             </button>
@@ -727,22 +727,22 @@ function StatusPage() {
           to="/approvals"
           search={{ focus: submissionId }}
           className="flex items-center gap-3 rounded-xl mb-6"
-          style={{ padding: "16px 20px", background: "#EEF2FF", border: "1px solid #C7D2FE", textDecoration: "none" }}
+          style={{ padding: "16px 20px", background: "#EEF1FD", border: "1px solid #D3DAF7", textDecoration: "none" }}
         >
-          <Clock size={20} style={{ color: "#4338CA", flexShrink: 0 }} />
+          <Clock size={20} style={{ color: "#3A4FC0", flexShrink: 0 }} />
           <div className="flex-1 min-w-0">
-            <div className="font-semibold text-[14px]" style={{ color: "#3730A3" }}>
+            <div className="font-medium text-[14px]" style={{ color: "#33449F" }}>
               {myOpenStep.status === "clarification"
                 ? "You put this on hold"
                 : "This is waiting on you"}
             </div>
-            <div className="text-[12px]" style={{ color: "#4338CA" }}>
+            <div className="text-[12px]" style={{ color: "#3A4FC0" }}>
               {myOpenStep.status === "clarification"
                 ? "Open it in your queue to resume it"
                 : "Open it in your queue to approve, reject or ask for clarification"}
             </div>
           </div>
-          <span className="text-[13px] font-medium" style={{ color: "#4338CA" }}>Open →</span>
+          <span className="text-[13px] font-medium" style={{ color: "#3A4FC0" }}>Open →</span>
         </Link>
       )}
 
@@ -759,7 +759,7 @@ function StatusPage() {
         >
           <Award size={20} style={{ color: "#16A34A", flexShrink: 0 }} />
           <div className="flex-1 min-w-0">
-            <div className="font-semibold text-[14px]" style={{ color: "#15803D" }}>Clearance complete</div>
+            <div className="font-medium text-[14px]" style={{ color: "#15803D" }}>Clearance complete</div>
             <div className="text-[12px]" style={{ color: "#16A34A" }}>Every department has cleared it — the clearance certificate is ready to view and print</div>
           </div>
           <span className="text-[13px] font-medium shrink-0" style={{ color: "#15803D" }}>View certificate →</span>
@@ -772,7 +772,7 @@ function StatusPage() {
         >
           <Award size={20} style={{ color: "#16A34A", flexShrink: 0 }} />
           <div className="flex-1 min-w-0">
-            <div className="font-semibold text-[14px]" style={{ color: "#15803D" }}>All approvals complete</div>
+            <div className="font-medium text-[14px]" style={{ color: "#15803D" }}>All approvals complete</div>
             <div className="text-[12px]" style={{ color: "#16A34A" }}>The approval record — who approved it and when — is ready, and was emailed to the requester</div>
           </div>
           <span className="text-[13px] font-medium shrink-0" style={{ color: "#15803D" }}>Approval record (PDF) →</span>
@@ -786,16 +786,16 @@ function StatusPage() {
           params={{ formId: submission.form_template_id }}
           search={{ draft: submission.id }}
           className="flex items-center gap-3 rounded-xl mb-6"
-          style={{ padding: "16px 20px", background: "#EEF2FF", border: "1px solid #C7D2FE", textDecoration: "none" }}
+          style={{ padding: "16px 20px", background: "#EEF1FD", border: "1px solid #D3DAF7", textDecoration: "none" }}
         >
-          <FileText size={20} style={{ color: "#4338CA", flexShrink: 0 }} />
+          <FileText size={20} style={{ color: "#3A4FC0", flexShrink: 0 }} />
           <div className="flex-1 min-w-0">
-            <div className="font-semibold text-[14px]" style={{ color: "#3730A3" }}>This is still a draft</div>
-            <div className="text-[12px]" style={{ color: "#4338CA" }}>
+            <div className="font-medium text-[14px]" style={{ color: "#33449F" }}>This is still a draft</div>
+            <div className="text-[12px]" style={{ color: "#3A4FC0" }}>
               {parent ? "It was started for you with the details already filled in. " : ""}Open it to check it and submit.
             </div>
           </div>
-          <span className="text-[13px] font-medium" style={{ color: "#4338CA" }}>Open →</span>
+          <span className="text-[13px] font-medium" style={{ color: "#3A4FC0" }}>Open →</span>
         </Link>
       )}
 
@@ -805,9 +805,9 @@ function StatusPage() {
 
       {/* The requester can take it back until somebody approves */}
       {canWithdraw && (
-        <div className="rounded-xl bg-white mb-6" style={{ border: "1px solid #E4E4E7", padding: "14px 16px" }}>
+        <div className="rounded-xl bg-white mb-6" style={{ border: "1px solid #E3E8EF", padding: "14px 16px" }}>
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="text-[13px]" style={{ color: "#3F3F46" }}>
+            <div className="text-[13px]" style={{ color: "#344050" }}>
               Nobody has approved this yet, so you can still take it back to edit, or cancel it.
             </div>
             <div className="flex gap-2">
@@ -815,7 +815,7 @@ function StatusPage() {
                 onClick={recall}
                 disabled={busy}
                 className="inline-flex items-center gap-1.5 rounded-md text-[13px] font-medium"
-                style={{ padding: "7px 12px", border: "1px solid #E4E4E7", background: "#fff", color: "#18181B" }}
+                style={{ padding: "7px 12px", border: "1px solid #E3E8EF", background: "#fff", color: "#1B2230" }}
               >
                 <Undo2 size={13} /> Take back to edit
               </button>
@@ -836,7 +836,7 @@ function StatusPage() {
                 onChange={(e) => setCancelReason(e.target.value)}
                 placeholder="Why is it being cancelled? (optional)"
                 className="flex-1 rounded-md text-[13px]"
-                style={{ padding: "7px 10px", border: "1px solid #E4E4E7" }}
+                style={{ padding: "7px 10px", border: "1px solid #E3E8EF" }}
               />
               <button
                 onClick={cancel}
@@ -855,26 +855,26 @@ function StatusPage() {
       <ClearanceChecklist
         submissionId={submissionId}
         title="Clearance checklist"
-        style={{ border: "1px solid #E4E4E7", padding: "14px 16px", background: "#fff", borderRadius: 12, marginBottom: 24 }}
+        style={{ border: "1px solid #E3E8EF", padding: "14px 16px", background: "#fff", borderRadius: 12, marginBottom: 24 }}
       />
 
       {/* Questions between approvers */}
       {queries.length > 0 && (
-        <div className="rounded-xl bg-white mb-6" style={{ border: "1px solid #E4E4E7", padding: "14px 16px" }}>
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "#52525B" }}>
+        <div className="rounded-xl bg-white mb-6" style={{ border: "1px solid #E3E8EF", padding: "14px 16px" }}>
+          <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider mb-3" style={{ color: "#4A5668" }}>
             <MessageCircleQuestion size={13} /> Questions between approvers
           </div>
           <div className="flex flex-col gap-3">
             {queries.map((q) => (
-              <div key={q.id} className="rounded-lg" style={{ padding: "10px 12px", background: "#FAFAFA", border: "1px solid #F4F4F5" }}>
-                <div className="text-[12px]" style={{ color: "#71717A" }}>
+              <div key={q.id} className="rounded-lg" style={{ padding: "10px 12px", background: "#FBFCFD", border: "1px solid #F0F3F7" }}>
+                <div className="text-[12px]" style={{ color: "#5D6878" }}>
                   {nameOf(q.asked_by)} asked {nameOf(q.asked_to)} · {fmtDateTime(q.created_at)}
                 </div>
-                <div className="text-[13.5px] mt-1" style={{ color: "#18181B" }}>{q.question}</div>
+                <div className="text-[13.5px] mt-1" style={{ color: "#1B2230" }}>{q.question}</div>
                 {q.answer ? (
-                  <div className="text-[13px] mt-2" style={{ color: "#3F3F46", paddingLeft: 10, borderLeft: "2px solid #C7D2FE" }}>
+                  <div className="text-[13px] mt-2" style={{ color: "#344050", paddingLeft: 10, borderLeft: "2px solid #D3DAF7" }}>
                     {q.answer}
-                    <span className="text-[11.5px]" style={{ color: "#A1A1AA" }}> — {nameOf(q.asked_to)}, {fmtDateTime(q.answered_at)}</span>
+                    <span className="text-[11.5px]" style={{ color: "#8A94A3" }}> — {nameOf(q.asked_to)}, {fmtDateTime(q.answered_at)}</span>
                   </div>
                 ) : q.asked_to === currentUser.employee_id ? (
                   <div className="flex gap-2 mt-2">
@@ -883,7 +883,7 @@ function StatusPage() {
                       onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
                       placeholder="Your answer"
                       className="flex-1 rounded-md text-[13px]"
-                      style={{ padding: "7px 10px", border: "1px solid #E4E4E7", background: "#fff" }}
+                      style={{ padding: "7px 10px", border: "1px solid #E3E8EF", background: "#fff" }}
                     />
                     <button
                       onClick={() => answer(q)}
@@ -919,9 +919,9 @@ function StatusPage() {
               className="rounded-md text-[12.5px] font-medium"
               style={{
                 padding: "5px 12px",
-                border: `1px solid ${view === v ? "#C7D2FE" : "#E4E4E7"}`,
-                background: view === v ? "#EEF2FF" : "#fff",
-                color: view === v ? "#4338CA" : "#52525B",
+                border: `1px solid ${view === v ? "#D3DAF7" : "#E3E8EF"}`,
+                background: view === v ? "#EEF1FD" : "#fff",
+                color: view === v ? "#3A4FC0" : "#4A5668",
               }}
             >
               {v === "timeline" ? "Timeline" : "Process map"}
@@ -930,7 +930,7 @@ function StatusPage() {
         </div>
       )}
       {steps.length > 0 && view === "map" ? (
-        <div className="rounded-xl bg-white" style={{ border: "1px solid #E4E4E7", padding: 16 }}>
+        <div className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", padding: 16 }}>
           <ProcessMap rows={approvals} people={employees} />
         </div>
       ) : steps.length > 0 ? (
@@ -938,7 +938,7 @@ function StatusPage() {
       ) : (
         <div
           className="rounded-xl bg-white text-sm text-zinc-500"
-          style={{ border: "1px solid #E4E4E7", padding: 24 }}
+          style={{ border: "1px solid #E3E8EF", padding: 24 }}
         >
           No approvers configured for this submission.
         </div>
@@ -950,21 +950,21 @@ function StatusPage() {
           style={{
             marginTop: 24,
             marginLeft: 56,
-            border: "1px dashed #D4D4D8",
+            border: "1px dashed #CFD7E2",
             borderRadius: 10,
             padding: 14,
-            background: "#FAFAFA",
+            background: "#FBFCFD",
           }}
         >
           <div className="flex items-center gap-2 mb-2.5">
-            <Link2 size={13} stroke="#71717A" />
+            <Link2 size={13} stroke="#5D6878" />
             <span
               style={{
                 fontSize: 10.5,
-                fontWeight: 600,
+                fontWeight: 500,
                 letterSpacing: "0.10em",
                 textTransform: "uppercase",
-                color: "#71717A",
+                color: "#5D6878",
               }}
             >
               Auto-linked submission{linkedFieldTypes.length > 1 ? "s" : ""}
@@ -979,16 +979,16 @@ function StatusPage() {
                   <div className="flex items-center gap-2.5" style={{ minWidth: 0 }}>
                     <span
                       className="inline-flex items-center justify-center"
-                      style={{ width: 32, height: 32, borderRadius: 8, background: "#fff", border: "1px solid #E4E4E7" }}
+                      style={{ width: 32, height: 32, borderRadius: 8, background: "#fff", border: "1px solid #E3E8EF" }}
                     >
-                      <FileText size={15} stroke="#52525B" />
+                      <FileText size={15} stroke="#4A5668" />
                     </span>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 13.5, fontWeight: 600, color: "#18181B" }}>
+                      <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>
                         {label} — Submitted
                       </div>
                       {isGatePass && gatePassCardNum && (
-                        <div style={{ fontSize: 12, color: "#71717A", marginTop: 2 }}>
+                        <div style={{ fontSize: 12, color: "#5D6878", marginTop: 2 }}>
                           Card {gatePassCardNum} will be revoked upon full approval
                         </div>
                       )}
@@ -1005,29 +1005,29 @@ function StatusPage() {
       {/* Activity feed */}
       <div
         className="rounded-xl bg-white overflow-hidden"
-        style={{ border: "1px solid #E4E4E7", marginTop: 32 }}
+        style={{ border: "1px solid #E3E8EF", marginTop: 32 }}
       >
         <div
           className="flex items-center gap-2"
           style={{
             padding: "14px 20px",
-            borderBottom: "1px solid #E4E4E7",
-            background: "#FAFAFA",
+            borderBottom: "1px solid #E3E8EF",
+            background: "#FBFCFD",
           }}
         >
-          <Clipboard size={14} stroke="#52525B" />
+          <Clipboard size={14} stroke="#4A5668" />
           <span
             style={{
               fontSize: 11,
-              fontWeight: 600,
+              fontWeight: 500,
               letterSpacing: "0.10em",
               textTransform: "uppercase",
-              color: "#52525B",
+              color: "#4A5668",
             }}
           >
             Activity feed
           </span>
-          <span style={{ marginLeft: "auto", fontSize: 11, color: "#A1A1AA" }}>
+          <span style={{ marginLeft: "auto", fontSize: 11, color: "#8A94A3" }}>
             {activity.length} events
           </span>
         </div>
@@ -1037,23 +1037,23 @@ function StatusPage() {
               key={i}
               style={{
                 padding: "14px 20px",
-                borderBottom: i === activity.length - 1 ? "none" : "1px solid #F4F4F5",
+                borderBottom: i === activity.length - 1 ? "none" : "1px solid #F0F3F7",
               }}
             >
               <div className="flex items-baseline justify-between gap-3 flex-wrap">
-                <div style={{ fontSize: 13.5, color: "#3F3F46", lineHeight: 1.45 }}>
-                  <span style={{ fontWeight: 600, color: "#18181B" }}>{ev.who}</span>
-                  <span style={{ color: "#A1A1AA" }}> · {ev.role}</span>
+                <div style={{ fontSize: 13.5, color: "#344050", lineHeight: 1.45 }}>
+                  <span style={{ fontWeight: 500, color: "#1B2230" }}>{ev.who}</span>
+                  <span style={{ color: "#8A94A3" }}> · {ev.role}</span>
                   <span style={{ marginLeft: 8 }}>{ev.action}</span>
                 </div>
-                <span className="font-mono" style={{ fontSize: 11, color: "#A1A1AA" }}>
+                <span className="font-mono" style={{ fontSize: 11, color: "#8A94A3" }}>
                   {fmtDateTime(ev.at)}
                 </span>
               </div>
             </li>
           ))}
           {activity.length === 0 && (
-            <li style={{ padding: "20px", fontSize: 13, color: "#71717A" }}>No activity yet.</li>
+            <li style={{ padding: "20px", fontSize: 13, color: "#5D6878" }}>No activity yet.</li>
           )}
         </ol>
       </div>

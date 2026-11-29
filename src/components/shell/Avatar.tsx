@@ -7,7 +7,7 @@ type Props = {
 export function Avatar({ initials, size = 28, brand }: Props) {
   return (
     <span
-      className="inline-flex items-center justify-center font-semibold shrink-0 rounded-full"
+      className="inline-flex items-center justify-center font-medium shrink-0 rounded-full"
       style={{
         width: size,
         height: size,

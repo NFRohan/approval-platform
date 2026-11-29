@@ -92,7 +92,8 @@ ok('ABC: all three compliance officers are asked at once', (await live(sub)) ===
 
 // Lena asks Tom to clarify.
 let lena = await queueRow('EMP-0830', sub);
-await lena.row.getByRole('button', { name: /^Clarify$/ }).click();
+await lena.row.getByRole('button', { name: 'Other actions', exact: true }).click();
+await page.getByRole('menuitem', { name: /^Clarify$/ }).click();
 await settle(800);
 await page.locator('[role="dialog"] textarea').fill('Please attach the invitation letter from Apex and say whether you have any open tender with them.');
 await page.locator('[role="dialog"]').getByRole('button', { name: /^Confirm$/ }).click();
@@ -121,7 +122,8 @@ ok('ABC clarify: Lena resumes it once answered', (await status(lena.id)) === 'pe
 
 // Kofi asks Lena a question beside it.
 const kofi = await queueRow('EMP-0831', sub);
-await kofi.row.getByRole('button', { name: /^Ask$/ }).click();
+await kofi.row.getByRole('button', { name: 'Other actions', exact: true }).click();
+await page.getByRole('menuitem', { name: /^Ask$/ }).click();
 await settle(1500);
 await page.locator('[role="dialog"] select').selectOption('EMP-0830');
 await page.locator('[role="dialog"] textarea').fill('Lena, is Apex on our restricted vendor list?');
@@ -155,8 +157,9 @@ await approveIn('EMP-0600', sub, 'ABC: Dana (head of finance)');
 ok('ABC: the declaration is cleared', (await one(`select status from public.form_submissions where id = $1`, [sub])).status === 'completed');
 ok('ABC: Tom is told, and Mei as the person copied', (await told('EMP-2847', 'request.completed', sub)) === 1 && (await told('EMP-3120', 'cc.completed', sub)) === 1);
 await go(`/status/${sub}`, 'EMP-3120', 3500);
-ok('ABC: Mei still sees both documents once it is cleared', (await page.locator('a[href^="/files/"]', { hasText: 'apex-gift-invoice.pdf' }).count()) === 1
-  && (await page.locator('a[href^="/files/"]', { hasText: 'apex-invitation.pdf' }).count()) === 1);
+// Each file shows in the answers and among the documents; seeing it at all is the point.
+ok('ABC: Mei still sees both documents once it is cleared', (await page.locator('a[href^="/files/"]', { hasText: 'apex-gift-invoice.pdf' }).count()) >= 1
+  && (await page.locator('a[href^="/files/"]', { hasText: 'apex-invitation.pdf' }).count()) >= 1);
 await go('/trackers', 'EMP-0831', 3500);
 await page.locator('[data-testid="tracker-list"] button', { hasText: 'ABC declarations' }).click();
 await settle(2500);

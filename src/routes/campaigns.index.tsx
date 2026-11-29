@@ -198,17 +198,17 @@ function CampaignsPage() {
               {kpiLive.map((k) => (
                 <div key={k.k}>
                   <div className="flex justify-between" style={{ fontSize: 12.5, marginBottom: 4 }}>
-                    <span style={{ color: "#3F3F46" }}>{k.k === "beneficiaries" ? "Beneficiaries" : k.k === "transactions" ? "Transactions" : "Transaction volume"}</span>
-                    <span style={{ color: "#71717A", fontVariantNumeric: "tabular-nums" }}>
-                      <strong style={{ color: "#18181B" }}>{k.k === "volume" ? "BDT " : ""}{money(Math.round(k.actual))}</strong> of {money(Math.round(k.target))}
+                    <span style={{ color: "#344050" }}>{k.k === "beneficiaries" ? "Beneficiaries" : k.k === "transactions" ? "Transactions" : "Transaction volume"}</span>
+                    <span style={{ color: "#5D6878", fontVariantNumeric: "tabular-nums" }}>
+                      <strong style={{ color: "#1B2230" }}>{k.k === "volume" ? "BDT " : ""}{money(Math.round(k.actual))}</strong> of {money(Math.round(k.target))}
                       <span style={{ marginLeft: 6 }}>({pct(k.share)})</span>
                     </span>
                   </div>
                   <Track pct={k.share} mark={runShare} label={`${pct(k.share)} of target; the live campaigns are ${pct(runShare)} through their runs`} />
                 </div>
               ))}
-              <div className="flex items-center gap-2" style={{ fontSize: 11.5, color: "#71717A" }}>
-                <span style={{ width: 2, height: 12, background: "#18181B", display: "inline-block" }} />
+              <div className="flex items-center gap-2" style={{ fontSize: 11.5, color: "#5D6878" }}>
+                <span style={{ width: 2, height: 12, background: "#1B2230", display: "inline-block" }} />
                 How far through their runs they are ({pct(runShare)}, by budget): a bar short of it is behind.
               </div>
             </div>
@@ -216,12 +216,12 @@ function CampaignsPage() {
         </Panel>
       </div>
 
-      <Panel title={<span className="inline-flex items-center gap-2"><AlertTriangle size={14} style={{ color: "#B45309" }} /> Needs attention <span style={{ color: "#A1A1AA", fontWeight: 500 }}>{attention.length}</span></span>} testid="campaign-attention" style={{ marginBottom: 16 }}>
+      <Panel title={<span className="inline-flex items-center gap-2"><AlertTriangle size={14} style={{ color: "#B45309" }} /> Needs attention <span style={{ color: "#8A94A3", fontWeight: 500 }}>{attention.length}</span></span>} testid="campaign-attention" style={{ marginBottom: 16 }}>
         {attention.length ? attention.map(({ r, why }, i) => (
           <Link key={r.c.id} to="/campaigns/$campaignId" params={{ campaignId: r.c.id }} className="flex items-center gap-3 flex-wrap hover:bg-zinc-50"
-            style={{ padding: "9px 4px", borderTop: i ? "1px solid #F4F4F5" : undefined, textDecoration: "none", color: "inherit" }}>
-            <span style={{ fontSize: 13.5, fontWeight: 600, color: "#18181B", minWidth: 220, flex: "1 1 220px" }} className="truncate">{r.c.name}</span>
-            <span style={{ fontSize: 12, color: "#71717A", minWidth: 150 }}>{r.c.team ?? "—"}{r.c.partner ? ` · ${r.c.partner}` : ""}</span>
+            style={{ padding: "9px 4px", borderTop: i ? "1px solid #F0F3F7" : undefined, textDecoration: "none", color: "inherit" }}>
+            <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230", minWidth: 220, flex: "1 1 220px" }} className="truncate">{r.c.name}</span>
+            <span style={{ fontSize: 12, color: "#5D6878", minWidth: 150 }}>{r.c.team ?? "—"}{r.c.partner ? ` · ${r.c.partner}` : ""}</span>
             <span className="flex gap-1.5 flex-wrap" style={{ flex: "2 1 300px" }}>
               {why.map((w) => (
                 <span key={w.text} className="rounded-full" style={{ padding: "2px 9px", fontSize: 11.5, fontWeight: 500,
@@ -233,7 +233,7 @@ function CampaignsPage() {
         )) : <Empty>Every live campaign is within budget, on pace and on target.</Empty>}
       </Panel>
 
-      <Panel title={<span className="inline-flex items-center gap-2"><Hourglass size={14} style={{ color: "#4F46E5" }} /> In approval <span style={{ color: "#A1A1AA", fontWeight: 500 }}>{pipeline?.length ?? ""}</span>
+      <Panel title={<span className="inline-flex items-center gap-2"><Hourglass size={14} style={{ color: "#3A4FC0" }} /> In approval <span style={{ color: "#8A94A3", fontWeight: 500 }}>{pipeline?.length ?? ""}</span>
           {pipeline && pipeline.some((p) => p.exceptional) && <span style={{ fontSize: 12, fontWeight: 500, color: "#BE185D" }}>· {pipeline.filter((p) => p.exceptional).length} exceptional</span>}</span>}
         testid="campaign-pipeline" style={{ marginBottom: 16 }}>
         {pipeline === null ? <Empty>Loading…</Empty> : pipeline.length ? (
@@ -244,36 +244,36 @@ function CampaignsPage() {
                 <Link key={p.id} to="/status/$submissionId" params={{ submissionId: p.id }}
                   className="grid items-center gap-3 hover:bg-zinc-50"
                   style={{ gridTemplateColumns: "minmax(0,2.2fr) 84px minmax(0,1fr) minmax(0,2fr)", padding: "10px 4px",
-                           borderTop: i ? "1px solid #F4F4F5" : undefined, textDecoration: "none", color: "inherit" }}>
+                           borderTop: i ? "1px solid #F0F3F7" : undefined, textDecoration: "none", color: "inherit" }}>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span style={{ fontSize: 13.5, fontWeight: 600, color: "#18181B" }} className="truncate">{p.name}</span>
+                      <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }} className="truncate">{p.name}</span>
                       {p.exceptional && (
                         <span className="inline-flex items-center gap-1 rounded-full" title="On the exceptional route: the CXO approves first"
-                          style={{ padding: "1px 7px", fontSize: 10.5, fontWeight: 600, background: "#FDF2F8", color: "#BE185D", border: "1px solid #FBCFE8" }}>
+                          style={{ padding: "1px 7px", fontSize: 10.5, fontWeight: 500, background: "#FDF2F8", color: "#BE185D", border: "1px solid #FBCFE8" }}>
                           <Sparkles size={10} /> Exceptional
                         </span>
                       )}
                       {p.partner && (
                         <span className="inline-flex items-center gap-1 rounded-full"
-                          style={{ padding: "1px 7px", fontSize: 10.5, fontWeight: 600, background: "#EEF2FF", color: "#4338CA", border: "1px solid #C7D2FE" }}>
+                          style={{ padding: "1px 7px", fontSize: 10.5, fontWeight: 500, background: "#EEF1FD", color: "#3A4FC0", border: "1px solid #D3DAF7" }}>
                           <Handshake size={10} /> {p.partner}
                         </span>
                       )}
                     </div>
-                    <div style={{ fontSize: 11.5, color: "#71717A", marginTop: 2 }} className="truncate">
+                    <div style={{ fontSize: 11.5, color: "#5D6878", marginTop: 2 }} className="truncate">
                       {p.ref}{p.team ? ` · ${p.team}` : ""} · raised by {p.requester} {waited(p.submitted_at)} ago
                     </div>
                   </div>
-                  <span className="rounded-full justify-self-start" style={{ padding: "2px 9px", fontSize: 11.5, fontWeight: 500, background: "#F4F4F5", color: "#3F3F46", border: "1px solid #E4E4E7" }}>{p.stage}</span>
-                  <span style={{ fontSize: 12.5, color: "#3F3F46", fontVariantNumeric: "tabular-nums" }}>{p.amount ? `BDT ${money(p.amount)}` : "—"}</span>
-                  <div style={{ fontSize: 12, color: late ? "#B91C1C" : "#52525B" }}>
+                  <span className="rounded-full justify-self-start" style={{ padding: "2px 9px", fontSize: 11.5, fontWeight: 500, background: "#F0F3F7", color: "#344050", border: "1px solid #E3E8EF" }}>{p.stage}</span>
+                  <span style={{ fontSize: 12.5, color: "#344050", fontVariantNumeric: "tabular-nums" }}>{p.amount ? `BDT ${money(p.amount)}` : "—"}</span>
+                  <div style={{ fontSize: 12, color: late ? "#B91C1C" : "#4A5668" }}>
                     {p.holders.length ? p.holders.map((h, k) => (
                       <div key={k} className="truncate">
-                        {h.asked ? "Asked for more by " : "With "}<strong style={{ color: h.overdue ? "#B91C1C" : "#18181B" }}>{h.name}</strong>
+                        {h.asked ? "Asked for more by " : "With "}<strong style={{ color: h.overdue ? "#B91C1C" : "#1B2230" }}>{h.name}</strong>
                         {h.step ? ` · ${h.step}` : ""} · {waited(h.since)}{h.overdue ? " · overdue" : ""}
                       </div>
-                    )) : <span style={{ color: "#A1A1AA" }}>On hold</span>}
+                    )) : <span style={{ color: "#8A94A3" }}>On hold</span>}
                   </div>
                 </Link>
               );
@@ -283,11 +283,11 @@ function CampaignsPage() {
       </Panel>
 
       <div className="flex items-center gap-2 flex-wrap mb-3">
-        <div className="inline-flex rounded-md flex-wrap" style={{ border: "1px solid #E4E4E7", background: "#fff", padding: 2 }} role="group" aria-label="Status">
+        <div className="inline-flex rounded-md flex-wrap" style={{ border: "1px solid #E3E8EF", background: "#fff", padding: 2 }} role="group" aria-label="Status">
           {STATUSES.map((s) => (
             <button key={s} type="button" onClick={() => setStatus(s)} aria-pressed={status === s}
               style={{ padding: "5px 10px", fontSize: 12.5, borderRadius: 5, border: "none", cursor: "pointer",
-                background: status === s ? "#18181B" : "transparent", color: status === s ? "#fff" : "#52525B", fontWeight: 500 }}>
+                background: status === s ? "#1B2230" : "transparent", color: status === s ? "#fff" : "#4A5668", fontWeight: 500 }}>
               {s === "all" ? "All" : STATUS_STYLE[s].label}
               <span style={{ opacity: 0.6, marginLeft: 5 }}>{s === "all" ? campaigns?.length ?? 0 : (campaigns ?? []).filter((c) => c.status === s).length}</span>
             </button>
@@ -310,7 +310,7 @@ function CampaignsPage() {
           Exceptional only
         </label>
         <span className="inline-flex items-center gap-1" style={{ ...control, padding: "0 8px", marginLeft: "auto" }}>
-          <Search size={13} style={{ color: "#A1A1AA" }} />
+          <Search size={13} style={{ color: "#8A94A3" }} />
           <input aria-label="Find a campaign" placeholder="Find a campaign or partner" value={q} onChange={(e) => setQ(e.target.value)}
             style={{ border: "none", outline: "none", padding: "6px 0", fontSize: 12.5, width: 190, background: "transparent" }} />
         </span>
@@ -320,7 +320,7 @@ function CampaignsPage() {
         </button>
       </div>
 
-      <div className="rounded-xl bg-white" style={{ border: "1px solid #E4E4E7" }} data-testid="campaign-list">
+      <div className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF" }} data-testid="campaign-list">
         {shown.map(({ c, got: g, p, a }, i) => {
           const st = STATUS_STYLE[c.status];
           const over95 = p.pct >= 95;
@@ -328,52 +328,52 @@ function CampaignsPage() {
             <Link key={c.id} to="/campaigns/$campaignId" params={{ campaignId: c.id }}
               className="grid items-center gap-4 hover:bg-zinc-50"
               style={{ gridTemplateColumns: "minmax(0,2.4fr) 110px minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)", padding: "14px 16px",
-                       borderTop: i ? "1px solid #F4F4F5" : undefined, textDecoration: "none", color: "inherit" }}>
+                       borderTop: i ? "1px solid #F0F3F7" : undefined, textDecoration: "none", color: "inherit" }}>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span style={{ fontSize: 14, fontWeight: 600, color: "#18181B" }} className="truncate">{c.name}</span>
+                  <span style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }} className="truncate">{c.name}</span>
                   {c.exceptional && (
                     <span className="inline-flex items-center gap-1 rounded-full" title="Approved on the exceptional route, CXO first"
-                      style={{ padding: "1px 7px", fontSize: 10.5, fontWeight: 600, background: "#FDF2F8", color: "#BE185D", border: "1px solid #FBCFE8" }}>
+                      style={{ padding: "1px 7px", fontSize: 10.5, fontWeight: 500, background: "#FDF2F8", color: "#BE185D", border: "1px solid #FBCFE8" }}>
                       <Sparkles size={10} /> Exceptional
                     </span>
                   )}
                   {c.partner && (
                     <span className="inline-flex items-center gap-1 rounded-full" title="A mobile operator's campaign, from its mail"
-                      style={{ padding: "1px 7px", fontSize: 10.5, fontWeight: 600, background: "#EEF2FF", color: "#4338CA", border: "1px solid #C7D2FE" }}>
+                      style={{ padding: "1px 7px", fontSize: 10.5, fontWeight: 500, background: "#EEF1FD", color: "#3A4FC0", border: "1px solid #D3DAF7" }}>
                       <Handshake size={10} /> {c.partner}
                     </span>
                   )}
                 </div>
-                <div style={{ fontSize: 12, color: "#71717A", marginTop: 2 }} className="truncate">
+                <div style={{ fontSize: 12, color: "#5D6878", marginTop: 2 }} className="truncate">
                   {c.team ?? "—"} · {c.modality} · {c.audience} · {dmy(c.starts_on)} – {dmy(c.ends_on)}
                 </div>
-                <div style={{ fontSize: 11.5, color: "#A1A1AA", marginTop: 1 }} className="truncate">
+                <div style={{ fontSize: 11.5, color: "#8A94A3", marginTop: 1 }} className="truncate">
                   {names[c.requester_id ?? ""] ?? c.requester_id ?? "—"} · reviewed by {names[c.reviewer_id ?? ""] ?? "—"}
                 </div>
               </div>
               <span className="rounded-full justify-self-start" style={{ padding: "2px 9px", fontSize: 11.5, fontWeight: 500, background: st.bg, color: st.fg, border: `1px solid ${st.bd}` }}>{st.label}</span>
               <div>
-                <div className="flex justify-between" style={{ fontSize: 11.5, color: "#52525B", marginBottom: 4 }}>
+                <div className="flex justify-between" style={{ fontSize: 11.5, color: "#4A5668", marginBottom: 4 }}>
                   <span>BDT {money(g.cost)} of {money(c.budget)}</span>
-                  <span style={{ fontWeight: 600, color: over95 ? "#B45309" : "#3F3F46" }} className="inline-flex items-center gap-1">
+                  <span style={{ fontWeight: 500, color: over95 ? "#B45309" : "#344050" }} className="inline-flex items-center gap-1">
                     {over95 && <AlertTriangle size={11} />}{Math.round(p.pct)}%
                   </span>
                 </div>
                 <Bar pct={p.pct} />
               </div>
-              <div style={{ fontSize: 12, color: "#52525B" }}>
+              <div style={{ fontSize: 12, color: "#4A5668" }}>
                 {a.headline !== null && c.status !== "upcoming" && c.status !== "discarded" ? (
                   <span title="The headline KPI (beneficiaries where set) against its target">
-                    KPI <strong style={{ color: a.behind ? "#B45309" : "#18181B" }}>{pct(a.headline)}</strong> of target
+                    KPI <strong style={{ color: a.behind ? "#B45309" : "#1B2230" }}>{pct(a.headline)}</strong> of target
                     {a.behind && <><br /><span style={{ color: "#B45309" }}>behind, {pct(a.timeShare)} through</span></>}
                   </span>
-                ) : <span style={{ color: "#A1A1AA" }}>—</span>}
+                ) : <span style={{ color: "#8A94A3" }}>—</span>}
                 {c.partner && <div style={{ marginTop: 3 }}><Uat c={c} /></div>}
               </div>
-              <div style={{ fontSize: 12, color: "#71717A", textAlign: "right" }}>
+              <div style={{ fontSize: 12, color: "#5D6878", textAlign: "right" }}>
                 {c.status === "ongoing" && p.projected !== null ? (
-                  <span style={{ color: p.projected > 100 ? "#B91C1C" : "#52525B" }}>
+                  <span style={{ color: p.projected > 100 ? "#B91C1C" : "#4A5668" }}>
                     On pace for <strong>{Math.round(p.projected)}%</strong><br />{p.daysLeft} days left
                   </span>
                 ) : c.status === "upcoming" ? <>Starts {dmy(c.starts_on)}</> : c.status_note ?? <>Ended {dmy(c.ends_on)}</>}
@@ -382,11 +382,11 @@ function CampaignsPage() {
           );
         })}
         {campaigns && shown.length === 0 && (
-          <div className="flex flex-col items-center" style={{ padding: "48px 20px", color: "#A1A1AA", fontSize: 13 }}>
+          <div className="flex flex-col items-center" style={{ padding: "48px 20px", color: "#8A94A3", fontSize: 13 }}>
             <Megaphone size={22} style={{ marginBottom: 8 }} /> No campaigns match.
           </div>
         )}
-        {!campaigns && <div style={{ padding: 20, color: "#A1A1AA", fontSize: 13 }}>Loading…</div>}
+        {!campaigns && <div style={{ padding: 20, color: "#8A94A3", fontSize: 13 }}>Loading…</div>}
       </div>
     </Page>
   );
@@ -394,15 +394,15 @@ function CampaignsPage() {
 
 function Panel({ title, testid, children, style }: { title: React.ReactNode; testid?: string; children: React.ReactNode; style?: React.CSSProperties }) {
   return (
-    <section className="rounded-xl bg-white" style={{ border: "1px solid #E4E4E7", padding: "14px 16px", ...style }} data-testid={testid}>
-      <div style={{ fontSize: 13, fontWeight: 600, color: "#18181B", marginBottom: 12 }}>{title}</div>
+    <section className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", padding: "14px 16px", ...style }} data-testid={testid}>
+      <div style={{ fontSize: 13, fontWeight: 500, color: "#1B2230", marginBottom: 12 }}>{title}</div>
       {children}
     </section>
   );
 }
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <div style={{ padding: "18px 0", textAlign: "center", fontSize: 12.5, color: "#A1A1AA" }}>{children}</div>;
+  return <div style={{ padding: "18px 0", textAlign: "center", fontSize: 12.5, color: "#8A94A3" }}>{children}</div>;
 }
 
 /** Budget as the track, spending as the fill: one row per team or audience; a click filters the list. */
@@ -415,21 +415,21 @@ function Spread({ rows, onPick, picked }: { rows: { label: string; budget: numbe
         <button key={r.label} type="button" onClick={() => onPick(r.label)} aria-pressed={picked === r.label}
           title={`${r.label}: BDT ${r.spent.toLocaleString("en-US")} spent of ${r.budget.toLocaleString("en-US")} (${pct(r.budget ? (r.spent / r.budget) * 100 : 0)}), ${r.n} campaign${r.n === 1 ? "" : "s"}`}
           className="text-left rounded-md hover:bg-zinc-50"
-          style={{ border: "none", background: picked === r.label ? "#F4F4F5" : "transparent", padding: "3px 4px", cursor: "pointer" }}>
+          style={{ border: "none", background: picked === r.label ? "#F0F3F7" : "transparent", padding: "3px 4px", cursor: "pointer" }}>
           <div className="flex justify-between gap-2" style={{ fontSize: 12.5, marginBottom: 4 }}>
-            <span style={{ color: "#18181B", fontWeight: picked === r.label ? 600 : 500 }} className="truncate">{r.label}</span>
-            <span style={{ color: "#71717A", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
-              <strong style={{ color: "#18181B" }}>{money(r.spent)}</strong> of {money(r.budget)} · {r.n}
+            <span style={{ color: "#1B2230", fontWeight: picked === r.label ? 600 : 500 }} className="truncate">{r.label}</span>
+            <span style={{ color: "#5D6878", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+              <strong style={{ color: "#1B2230" }}>{money(r.spent)}</strong> of {money(r.budget)} · {r.n}
             </span>
           </div>
-          <div style={{ height: 8, width: `${Math.max(4, (r.budget / max) * 100)}%`, background: "#E4E4E7", borderRadius: 4 }}>
+          <div style={{ height: 8, width: `${Math.max(4, (r.budget / max) * 100)}%`, background: "#E3E8EF", borderRadius: 4 }}>
             <div style={{ height: 8, width: `${Math.min(100, r.budget ? (r.spent / r.budget) * 100 : 0)}%`, background: SERIES, borderRadius: 4 }} />
           </div>
         </button>
       ))}
-      <div className="flex items-center gap-3" style={{ fontSize: 11.5, color: "#71717A", marginTop: 2 }}>
+      <div className="flex items-center gap-3" style={{ fontSize: 11.5, color: "#5D6878", marginTop: 2 }}>
         <span className="inline-flex items-center gap-1.5"><span style={{ width: 10, height: 8, background: SERIES, borderRadius: 2, display: "inline-block" }} /> Spent</span>
-        <span className="inline-flex items-center gap-1.5"><span style={{ width: 10, height: 8, background: "#E4E4E7", borderRadius: 2, display: "inline-block" }} /> Budget</span>
+        <span className="inline-flex items-center gap-1.5"><span style={{ width: 10, height: 8, background: "#E3E8EF", borderRadius: 2, display: "inline-block" }} /> Budget</span>
         <span style={{ marginLeft: "auto" }}>BDT · campaigns</span>
       </div>
     </div>
@@ -441,7 +441,7 @@ function Track({ pct: p, mark, label }: { pct: number; mark: number; label: stri
   return (
     <div style={{ position: "relative", height: 8, background: "#F1F1F3", borderRadius: 4 }} title={label} aria-label={label} role="img">
       <div style={{ width: `${Math.min(100, p)}%`, height: 8, background: SERIES, borderRadius: 4 }} />
-      <div style={{ position: "absolute", left: `${Math.min(100, mark)}%`, top: -3, bottom: -3, width: 2, background: "#18181B" }} />
+      <div style={{ position: "absolute", left: `${Math.min(100, mark)}%`, top: -3, bottom: -3, width: 2, background: "#1B2230" }} />
     </div>
   );
 }

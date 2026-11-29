@@ -106,7 +106,9 @@ const fraud = await raise('Fraud Incident Fund Transfer', 'EMP-2847', { 'Amount'
 const fstep = (await one(`select id from public.approval_requests where submission_id = $1 and status = 'pending'`, [fraud])).id;
 await page.goto(`${BASE}/approvals?as=EMP-1134`);
 await settle(3000);
-await page.locator(`#approval-${fstep}`).getByRole('button', { name: /^Forward$/ }).click();
+// Forward, Clarify, Add reviewer, Return and Ask are under the row's "Other actions" menu.
+await page.locator(`#approval-${fstep}`).getByRole('button', { name: 'Other actions', exact: true }).click();
+await page.getByRole('menuitem', { name: /^Forward$/ }).click();
 await settle(2000);
 const options = await page.locator('[role="dialog"] select option').allInnerTexts();
 body = await text();

@@ -196,32 +196,32 @@ export function renderEmail(
   ].join("\n").trim();
 
   const paragraphs = body.split(/\n{2,}/).map((p) =>
-    `<p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#27272A">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+    `<p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#222A38">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
   const table = details.length
-    ? `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:6px 0 18px;border:1px solid #E4E4E7;border-radius:8px;border-collapse:separate">${
-        details.map(([k, v], i) => `<tr><td style="padding:9px 14px;font-size:12px;color:#71717A;width:38%;${i ? "border-top:1px solid #F4F4F5;" : ""}">${esc(k)}</td><td style="padding:9px 14px;font-size:13px;color:#18181B;font-weight:600;${i ? "border-top:1px solid #F4F4F5;" : ""}">${esc(v)}</td></tr>`).join("")
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:6px 0 18px;border:1px solid #E3E8EF;border-radius:8px;border-collapse:separate">${
+        details.map(([k, v], i) => `<tr><td style="padding:9px 14px;font-size:12px;color:#5D6878;width:38%;${i ? "border-top:1px solid #F0F3F7;" : ""}">${esc(k)}</td><td style="padding:9px 14px;font-size:13px;color:#1B2230;font-weight: 500;${i ? "border-top:1px solid #F0F3F7;" : ""}">${esc(v)}</td></tr>`).join("")
       }</table>`
     : "";
   const button = link
-    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 8px"><tr><td style="border-radius:8px;background:#4F46E5"><a href="${esc(link)}" style="display:inline-block;padding:11px 20px;font-size:14px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:8px">${esc(tpl.action)}</a></td></tr></table>`
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 8px"><tr><td style="border-radius:8px;background:#3A4FC0"><a href="${esc(link)}" style="display:inline-block;padding:11px 20px;font-size:14px;font-weight: 500;color:#FFFFFF;text-decoration:none;border-radius:8px">${esc(tpl.action)}</a></td></tr></table>`
     : "";
   const attached = opts.attachments?.length
-    ? `<p style="margin:14px 0 0;font-size:12px;color:#52525B">&#128206; Attached: ${opts.attachments.map(esc).join(", ")}</p>`
+    ? `<p style="margin:14px 0 0;font-size:12px;color:#4A5668">&#128206; Attached: ${opts.attachments.map(esc).join(", ")}</p>`
     : "";
 
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
-<body style="margin:0;padding:0;background:#F4F4F5;font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif">
+<body style="margin:0;padding:0;background:#F0F3F7;font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif">
 <span style="display:none;max-height:0;overflow:hidden">${esc(body.split("\n").find((l) => l.trim() && !/^dear /i.test(l)) ?? subject)}</span>
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#F4F4F5"><tr><td align="center" style="padding:28px 14px">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#F0F3F7"><tr><td align="center" style="padding:28px 14px">
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px">
 <tr><td style="padding:0 4px 14px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
-<td style="width:28px;height:28px;background:#4F46E5;border-radius:7px;text-align:center;vertical-align:middle;color:#fff;font-size:16px;font-weight:700">&#10003;</td>
-<td style="padding-left:10px;font-size:14px;font-weight:650;color:#18181B">${esc(vars.org ?? "Admin Services Portal")}</td></tr></table></td></tr>
-<tr><td style="background:#FFFFFF;border:1px solid #E4E4E7;border-radius:12px;padding:26px 26px 22px">
-<h1 style="margin:0 0 16px;font-size:18px;line-height:1.35;color:#18181B">${esc(subject)}</h1>
+<td style="width:28px;height:28px;background:#3A4FC0;border-radius:7px;text-align:center;vertical-align:middle;color:#fff;font-size:16px;font-weight: 500">&#10003;</td>
+<td style="padding-left:10px;font-size:14px;font-weight:650;color:#1B2230">${esc(vars.org ?? "Admin Services Portal")}</td></tr></table></td></tr>
+<tr><td style="background:#FFFFFF;border:1px solid #E3E8EF;border-radius:12px;padding:26px 26px 22px">
+<h1 style="margin:0 0 16px;font-size:18px;line-height:1.35;color:#1B2230">${esc(subject)}</h1>
 ${paragraphs}${table}${button}${attached}
 </td></tr>
-<tr><td style="padding:14px 6px;font-size:11.5px;line-height:1.5;color:#A1A1AA">Sent by the Approval Management System. You are receiving this because of your part in the request above.</td></tr>
+<tr><td style="padding:14px 6px;font-size:11.5px;line-height:1.5;color:#8A94A3">Sent by the Approval Management System. You are receiving this because of your part in the request above.</td></tr>
 </table></td></tr></table></body></html>`;
 
   return { subject, text, html };

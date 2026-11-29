@@ -124,7 +124,7 @@ function FormsPage() {
   return (
     <div className="p-8 max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight">Available Forms</h1>
+        <h1 className="text-2xl font-medium tracking-tight">Available Forms</h1>
         {isAdmin && (
           <Link
             to="/builder"
@@ -143,10 +143,10 @@ function FormsPage() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           className="rounded-md bg-white"
-          style={{ padding: "8px 11px", fontSize: 13, border: "1px solid #E4E4E7", flex: 1, minWidth: 220 }}
+          style={{ padding: "8px 11px", fontSize: 13, border: "1px solid #E3E8EF", flex: 1, minWidth: 220 }}
         />
         <select aria-label="Classification" value={cls} onChange={(e) => setCls(e.target.value)}
-          className="rounded-md bg-white" style={{ padding: "8px 10px", fontSize: 13, border: "1px solid #E4E4E7" }}>
+          className="rounded-md bg-white" style={{ padding: "8px 10px", fontSize: 13, border: "1px solid #E3E8EF" }}>
           <option value="">Every classification</option>
           <option value="budgetary">Budgetary</option>
           <option value="non_budgetary">Non-budgetary</option>
@@ -156,7 +156,7 @@ function FormsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b mb-6 overflow-x-auto scroll-thin tabs-scroll" style={{ borderColor: "#E4E4E7", opacity: term ? 0.4 : 1 }}>
+      <div className="flex gap-1 border-b mb-6 overflow-x-auto scroll-thin tabs-scroll" style={{ borderColor: "#E3E8EF", opacity: term ? 0.4 : 1 }}>
         {[...TABS, ...(isAdmin && drafts.length > 0 ? ["Drafts" as const] : [])].map((t) => {
           const active = t === tab;
           return (
@@ -165,7 +165,7 @@ function FormsPage() {
               onClick={() => setTab(t)}
               className="px-4 py-2.5 text-sm font-medium transition-colors shrink-0 whitespace-nowrap"
               style={{
-                color: active ? "var(--color-brand-500)" : "#71717A",
+                color: active ? "var(--color-brand-500)" : "#5D6878",
                 borderBottom: `2px solid ${active ? "var(--color-brand-500)" : "transparent"}`,
                 marginBottom: -1,
               }}
@@ -237,9 +237,9 @@ function FormCard({
   }
 
   return (
-    <div className="rounded-xl border bg-white p-5 flex flex-col" style={{ borderColor: "#E4E4E7" }}>
+    <div className="rounded-xl border bg-white p-5 flex flex-col" style={{ borderColor: "#E3E8EF" }}>
       <div className="flex items-start justify-between mb-2 gap-2">
-        <h3 className="font-semibold text-[15px] leading-snug" style={{ color: "#18181B" }}>
+        <h3 className="font-medium text-[15px] leading-snug" style={{ color: "#1B2230" }}>
           {form.name}
         </h3>
         <span
@@ -247,7 +247,7 @@ function FormCard({
           style={
             form.status === "published"
               ? { background: "#DCFCE7", color: "#166534" }
-              : { background: "#F4F4F5", color: "#52525B" }
+              : { background: "#F0F3F7", color: "#4A5668" }
           }
         >
           {form.status === "published" ? "Published" : "Draft"}
@@ -257,25 +257,25 @@ function FormCard({
         <div className="flex flex-wrap gap-1.5 mb-2">
           {form.classification && (
             <span className="rounded-full text-[11px] font-medium" style={{ padding: "1px 8px",
-              background: form.classification === "budgetary" ? "#EEF2FF" : "#F4F4F5",
-              color: form.classification === "budgetary" ? "#3730A3" : "#52525B",
-              border: `1px solid ${form.classification === "budgetary" ? "#C7D2FE" : "#E4E4E7"}` }}>
+              background: form.classification === "budgetary" ? "#EEF1FD" : "#F0F3F7",
+              color: form.classification === "budgetary" ? "#33449F" : "#4A5668",
+              border: `1px solid ${form.classification === "budgetary" ? "#D3DAF7" : "#E3E8EF"}` }}>
               {form.classification === "non_budgetary" ? "Non-budgetary" : form.classification.replace(/^./, (c) => c.toUpperCase())}
             </span>
           )}
           {(form.keywords ?? []).slice(0, 4).map((k) => (
-            <span key={k} className="text-[11px]" style={{ color: "#A1A1AA" }}>#{k}</span>
+            <span key={k} className="text-[11px]" style={{ color: "#8A94A3" }}>#{k}</span>
           ))}
         </div>
       )}
-      <p className="text-[13px] mb-4" style={{ color: "#71717A" }}>
+      <p className="text-[13px] mb-4" style={{ color: "#5D6878" }}>
         {form.category ? `${form.category} form` : "Uncategorised"}
       </p>
-      <div className="text-[12px] mb-4" style={{ color: "#52525B" }}>
+      <div className="text-[12px] mb-4" style={{ color: "#4A5668" }}>
         {creator ? (
           <>
             Created by{" "}
-            <span className="font-medium" style={{ color: "#18181B" }}>
+            <span className="font-medium" style={{ color: "#1B2230" }}>
               {creator.name}
             </span>
             {creator.designation ? `, ${creator.designation}` : ""}
@@ -301,7 +301,7 @@ function FormCard({
               onClick={onEdit}
               title="Edit form"
               className="inline-flex items-center justify-center rounded-md border text-sm"
-              style={{ width: 36, height: 36, borderColor: "#E4E4E7", color: "#52525B" }}
+              style={{ width: 36, height: 36, borderColor: "#E3E8EF", color: "#4A5668" }}
             >
               <Pencil size={14} />
             </button>
@@ -310,7 +310,7 @@ function FormCard({
               title="Unpublish: it moves to Drafts; requests already raised are kept"
               aria-label="Unpublish form"
               className="inline-flex items-center justify-center rounded-md border text-sm"
-              style={{ width: 36, height: 36, borderColor: "#E4E4E7", color: "#52525B" }}
+              style={{ width: 36, height: 36, borderColor: "#E3E8EF", color: "#4A5668" }}
             >
               <Archive size={14} />
             </button>
@@ -319,7 +319,7 @@ function FormCard({
 
         {isAdmin && confirming && (
           <div className="flex items-center gap-1.5">
-            <span className="text-[12px]" style={{ color: "#71717A" }}>Unpublish?</span>
+            <span className="text-[12px]" style={{ color: "#5D6878" }}>Unpublish?</span>
             <button
               onClick={handleDelete}
               disabled={deleting}
@@ -331,7 +331,7 @@ function FormCard({
             <button
               onClick={() => setConfirming(false)}
               className="rounded-md text-[12px] font-medium px-2.5 py-1 border"
-              style={{ borderColor: "#E4E4E7", color: "#52525B" }}
+              style={{ borderColor: "#E3E8EF", color: "#4A5668" }}
             >
               No
             </button>
@@ -359,20 +359,20 @@ function DraftForms({ drafts, creators, onEdit, onChanged }: {
     await onChanged();
   };
   return (
-    <section className="rounded-xl bg-white mb-5" style={{ border: "1px solid #E4E4E7" }} data-testid="draft-forms">
+    <section className="rounded-xl bg-white mb-5" style={{ border: "1px solid #E3E8EF" }} data-testid="draft-forms">
       <button type="button" onClick={() => setOpen(!open)} className="w-full flex items-center gap-2 text-left"
         style={{ padding: "12px 16px", background: "none", border: "none", cursor: "pointer" }} aria-expanded={open}>
-        <FilePen size={15} style={{ color: "#71717A" }} />
-        <span style={{ fontSize: 14, fontWeight: 600, color: "#18181B" }}>Drafts</span>
-        <span className="rounded-full" style={{ fontSize: 11.5, fontWeight: 600, padding: "1px 8px", background: "#F4F4F5", color: "#52525B" }}>{drafts.length}</span>
-        <span style={{ fontSize: 12.5, color: "#71717A" }}>Not published: only form builders see these.</span>
-        <ChevronDown size={14} style={{ marginLeft: "auto", color: "#A1A1AA", transform: open ? "none" : "rotate(-90deg)" }} />
+        <FilePen size={15} style={{ color: "#5D6878" }} />
+        <span style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }}>Drafts</span>
+        <span className="rounded-full" style={{ fontSize: 11.5, fontWeight: 500, padding: "1px 8px", background: "#F0F3F7", color: "#4A5668" }}>{drafts.length}</span>
+        <span style={{ fontSize: 12.5, color: "#5D6878" }}>Not published: only form builders see these.</span>
+        <ChevronDown size={14} style={{ marginLeft: "auto", color: "#8A94A3", transform: open ? "none" : "rotate(-90deg)" }} />
       </button>
       {open && drafts.map((f) => (
-        <div key={f.id} className="flex items-center gap-3 flex-wrap" style={{ padding: "10px 16px", borderTop: "1px solid #F4F4F5" }}>
+        <div key={f.id} className="flex items-center gap-3 flex-wrap" style={{ padding: "10px 16px", borderTop: "1px solid #F0F3F7" }}>
           <div className="flex-1" style={{ minWidth: 220 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 600, color: "#18181B" }}>{f.name}</div>
-            <div style={{ fontSize: 12, color: "#71717A" }}>
+            <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{f.name}</div>
+            <div style={{ fontSize: 12, color: "#5D6878" }}>
               {f.category ? `${f.category} form` : "Uncategorised"}
               {f.created_by && creators[f.created_by] ? ` · by ${creators[f.created_by].name}` : ""}
               {f.requests > 0 ? ` · ${f.requests} request${f.requests === 1 ? "" : "s"} raised while it was published` : " · never used"}
@@ -380,20 +380,20 @@ function DraftForms({ drafts, creators, onEdit, onChanged }: {
           </div>
           {confirm === f.id ? (
             <span className="inline-flex items-center gap-1.5" style={{ fontSize: 12.5 }}>
-              <span style={{ color: "#52525B" }}>Delete it for good?</span>
+              <span style={{ color: "#4A5668" }}>Delete it for good?</span>
               <button type="button" onClick={() => void remove(f)} className="rounded-md text-white" style={{ padding: "5px 10px", background: "#DC2626", border: "none" }}>Delete</button>
-              <button type="button" onClick={() => setConfirm(null)} className="rounded-md" style={{ padding: "5px 10px", border: "1px solid #E4E4E7", background: "#fff", color: "#52525B" }}>Keep</button>
+              <button type="button" onClick={() => setConfirm(null)} className="rounded-md" style={{ padding: "5px 10px", border: "1px solid #E3E8EF", background: "#fff", color: "#4A5668" }}>Keep</button>
             </span>
           ) : (
             <span className="inline-flex items-center gap-2">
               <button type="button" onClick={() => onEdit(f.id)} className="inline-flex items-center gap-1.5 rounded-md"
-                style={{ padding: "6px 12px", fontSize: 12.5, border: "1px solid #E4E4E7", background: "#fff", color: "#3F3F46" }}>
+                style={{ padding: "6px 12px", fontSize: 12.5, border: "1px solid #E3E8EF", background: "#fff", color: "#344050" }}>
                 <Pencil size={13} /> Edit and publish
               </button>
               <button type="button" disabled={f.requests > 0} onClick={() => setConfirm(f.id)}
                 title={f.requests > 0 ? "It has requests; it stays as their record" : "Delete this draft"}
                 className="inline-flex items-center gap-1.5 rounded-md"
-                style={{ padding: "6px 12px", fontSize: 12.5, border: "1px solid #FECACA", background: "#fff", color: f.requests > 0 ? "#D4D4D8" : "#B91C1C", cursor: f.requests > 0 ? "not-allowed" : "pointer" }}>
+                style={{ padding: "6px 12px", fontSize: 12.5, border: "1px solid #FECACA", background: "#fff", color: f.requests > 0 ? "#CFD7E2" : "#B91C1C", cursor: f.requests > 0 ? "not-allowed" : "pointer" }}>
                 <Trash2 size={13} /> Delete
               </button>
             </span>

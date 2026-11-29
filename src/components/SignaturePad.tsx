@@ -30,7 +30,7 @@ export function SignaturePad({ onChange, height = 140 }: { onChange: (dataUrl: s
     ctx.lineWidth = 2;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "#18181B";
+    ctx.strokeStyle = "#1B2230";
   }, [height]);
 
   const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -83,11 +83,11 @@ export function SignaturePad({ onChange, height = 140 }: { onChange: (dataUrl: s
         onPointerMove={move}
         onPointerUp={up}
         onPointerLeave={up}
-        style={{ width: "100%", height, border: "1px dashed #A1A1AA", borderRadius: 8, touchAction: "none", cursor: "crosshair", background: "#fff" }}
+        style={{ width: "100%", height, border: "1px dashed #8A94A3", borderRadius: 8, touchAction: "none", cursor: "crosshair", background: "#fff" }}
       />
-      <div className="flex justify-between items-center mt-1" style={{ fontSize: 11.5, color: "#71717A" }}>
+      <div className="flex justify-between items-center mt-1" style={{ fontSize: 11.5, color: "#5D6878" }}>
         <span>{empty ? "Draw your signature above" : "Signed"}</span>
-        <button type="button" onClick={clear} style={{ color: "#4338CA" }}>Clear</button>
+        <button type="button" onClick={clear} style={{ color: "#3A4FC0" }}>Clear</button>
       </div>
     </div>
   );

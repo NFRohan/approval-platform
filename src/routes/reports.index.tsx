@@ -44,7 +44,7 @@ function ReportsPage() {
         </Link>
       </div>
       {error && <Notice tone="red">{error}</Notice>}
-      {reports === null && !error && <div style={{ fontSize: 13, color: "#A1A1AA" }}>Loading…</div>}
+      {reports === null && !error && <div style={{ fontSize: 13, color: "#8A94A3" }}>Loading…</div>}
 
       {standard.length > 0 && <Section title="Standard reports" reports={standard} />}
       <Section title="Your organisation's reports" reports={custom}
@@ -56,9 +56,9 @@ function ReportsPage() {
 function Section({ title, reports, empty }: { title: string; reports: ReportTemplate[]; empty?: string }) {
   return (
     <section className="mb-7">
-      <h2 style={{ fontSize: 13, fontWeight: 600, color: "#52525B", margin: "0 0 10px", textTransform: "uppercase", letterSpacing: "0.04em" }}>{title}</h2>
+      <h2 style={{ fontSize: 13, fontWeight: 500, color: "#4A5668", margin: "0 0 10px", textTransform: "uppercase", letterSpacing: "0.04em" }}>{title}</h2>
       {reports.length === 0 && empty && (
-        <div className="rounded-xl" style={{ padding: "28px 20px", border: "1px dashed #E4E4E7", color: "#A1A1AA", fontSize: 13, textAlign: "center" }}>{empty}</div>
+        <div className="rounded-xl" style={{ padding: "28px 20px", border: "1px dashed #E3E8EF", color: "#8A94A3", fontSize: 13, textAlign: "center" }}>{empty}</div>
       )}
       <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }} data-testid="report-cards">
         {reports.map((r) => (
@@ -67,15 +67,15 @@ function Section({ title, reports, empty }: { title: string; reports: ReportTemp
             to="/reports/$reportId"
             params={{ reportId: r.id }}
             className="rounded-xl bg-white flex flex-col gap-2 transition-shadow hover:shadow-sm"
-            style={{ border: "1px solid #E4E4E7", padding: 16, textDecoration: "none", color: "inherit" }}
+            style={{ border: "1px solid #E3E8EF", padding: 16, textDecoration: "none", color: "inherit" }}
           >
             <div className="flex items-start gap-2.5">
-              <span className="inline-flex items-center justify-center rounded-lg shrink-0" style={{ width: 32, height: 32, background: "#EEF2FF", color: "#4338CA" }}>
+              <span className="inline-flex items-center justify-center rounded-lg shrink-0" style={{ width: 32, height: 32, background: "#EEF1FD", color: "#3A4FC0" }}>
                 <FileSpreadsheet size={16} />
               </span>
               <div className="min-w-0">
-                <div style={{ fontSize: 14, fontWeight: 600, color: "#18181B" }}>{r.name}</div>
-                <div style={{ fontSize: 12, color: "#71717A", marginTop: 2, lineHeight: 1.45 }}>{r.description ?? DATASETS[r.dataset].description}</div>
+                <div style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }}>{r.name}</div>
+                <div style={{ fontSize: 12, color: "#5D6878", marginTop: 2, lineHeight: 1.45 }}>{r.description ?? DATASETS[r.dataset].description}</div>
               </div>
             </div>
             <div className="flex flex-wrap gap-1.5" style={{ marginTop: "auto", paddingTop: 4 }}>

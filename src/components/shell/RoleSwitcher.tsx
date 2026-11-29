@@ -71,22 +71,26 @@ export function RoleSwitcher() {
     return out;
   }, [all, users, filter, dept]);
 
+  // The design's account button: a square of initials, the person, and the login they are signed in as.
   const face = (
     <>
-      <Avatar initials={currentUser.initials} size={32} brand />
-      <div className="text-left leading-tight hidden sm:block">
-        <div className="text-[12.5px] font-medium text-zinc-900" data-testid="acting-as">{currentUser.name}</div>
-        <div className="text-[10.5px] text-zinc-500">{currentUser.designation}</div>
-      </div>
+      <span style={{ width: 26, height: 26, borderRadius: 7, background: "#E2E8F0", color: "#344050", fontSize: 11.5, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        {currentUser.initials}
+      </span>
+      <span className="text-left hidden sm:block truncate" style={{ fontSize: 12.5, color: "#1B2230", maxWidth: 260 }} title={currentUser.designation ?? undefined}>
+        <span data-testid="acting-as">{currentUser.name}</span>
+        {session?.username && <span style={{ color: "#5D6878" }}> · {session.username}</span>}
+      </span>
     </>
   );
+  const trigger: React.CSSProperties = { display: "flex", alignItems: "center", gap: 9, height: 34, padding: "0 10px 0 3px", border: "1px solid #E3E8EF", background: "#FFFFFF", borderRadius: 9, textDecoration: "none" };
 
   if (!canSwitch) {
     return (
       <Link
         to="/account"
-        className="flex items-center gap-2 rounded-lg transition-colors hover:bg-zinc-100"
-        style={{ padding: "4px 8px 4px 4px", textDecoration: "none" }}
+        className="transition-colors hover:bg-[#F3F6FA]"
+        style={trigger}
         title="Your account"
       >
         {face}
@@ -98,16 +102,16 @@ export function RoleSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="flex items-center gap-2 rounded-lg cursor-pointer transition-colors hover:bg-zinc-100"
-          style={{ padding: "4px 8px 4px 4px" }}
+          className="cursor-pointer transition-colors hover:bg-[#F3F6FA]"
+          style={trigger}
           aria-label="Switch persona"
         >
           {face}
-          <ChevronDown size={14} className="text-zinc-500" />
+          <ChevronDown size={12} strokeWidth={1.6} style={{ color: "#8A94A3" }} />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80">
-        <DropdownMenuLabel className="text-[10.5px] uppercase tracking-wider text-zinc-500 font-semibold">
+        <DropdownMenuLabel className="text-[10.5px] uppercase tracking-wider text-zinc-500 font-medium">
           Act as
         </DropdownMenuLabel>
         <div className="flex flex-col gap-1.5" style={{ padding: "2px 8px 6px" }} onKeyDown={(e) => e.stopPropagation()}>
@@ -115,7 +119,7 @@ export function RoleSwitcher() {
             aria-label="Department"
             value={dept}
             onChange={(e) => setDept(e.target.value)}
-            style={{ width: "100%", padding: "6px 8px", fontSize: 12.5, border: "1px solid #E4E4E7", borderRadius: 6, background: "#fff", color: "#18181B" }}
+            style={{ width: "100%", padding: "6px 8px", fontSize: 12.5, border: "1px solid #E3E8EF", borderRadius: 6, background: "#fff", color: "#1B2230" }}
           >
             <option value="">All departments ({all.length})</option>
             {departments.map(([d, n]) => <option key={d} value={d}>{d} ({n})</option>)}
@@ -125,18 +129,18 @@ export function RoleSwitcher() {
             aria-label="Find somebody"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            style={{ width: "100%", padding: "6px 8px", fontSize: 12.5, border: "1px solid #E4E4E7", borderRadius: 6 }}
+            style={{ width: "100%", padding: "6px 8px", fontSize: 12.5, border: "1px solid #E3E8EF", borderRadius: 6 }}
           />
         </div>
         <DropdownMenuSeparator />
         <div style={{ maxHeight: 380, overflowY: "auto" }}>
           {groups.length === 0 && (
-            <div style={{ padding: "10px 12px", fontSize: 12.5, color: "#A1A1AA" }}>Nobody matches.</div>
+            <div style={{ padding: "10px 12px", fontSize: 12.5, color: "#8A94A3" }}>Nobody matches.</div>
           )}
           {groups.map((g) => (
             <div key={g.department} role="group" aria-label={g.department}>
               {!dept && (
-                <div className="text-[10.5px] uppercase tracking-wider font-semibold text-zinc-400" style={{ padding: "8px 10px 2px" }}>
+                <div className="text-[10.5px] uppercase tracking-wider font-medium text-zinc-400" style={{ padding: "8px 10px 2px" }}>
                   {g.department}
                 </div>
               )}
@@ -158,7 +162,7 @@ export function RoleSwitcher() {
                   <div className="text-[13px] font-medium text-zinc-900 truncate">{u.name}</div>
                   <div className="text-[11px] text-zinc-500 truncate">{u.designation}</div>
                   {u.roles.length > 0 && (
-                    <div className="text-[10.5px] truncate" style={{ color: "#4338CA" }}>{u.roles.join(" · ")}</div>
+                    <div className="text-[10.5px] truncate" style={{ color: "#3A4FC0" }}>{u.roles.join(" · ")}</div>
                   )}
                 </div>
                 {active && <Check size={14} style={{ color: "var(--color-brand-500)" }} />}
@@ -172,7 +176,7 @@ export function RoleSwitcher() {
           <div style={{ padding: "6px 10px 2px" }}>
             <button type="button" data-testid="persona-everyone"
               onClick={(e) => { e.preventDefault(); setEveryone(!everyone); setDept(""); }}
-              style={{ fontSize: 12, color: "#4338CA", background: "none", border: "none", padding: 0, cursor: "pointer" }}>
+              style={{ fontSize: 12, color: "#3A4FC0", background: "none", border: "none", padding: 0, cursor: "pointer" }}>
               {everyone ? "Show the demo cast only" : `Show everyone (${people?.length ?? 0})`}
             </button>
           </div>

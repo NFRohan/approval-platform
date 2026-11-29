@@ -24,7 +24,7 @@ export const Route = createFileRoute("/documents")({
   component: DocumentsPage,
 });
 
-const ctl: React.CSSProperties = { padding: "7px 10px", fontSize: 13, border: "1px solid #E4E4E7", borderRadius: 6, background: "#fff" };
+const ctl: React.CSSProperties = { padding: "7px 10px", fontSize: 13, border: "1px solid #E3E8EF", borderRadius: 6, background: "#fff" };
 
 function DocumentsPage() {
   const [f, setF] = useState<DocumentFilters>({ versions: "current", page: 0 });
@@ -78,9 +78,9 @@ function DocumentsPage() {
           <option value="">Anybody</option>
           {people.map((p) => <option key={p.employee_id} value={p.employee_id}>{p.name}</option>)}
         </select>
-        <span style={{ fontSize: 12.5, color: "#71717A" }}>Uploaded</span>
+        <span style={{ fontSize: 12.5, color: "#5D6878" }}>Uploaded</span>
         <DateInput value={f.from ?? ""} onChange={(iso) => set({ from: iso || undefined })} aria-label="Uploaded from" style={{ ...ctl, width: 130 }} />
-        <span style={{ fontSize: 12.5, color: "#71717A" }}>to</span>
+        <span style={{ fontSize: 12.5, color: "#5D6878" }}>to</span>
         <DateInput value={f.to ?? ""} onChange={(iso) => set({ to: iso || undefined })} aria-label="Uploaded to" style={{ ...ctl, width: 130 }} />
         <select aria-label="Versions" style={ctl} value={f.versions ?? "current"} onChange={(e) => set({ versions: e.target.value as "current" | "all" })}>
           <option value="current">Current versions</option>
@@ -88,18 +88,18 @@ function DocumentsPage() {
         </select>
         {filtered && (
           <button type="button" onClick={() => { setQ(""); setRef(""); setF({ versions: f.versions, page: 0 }); }}
-                  style={{ ...ctl, cursor: "pointer", color: "#52525B" }}>Clear</button>
+                  style={{ ...ctl, cursor: "pointer", color: "#4A5668" }}>Clear</button>
         )}
       </div>
 
-      <div style={{ fontSize: 12.5, color: "#71717A", marginBottom: 8 }} data-testid="document-count">
+      <div style={{ fontSize: 12.5, color: "#5D6878", marginBottom: 8 }} data-testid="document-count">
         {data ? `${data.total} document${data.total === 1 ? "" : "s"}${filtered ? " match" : ""}` : " "}
       </div>
 
-      <div className="rounded-xl bg-white overflow-x-auto" style={{ border: "1px solid #E4E4E7", opacity: loading ? 0.6 : 1 }}>
+      <div className="rounded-xl bg-white overflow-x-auto" style={{ border: "1px solid #E3E8EF", opacity: loading ? 0.6 : 1 }}>
         <table className="w-full" style={{ fontSize: 13, borderCollapse: "collapse" }} data-testid="document-list">
           <thead>
-            <tr style={{ textAlign: "left", color: "#71717A", fontSize: 11.5, borderBottom: "1px solid #F4F4F5" }}>
+            <tr style={{ textAlign: "left", color: "#5D6878", fontSize: 11.5, borderBottom: "1px solid #F0F3F7" }}>
               <th style={{ padding: "10px 14px", fontWeight: 500 }}>Document</th>
               <th style={{ padding: "10px 8px", fontWeight: 500 }}>Request</th>
               <th style={{ padding: "10px 8px", fontWeight: 500 }}>Uploaded</th>
@@ -108,25 +108,25 @@ function DocumentsPage() {
           </thead>
           <tbody>
             {data?.rows.map((d) => (
-              <tr key={d.id} style={{ borderTop: "1px solid #F4F4F5", verticalAlign: "top" }}>
+              <tr key={d.id} style={{ borderTop: "1px solid #F0F3F7", verticalAlign: "top" }}>
                 <td style={{ padding: "10px 14px", minWidth: 220 }}>
                   <AttachmentLink file={d} />
-                  <div style={{ fontSize: 11.5, color: "#71717A", marginTop: 4 }}>
+                  <div style={{ fontSize: 11.5, color: "#5D6878", marginTop: 4 }}>
                     {d.field_name} · version {d.version}{d.superseded_at ? ` · replaced ${fmtDate(d.superseded_at)}` : ""}
                   </div>
                 </td>
                 <td style={{ padding: "10px 8px", whiteSpace: "nowrap" }}>
-                  <Link to="/status/$submissionId" params={{ submissionId: d.submission_id }} style={{ color: "#4338CA", fontFamily: "var(--font-mono)", fontSize: 12 }}>
+                  <Link to="/status/$submissionId" params={{ submissionId: d.submission_id }} style={{ color: "#3A4FC0", fontFamily: "var(--font-mono)", fontSize: 12 }}>
                     {d.ref_number ?? "Request"}
                   </Link>
-                  <div style={{ fontSize: 12, color: "#52525B" }}>{d.form}</div>
+                  <div style={{ fontSize: 12, color: "#4A5668" }}>{d.form}</div>
                 </td>
                 <td style={{ padding: "10px 8px", whiteSpace: "nowrap" }}>
                   <div>{d.uploader_name ?? d.uploaded_by ?? "—"}</div>
-                  <div style={{ fontSize: 12, color: "#71717A" }}>{fmtDate(d.created_at)}</div>
+                  <div style={{ fontSize: 12, color: "#5D6878" }}>{fmtDate(d.created_at)}</div>
                 </td>
                 <td style={{ padding: "10px 14px", maxWidth: 420 }}>
-                  {d.description && <div style={{ color: "#3F3F46" }}>{d.description}</div>}
+                  {d.description && <div style={{ color: "#344050" }}>{d.description}</div>}
                   <div className="flex flex-wrap gap-1" style={{ marginTop: d.description ? 4 : 0 }}>
                     {(d.tags ?? []).map((t) => (
                       <button key={t} type="button" onClick={() => set({ tag: t })} title={`Every document tagged ${t}`}
@@ -134,7 +134,7 @@ function DocumentsPage() {
                         <Pill>#{t}</Pill>
                       </button>
                     ))}
-                    {!d.description && !(d.tags ?? []).length && <span style={{ color: "#A1A1AA" }}>—</span>}
+                    {!d.description && !(d.tags ?? []).length && <span style={{ color: "#8A94A3" }}>—</span>}
                   </div>
                 </td>
               </tr>
@@ -142,7 +142,7 @@ function DocumentsPage() {
           </tbody>
         </table>
         {data && data.rows.length === 0 && (
-          <div className="flex flex-col items-center text-center" style={{ padding: "48px 20px", color: "#A1A1AA" }}>
+          <div className="flex flex-col items-center text-center" style={{ padding: "48px 20px", color: "#8A94A3" }}>
             <FolderSearch size={28} />
             <div style={{ fontSize: 14, marginTop: 8 }}>{filtered ? "No document matches those filters" : "No documents on any request you can see"}</div>
           </div>
@@ -152,7 +152,7 @@ function DocumentsPage() {
       {data && pages > 1 && (
         <div className="flex items-center justify-end gap-2" style={{ marginTop: 12, fontSize: 13 }}>
           <button type="button" disabled={page === 0} onClick={() => setF((p) => ({ ...p, page: page - 1 }))} style={{ ...ctl, cursor: page === 0 ? "default" : "pointer", opacity: page === 0 ? 0.5 : 1 }}>Previous</button>
-          <span style={{ color: "#71717A" }}>Page {page + 1} of {pages}</span>
+          <span style={{ color: "#5D6878" }}>Page {page + 1} of {pages}</span>
           <button type="button" disabled={page + 1 >= pages} onClick={() => setF((p) => ({ ...p, page: page + 1 }))} style={{ ...ctl, cursor: page + 1 >= pages ? "default" : "pointer", opacity: page + 1 >= pages ? 0.5 : 1 }}>Next</button>
         </div>
       )}

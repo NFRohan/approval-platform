@@ -24,8 +24,8 @@ const COLOURS: Record<string, { fill: string; stroke: string; text: string; labe
   pending:       { fill: "#FFFBEB", stroke: "#D97706", text: "#B45309", label: "With them now" },
   clarification: { fill: "#FFF7ED", stroke: "#EA580C", text: "#C2410C", label: "On hold" },
   rejected:      { fill: "#FEF2F2", stroke: "#DC2626", text: "#B91C1C", label: "Rejected" },
-  skipped:       { fill: "#FAFAFA", stroke: "#D4D4D8", text: "#A1A1AA", label: "Not needed" },
-  waiting:       { fill: "#FFFFFF", stroke: "#D4D4D8", text: "#52525B", label: "Waiting" },
+  skipped:       { fill: "#FBFCFD", stroke: "#CFD7E2", text: "#8A94A3", label: "Not needed" },
+  waiting:       { fill: "#FFFFFF", stroke: "#CFD7E2", text: "#4A5668", label: "Waiting" },
 };
 
 function clip(s: string, n: number) {
@@ -34,7 +34,7 @@ function clip(s: string, n: number) {
 
 export function ProcessMap({ rows, people }: { rows: ChainRow[]; people: Record<string, Person> }) {
   if (rows.length === 0) {
-    return <div className="text-sm" style={{ color: "#71717A" }}>No route yet.</div>;
+    return <div className="text-sm" style={{ color: "#5D6878" }}>No route yet.</div>;
   }
 
   // phase -> lane -> steps
@@ -74,8 +74,8 @@ export function ProcessMap({ rows, people }: { rows: ChainRow[]; people: Record<
   const startX = PAD + 14;
   nodes.push(
     <g key="start">
-      <circle cx={startX} cy={midY} r={12} fill="#EEF2FF" stroke="#6366F1" />
-      <text x={startX} y={midY + 30} textAnchor="middle" fontSize={10.5} fill="#6366F1">Raised</text>
+      <circle cx={startX} cy={midY} r={12} fill="#EEF1FD" stroke="#4F6BED" />
+      <text x={startX} y={midY + 30} textAnchor="middle" fontSize={10.5} fill="#4F6BED">Raised</text>
     </g>,
   );
 
@@ -86,7 +86,7 @@ export function ProcessMap({ rows, people }: { rows: ChainRow[]; people: Record<
       ?? (p.lanes.length > 1 ? "At the same time" : "");
     if (title || p.lanes.length > 1) {
       labels.push(
-        <text key={`t${pi}`} x={p.x} y={p.top - 6} fontSize={11} fontWeight={600} fill="#52525B">
+        <text key={`t${pi}`} x={p.x} y={p.top - 6} fontSize={11} fontWeight={600} fill="#4A5668">
           {clip(title, 38)}{p.lanes.length > 1 ? (quorum ? ` · any ${quorum} of ${p.lanes.length}` : ` · all ${p.lanes.length}`) : ""}
         </text>,
       );
@@ -108,7 +108,7 @@ export function ProcessMap({ rows, people }: { rows: ChainRow[]; people: Record<
           <g key={r.id}>
             <title>{`${who} — ${c.label}${r.lane_label ? ` (${r.lane_label})` : ""}`}</title>
             <rect x={nx} y={y} width={NODE_W} height={NODE_H} rx={9} fill={c.fill} stroke={c.stroke} strokeWidth={r.status === "pending" ? 2 : 1} />
-            <text x={nx + 10} y={y + 18} fontSize={12} fontWeight={600} fill="#18181B">{clip(who, 23)}</text>
+            <text x={nx + 10} y={y + 18} fontSize={12} fontWeight={600} fill="#1B2230">{clip(who, 23)}</text>
             <text x={nx + 10} y={y + 34} fontSize={10.5} fill={c.text}>
               {clip(r.lane_label ? `${r.lane_label} · ${c.label}` : c.label, 30)}
             </text>
@@ -119,7 +119,7 @@ export function ProcessMap({ rows, people }: { rows: ChainRow[]; people: Record<
         }
       });
     });
-    nodes.push(<circle key={`j${pi}`} cx={joinX} cy={midY} r={4} fill="#A1A1AA" />);
+    nodes.push(<circle key={`j${pi}`} cx={joinX} cy={midY} r={4} fill="#8A94A3" />);
     prevJoin = { x: joinX, y: midY };
   });
 
@@ -129,19 +129,19 @@ export function ProcessMap({ rows, people }: { rows: ChainRow[]; people: Record<
   edges.push(`M ${prevJoin.x} ${prevJoin.y} L ${endX - 13} ${midY}`);
   nodes.push(
     <g key="end">
-      <circle cx={endX} cy={midY} r={12} fill={done ? "#F0FDF4" : "#FFFFFF"} stroke={done ? "#16A34A" : "#D4D4D8"} />
-      <text x={endX} y={midY + 30} textAnchor="middle" fontSize={10.5} fill={done ? "#15803D" : "#A1A1AA"}>Done</text>
+      <circle cx={endX} cy={midY} r={12} fill={done ? "#F0FDF4" : "#FFFFFF"} stroke={done ? "#16A34A" : "#CFD7E2"} />
+      <text x={endX} y={midY + 30} textAnchor="middle" fontSize={10.5} fill={done ? "#15803D" : "#8A94A3"}>Done</text>
     </g>,
   );
 
   return (
     <div style={{ overflowX: "auto" }} role="figure" aria-label="Process map">
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ display: "block" }}>
-        {edges.map((d, i) => <path key={i} d={d} fill="none" stroke="#D4D4D8" strokeWidth={1.5} />)}
+        {edges.map((d, i) => <path key={i} d={d} fill="none" stroke="#CFD7E2" strokeWidth={1.5} />)}
         {labels}
         {nodes}
       </svg>
-      <div className="flex flex-wrap gap-3 mt-2 text-[11px]" style={{ color: "#71717A" }}>
+      <div className="flex flex-wrap gap-3 mt-2 text-[11px]" style={{ color: "#5D6878" }}>
         {Object.entries(COLOURS).map(([k, c]) => (
           <span key={k} className="inline-flex items-center gap-1">
             <span style={{ width: 10, height: 10, borderRadius: 3, background: c.fill, border: `1px solid ${c.stroke}` }} />

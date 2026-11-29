@@ -211,12 +211,12 @@ export function GlobalSearch() {
   let flat = -1;
 
   return (
-    <div ref={boxRef} className="flex-1 relative" style={{ maxWidth: 480 }}>
+    <div ref={boxRef} className="relative" style={{ flex: "0 1 340px", marginLeft: "auto" }}>
       <div
-        className="flex items-center gap-2.5 rounded-[10px]"
-        style={{ padding: "8px 14px", background: "var(--color-zinc-100)" }}
+        className="flex items-center gap-2"
+        style={{ height: 34, boxSizing: "border-box", padding: "0 6px 0 11px", border: "1px solid #E3E8EF", borderRadius: 9, background: "#FFFFFF", color: "#8A94A3" }}
       >
-        <Search size={14} className="text-zinc-500" />
+        <Search size={14} strokeWidth={1.6} />
         <input
           ref={inputRef}
           value={query}
@@ -224,8 +224,13 @@ export function GlobalSearch() {
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
           placeholder="Search submissions, forms, people…"
-          className="flex-1 bg-transparent outline-none text-[13px] text-zinc-900 font-sans"
+          aria-label="Search"
+          className="flex-1 min-w-0 bg-transparent outline-none font-sans"
+          style={{ fontSize: 13.5, color: "#1B2230" }}
         />
+        <kbd aria-hidden="true" className="hidden lg:inline" style={{ fontSize: 11.5, color: "#5D6878", background: "#F3F6FA", border: "1px solid #E3E8EF", borderRadius: 5, padding: "0 5px", lineHeight: "18px", fontFamily: "inherit" }}>
+          {typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"}
+        </kbd>
       </div>
 
       {open && query.trim().length >= MIN_CHARS && (

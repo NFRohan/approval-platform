@@ -620,7 +620,7 @@ function FillFormPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="flex items-center gap-2 text-sm" style={{ color: "#71717A" }}>
+        <div className="flex items-center gap-2 text-sm" style={{ color: "#5D6878" }}>
           <Loader2 size={14} className="animate-spin" /> Loading form…
         </div>
       </div>
@@ -628,7 +628,7 @@ function FillFormPage() {
   }
 
   if (steps.length === 0) {
-    return <div className="flex items-center justify-center min-h-screen text-sm" style={{ color: "#71717A" }}>This form has no fields.</div>;
+    return <div className="flex items-center justify-center min-h-screen text-sm" style={{ color: "#5D6878" }}>This form has no fields.</div>;
   }
 
   const current = steps[stepIndex];
@@ -637,20 +637,20 @@ function FillFormPage() {
   return (
     <div className="min-h-screen" style={{ background: "var(--color-zinc-50)" }}>
       {/* Header */}
-      <div className="bg-white flex items-center gap-3" style={{ height: 56, padding: "0 24px", borderBottom: "1px solid #E4E4E7" }}>
+      <div className="bg-white flex items-center gap-3" style={{ height: 56, padding: "0 24px", borderBottom: "1px solid #E3E8EF" }}>
         <span className="rounded-full" style={{ width: 10, height: 10, background: "var(--color-brand-500)", boxShadow: "0 0 0 4px color-mix(in oklab, var(--color-brand-500) 10%, transparent)" }} />
-        <span className="font-semibold text-[14px]" style={{ color: "#18181B" }}>{formName}</span>
-        <span className="ml-auto text-[12px]" style={{ color: "#71717A" }}>
-          Submitting as <span className="font-medium" style={{ color: "#18181B" }}>{currentUser.name}</span>
+        <span className="font-medium text-[14px]" style={{ color: "#1B2230" }}>{formName}</span>
+        <span className="ml-auto text-[12px]" style={{ color: "#5D6878" }}>
+          Submitting as <span className="font-medium" style={{ color: "#1B2230" }}>{currentUser.name}</span>
         </span>
       </div>
 
       {draftOrigin && (
         <div data-testid="draft-origin" className="flex items-center gap-2 flex-wrap"
-             style={{ padding: "10px 24px", background: "#EEF2FF", borderBottom: "1px solid #C7D2FE", fontSize: 13, color: "#3730A3" }}>
+             style={{ padding: "10px 24px", background: "#EEF1FD", borderBottom: "1px solid #D3DAF7", fontSize: 13, color: "#33449F" }}>
           <span>
             Started for you when{" "}
-            <Link to="/status/$submissionId" params={{ submissionId: draftOrigin.id }} style={{ fontWeight: 600, color: "#3730A3", textDecoration: "underline" }}>
+            <Link to="/status/$submissionId" params={{ submissionId: draftOrigin.id }} style={{ fontWeight: 500, color: "#33449F", textDecoration: "underline" }}>
               {draftOrigin.ref ?? "the earlier request"}
             </Link>{" "}
             was approved, with its details filled in. It is already saved as a draft: if you leave, it waits in My Submissions.
@@ -659,29 +659,29 @@ function FillFormPage() {
       )}
 
       {/* Step progress */}
-      <div className="bg-white" style={{ borderBottom: "1px solid #F4F4F5", padding: "16px 24px" }}>
+      <div className="bg-white" style={{ borderBottom: "1px solid #F0F3F7", padding: "16px 24px" }}>
         <div style={{ maxWidth: 600, margin: "0 auto" }}>
           <div className="flex items-center">
             {steps.map((s, i) => (
               <div key={i} className="flex items-center" style={{ flex: i < steps.length - 1 ? 1 : "none" }}>
                 <div className="flex flex-col items-center gap-1">
                   <div
-                    className="flex items-center justify-center rounded-full font-semibold transition-all duration-200"
+                    className="flex items-center justify-center rounded-full font-medium transition-all duration-200"
                     style={{
                       width: 28, height: 28, fontSize: 12,
-                      background: i <= stepIndex ? "var(--color-brand-500)" : "#F4F4F5",
-                      color: i <= stepIndex ? "#fff" : "#A1A1AA",
+                      background: i <= stepIndex ? "var(--color-brand-500)" : "#F0F3F7",
+                      color: i <= stepIndex ? "#fff" : "#8A94A3",
                       border: i === stepIndex ? "2px solid var(--color-brand-600)" : "2px solid transparent",
                     }}
                   >
                     {i < stepIndex ? <CheckCircle2 size={13} /> : i + 1}
                   </div>
-                  <span className="text-[10px] font-medium whitespace-nowrap" style={{ color: i === stepIndex ? "var(--color-brand-600)" : i < stepIndex ? "#52525B" : "#A1A1AA" }}>
+                  <span className="text-[10px] font-medium whitespace-nowrap" style={{ color: i === stepIndex ? "var(--color-brand-600)" : i < stepIndex ? "#4A5668" : "#8A94A3" }}>
                     {s.title}
                   </span>
                 </div>
                 {i < steps.length - 1 && (
-                  <div className="flex-1 h-px mx-2 mb-4 transition-all duration-200" style={{ background: i < stepIndex ? "var(--color-brand-400)" : "#E4E4E7" }} />
+                  <div className="flex-1 h-px mx-2 mb-4 transition-all duration-200" style={{ background: i < stepIndex ? "var(--color-brand-400)" : "#E3E8EF" }} />
                 )}
               </div>
             ))}
@@ -693,22 +693,22 @@ function FillFormPage() {
       <div style={{ padding: "32px 24px 100px" }}>
         <div style={{ maxWidth: 600, margin: "0 auto" }}>
           <div className="mb-6">
-            <h2 className="font-semibold text-[18px]" style={{ color: "#18181B" }}>{current.title}</h2>
-            <p className="text-[13px] mt-1" style={{ color: "#71717A" }}>{current.subtitle}</p>
+            <h2 className="font-medium text-[18px]" style={{ color: "#1B2230" }}>{current.title}</h2>
+            <p className="text-[13px] mt-1" style={{ color: "#5D6878" }}>{current.subtitle}</p>
           </div>
 
           {isLastStep ? (
             <>
-            <div className="rounded-xl bg-white mb-5" style={{ border: "1px solid #E4E4E7", padding: "14px 16px" }}>
+            <div className="rounded-xl bg-white mb-5" style={{ border: "1px solid #E3E8EF", padding: "14px 16px" }}>
               <div className="flex gap-6 flex-wrap">
                 <label className="flex flex-col gap-1" style={{ minWidth: 180 }}>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "#52525B" }}>Priority</span>
+                  <span className="text-[11px] font-medium uppercase tracking-wider" style={{ color: "#4A5668" }}>Priority</span>
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as typeof priority)}
                     aria-label="Priority"
                     className="rounded-md bg-white"
-                    style={{ padding: "7px 10px", fontSize: 13, border: "1px solid #E4E4E7" }}
+                    style={{ padding: "7px 10px", fontSize: 13, border: "1px solid #E3E8EF" }}
                   >
                     <option value="normal">Normal</option>
                     <option value="high">High — a day less at each step</option>
@@ -716,12 +716,12 @@ function FillFormPage() {
                   </select>
                 </label>
                 <div className="flex flex-col gap-1 flex-1" style={{ minWidth: 240, maxWidth: "100%" }}>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "#52525B" }}>Copy people on it</span>
+                  <span className="text-[11px] font-medium uppercase tracking-wider" style={{ color: "#4A5668" }}>Copy people on it</span>
                   <div className="flex flex-wrap gap-1.5 items-center">
                     {cc.map((id) => (
-                      <span key={id} className="inline-flex items-center gap-1 rounded-full text-[12px]" style={{ padding: "2px 8px", background: "#F4F4F5", border: "1px solid #E4E4E7" }}>
+                      <span key={id} className="inline-flex items-center gap-1 rounded-full text-[12px]" style={{ padding: "2px 8px", background: "#F0F3F7", border: "1px solid #E3E8EF" }}>
                         {people.find((p) => p.employee_id === id)?.name ?? id}
-                        <button onClick={() => setCcList((l) => l.filter((x) => x !== id))} aria-label="Remove" style={{ color: "#71717A" }}>×</button>
+                        <button onClick={() => setCcList((l) => l.filter((x) => x !== id))} aria-label="Remove" style={{ color: "#5D6878" }}>×</button>
                       </span>
                     ))}
                     <select
@@ -730,7 +730,7 @@ function FillFormPage() {
                       aria-label="Copy somebody"
                       className="rounded-md bg-white"
                       // Sized to the card, not to its longest name and title.
-                      style={{ padding: "6px 8px", fontSize: 12.5, border: "1px solid #E4E4E7", width: "100%", maxWidth: "100%", minWidth: 0 }}
+                      style={{ padding: "6px 8px", fontSize: 12.5, border: "1px solid #E3E8EF", width: "100%", maxWidth: "100%", minWidth: 0 }}
                     >
                       <option value="">Add somebody…</option>
                       {people.filter((p) => p.employee_id !== currentUser.employee_id && !cc.includes(p.employee_id)).map((p) => (
@@ -738,7 +738,7 @@ function FillFormPage() {
                       ))}
                     </select>
                   </div>
-                  <span className="text-[11px]" style={{ color: "#A1A1AA" }}>They are told when it is raised and when it is decided, and can open it and its documents.</span>
+                  <span className="text-[11px]" style={{ color: "#8A94A3" }}>They are told when it is raised and when it is decided, and can open it and its documents.</span>
                 </div>
               </div>
             </div>
@@ -770,19 +770,19 @@ function FillFormPage() {
             <button
               onClick={stepIndex === 0 ? () => window.history.back() : () => setStepIndex((i) => i - 1)}
               className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium border bg-white"
-              style={{ padding: "8px 14px", borderColor: "#E4E4E7", color: "#3F3F46" }}
+              style={{ padding: "8px 14px", borderColor: "#E3E8EF", color: "#344050" }}
             >
               <ChevronLeft size={14} />
               {stepIndex === 0 ? "Cancel" : "Back"}
             </button>
 
             <div className="flex items-center gap-3">
-              <span className="text-[12px]" style={{ color: "#A1A1AA" }}>Step {stepIndex + 1} of {steps.length}</span>
+              <span className="text-[12px]" style={{ color: "#8A94A3" }}>Step {stepIndex + 1} of {steps.length}</span>
               {openDraft && (confirmDiscard ? (
                 <span className="inline-flex items-center gap-1.5" style={{ fontSize: 12.5, marginRight: 4 }}>
-                  <span style={{ color: "#52525B" }}>Delete this draft?</span>
+                  <span style={{ color: "#4A5668" }}>Delete this draft?</span>
                   <button onClick={discardDraft} className="rounded-md text-white" style={{ padding: "6px 10px", fontSize: 12.5, background: "#B91C1C" }}>Delete</button>
-                  <button onClick={() => setConfirmDiscard(false)} className="rounded-md bg-white" style={{ padding: "6px 10px", fontSize: 12.5, border: "1px solid #E4E4E7", color: "#52525B" }}>Keep</button>
+                  <button onClick={() => setConfirmDiscard(false)} className="rounded-md bg-white" style={{ padding: "6px 10px", fontSize: 12.5, border: "1px solid #E3E8EF", color: "#4A5668" }}>Keep</button>
                 </span>
               ) : (
                 <button onClick={() => setConfirmDiscard(true)} className="rounded-md bg-white"
@@ -797,8 +797,8 @@ function FillFormPage() {
                   disabled={savingDraft || submitting}
                   className="rounded-md font-medium bg-white"
                   style={{
-                    padding: "10px 16px", fontSize: 13.5, color: "#52525B",
-                    border: "1px solid #E4E4E7", marginRight: 8,
+                    padding: "10px 16px", fontSize: 13.5, color: "#4A5668",
+                    border: "1px solid #E3E8EF", marginRight: 8,
                     cursor: savingDraft ? "not-allowed" : "pointer",
                   }}
                 >
@@ -833,17 +833,17 @@ function FillFormPage() {
 
 function GenFieldDisplay({ field, value }: { field: PlacedField; value: string }) {
   return (
-    <div className="rounded-[10px]" style={{ background: "#fff", border: "1px solid #C7D2FE", padding: "14px 16px" }}>
+    <div className="rounded-[10px]" style={{ background: "#fff", border: "1px solid #D3DAF7", padding: "14px 16px" }}>
       <div className="flex items-center gap-2 mb-2">
-        <span className="inline-flex items-center justify-center rounded-md" style={{ width: 22, height: 22, background: "#EEF2FF", color: "#4338CA" }}>
+        <span className="inline-flex items-center justify-center rounded-md" style={{ width: 22, height: 22, background: "#EEF1FD", color: "#3A4FC0" }}>
           <Sparkles size={12} />
         </span>
-        <span className="font-medium text-[13px]" style={{ color: "#18181B" }}>{field.label}</span>
+        <span className="font-medium text-[13px]" style={{ color: "#1B2230" }}>{field.label}</span>
         <span className="inline-flex items-center gap-1 rounded-full font-medium ml-auto" style={{ padding: "2px 8px", fontSize: 11, background: "#EFF6FF", color: "#1D4ED8", border: "1px solid #BFDBFE" }}>
           <Sparkles size={10} /> Auto-filled
         </span>
       </div>
-      <div className="rounded-md text-[13px]" style={{ padding: "9px 12px", background: "#FAFAFA", border: "1px solid #E4E4E7", color: value ? "#18181B" : "#A1A1AA", fontStyle: value ? "normal" : "italic" }}>
+      <div className="rounded-md text-[13px]" style={{ padding: "9px 12px", background: "#FBFCFD", border: "1px solid #E3E8EF", color: value ? "#1B2230" : "#8A94A3", fontStyle: value ? "normal" : "italic" }}>
         {value || "Will auto-populate from Employee ID"}
       </div>
     </div>
@@ -893,21 +893,21 @@ function SummaryStep({ fields, values, genValue, plan, notifRules, employeeData,
   });
 
   const personRow = (st: PlanStep, key: string, last: boolean, prefix?: string) => (
-    <div key={key} className="flex items-center justify-between gap-3" style={{ padding: "10px 16px", borderBottom: last ? "none" : "1px solid #F4F4F5" }}>
+    <div key={key} className="flex items-center justify-between gap-3" style={{ padding: "10px 16px", borderBottom: last ? "none" : "1px solid #F0F3F7" }}>
       <div className="flex items-center gap-2.5">
-        <span className="inline-flex items-center justify-center rounded-full font-semibold" style={{ width: 28, height: 28, background: "#EEF2FF", color: "#4338CA", fontSize: 11 }}>
+        <span className="inline-flex items-center justify-center rounded-full font-medium" style={{ width: 28, height: 28, background: "#EEF1FD", color: "#3A4FC0", fontSize: 11 }}>
           <User size={12} />
         </span>
         <div>
-          <div className="text-[13px] font-medium" style={{ color: "#18181B" }}>{empMap[st.approver]?.name ?? st.approver}</div>
-          <div className="text-[11px]" style={{ color: "#71717A" }}>
+          <div className="text-[13px] font-medium" style={{ color: "#1B2230" }}>{empMap[st.approver]?.name ?? st.approver}</div>
+          <div className="text-[11px]" style={{ color: "#5D6878" }}>
             {[prefix, empMap[st.approver]?.designation].filter(Boolean).join(" — ")}
           </div>
         </div>
       </div>
       <div className="text-right">
-        <div className="text-[11px]" style={{ color: "#71717A" }}>Due by</div>
-        <div className="text-[12px] font-medium" style={{ color: "#3F3F46" }}>{deadline(st.days)}</div>
+        <div className="text-[11px]" style={{ color: "#5D6878" }}>Due by</div>
+        <div className="text-[12px] font-medium" style={{ color: "#344050" }}>{deadline(st.days)}</div>
       </div>
     </div>
   );
@@ -939,15 +939,15 @@ function SummaryStep({ fields, values, genValue, plan, notifRules, employeeData,
   return (
     <div className="flex flex-col gap-5">
       {/* Answers */}
-      <div className="rounded-xl bg-white overflow-hidden" style={{ border: "1px solid #E4E4E7" }}>
-        <div style={{ padding: "12px 16px", borderBottom: "1px solid #F4F4F5", background: "#FAFAFA" }}>
-          <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "#52525B" }}>Your Answers</span>
+      <div className="rounded-xl bg-white overflow-hidden" style={{ border: "1px solid #E3E8EF" }}>
+        <div style={{ padding: "12px 16px", borderBottom: "1px solid #F0F3F7", background: "#FBFCFD" }}>
+          <span className="text-[11px] font-medium uppercase tracking-wider" style={{ color: "#4A5668" }}>Your Answers</span>
         </div>
         <div>
           {displayFields.map((f, i) => (
-            <div key={f.id} className="flex items-start justify-between gap-4" style={{ padding: "10px 16px", borderBottom: i < displayFields.length - 1 ? "1px solid #F4F4F5" : "none" }}>
-              <span className="text-[12px]" style={{ color: "#71717A", minWidth: 140 }}>{f.label}</span>
-              <span className="text-[13px] font-medium text-right" style={{ color: "#18181B" }}>{displayValue(f)}</span>
+            <div key={f.id} className="flex items-start justify-between gap-4" style={{ padding: "10px 16px", borderBottom: i < displayFields.length - 1 ? "1px solid #F0F3F7" : "none" }}>
+              <span className="text-[12px]" style={{ color: "#5D6878", minWidth: 140 }}>{f.label}</span>
+              <span className="text-[13px] font-medium text-right" style={{ color: "#1B2230" }}>{displayValue(f)}</span>
             </div>
           ))}
         </div>
@@ -958,21 +958,21 @@ function SummaryStep({ fields, values, genValue, plan, notifRules, employeeData,
         <div className="rounded-xl flex items-start gap-3" style={{ padding: "14px 16px", background: "#FFFBEB", border: "1px solid #FDE68A" }}>
           <Link2 size={14} style={{ color: "#B45309", marginTop: 1, flexShrink: 0 }} />
           <div>
-            <div className="text-[13px] font-semibold" style={{ color: "#92400E" }}>Gate Pass Revocation will be auto-submitted</div>
+            <div className="text-[13px] font-medium" style={{ color: "#92400E" }}>Gate Pass Revocation will be auto-submitted</div>
             <div className="text-[12px] mt-0.5" style={{ color: "#B45309" }}>Card #{cardNumber} will be revoked upon full approval of this form.</div>
           </div>
         </div>
       )}
 
       {/* Who approves — the plan the chain will be built from */}
-      <div className="rounded-xl bg-white overflow-hidden" style={{ border: "1px solid #E4E4E7" }}>
-        <div style={{ padding: "12px 16px", borderBottom: "1px solid #F4F4F5", background: "#FAFAFA" }}>
-          <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "#52525B" }}>Who will approve</span>
+      <div className="rounded-xl bg-white overflow-hidden" style={{ border: "1px solid #E3E8EF" }}>
+        <div style={{ padding: "12px 16px", borderBottom: "1px solid #F0F3F7", background: "#FBFCFD" }}>
+          <span className="text-[11px] font-medium uppercase tracking-wider" style={{ color: "#4A5668" }}>Who will approve</span>
         </div>
         {plan === null ? (
-          <div style={{ padding: "12px 16px", fontSize: 12.5, color: "#A1A1AA" }}>Working out who will be asked…</div>
+          <div style={{ padding: "12px 16px", fontSize: 12.5, color: "#8A94A3" }}>Working out who will be asked…</div>
         ) : phases.length === 0 ? (
-          <div style={{ padding: "12px 16px", fontSize: 12.5, color: "#A1A1AA" }}>Nobody — this form has no approvers set up.</div>
+          <div style={{ padding: "12px 16px", fontSize: 12.5, color: "#8A94A3" }}>Nobody — this form has no approvers set up.</div>
         ) : (
           <div>
             {phases.map((ph, pi) => {
@@ -983,8 +983,8 @@ function SummaryStep({ fields, values, genValue, plan, notifRules, employeeData,
               const laneSizes: Record<number, number> = {};
               ph.rows.forEach((r) => { laneSizes[r.lane] = (laneSizes[r.lane] ?? 0) + 1; });
               return (
-                <div key={pi} style={{ borderBottom: lastPhase ? "none" : "1px solid #F4F4F5" }}>
-                  <div style={{ padding: "8px 16px", background: "#FFFBEB", fontSize: 11.5, color: "#92400E", fontWeight: 600 }}>
+                <div key={pi} style={{ borderBottom: lastPhase ? "none" : "1px solid #F0F3F7" }}>
+                  <div style={{ padding: "8px 16px", background: "#FFFBEB", fontSize: 11.5, color: "#92400E", fontWeight: 500 }}>
                     {ph.label ? `${ph.label} — ` : ""}at the same time ·{" "}
                     {ph.quorum ? `any ${ph.quorum} of ${ph.lanes} must clear` : `all ${ph.lanes} must clear`}
                   </div>
@@ -1007,13 +1007,13 @@ function SummaryStep({ fields, values, genValue, plan, notifRules, employeeData,
 
       {/* Who gets notified */}
       {resolvedNotifRules.length > 0 && (
-        <div className="rounded-xl bg-white overflow-hidden" style={{ border: "1px solid #E4E4E7" }}>
-          <div style={{ padding: "12px 16px", borderBottom: "1px solid #F4F4F5", background: "#FAFAFA" }}>
-            <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "#52525B" }}>Who will be notified</span>
+        <div className="rounded-xl bg-white overflow-hidden" style={{ border: "1px solid #E3E8EF" }}>
+          <div style={{ padding: "12px 16px", borderBottom: "1px solid #F0F3F7", background: "#FBFCFD" }}>
+            <span className="text-[11px] font-medium uppercase tracking-wider" style={{ color: "#4A5668" }}>Who will be notified</span>
           </div>
           <div className="flex flex-wrap gap-2" style={{ padding: "12px 16px" }}>
             {resolvedNotifRules.map((r, i) => (
-              <span key={i} className="inline-flex items-center gap-1.5 rounded-full text-[12px] font-medium" style={{ padding: "4px 10px", background: "#F4F4F5", color: "#3F3F46", border: "1px solid #E4E4E7" }}>
+              <span key={i} className="inline-flex items-center gap-1.5 rounded-full text-[12px] font-medium" style={{ padding: "4px 10px", background: "#F0F3F7", color: "#344050", border: "1px solid #E3E8EF" }}>
                 <User size={11} /> {r.employee?.name ?? r.notifyee_user_id}
               </span>
             ))}

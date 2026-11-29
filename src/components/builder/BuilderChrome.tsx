@@ -34,7 +34,7 @@ export function BuilderChrome({
       {/* Top bar */}
       <div
         className="flex items-center gap-3 shrink-0"
-        style={{ height: 48, padding: "0 20px", background: "#fff", borderBottom: "1px solid #E4E4E7" }}
+        style={{ height: 48, padding: "0 20px", background: "#fff", borderBottom: "1px solid #E3E8EF" }}
       >
         <span
           className="rounded-full"
@@ -45,43 +45,43 @@ export function BuilderChrome({
             boxShadow: "0 0 0 4px color-mix(in oklab, var(--color-brand-500) 10%, transparent)",
           }}
         />
-        <span className="font-semibold" style={{ fontSize: 13, color: "#18181B", letterSpacing: "-0.005em" }}>
+        <span className="font-medium" style={{ fontSize: 13, color: "#1B2230", letterSpacing: "-0.005em" }}>
           Admin Services Portal
         </span>
-        <span style={{ color: "#D4D4D8", fontSize: 12 }}>—</span>
-        <span style={{ fontSize: 12, color: "#71717A" }}>Form Builder</span>
+        <span style={{ color: "#CFD7E2", fontSize: 12 }}>—</span>
+        <span style={{ fontSize: 12, color: "#5D6878" }}>Form Builder</span>
 
-        <div className="ml-4 flex items-center gap-1.5" style={{ fontSize: 12, color: "#71717A" }}>
+        <div className="ml-4 flex items-center gap-1.5" style={{ fontSize: 12, color: "#5D6878" }}>
           <span>Forms</span>
-          <ChevronRight size={11} style={{ color: "#A1A1AA" }} />
+          <ChevronRight size={11} style={{ color: "#8A94A3" }} />
           {/* The form being built; this once read "HR › Departure Due Diligence" on every form. */}
-          <span className="font-medium truncate" style={{ color: "#18181B", maxWidth: 360 }}>
+          <span className="font-medium truncate" style={{ color: "#1B2230", maxWidth: 360 }}>
             {formName || "…"}
           </span>
         </div>
       </div>
 
       {/* Step progress */}
-      <div className="shrink-0" style={{ background: "#FAFAFA", borderBottom: "1px solid #E4E4E7" }}>
+      <div className="shrink-0" style={{ background: "#FBFCFD", borderBottom: "1px solid #E3E8EF" }}>
         <StepProgress current={step} />
       </div>
 
       {/* Form name + actions */}
       <div
         className="flex items-center gap-4 shrink-0 flex-wrap"
-        style={{ padding: "12px 24px", background: "#fff", borderBottom: "1px solid #E4E4E7" }}
+        style={{ padding: "12px 24px", background: "#fff", borderBottom: "1px solid #E3E8EF" }}
       >
         <div className="flex items-center gap-2.5 flex-1" style={{ minWidth: 240 }}>
-          <Workflow size={16} style={{ color: "#52525B" }} />
+          <Workflow size={16} style={{ color: "#4A5668" }} />
           <input
             value={formName}
             onChange={(e) => onFormNameChange?.(e.target.value)}
             onBlur={onFormNameBlur}
             readOnly={!onFormNameChange}
-            className="font-sans font-semibold rounded-md flex-1"
+            className="font-sans font-medium rounded-md flex-1"
             style={{
               fontSize: 15,
-              color: "#18181B",
+              color: "#1B2230",
               letterSpacing: "-0.005em",
               padding: "4px 8px",
               border: "1px solid transparent",
@@ -91,8 +91,8 @@ export function BuilderChrome({
             }}
             onFocus={(e) => {
               if (!onFormNameChange) return;
-              e.currentTarget.style.borderColor = "#E4E4E7";
-              e.currentTarget.style.background = "#FAFAFA";
+              e.currentTarget.style.borderColor = "#E3E8EF";
+              e.currentTarget.style.background = "#FBFCFD";
             }}
           />
           <span
@@ -100,14 +100,14 @@ export function BuilderChrome({
             style={{
               padding: "2px 8px",
               fontSize: 11,
-              background: "#F4F4F5",
-              color: "#52525B",
-              border: "1px solid #E4E4E7",
+              background: "#F0F3F7",
+              color: "#4A5668",
+              border: "1px solid #E3E8EF",
             }}
           >
             Draft
           </span>
-          <span className="font-mono" style={{ fontSize: 11, color: "#A1A1AA" }}>
+          <span className="font-mono" style={{ fontSize: 11, color: "#8A94A3" }}>
             saved {savedAgo}
           </span>
         </div>
@@ -170,8 +170,8 @@ export function SecondaryButton({
         padding: "7px 12px",
         fontSize: 13,
         fontWeight: 500,
-        color: "#3F3F46",
-        border: "1px solid #E4E4E7",
+        color: "#344050",
+        border: "1px solid #E3E8EF",
       }}
     >
       {children}

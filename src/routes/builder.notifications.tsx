@@ -330,28 +330,28 @@ function NotificationsStep({ templateId }: { templateId: string }) {
         manual={manual}
         onManualChange={setManual}
         footer={manual.length > 0 ? (<>
-        <section className="rounded-xl bg-white mt-4" style={{ border: "1px solid #E4E4E7", padding: "14px 16px" }} data-testid="notify-when">
-          <div style={{ fontSize: 13, fontWeight: 600, color: "#18181B" }}>When each is told</div>
-          <div style={{ fontSize: 12, color: "#71717A", margin: "2px 0 10px" }}>
+        <section className="rounded-xl bg-white mt-4" style={{ border: "1px solid #E3E8EF", padding: "14px 16px" }} data-testid="notify-when">
+          <div style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>When each is told</div>
+          <div style={{ fontSize: 12, color: "#5D6878", margin: "2px 0 10px" }}>
             Tick when each person hears about a request, and narrow it to requests whose answers meet a condition — e.g. only above an amount.
           </div>
           <div className="flex flex-col gap-2.5">
             {manual.map((m) => {
               const w = when[m.user_id] ?? DEFAULT_WHEN;
               const put = (patch: Partial<When>) => setWhen((all) => ({ ...all, [m.user_id]: { ...w, ...patch } }));
-              const ctl = { padding: "5px 8px", fontSize: 12.5, border: "1px solid #E4E4E7", borderRadius: 6, background: "#fff" } as const;
+              const ctl = { padding: "5px 8px", fontSize: 12.5, border: "1px solid #E3E8EF", borderRadius: 6, background: "#fff" } as const;
               return (
                 <div key={m.user_id} className="flex items-center gap-3 flex-wrap" data-watcher={m.user_id}>
-                  <span style={{ fontSize: 13, color: "#18181B", minWidth: 160 }}>{m.name}</span>
+                  <span style={{ fontSize: 13, color: "#1B2230", minWidth: 160 }}>{m.name}</span>
                   {EVENTS.map((ev) => (
-                    <label key={ev.key} className="inline-flex items-center gap-1" style={{ fontSize: 12.5, color: "#3F3F46" }}>
+                    <label key={ev.key} className="inline-flex items-center gap-1" style={{ fontSize: 12.5, color: "#344050" }}>
                       <input type="checkbox" aria-label={`${m.name}: ${ev.label}`} checked={w.events.includes(ev.key)}
                         onChange={(e) => put({ events: e.target.checked ? [...w.events, ev.key] : w.events.filter((x) => x !== ev.key) })} />
                       {ev.label}
                     </label>
                   ))}
                   <button type="button" onClick={() => put({ condition: w.condition ? null : { field: fieldLabels[0] ?? "", op: "gt", value: "" } })}
-                    style={{ ...ctl, cursor: "pointer", color: w.condition ? "#4338CA" : "#71717A", background: w.condition ? "#EEF2FF" : "#fff" }}>
+                    style={{ ...ctl, cursor: "pointer", color: w.condition ? "#3A4FC0" : "#5D6878", background: w.condition ? "#EEF1FD" : "#fff" }}>
                     {w.condition ? "Only when…" : "Always"}
                   </button>
                   {w.condition && (

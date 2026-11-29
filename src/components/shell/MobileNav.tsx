@@ -76,7 +76,7 @@ export function MobileNav() {
               <Icon size={21} strokeWidth={active ? 2.3 : 1.9} />
               {!!badge && (
                 <span
-                  className="absolute rounded-full text-white font-semibold inline-flex items-center justify-center"
+                  className="absolute rounded-full text-white font-medium inline-flex items-center justify-center"
                   style={{ top: -5, right: -10, minWidth: 17, height: 17, padding: "0 4px", fontSize: 10, background: "var(--color-brand-500)", border: "2px solid #fff" }}
                 >
                   {badge > 99 ? "99+" : badge}

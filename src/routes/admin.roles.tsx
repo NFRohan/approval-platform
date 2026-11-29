@@ -190,7 +190,7 @@ function RoleEditor({ title, initial, departments, onSave, onCancel }: {
                 checked={permissions.includes(p)}
                 onChange={() => setPermissions((ps) => ps.includes(p) ? ps.filter((x) => x !== p) : [...ps, p])}
               />
-              {PERMISSION_LABELS[p]} <span style={{ color: "#A1A1AA", fontSize: 11 }}>{p}</span>
+              {PERMISSION_LABELS[p]} <span style={{ color: "#8A94A3", fontSize: 11 }}>{p}</span>
             </label>
           ))}
         </div>
@@ -244,16 +244,16 @@ function RoleCard({ role: r, manage, assign, me, holders, employees, nameOf, act
       title={<span className="inline-flex items-center gap-2">{r.name} {r.status === "pending" && <Pill tone="amber">awaiting approval</Pill>}{r.pending_permissions && <Pill tone="amber">change waiting</Pill>}</span>}
       aside={manage && r.status === "active" && !r.pending_permissions ? <Button small onClick={() => setEditing(true)}>Change</Button> : undefined}
     >
-      {r.description && <p style={{ fontSize: 13, color: "#52525B", margin: "0 0 10px" }}>{r.description}</p>}
+      {r.description && <p style={{ fontSize: 13, color: "#4A5668", margin: "0 0 10px" }}>{r.description}</p>}
       <div className="flex gap-1 flex-wrap" style={{ marginBottom: 12 }}>
         <Pill tone={r.scope_department ? "amber" : "zinc"}>{r.scope_department ? `${r.scope_department} only` : "Whole organisation"}</Pill>
         {r.permissions.map((p) => <Pill key={p} tone="brand">{PERMISSION_LABELS[p] ?? p}</Pill>)}
-        {r.permissions.length === 0 && <span style={{ fontSize: 12, color: "#A1A1AA" }}>No permissions</span>}
+        {r.permissions.length === 0 && <span style={{ fontSize: 12, color: "#8A94A3" }}>No permissions</span>}
       </div>
-      <div style={{ fontSize: 12, color: "#71717A", marginBottom: 6 }}>Held by</div>
+      <div style={{ fontSize: 12, color: "#5D6878", marginBottom: 6 }}>Held by</div>
       <div className="flex gap-1.5 flex-wrap items-center" data-role={r.name}>
         {holders.map((id) => (
-          <span key={id} className="inline-flex items-center gap-1 rounded-full" style={{ padding: "2px 4px 2px 9px", fontSize: 12, background: "#F4F4F5", border: "1px solid #E4E4E7" }}>
+          <span key={id} className="inline-flex items-center gap-1 rounded-full" style={{ padding: "2px 4px 2px 9px", fontSize: 12, background: "#F0F3F7", border: "1px solid #E3E8EF" }}>
             {nameOf.get(id) ?? id}
             {assign && id !== me && (
               <button
@@ -264,7 +264,7 @@ function RoleCard({ role: r, manage, assign, me, holders, employees, nameOf, act
             )}
           </span>
         ))}
-        {holders.length === 0 && <span style={{ fontSize: 12, color: "#A1A1AA" }}>Nobody</span>}
+        {holders.length === 0 && <span style={{ fontSize: 12, color: "#8A94A3" }}>Nobody</span>}
         {assign && r.status === "active" && (
           <span className="inline-flex items-center gap-1.5">
             <select
@@ -284,10 +284,10 @@ function RoleCard({ role: r, manage, assign, me, holders, employees, nameOf, act
           </span>
         )}
       </div>
-      <div style={{ fontSize: 12, color: "#71717A", margin: "12px 0 6px" }}>Held by everyone in</div>
+      <div style={{ fontSize: 12, color: "#5D6878", margin: "12px 0 6px" }}>Held by everyone in</div>
       <div className="flex gap-1.5 flex-wrap items-center" data-role-groups={r.name}>
         {groups.map((d) => (
-          <span key={d} className="inline-flex items-center gap-1 rounded-full" style={{ padding: "2px 4px 2px 9px", fontSize: 12, background: "#EEF2FF", border: "1px solid #C7D2FE", color: "#3730A3" }}>
+          <span key={d} className="inline-flex items-center gap-1 rounded-full" style={{ padding: "2px 4px 2px 9px", fontSize: 12, background: "#EEF1FD", border: "1px solid #D3DAF7", color: "#33449F" }}>
             {d}
             {assign && d !== myDepartment && (
               <button
@@ -298,7 +298,7 @@ function RoleCard({ role: r, manage, assign, me, holders, employees, nameOf, act
             )}
           </span>
         ))}
-        {groups.length === 0 && <span style={{ fontSize: 12, color: "#A1A1AA" }}>No department</span>}
+        {groups.length === 0 && <span style={{ fontSize: 12, color: "#8A94A3" }}>No department</span>}
         {assign && r.status === "active" && (
           <span className="inline-flex items-center gap-1.5">
             <select
@@ -318,7 +318,7 @@ function RoleCard({ role: r, manage, assign, me, holders, employees, nameOf, act
       </div>
       {(oversees.length > 0 || manage) && (
         <>
-          <div style={{ fontSize: 12, color: "#71717A", margin: "12px 0 6px" }}
+          <div style={{ fontSize: 12, color: "#5D6878", margin: "12px 0 6px" }}
             title="Whoever holds this role sees every request of these forms, and no others they have no part in">
             Sees every request of
           </div>
@@ -336,7 +336,7 @@ function RoleCard({ role: r, manage, assign, me, holders, employees, nameOf, act
                 )}
               </span>
             ))}
-            {oversees.length === 0 && <span style={{ fontSize: 12, color: "#A1A1AA" }}>Only the requests they have a part in</span>}
+            {oversees.length === 0 && <span style={{ fontSize: 12, color: "#8A94A3" }}>Only the requests they have a part in</span>}
             {manage && r.status === "active" && (
               <span className="inline-flex items-center gap-1.5">
                 <select

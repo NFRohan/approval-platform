@@ -156,10 +156,10 @@ function DelegationPage() {
     width: "100%",
     padding: "8px 10px",
     fontSize: 13,
-    border: "1px solid #E4E4E7",
+    border: "1px solid #E3E8EF",
     borderRadius: 6,
     background: "#fff",
-    color: "#18181B",
+    color: "#1B2230",
     boxSizing: "border-box",
     fontFamily: "inherit",
   };
@@ -167,10 +167,10 @@ function DelegationPage() {
   return (
     <div className="max-w-3xl mx-auto" style={{ padding: "32px 28px 56px" }}>
       <div className="mb-6">
-        <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: "#18181B", margin: 0 }}>
+        <h1 style={{ fontSize: 26, fontWeight: 500, letterSpacing: "-0.02em", color: "#1B2230", margin: 0 }}>
           Delegation
         </h1>
-        <p style={{ marginTop: 6, fontSize: 14, color: "#71717A" }}>
+        <p style={{ marginTop: 6, fontSize: 14, color: "#5D6878" }}>
           Delegate your approval authority to a colleague while you're on leave or unavailable.
         </p>
       </div>
@@ -195,11 +195,11 @@ function DelegationPage() {
 
       {/* New delegation form */}
       {showForm ? (
-        <div className="rounded-xl bg-white mb-6" style={{ border: "1px solid #E4E4E7", padding: 20 }}>
-          <h2 style={{ fontSize: 15, fontWeight: 600, color: "#18181B", marginBottom: 16 }}>New Delegation</h2>
+        <div className="rounded-xl bg-white mb-6" style={{ border: "1px solid #E3E8EF", padding: 20 }}>
+          <h2 style={{ fontSize: 15, fontWeight: 500, color: "#1B2230", marginBottom: 16 }}>New Delegation</h2>
           <div className="flex flex-col gap-4">
             <label className="flex flex-col gap-1.5">
-              <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46" }}>Delegate</span>
+              <span style={{ fontSize: 12, fontWeight: 500, color: "#344050" }}>Delegate</span>
               <select
                 aria-label="Delegate"
                 style={inputStyle}
@@ -221,7 +221,7 @@ function DelegationPage() {
                   <User size={13} style={{ color: "#16A34A" }} />
                   <div>
                     <span style={{ fontWeight: 500, color: "#15803D", fontSize: 13 }}>{delegateEmp.name}</span>
-                    <span style={{ color: "#71717A", fontSize: 12, marginLeft: 6 }}>{delegateEmp.designation} · {delegateEmp.department}</span>
+                    <span style={{ color: "#5D6878", fontSize: 12, marginLeft: 6 }}>{delegateEmp.designation} · {delegateEmp.department}</span>
                   </div>
                 </div>
               )}
@@ -229,41 +229,41 @@ function DelegationPage() {
 
             <div className="flex gap-4">
               <label className="flex flex-col gap-1.5 flex-1">
-                <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46" }}>Start date</span>
+                <span style={{ fontSize: 12, fontWeight: 500, color: "#344050" }}>Start date</span>
                 <DateInput style={inputStyle} value={startDate} onChange={(iso) => setStartDate(iso)} />
               </label>
               <div style={{ display: "flex", alignItems: "flex-end", paddingBottom: 8 }}>
-                <ArrowRight size={14} style={{ color: "#A1A1AA" }} />
+                <ArrowRight size={14} style={{ color: "#8A94A3" }} />
               </div>
               <label className="flex flex-col gap-1.5 flex-1">
-                <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46" }}>End date</span>
+                <span style={{ fontSize: 12, fontWeight: 500, color: "#344050" }}>End date</span>
                 <DateInput style={inputStyle} value={endDate} onChange={(iso) => setEndDate(iso)} />
               </label>
             </div>
 
             <label className="flex flex-col gap-1.5">
-              <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46" }}>Reason (optional)</span>
+              <span style={{ fontSize: 12, fontWeight: 500, color: "#344050" }}>Reason (optional)</span>
               <input style={inputStyle} placeholder="e.g. Annual leave" value={reason} onChange={(e) => setReason(e.target.value)} />
             </label>
 
             <div className="flex flex-col gap-1.5">
-              <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46" }}>Delegate for specific forms (optional)</span>
-              <p style={{ fontSize: 11, color: "#71717A", margin: 0 }}>Leave all unchecked to delegate authority for all forms.</p>
+              <span style={{ fontSize: 12, fontWeight: 500, color: "#344050" }}>Delegate for specific forms (optional)</span>
+              <p style={{ fontSize: 11, color: "#5D6878", margin: 0 }}>Leave all unchecked to delegate authority for all forms.</p>
               {availableForms.length === 0 ? (
-                <p style={{ fontSize: 12, color: "#A1A1AA" }}>No published forms available.</p>
+                <p style={{ fontSize: 12, color: "#8A94A3" }}>No published forms available.</p>
               ) : (
                 <div className="flex flex-col gap-1.5" style={{ maxHeight: 160, overflowY: "auto", padding: "4px 0" }}>
                   {availableForms.map((f) => {
                     const checked = selectedFormIds.includes(f.id);
                     return (
-                      <label key={f.id} className="flex items-center gap-2.5 cursor-pointer rounded-md" style={{ padding: "7px 10px", border: `1px solid ${checked ? "#BFDBFE" : "#E4E4E7"}`, background: checked ? "#EFF6FF" : "#fff" }}>
+                      <label key={f.id} className="flex items-center gap-2.5 cursor-pointer rounded-md" style={{ padding: "7px 10px", border: `1px solid ${checked ? "#BFDBFE" : "#E3E8EF"}`, background: checked ? "#EFF6FF" : "#fff" }}>
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => setSelectedFormIds((ids) => checked ? ids.filter((id) => id !== f.id) : [...ids, f.id])}
                           style={{ accentColor: "var(--color-brand-500)" }}
                         />
-                        <span style={{ fontSize: 13, color: checked ? "#1D4ED8" : "#3F3F46" }}>{f.name}</span>
+                        <span style={{ fontSize: 13, color: checked ? "#1D4ED8" : "#344050" }}>{f.name}</span>
                       </label>
                     );
                   })}
@@ -272,7 +272,7 @@ function DelegationPage() {
             </div>
 
             <div className="flex gap-2 justify-end" style={{ paddingTop: 4 }}>
-              <button onClick={() => setShowForm(false)} style={{ padding: "8px 14px", borderRadius: 6, fontSize: 13, background: "#fff", border: "1px solid #E4E4E7", color: "#52525B", cursor: "pointer" }}>
+              <button onClick={() => setShowForm(false)} style={{ padding: "8px 14px", borderRadius: 6, fontSize: 13, background: "#fff", border: "1px solid #E3E8EF", color: "#4A5668", cursor: "pointer" }}>
                 Cancel
               </button>
               <button
@@ -296,11 +296,11 @@ function DelegationPage() {
       )}
 
       {/* Delegation list */}
-      <h2 style={{ fontSize: 14, fontWeight: 600, color: "#3F3F46", marginBottom: 12 }}>Your Delegations</h2>
+      <h2 style={{ fontSize: 14, fontWeight: 500, color: "#344050", marginBottom: 12 }}>Your Delegations</h2>
       {loading ? (
-        <div style={{ fontSize: 13, color: "#A1A1AA" }}>Loading…</div>
+        <div style={{ fontSize: 13, color: "#8A94A3" }}>Loading…</div>
       ) : delegations.length === 0 ? (
-        <div className="rounded-xl text-center" style={{ padding: "48px 24px", border: "1px dashed #E4E4E7", color: "#A1A1AA", fontSize: 13 }}>
+        <div className="rounded-xl text-center" style={{ padding: "48px 24px", border: "1px dashed #E3E8EF", color: "#8A94A3", fontSize: 13 }}>
           No delegations set up. Create one when you're going on leave.
         </div>
       ) : (
@@ -311,19 +311,19 @@ function DelegationPage() {
               <div
                 key={d.id}
                 className="rounded-xl bg-white flex items-center gap-4"
-                style={{ border: `1px solid ${active ? "#FED7AA" : "#E4E4E7"}`, padding: "14px 16px" }}
+                style={{ border: `1px solid ${active ? "#FED7AA" : "#E3E8EF"}`, padding: "14px 16px" }}
               >
                 <div
                   className="rounded-full inline-flex items-center justify-center shrink-0"
-                  style={{ width: 36, height: 36, background: active ? "#FFF7ED" : "#F4F4F5", color: active ? "#C2410C" : "#71717A" }}
+                  style={{ width: 36, height: 36, background: active ? "#FFF7ED" : "#F0F3F7", color: active ? "#C2410C" : "#5D6878" }}
                 >
                   <User size={16} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span style={{ fontWeight: 600, fontSize: 14, color: "#18181B" }}>{d.delegateName ?? d.delegate_id}</span>
+                    <span style={{ fontWeight: 500, fontSize: 14, color: "#1B2230" }}>{d.delegateName ?? d.delegate_id}</span>
                     {d.delegateDesignation && (
-                      <span style={{ fontSize: 12, color: "#71717A" }}>{d.delegateDesignation}</span>
+                      <span style={{ fontSize: 12, color: "#5D6878" }}>{d.delegateDesignation}</span>
                     )}
                     {active && (
                       <span className="inline-flex items-center rounded-full font-medium" style={{ padding: "2px 8px", fontSize: 11, background: "#FFF7ED", color: "#C2410C", border: "1px solid #FED7AA" }}>
@@ -331,7 +331,7 @@ function DelegationPage() {
                       </span>
                     )}
                   </div>
-                  <div style={{ fontSize: 12, color: "#71717A", marginTop: 3 }}>
+                  <div style={{ fontSize: 12, color: "#5D6878", marginTop: 3 }}>
                     {fmtDate(d.start_date)} – {fmtDate(d.end_date)}
                     {d.reason && <span style={{ marginLeft: 8 }}>· {d.reason}</span>}
                   </div>
@@ -342,7 +342,7 @@ function DelegationPage() {
                       ))}
                     </div>
                   ) : (
-                    <div style={{ fontSize: 11, color: "#A1A1AA", marginTop: 2 }}>All forms</div>
+                    <div style={{ fontSize: 11, color: "#8A94A3", marginTop: 2 }}>All forms</div>
                   )}
                 </div>
                 <button
@@ -400,12 +400,12 @@ function LeaverHandOver({ actor }: { actor: string }) {
 
   const active = people.filter((p) => p.active !== false);
   const left = people.filter((p) => p.active === false);
-  const sel: React.CSSProperties = { padding: "8px 10px", fontSize: 13, border: "1px solid #E4E4E7", borderRadius: 6, background: "#fff", minWidth: 200 };
+  const sel: React.CSSProperties = { padding: "8px 10px", fontSize: 13, border: "1px solid #E3E8EF", borderRadius: 6, background: "#fff", minWidth: 200 };
 
   return (
-    <div className="rounded-xl bg-white mt-8" style={{ border: "1px solid #E4E4E7", padding: "16px 18px" }}>
-      <div style={{ fontSize: 15, fontWeight: 600, color: "#18181B" }}>Somebody is leaving</div>
-      <p style={{ fontSize: 13, color: "#71717A", margin: "4px 0 12px" }}>
+    <div className="rounded-xl bg-white mt-8" style={{ border: "1px solid #E3E8EF", padding: "16px 18px" }}>
+      <div style={{ fontSize: 15, fontWeight: 500, color: "#1B2230" }}>Somebody is leaving</div>
+      <p style={{ fontSize: 13, color: "#5D6878", margin: "4px 0 12px" }}>
         Hand everything of theirs to a successor for good: the approvals waiting on them now and later,
         every rule and department role that names them, and the people who report to them.
       </p>
@@ -414,7 +414,7 @@ function LeaverHandOver({ actor }: { actor: string }) {
           <option value="">Who is leaving…</option>
           {active.map((p) => <option key={p.employee_id} value={p.employee_id}>{p.name}{p.designation ? ` — ${p.designation}` : ""}</option>)}
         </select>
-        <span style={{ fontSize: 13, color: "#71717A" }}>hands over to</span>
+        <span style={{ fontSize: 13, color: "#5D6878" }}>hands over to</span>
         <select value={successor} onChange={(e) => setSuccessor(e.target.value)} aria-label="Who takes over" style={sel}>
           <option value="">Who takes over…</option>
           {active.filter((p) => p.employee_id !== leaver).map((p) => <option key={p.employee_id} value={p.employee_id}>{p.name}{p.designation ? ` — ${p.designation}` : ""}</option>)}
@@ -422,13 +422,13 @@ function LeaverHandOver({ actor }: { actor: string }) {
         <button
           onClick={go}
           disabled={!leaver || !successor || busy}
-          style={{ padding: "8px 14px", fontSize: 13, fontWeight: 500, borderRadius: 6, border: "none", background: !leaver || !successor || busy ? "#F4F4F5" : "#B91C1C", color: !leaver || !successor || busy ? "#A1A1AA" : "#fff", cursor: !leaver || !successor || busy ? "default" : "pointer" }}
+          style={{ padding: "8px 14px", fontSize: 13, fontWeight: 500, borderRadius: 6, border: "none", background: !leaver || !successor || busy ? "#F0F3F7" : "#B91C1C", color: !leaver || !successor || busy ? "#8A94A3" : "#fff", cursor: !leaver || !successor || busy ? "default" : "pointer" }}
         >
           Hand over
         </button>
       </div>
       {left.length > 0 && (
-        <div style={{ fontSize: 12, color: "#A1A1AA", marginTop: 10 }}>
+        <div style={{ fontSize: 12, color: "#8A94A3", marginTop: 10 }}>
           Left: {left.map((p) => p.name).join(", ")}
         </div>
       )}

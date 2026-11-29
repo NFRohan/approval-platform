@@ -18,7 +18,7 @@ export const Route = createFileRoute("/admin/people")({
 
 function Outcome({ o, preview }: { o: ImportOutcome; preview?: boolean }) {
   return (
-    <div style={{ fontSize: 13, color: "#3F3F46" }} data-testid={preview ? "import-preview" : "import-result"}>
+    <div style={{ fontSize: 13, color: "#344050" }} data-testid={preview ? "import-preview" : "import-result"}>
       <div className="flex gap-1.5 flex-wrap">
         <Pill tone="green">{o.added} added</Pill>
         <Pill tone="brand">{o.updated} updated</Pill>
@@ -62,23 +62,23 @@ function PeoplePage() {
 
       <Card title="Sync history">
         {syncs.length === 0 ? (
-          <div style={{ fontSize: 13, color: "#A1A1AA" }}>Nothing has been imported yet.</div>
+          <div style={{ fontSize: 13, color: "#8A94A3" }}>Nothing has been imported yet.</div>
         ) : (
           <div className="flex flex-col" data-testid="sync-history">
             {syncs.map((s) => (
-              <div key={s.id} className="flex items-center gap-3 flex-wrap" style={{ padding: "9px 2px", borderTop: "1px solid #F4F4F5", fontSize: 13 }}>
-                <span style={{ width: 128, color: "#71717A" }}>{fmtWhen(s.created_at)}</span>
+              <div key={s.id} className="flex items-center gap-3 flex-wrap" style={{ padding: "9px 2px", borderTop: "1px solid #F0F3F7", fontSize: 13 }}>
+                <span style={{ width: 128, color: "#5D6878" }}>{fmtWhen(s.created_at)}</span>
                 <Pill tone={s.source === "csv" ? "zinc" : "brand"}>
                   {s.source === "csv" ? "HR file" : s.source === "ldap" ? "Directory" : "Daily sync"}
                 </Pill>
                 {s.error ? (
                   <span style={{ color: "#B91C1C" }}>Failed: {s.error}</span>
                 ) : s.result ? (
-                  <span style={{ color: "#3F3F46" }}>
+                  <span style={{ color: "#344050" }}>
                     {s.result.added} added, {s.result.updated} updated, {s.result.left} left, {s.result.skipped?.length ?? 0} skipped
                   </span>
                 ) : null}
-                <span style={{ marginLeft: "auto", color: "#A1A1AA", fontSize: 12 }}>{s.run_by ?? "scheduled"}</span>
+                <span style={{ marginLeft: "auto", color: "#8A94A3", fontSize: 12 }}>{s.run_by ?? "scheduled"}</span>
               </div>
             ))}
           </div>
@@ -116,12 +116,12 @@ function HrImport({ onDone }: { onDone: () => Promise<void> }) {
 
   return (
     <Card title={<span className="inline-flex items-center gap-2"><FileUp size={15} /> HR master file</span>}>
-      <p style={{ fontSize: 13, color: "#52525B", margin: "0 0 12px" }}>
+      <p style={{ fontSize: 13, color: "#4A5668", margin: "0 0 12px" }}>
         A CSV with a header row. Needs an employee id and a name; reads department, designation, line manager id
         and work email when present. Managers may come after the people who report to them.
       </p>
       {/* A button, not the browser's own picker; the input inside does the choosing. */}
-      <label className="inline-flex items-center gap-2 rounded-md font-medium" style={{ padding: "7px 12px", fontSize: 13, border: "1px solid #E4E4E7", background: "#fff", color: "#3F3F46", cursor: "pointer" }}>
+      <label className="inline-flex items-center gap-2 rounded-md font-medium" style={{ padding: "7px 12px", fontSize: 13, border: "1px solid #E3E8EF", background: "#fff", color: "#344050", cursor: "pointer" }}>
         <FileUp size={13} /> {file ? file : "Choose a CSV"}
         <input type="file" accept=".csv,text/csv" name="hr-file" style={{ display: "none" }}
                onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ""; }} />
@@ -132,7 +132,7 @@ function HrImport({ onDone }: { onDone: () => Promise<void> }) {
             <Notice tone="red">{file} has no column for: {parsed.missing.join(", ")}.</Notice>
           ) : (
             <>
-              <div style={{ fontSize: 13, color: "#3F3F46" }}>
+              <div style={{ fontSize: 13, color: "#344050" }}>
                 <strong>{parsed.rows.length}</strong> people in {file}. Columns found:{" "}
                 {Object.entries(parsed.columns).map(([k, v]) => <Pill key={k}>{v} → {k}</Pill>)}
               </div>
@@ -176,13 +176,13 @@ function Directory({ status, onDone }: { status: DirectoryStatus | null; onDone:
       aside={status?.configured ? <Pill tone="green">connected · {status.host}</Pill> : <Pill>not connected</Pill>}
     >
       {!status?.configured ? (
-        <p style={{ fontSize: 13, color: "#52525B", margin: 0 }}>
+        <p style={{ fontSize: 13, color: "#4A5668", margin: 0 }}>
           No directory is connected to this organisation. Once one is, people are synced from it every night at 04:00 and
           on demand here, and accounts can sign in with their directory password.
         </p>
       ) : (
         <div className="flex flex-col gap-3">
-          <p style={{ fontSize: 13, color: "#52525B", margin: 0 }}>
+          <p style={{ fontSize: 13, color: "#4A5668", margin: 0 }}>
             Synced every night at 04:00, inside the 03:00–08:00 import window. Sync now to pick up today's joiners and leavers.
           </p>
           <label className="flex items-center gap-2" style={{ fontSize: 13 }}>

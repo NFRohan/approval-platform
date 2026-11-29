@@ -1,44 +1,48 @@
-// Shared pieces for the account and administration screens, in the
-// portal's existing idiom: inline styles on zinc, brand for the one
-// action that matters on a card.
+// Shared pieces for the portal's screens, in the design's idiom
+// (docs/design): cool slate on a blue-grey page, white cards with a
+// hairline and a soft shadow, two weights (400 and 500), a slate-navy
+// primary action and indigo for accents.
 
 import type { CSSProperties, ReactNode } from "react";
 import { ShieldAlert } from "lucide-react";
 
 export const inputStyle: CSSProperties = {
   width: "100%",
-  padding: "8px 10px",
-  fontSize: 13,
-  border: "1px solid #E4E4E7",
-  borderRadius: 6,
+  padding: "8px 11px",
+  fontSize: 13.5,
+  border: "1px solid #E3E8EF",
+  borderRadius: 8,
   background: "#fff",
-  color: "#18181B",
+  color: "#1B2230",
   boxSizing: "border-box",
   fontFamily: "inherit",
 };
 
 export function Page({ title, intro, children, wide, full }: { title: string; intro?: ReactNode; children: ReactNode; wide?: boolean; full?: boolean }) {
   return (
-    <div className={full ? "max-w-7xl mx-auto" : wide ? "max-w-5xl mx-auto" : "max-w-3xl mx-auto"} style={{ padding: "32px 28px 56px" }}>
-      <div className="mb-6">
-        <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: "#18181B", margin: 0 }}>{title}</h1>
-        {intro && <p style={{ marginTop: 6, fontSize: 14, color: "#71717A", lineHeight: 1.55 }}>{intro}</p>}
+    <div className={full || wide ? "mx-auto max-w-[1480px]" : "max-w-3xl mx-auto"} style={{ padding: "18px 28px 40px" }}>
+      <div style={{ padding: "4px 2px 6px", marginBottom: 14 }}>
+        <h1 style={{ fontSize: 15, fontWeight: 500, letterSpacing: "-0.01em", color: "#1B2230", margin: 0 }}>{title}</h1>
+        {intro && <p style={{ marginTop: 3, fontSize: 13.5, color: "#5D6878", lineHeight: 1.55, maxWidth: 760 }}>{intro}</p>}
       </div>
       {children}
     </div>
   );
 }
 
+/** A card's frame, as the design draws it. */
+export const CARD: CSSProperties = { border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)" };
+
 export function Card({ title, aside, children, style }: { title?: ReactNode; aside?: ReactNode; children: ReactNode; style?: CSSProperties }) {
   return (
-    <section className="rounded-xl bg-white mb-5" style={{ border: "1px solid #E4E4E7", padding: 20, ...style }}>
+    <section className="bg-white mb-4" style={{ ...CARD, overflow: "hidden", ...style }}>
       {(title || aside) && (
-        <div className="flex items-center justify-between gap-3" style={{ marginBottom: 14 }}>
-          {title && <h2 style={{ fontSize: 15, fontWeight: 600, color: "#18181B", margin: 0 }}>{title}</h2>}
+        <div className="flex items-center justify-between gap-3" style={{ padding: "14px 18px", borderBottom: "1px solid #EDF1F5" }}>
+          {title && <h2 style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230", margin: 0 }}>{title}</h2>}
           {aside}
         </div>
       )}
-      {children}
+      <div style={{ padding: "16px 18px" }}>{children}</div>
     </section>
   );
 }
@@ -46,14 +50,17 @@ export function Card({ title, aside, children, style }: { title?: ReactNode; asi
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46" }}>{label}</span>
+      <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>{label}</span>
       {children}
-      {hint && <span style={{ fontSize: 11.5, color: "#71717A" }}>{hint}</span>}
+      {hint && <span style={{ fontSize: 11.5, color: "#5D6878" }}>{hint}</span>}
     </label>
   );
 }
 
 type Tone = "brand" | "plain" | "danger" | "good";
+
+/** The primary action's fill: slate-navy, as the design draws it. */
+export const PRIMARY = "linear-gradient(180deg, #45577A 0%, #344462 100%)";
 
 export function Button({
   children, onClick, tone = "plain", busy, disabled, type = "button", small, title, name,
@@ -62,10 +69,10 @@ export function Button({
   type?: "button" | "submit"; small?: boolean; title?: string; name?: string;
 }) {
   const palette: Record<Tone, CSSProperties> = {
-    brand:  { background: "var(--color-brand-500)", color: "#fff", border: "1px solid transparent" },
-    plain:  { background: "#fff", color: "#3F3F46", border: "1px solid #E4E4E7" },
-    danger: { background: "#fff", color: "#B91C1C", border: "1px solid #FECACA" },
-    good:   { background: "#fff", color: "#15803D", border: "1px solid #BBF7D0" },
+    brand:  { background: PRIMARY, color: "#fff", border: "1px solid transparent" },
+    plain:  { background: "#fff", color: "#344050", border: "1px solid #E3E8EF" },
+    danger: { background: "#fff", color: "#B4372D", border: "1px solid #E3E8EF" },
+    good:   { background: "#fff", color: "#1F6B47", border: "1px solid #E3E8EF" },
   };
   const off = disabled || busy;
   return (
@@ -75,11 +82,13 @@ export function Button({
       title={title}
       onClick={onClick}
       disabled={off}
-      className="inline-flex items-center gap-1.5 rounded-md"
+      className="inline-flex items-center justify-center gap-1.5"
       style={{
         ...palette[tone],
-        padding: small ? "4px 9px" : "8px 14px",
-        fontSize: small ? 12 : 13,
+        borderRadius: small ? 7 : 8,
+        height: small ? 28 : 34,
+        padding: small ? "0 10px" : "0 14px",
+        fontSize: small ? 12.5 : 13.5,
         fontWeight: 500,
         cursor: off ? "not-allowed" : "pointer",
         opacity: off ? 0.55 : 1,
@@ -91,22 +100,24 @@ export function Button({
   );
 }
 
-const PILL: Record<string, { bg: string; fg: string; bd: string }> = {
-  green:  { bg: "#F0FDF4", fg: "#15803D", bd: "#BBF7D0" },
-  amber:  { bg: "#FFFBEB", fg: "#B45309", bd: "#FDE68A" },
-  red:    { bg: "#FEF2F2", fg: "#B91C1C", bd: "#FECACA" },
-  zinc:   { bg: "#F4F4F5", fg: "#52525B", bd: "#E4E4E7" },
-  brand:  { bg: "#EEF2FF", fg: "#4338CA", bd: "#C7D2FE" },
+// Status colours, as the design's pills: a tinted ground, its own ink, a dot.
+export const PILL: Record<string, { bg: string; fg: string; bd: string; dot: string }> = {
+  green:  { bg: "#EAF6EF", fg: "#1F6B47", bd: "#CDEBDB", dot: "#2F9E6B" },
+  amber:  { bg: "#FDF4E3", fg: "#8A5300", bd: "#F3DFB5", dot: "#D99A2B" },
+  red:    { bg: "#FCEDEB", fg: "#B4372D", bd: "#F3CFCA", dot: "#D2553F" },
+  zinc:   { bg: "#F0F3F7", fg: "#4A5668", bd: "#E3E8EF", dot: "#8A94A3" },
+  brand:  { bg: "#EEF1FD", fg: "#3A4FC0", bd: "#D3DAF7", dot: "#4F6BED" },
 };
 
-export function Pill({ children, tone = "zinc", title }: { children: ReactNode; tone?: keyof typeof PILL; title?: string }) {
+export function Pill({ children, tone = "zinc", title, dot }: { children: ReactNode; tone?: keyof typeof PILL; title?: string; dot?: boolean }) {
   const c = PILL[tone];
   return (
     <span
       title={title}
-      className="inline-flex items-center rounded-full"
-      style={{ padding: "1px 8px", fontSize: 11, fontWeight: 500, background: c.bg, color: c.fg, border: `1px solid ${c.bd}`, whiteSpace: "nowrap" }}
+      className="inline-flex items-center"
+      style={{ gap: 6, height: 22, padding: "0 8px", borderRadius: 6, fontSize: 12.5, fontWeight: 400, background: c.bg, color: c.fg, whiteSpace: "nowrap" }}
     >
+      {dot && <span style={{ width: 6, height: 6, borderRadius: "50%", background: c.dot, flexShrink: 0 }} />}
       {children}
     </span>
   );
@@ -115,7 +126,7 @@ export function Pill({ children, tone = "zinc", title }: { children: ReactNode; 
 export function Notice({ children, tone = "amber" }: { children: ReactNode; tone?: "amber" | "red" | "zinc" | "green" }) {
   const c = PILL[tone];
   return (
-    <div role="status" className="rounded-lg mb-4" style={{ padding: "11px 14px", fontSize: 13, background: c.bg, color: c.fg, border: `1px solid ${c.bd}`, lineHeight: 1.5 }}>
+    <div role="status" className="mb-4" style={{ padding: "11px 14px", borderRadius: 10, fontSize: 13.5, background: c.bg, color: c.fg, border: `1px solid ${c.bd}`, lineHeight: 1.5 }}>
       {children}
     </div>
   );
@@ -124,8 +135,8 @@ export function Notice({ children, tone = "amber" }: { children: ReactNode; tone
 /** Shown in place of a screen the acting person has no permission for. The database refuses regardless. */
 export function NoPermission({ need }: { need: string }) {
   return (
-    <div className="rounded-xl text-center" style={{ padding: "48px 24px", border: "1px dashed #E4E4E7", color: "#71717A", fontSize: 13.5 }}>
-      <ShieldAlert size={22} style={{ margin: "0 auto 10px", color: "#A1A1AA" }} />
+    <div className="rounded-xl text-center" style={{ padding: "48px 24px", border: "1px dashed #E3E8EF", color: "#5D6878", fontSize: 13.5 }}>
+      <ShieldAlert size={22} style={{ margin: "0 auto 10px", color: "#8A94A3" }} />
       This needs the <strong>{need}</strong> permission, which your roles do not grant.
     </div>
   );

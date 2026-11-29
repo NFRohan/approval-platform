@@ -9,8 +9,8 @@ export const Route = createFileRoute("/developers")({
   component: DevelopersPage,
 });
 
-const INK = "#18181B";
-const MUTED = "#71717A";
+const INK = "#1B2230";
+const MUTED = "#5D6878";
 const mono: React.CSSProperties = { fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" };
 const METHOD: Record<string, { bg: string; fg: string }> = {
   GET: { bg: "#EFF6FF", fg: "#1D4ED8" },
@@ -30,25 +30,25 @@ function useBase() {
 function Code({ children, label }: { children: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="rounded-lg" style={{ background: "#18181B", position: "relative", margin: "8px 0 14px" }}>
-      {label && <div style={{ ...mono, fontSize: 11, color: "#A1A1AA", padding: "8px 14px 0" }}>{label}</div>}
+    <div className="rounded-lg" style={{ background: "#1B2230", position: "relative", margin: "8px 0 14px" }}>
+      {label && <div style={{ ...mono, fontSize: 11, color: "#8A94A3", padding: "8px 14px 0" }}>{label}</div>}
       <button type="button" aria-label="Copy" onClick={() => { void navigator.clipboard?.writeText(children); setCopied(true); setTimeout(() => setCopied(false), 1200); }}
-        style={{ position: "absolute", top: 8, right: 8, background: "#27272A", border: "1px solid #3F3F46", borderRadius: 6, color: "#D4D4D8", padding: 4, cursor: "pointer", display: "inline-flex" }}>
+        style={{ position: "absolute", top: 8, right: 8, background: "#222A38", border: "1px solid #344050", borderRadius: 6, color: "#CFD7E2", padding: 4, cursor: "pointer", display: "inline-flex" }}>
         {copied ? <Check size={13} /> : <Copy size={13} />}
       </button>
-      <pre style={{ ...mono, fontSize: 12, color: "#E4E4E7", padding: "12px 14px", margin: 0, overflowX: "auto", lineHeight: 1.55 }}>{children}</pre>
+      <pre style={{ ...mono, fontSize: 12, color: "#E3E8EF", padding: "12px 14px", margin: 0, overflowX: "auto", lineHeight: 1.55 }}>{children}</pre>
     </div>
   );
 }
 
 function H2({ id, children }: { id: string; children: ReactNode }) {
-  return <h2 id={id} style={{ fontSize: 20, fontWeight: 700, color: INK, letterSpacing: "-0.01em", margin: "40px 0 10px", scrollMarginTop: 80 }}>{children}</h2>;
+  return <h2 id={id} style={{ fontSize: 20, fontWeight: 500, color: INK, letterSpacing: "-0.01em", margin: "40px 0 10px", scrollMarginTop: 80 }}>{children}</h2>;
 }
 function P({ children }: { children: ReactNode }) {
-  return <p style={{ fontSize: 14, color: "#3F3F46", lineHeight: 1.65, margin: "0 0 12px", maxWidth: 760 }}>{children}</p>;
+  return <p style={{ fontSize: 14, color: "#344050", lineHeight: 1.65, margin: "0 0 12px", maxWidth: 760 }}>{children}</p>;
 }
 function C({ children }: { children: ReactNode }) {
-  return <code style={{ ...mono, fontSize: 12.5, background: "#F4F4F5", padding: "1px 5px", borderRadius: 4 }}>{children}</code>;
+  return <code style={{ ...mono, fontSize: 12.5, background: "#F0F3F7", padding: "1px 5px", borderRadius: 4 }}>{children}</code>;
 }
 
 function curlFor(e: Endpoint, b: string): string {
@@ -67,28 +67,28 @@ function EndpointCard({ e, b }: { e: Endpoint; b: string }) {
   const [open, setOpen] = useState(false);
   const m = METHOD[e.method];
   return (
-    <section id={e.id} className="rounded-xl bg-white" style={{ border: "1px solid #E4E4E7", padding: "16px 18px", marginBottom: 12, scrollMarginTop: 80 }}>
+    <section id={e.id} className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", padding: "16px 18px", marginBottom: 12, scrollMarginTop: 80 }}>
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="rounded" style={{ ...mono, fontSize: 11.5, fontWeight: 700, padding: "2px 7px", background: m.bg, color: m.fg }}>{e.method}</span>
-        <code style={{ ...mono, fontSize: 14, fontWeight: 600, color: INK }}>{e.path}</code>
+        <span className="rounded" style={{ ...mono, fontSize: 11.5, fontWeight: 500, padding: "2px 7px", background: m.bg, color: m.fg }}>{e.method}</span>
+        <code style={{ ...mono, fontSize: 14, fontWeight: 500, color: INK }}>{e.path}</code>
         <span style={{ fontSize: 13, color: MUTED }}>— {e.summary}</span>
-        {e.scope && <span className="rounded-full" style={{ marginLeft: "auto", fontSize: 11, padding: "1px 8px", background: "#EEF2FF", color: "#4338CA", border: "1px solid #C7D2FE", ...mono }}>{e.scope}</span>}
+        {e.scope && <span className="rounded-full" style={{ marginLeft: "auto", fontSize: 11, padding: "1px 8px", background: "#EEF1FD", color: "#3A4FC0", border: "1px solid #D3DAF7", ...mono }}>{e.scope}</span>}
       </div>
-      <p style={{ fontSize: 13.5, color: "#3F3F46", lineHeight: 1.6, margin: "10px 0 8px" }}>{e.description}</p>
+      <p style={{ fontSize: 13.5, color: "#344050", lineHeight: 1.6, margin: "10px 0 8px" }}>{e.description}</p>
       {e.params && e.params.length > 0 && (
         <table className="w-full" style={{ fontSize: 12.5, borderCollapse: "collapse", margin: "6px 0 8px" }}>
           <tbody>
             {e.params.map((p) => (
-              <tr key={p.name} style={{ borderTop: "1px solid #F4F4F5" }}>
+              <tr key={p.name} style={{ borderTop: "1px solid #F0F3F7" }}>
                 <td style={{ padding: "6px 8px 6px 0", whiteSpace: "nowrap", verticalAlign: "top" }}><C>{p.name}</C>{p.in === "path" && <span style={{ fontSize: 11, color: MUTED, marginLeft: 6 }}>in the path</span>}</td>
-                <td style={{ padding: "6px 0", color: "#3F3F46" }}>{p.description}{p.example && <span style={{ color: MUTED }}> — e.g. <C>{p.example}</C></span>}</td>
+                <td style={{ padding: "6px 0", color: "#344050" }}>{p.description}{p.example && <span style={{ color: MUTED }}> — e.g. <C>{p.example}</C></span>}</td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
       <Code>{curlFor(e, b)}</Code>
-      <button type="button" onClick={() => setOpen(!open)} style={{ fontSize: 12.5, color: "#4338CA", background: "none", border: 0, padding: 0, cursor: "pointer" }}>
+      <button type="button" onClick={() => setOpen(!open)} style={{ fontSize: 12.5, color: "#3A4FC0", background: "none", border: 0, padding: 0, cursor: "pointer" }}>
         {open ? "Hide" : "Show"} the response ({e.response.status})
       </button>
       {open && <Code>{JSON.stringify(e.response.example, null, 2)}</Code>}
@@ -153,25 +153,25 @@ function DevelopersPage() {
       <div className="grid gap-8" style={{ gridTemplateColumns: "200px minmax(0, 1fr)" }}>
         <nav style={{ position: "sticky", top: 76, alignSelf: "start", fontSize: 13 }} aria-label="On this page">
           {[["start", "Getting started"], ["auth", "Keys and scopes"], ...GROUPS.map((g) => [g.toLowerCase(), g === "Meta" ? "This key" : g]), ["webhooks", "Webhooks"], ["errors", "Errors"], ["tools", "Tableau, Power BI, Excel"]].map(([id, label]) => (
-            <a key={id} href={`#${id}`} style={{ display: "block", padding: "4px 0", color: "#3F3F46" }}>{label}</a>
+            <a key={id} href={`#${id}`} style={{ display: "block", padding: "4px 0", color: "#344050" }}>{label}</a>
           ))}
-          <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1" style={{ marginTop: 12, color: "#4338CA", fontWeight: 500 }}>
+          <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1" style={{ marginTop: 12, color: "#3A4FC0", fontWeight: 500 }}>
             openapi.json <ExternalLink size={12} />
           </a>
         </nav>
 
         <main style={{ minWidth: 0 }}>
-          <div className="rounded-2xl" style={{ padding: "26px 28px", background: "linear-gradient(135deg, #18181B, #312E81)", color: "#fff" }}>
-            <div style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: "#C7D2FE", fontWeight: 600 }}>Open API · v1</div>
-            <h1 style={{ fontSize: 30, fontWeight: 700, letterSpacing: "-0.02em", margin: "6px 0 8px" }}>Connect your ERP, Tableau and everything else</h1>
-            <p style={{ fontSize: 14.5, color: "#E0E7FF", lineHeight: 1.6, maxWidth: 700, margin: 0 }}>
+          <div className="rounded-2xl" style={{ padding: "26px 28px", background: "linear-gradient(135deg, #1B2230, #2A3780)", color: "#fff" }}>
+            <div style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: "#D3DAF7", fontWeight: 500 }}>Open API · v1</div>
+            <h1 style={{ fontSize: 30, fontWeight: 500, letterSpacing: "-0.02em", margin: "6px 0 8px" }}>Connect your ERP, Tableau and everything else</h1>
+            <p style={{ fontSize: 14.5, color: "#DFE4FB", lineHeight: 1.6, maxWidth: 700, margin: 0 }}>
               Raise requests from the ERP and follow them through approval; approve from another system as the approver; pull reports as JSON or CSV
               into Tableau or Power BI; and be told the moment something happens, by signed webhook. REST and JSON, described in OpenAPI 3.1.
             </p>
             <div className="flex gap-2 flex-wrap mt-4">
               <code style={{ ...mono, fontSize: 13, background: "rgba(255,255,255,0.1)", padding: "6px 10px", borderRadius: 6 }}>{b}</code>
               {can("integrations.manage") && (
-                <Link to="/admin/integrations" className="inline-flex items-center gap-1.5 rounded-md" style={{ padding: "6px 12px", fontSize: 13, fontWeight: 600, background: "#fff", color: "#312E81" }}>
+                <Link to="/admin/integrations" className="inline-flex items-center gap-1.5 rounded-md" style={{ padding: "6px 12px", fontSize: 13, fontWeight: 500, background: "#fff", color: "#2A3780" }}>
                   <KeyRound size={14} /> Get a key
                 </Link>
               )}
@@ -196,9 +196,9 @@ function DevelopersPage() {
           <table className="w-full" style={{ fontSize: 13, borderCollapse: "collapse", marginBottom: 8 }}>
             <tbody>
               {API_SCOPES.map((s) => (
-                <tr key={s.key} style={{ borderTop: "1px solid #F4F4F5" }}>
+                <tr key={s.key} style={{ borderTop: "1px solid #F0F3F7" }}>
                   <td style={{ padding: "8px 10px 8px 0", whiteSpace: "nowrap" }}><C>{s.key}</C></td>
-                  <td style={{ padding: "8px 0", color: "#3F3F46" }}><strong>{s.label}.</strong> {s.detail}</td>
+                  <td style={{ padding: "8px 0", color: "#344050" }}><strong>{s.label}.</strong> {s.detail}</td>
                 </tr>
               ))}
             </tbody>
@@ -216,9 +216,9 @@ function DevelopersPage() {
           <table className="w-full" style={{ fontSize: 13, borderCollapse: "collapse", marginBottom: 12 }}>
             <tbody>
               {WEBHOOK_EVENTS.map((e) => (
-                <tr key={e.key} style={{ borderTop: "1px solid #F4F4F5" }}>
+                <tr key={e.key} style={{ borderTop: "1px solid #F0F3F7" }}>
                   <td style={{ padding: "7px 10px 7px 0", whiteSpace: "nowrap" }}><C>{e.key}</C></td>
-                  <td style={{ padding: "7px 0", color: "#3F3F46" }}>{e.label}</td>
+                  <td style={{ padding: "7px 0", color: "#344050" }}>{e.label}</td>
                 </tr>
               ))}
             </tbody>
@@ -241,9 +241,9 @@ X-AMS-Signature: sha256=5f2c…         HMAC-SHA256(secret, timestamp + "." + bo
           <table className="w-full" style={{ fontSize: 13, borderCollapse: "collapse" }}>
             <tbody>
               {API_ERRORS.map((e) => (
-                <tr key={e.status} style={{ borderTop: "1px solid #F4F4F5" }}>
-                  <td style={{ padding: "7px 10px 7px 0", ...mono, fontWeight: 600 }}>{e.status}</td>
-                  <td style={{ padding: "7px 0", color: "#3F3F46" }}>{e.meaning}</td>
+                <tr key={e.status} style={{ borderTop: "1px solid #F0F3F7" }}>
+                  <td style={{ padding: "7px 10px 7px 0", ...mono, fontWeight: 500 }}>{e.status}</td>
+                  <td style={{ padding: "7px 0", color: "#344050" }}>{e.meaning}</td>
                 </tr>
               ))}
             </tbody>
@@ -251,7 +251,7 @@ X-AMS-Signature: sha256=5f2c…         HMAC-SHA256(secret, timestamp + "." + bo
 
           <H2 id="tools">Tableau, Power BI, Excel</H2>
           <P>Every saved report is an endpoint: <C>{`GET ${b}/reports/<id>?format=csv`}</C> returns the report with its saved filters as CSV, and without <C>format</C> as rows with typed columns. Give the reporting tool a key with only <C>reports:read</C> (and <C>campaigns:read</C> for the campaign dashboard).</P>
-          <ul style={{ fontSize: 14, color: "#3F3F46", lineHeight: 1.7, paddingLeft: 20, maxWidth: 760 }}>
+          <ul style={{ fontSize: 14, color: "#344050", lineHeight: 1.7, paddingLeft: 20, maxWidth: 760 }}>
             <li><strong>Power BI</strong> — Get data → Web → Advanced; the report's CSV address, and an HTTP header <C>Authorization</C> of <C>Bearer ams_…</C>. Schedule the refresh as usual.</li>
             <li><strong>Excel</strong> — Data → From Web → Advanced, the same address and header.</li>
             <li><strong>Tableau</strong> — a Web Data Connector, or a scheduled Tableau Prep flow, reading the JSON form of the report or <C>/campaigns</C>.</li>

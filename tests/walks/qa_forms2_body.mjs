@@ -257,7 +257,7 @@ if (night) {
   await page.goto(`${BASE}/approvals?as=EMP-1134`);
   await settle(3000);
   const row = page.locator(`#approval-${await stepOf(night, 'EMP-1134')}`);
-  await row.getByRole('button').first().click();
+  await row.getByRole('button', { name: 'Show details' }).click();
   await settle(2000);
   const rt = await row.innerText();
   ok('Night Allowance: the approver sees the total, the period as dates, and the nights',

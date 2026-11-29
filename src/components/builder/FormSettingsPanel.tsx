@@ -17,10 +17,10 @@ type Settings = {
   classification: string; keywords: string; withinLine: boolean;
 };
 
-const card: React.CSSProperties = { borderTop: "1px solid #F4F4F5", padding: "14px 16px" };
-const head: React.CSSProperties = { fontSize: 12.5, fontWeight: 600, color: "#18181B" };
-const note: React.CSSProperties = { fontSize: 11.5, color: "#71717A", margin: "2px 0 8px", lineHeight: 1.45 };
-const ctl: React.CSSProperties = { padding: "6px 9px", fontSize: 12.5, border: "1px solid #E4E4E7", borderRadius: 6, background: "#fff", width: "100%" };
+const card: React.CSSProperties = { borderTop: "1px solid #F0F3F7", padding: "14px 16px" };
+const head: React.CSSProperties = { fontSize: 12.5, fontWeight: 500, color: "#1B2230" };
+const note: React.CSSProperties = { fontSize: 11.5, color: "#5D6878", margin: "2px 0 8px", lineHeight: 1.45 };
+const ctl: React.CSSProperties = { padding: "6px 9px", fontSize: 12.5, border: "1px solid #E3E8EF", borderRadius: 6, background: "#fff", width: "100%" };
 
 export function FormSettingsPanel({ templateId, readOnly }: { templateId: string | null; readOnly: boolean }) {
   const [s, setS] = useState<Settings | null>(null);
@@ -82,14 +82,14 @@ export function FormSettingsPanel({ templateId, readOnly }: { templateId: string
   };
 
   if (!templateId) {
-    return <div style={{ padding: 16, fontSize: 12.5, color: "#A1A1AA" }}>Add a field and the form's own settings appear here.</div>;
+    return <div style={{ padding: 16, fontSize: 12.5, color: "#8A94A3" }}>Add a field and the form's own settings appear here.</div>;
   }
-  if (!s) return <div style={{ padding: 16, fontSize: 12.5, color: "#A1A1AA" }}>Loading form settings…</div>;
+  if (!s) return <div style={{ padding: 16, fontSize: 12.5, color: "#8A94A3" }}>Loading form settings…</div>;
 
   return (
     <fieldset disabled={readOnly} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }} data-testid="form-settings">
       <div className="flex items-center justify-between" style={{ padding: "12px 16px 4px" }}>
-        <div style={{ fontSize: 11.5, color: "#71717A" }}>Select a field on the canvas to configure it. Below, the form's own settings.</div>
+        <div style={{ fontSize: 11.5, color: "#5D6878" }}>Select a field on the canvas to configure it. Below, the form's own settings.</div>
         {saved && <span style={{ fontSize: 11.5, color: "#15803D" }}>{saved}</span>}
       </div>
 
@@ -100,7 +100,7 @@ export function FormSettingsPanel({ templateId, readOnly }: { templateId: string
           {departments.map((d) => {
             const on = s.audience.includes(d);
             return (
-              <label key={d} className="inline-flex items-center gap-1.5 rounded-md" style={{ padding: "3px 8px", fontSize: 12, border: `1px solid ${on ? "#C7D2FE" : "#E4E4E7"}`, background: on ? "#EEF2FF" : "#fff", cursor: "pointer" }}>
+              <label key={d} className="inline-flex items-center gap-1.5 rounded-md" style={{ padding: "3px 8px", fontSize: 12, border: `1px solid ${on ? "#D3DAF7" : "#E3E8EF"}`, background: on ? "#EEF1FD" : "#fff", cursor: "pointer" }}>
                 <input type="checkbox" checked={on} name={`audience-${d}`}
                   onChange={() => change({ audience: on ? s.audience.filter((x) => x !== d) : [...s.audience, d] })} />
                 {d}
@@ -113,7 +113,7 @@ export function FormSettingsPanel({ templateId, readOnly }: { templateId: string
             {roles.map((r) => {
               const on = s.audienceRoles.includes(r.id);
               return (
-                <label key={r.id} className="inline-flex items-center gap-1.5 rounded-md" style={{ padding: "3px 8px", fontSize: 12, border: `1px solid ${on ? "#C7D2FE" : "#E4E4E7"}`, background: on ? "#EEF2FF" : "#fff", cursor: "pointer" }}>
+                <label key={r.id} className="inline-flex items-center gap-1.5 rounded-md" style={{ padding: "3px 8px", fontSize: 12, border: `1px solid ${on ? "#D3DAF7" : "#E3E8EF"}`, background: on ? "#EEF1FD" : "#fff", cursor: "pointer" }}>
                   <input type="checkbox" checked={on} name={`audience-role-${r.name}`}
                     onChange={() => change({ audienceRoles: on ? s.audienceRoles.filter((x) => x !== r.id) : [...s.audienceRoles, r.id] })} />
                   {r.name}
@@ -149,12 +149,12 @@ export function FormSettingsPanel({ templateId, readOnly }: { templateId: string
 
       <div style={card}>
         <div style={head}>Forwarding</div>
-        <label className="flex items-start gap-2 mt-1" style={{ fontSize: 12.5, color: "#3F3F46" }}>
+        <label className="flex items-start gap-2 mt-1" style={{ fontSize: 12.5, color: "#344050" }}>
           <input type="checkbox" checked={s.withinLine} onChange={(e) => change({ withinLine: e.target.checked })}
             aria-label="Forward only within the reporting line" style={{ marginTop: 2 }} />
           <span>
             Forward only within the reporting line
-            <span style={{ display: "block", fontSize: 11.5, color: "#71717A" }}>An approver may pass their step to the people above or below them, and nobody else.</span>
+            <span style={{ display: "block", fontSize: 11.5, color: "#5D6878" }}>An approver may pass their step to the people above or below them, and nobody else.</span>
           </span>
         </label>
       </div>

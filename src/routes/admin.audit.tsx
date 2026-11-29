@@ -69,7 +69,7 @@ function AuditPage() {
   if (!can("audit.view") && !can("records.manage")) return <Page title="Audit Centre"><NoPermission need="audit.view" /></Page>;
   return (
     <div className="mx-auto" style={{ maxWidth: 1280, padding: "28px 28px 56px" }}>
-      <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: INK, margin: 0 }}>Audit Centre</h1>
+      <h1 style={{ fontSize: 26, fontWeight: 500, letterSpacing: "-0.02em", color: INK, margin: 0 }}>Audit Centre</h1>
       <p style={{ marginTop: 6, fontSize: 14, color: MUTED, marginBottom: 18, maxWidth: 820 }}>
         One trail over everything: what people did, what the application did and sent to other systems, what the scheduler ran and what changed
         in the database — searchable, exportable, and watched for what looks wrong. And how long all of it is kept.
@@ -140,11 +140,11 @@ function Trail() {
           return (
             <button key={c.key} type="button" data-testid={`cat-${c.key}`} title={c.detail}
               onClick={() => setCats(on ? cats.filter((x) => x !== c.key) : [...cats, c.key])}
-              className="rounded-xl text-left" style={{ padding: "10px 14px", border: `1px solid ${on ? "#C7D2FE" : "#E4E4E7"}`, background: on ? "#EEF2FF" : "#fff", cursor: "pointer" }}>
-              <div className="flex items-center gap-2" style={{ fontSize: 12.5, color: "#3F3F46", fontWeight: 600 }}>
+              className="rounded-xl text-left" style={{ padding: "10px 14px", border: `1px solid ${on ? "#D3DAF7" : "#E3E8EF"}`, background: on ? "#EEF1FD" : "#fff", cursor: "pointer" }}>
+              <div className="flex items-center gap-2" style={{ fontSize: 12.5, color: "#344050", fontWeight: 500 }}>
                 <span style={{ width: 10, height: 10, borderRadius: 3, background: c.color }} /> <c.Icon size={13} /> {c.label}
               </div>
-              <div style={{ fontSize: 20, fontWeight: 700, color: INK, fontVariantNumeric: "tabular-nums", marginTop: 2 }}>{(counts[c.key] ?? 0).toLocaleString("en-US")}{limited ? "+" : ""}</div>
+              <div style={{ fontSize: 20, fontWeight: 500, color: INK, fontVariantNumeric: "tabular-nums", marginTop: 2 }}>{(counts[c.key] ?? 0).toLocaleString("en-US")}{limited ? "+" : ""}</div>
               <div style={{ fontSize: 11, color: MUTED, lineHeight: 1.35 }}>{c.detail}</div>
             </button>
           );
@@ -152,10 +152,10 @@ function Trail() {
       </div>
 
       <div className="flex items-center gap-2 flex-wrap mb-3">
-        <div className="inline-flex rounded-md" style={{ border: "1px solid #E4E4E7", overflow: "hidden" }}>
+        <div className="inline-flex rounded-md" style={{ border: "1px solid #E3E8EF", overflow: "hidden" }}>
           {RANGES.map((r) => (
             <button key={r.key} type="button" onClick={() => setRange(r.key)} aria-pressed={range === r.key}
-              style={{ padding: "6px 10px", fontSize: 12.5, background: range === r.key ? "#18181B" : "#fff", color: range === r.key ? "#fff" : "#3F3F46", border: 0, cursor: "pointer" }}>{r.label}</button>
+              style={{ padding: "6px 10px", fontSize: 12.5, background: range === r.key ? "#1B2230" : "#fff", color: range === r.key ? "#fff" : "#344050", border: 0, cursor: "pointer" }}>{r.label}</button>
           ))}
         </div>
         <select aria-label="Severity" style={control} value={severity} onChange={(e) => setSeverity(e.target.value)}>
@@ -164,21 +164,21 @@ function Trail() {
           <option value="critical">Critical only</option>
         </select>
         <label className="inline-flex items-center gap-1.5" style={{ ...control, minWidth: 260 }}>
-          <Search size={13} style={{ color: "#A1A1AA" }} />
+          <Search size={13} style={{ color: "#8A94A3" }} />
           <input aria-label="Search the trail" placeholder="Person, reference, action, address…" value={search} onChange={(e) => setSearch(e.target.value)}
             style={{ border: 0, outline: "none", flex: 1, fontSize: 13 }} />
         </label>
         <div className="flex items-center gap-2" style={{ marginLeft: "auto" }}>
           <Button small onClick={() => void load()}><RefreshCw size={12} /> Refresh</Button>
-          <a href={href("xlsx")} className="inline-flex items-center gap-1.5 rounded-md" data-testid="export-xlsx" style={{ padding: "4px 9px", fontSize: 12, border: "1px solid #E4E4E7", background: "#fff", color: "#3F3F46" }}><Download size={12} /> Excel</a>
-          <a href={href("csv")} className="inline-flex items-center gap-1.5 rounded-md" style={{ padding: "4px 9px", fontSize: 12, border: "1px solid #E4E4E7", background: "#fff", color: "#3F3F46" }}><Download size={12} /> CSV</a>
+          <a href={href("xlsx")} className="inline-flex items-center gap-1.5 rounded-md" data-testid="export-xlsx" style={{ padding: "4px 9px", fontSize: 12, border: "1px solid #E3E8EF", background: "#fff", color: "#344050" }}><Download size={12} /> Excel</a>
+          <a href={href("csv")} className="inline-flex items-center gap-1.5 rounded-md" style={{ padding: "4px 9px", fontSize: 12, border: "1px solid #E3E8EF", background: "#fff", color: "#344050" }}><Download size={12} /> CSV</a>
         </div>
       </div>
 
-      <div className="rounded-xl bg-white" style={{ border: "1px solid #E4E4E7", overflow: "hidden" }}>
+      <div className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", overflow: "hidden" }}>
         <div style={{ maxHeight: 640, overflowY: "auto" }}>
           <table className="w-full" style={{ fontSize: 12.5, borderCollapse: "collapse" }} data-testid="audit-trail">
-            <thead style={{ position: "sticky", top: 0, background: "#FAFAFA", zIndex: 1 }}>
+            <thead style={{ position: "sticky", top: 0, background: "#FBFCFD", zIndex: 1 }}>
               <tr style={{ color: MUTED, fontSize: 11.5, textAlign: "left" }}>
                 {["When", "Category", "", "What", "Who", "About", "Detail"].map((h, i) => <th key={i} style={{ padding: "8px 10px", fontWeight: 500 }}>{h}</th>)}
               </tr>
@@ -188,18 +188,18 @@ function Trail() {
                 const c = CAT[r.category];
                 const s = SEV[r.severity] ?? SEV.info;
                 return (
-                  <tr key={i} style={{ borderTop: "1px solid #F4F4F5", background: r.severity === "critical" ? "#FEF7F7" : r.severity === "warning" ? "#FFFCF2" : undefined }}>
-                    <td style={{ padding: "7px 10px", whiteSpace: "nowrap", color: "#3F3F46", fontVariantNumeric: "tabular-nums" }}>{fmtWhen(r.at)}</td>
+                  <tr key={i} style={{ borderTop: "1px solid #F0F3F7", background: r.severity === "critical" ? "#FEF7F7" : r.severity === "warning" ? "#FFFCF2" : undefined }}>
+                    <td style={{ padding: "7px 10px", whiteSpace: "nowrap", color: "#344050", fontVariantNumeric: "tabular-nums" }}>{fmtWhen(r.at)}</td>
                     <td style={{ padding: "7px 10px", whiteSpace: "nowrap" }}>
-                      <span className="inline-flex items-center gap-1.5" style={{ color: "#3F3F46" }}><span style={{ width: 8, height: 8, borderRadius: 2, background: c?.color }} />{c?.label ?? r.category}</span>
+                      <span className="inline-flex items-center gap-1.5" style={{ color: "#344050" }}><span style={{ width: 8, height: 8, borderRadius: 2, background: c?.color }} />{c?.label ?? r.category}</span>
                     </td>
                     <td style={{ padding: "7px 4px" }}>{r.severity !== "info" && <span title={s.word} aria-label={s.word} style={{ color: r.severity === "critical" ? "#B91C1C" : "#B45309", display: "inline-flex" }}><s.Icon size={13} /></span>}</td>
                     <td style={{ padding: "7px 10px", whiteSpace: "nowrap", color: INK, fontWeight: 500 }}>{actionText(r.action)}</td>
-                    <td style={{ padding: "7px 10px", whiteSpace: "nowrap" }}>{r.actor ?? r.actor_id ?? <span style={{ color: "#A1A1AA" }}>—</span>}{r.actor && r.actor_id && <div style={{ fontSize: 11, color: "#A1A1AA" }}>{r.actor_id}</div>}</td>
+                    <td style={{ padding: "7px 10px", whiteSpace: "nowrap" }}>{r.actor ?? r.actor_id ?? <span style={{ color: "#8A94A3" }}>—</span>}{r.actor && r.actor_id && <div style={{ fontSize: 11, color: "#8A94A3" }}>{r.actor_id}</div>}</td>
                     <td style={{ padding: "7px 10px", maxWidth: 220 }}>
                       {r.subject && /^(AMS|ME)-/.test(r.subject) && r.subject_id
-                        ? <Link to="/status/$submissionId" params={{ submissionId: r.subject_id }} className="font-mono" style={{ fontSize: 11.5, color: "#4338CA" }}>{r.subject}</Link>
-                        : <span style={{ color: "#3F3F46" }}>{r.subject}</span>}
+                        ? <Link to="/status/$submissionId" params={{ submissionId: r.subject_id }} className="font-mono" style={{ fontSize: 11.5, color: "#3A4FC0" }}>{r.subject}</Link>
+                        : <span style={{ color: "#344050" }}>{r.subject}</span>}
                     </td>
                     <td style={{ padding: "7px 10px", color: MUTED, maxWidth: 420 }}>{plainDetail(r.action, r.detail)}</td>
                   </tr>
@@ -209,7 +209,7 @@ function Trail() {
             </tbody>
           </table>
         </div>
-        <div style={{ padding: "8px 12px", fontSize: 11.5, color: MUTED, borderTop: "1px solid #F4F4F5" }}>
+        <div style={{ padding: "8px 12px", fontSize: 11.5, color: MUTED, borderTop: "1px solid #F0F3F7" }}>
           {loading ? "Loading…" : limited ? `The latest 500 shown — narrow the filters, or export up to 20,000.` : `${rows.length.toLocaleString("en-US")} entries.`}
         </div>
       </div>
@@ -244,7 +244,7 @@ function Monitoring() {
         <select aria-label="Period" style={control} value={days} onChange={(e) => setDays(Number(e.target.value))}>
           {[14, 30, 60, 90].map((d) => <option key={d} value={d}>{d} days</option>)}
         </select>
-        <span style={{ fontSize: 12, color: "#A1A1AA" }}>Dhaka time; working hours 09:00–18:00, Sunday to Thursday.</span>
+        <span style={{ fontSize: 12, color: "#8A94A3" }}>Dhaka time; working hours 09:00–18:00, Sunday to Thursday.</span>
       </div>
       {!s ? <div style={{ color: MUTED, fontSize: 13 }}>Loading…</div> : (
         <>
@@ -263,7 +263,7 @@ function Monitoring() {
                 <CartesianGrid vertical={false} stroke={GRID} />
                 <XAxis dataKey="day" tickFormatter={dm} tick={{ fontSize: 11, fill: AXIS }} axisLine={false} tickLine={false} minTickGap={24} />
                 <YAxis tick={{ fontSize: 11, fill: AXIS }} axisLine={false} tickLine={false} allowDecimals={false} />
-                <Tooltip cursor={{ fill: "#F4F4F5" }} content={<Tip title={(p) => p.day} rows={(p) => CATEGORIES.map((c) => [c.label, p[c.key], c.color] as [string, number, string])} />} />
+                <Tooltip cursor={{ fill: "#F0F3F7" }} content={<Tip title={(p) => p.day} rows={(p) => CATEGORIES.map((c) => [c.label, p[c.key], c.color] as [string, number, string])} />} />
                 {CATEGORIES.map((c, i) => (
                   <Bar key={c.key} dataKey={c.key} stackId="a" fill={c.color} stroke="#fff" strokeWidth={1}
                     radius={i === CATEGORIES.length - 1 ? [4, 4, 0, 0] : undefined} isAnimationActive={false} />
@@ -280,7 +280,7 @@ function Monitoring() {
                   <CartesianGrid vertical={false} stroke={GRID} />
                   <XAxis dataKey="day" tickFormatter={dm} tick={{ fontSize: 11, fill: AXIS }} axisLine={false} tickLine={false} minTickGap={24} />
                   <YAxis tick={{ fontSize: 11, fill: AXIS }} axisLine={false} tickLine={false} allowDecimals={false} />
-                  <Tooltip cursor={{ fill: "#F4F4F5" }} content={<Tip title={(p) => p.day} rows={(p) => [["Failed sign-ins", p.failed_sign_ins, SERIES_1], ["Refused API calls", p.refused_api], ["Accounts locked", p.locked]]} />} />
+                  <Tooltip cursor={{ fill: "#F0F3F7" }} content={<Tip title={(p) => p.day} rows={(p) => [["Failed sign-ins", p.failed_sign_ins, SERIES_1], ["Refused API calls", p.refused_api], ["Accounts locked", p.locked]]} />} />
                   <Bar dataKey="failed_sign_ins" fill={SERIES_1} radius={[4, 4, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
@@ -289,11 +289,11 @@ function Monitoring() {
               table={<SimpleTable head={["Hour", "Entries"]} rows={s.by_hour.map((h) => [`${String(h.hour).padStart(2, "0")}:00`, h.n])} />}>
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={s.by_hour} margin={{ top: 4, right: 8, bottom: 0, left: -18 }} barCategoryGap={2}>
-                  <ReferenceArea x1={9} x2={17} fill="#F4F4F5" fillOpacity={1} ifOverflow="extendDomain" />
+                  <ReferenceArea x1={9} x2={17} fill="#F0F3F7" fillOpacity={1} ifOverflow="extendDomain" />
                   <CartesianGrid vertical={false} stroke={GRID} />
                   <XAxis dataKey="hour" tickFormatter={(h: number) => String(h).padStart(2, "0")} tick={{ fontSize: 11, fill: AXIS }} axisLine={false} tickLine={false} interval={2} />
                   <YAxis tick={{ fontSize: 11, fill: AXIS }} axisLine={false} tickLine={false} allowDecimals={false} />
-                  <Tooltip cursor={{ fill: "#F4F4F5" }} content={<Tip title={(p) => `${String(p.hour).padStart(2, "0")}:00–${String(p.hour).padStart(2, "0")}:59`} rows={(p) => [["Entries", p.n, SERIES_1]]} />} />
+                  <Tooltip cursor={{ fill: "#F0F3F7" }} content={<Tip title={(p) => `${String(p.hour).padStart(2, "0")}:00–${String(p.hour).padStart(2, "0")}:59`} rows={(p) => [["Entries", p.n, SERIES_1]]} />} />
                   <Bar dataKey="n" fill={SERIES_1} radius={[4, 4, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
@@ -318,11 +318,11 @@ function Empty() { return <div style={{ color: MUTED, fontSize: 13, padding: "18
 
 function Tile({ label, value, sub, warn, Icon }: { label: string; value: string; sub: string; warn?: boolean; Icon?: typeof Info }) {
   return (
-    <div className="rounded-xl bg-white" style={{ border: "1px solid #E4E4E7", padding: "14px 16px" }}>
+    <div className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", padding: "14px 16px" }}>
       <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: MUTED }}>
         {warn ? <AlertTriangle size={13} style={{ color: "#B45309" }} aria-label="Needs attention" /> : Icon ? <Icon size={13} /> : null}{label}
       </div>
-      <div style={{ fontSize: 26, fontWeight: 700, color: INK, letterSpacing: "-0.02em", marginTop: 4, fontVariantNumeric: "tabular-nums" }}>{value}</div>
+      <div style={{ fontSize: 26, fontWeight: 500, color: INK, letterSpacing: "-0.02em", marginTop: 4, fontVariantNumeric: "tabular-nums" }}>{value}</div>
       <div style={{ fontSize: 11.5, color: MUTED, marginTop: 2 }}>{sub}</div>
     </div>
   );
@@ -381,7 +381,7 @@ function RetentionTab() {
     <div style={{ marginTop: 14 }}>
       <div className="grid gap-4" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.25fr)" }}>
         <Card title="The policy">
-          <p style={{ fontSize: 13, color: "#3F3F46", lineHeight: 1.55, marginTop: 0 }}>
+          <p style={{ fontSize: 13, color: "#344050", lineHeight: 1.55, marginTop: 0 }}>
             A request settled more than <strong>{r.settings.archive_after_months} months</strong> ago is archived: out of everybody's working lists, still found by search, in reports and here.
             Logs older than <strong>{r.settings.purge_logs_after_months / 12} years</strong> are purged. Records are kept <strong>{r.settings.retention_years} years</strong>; past that they are listed for a records officer to dispose of —
             destroying a financial record is a decision, not a timer. The daily round applies it every morning.
@@ -411,8 +411,8 @@ function RetentionTab() {
           <table className="w-full mt-4" style={{ fontSize: 12.5, borderCollapse: "collapse" }}>
             <tbody>
               {LOGS.map(([k, label]) => (
-                <tr key={k} style={{ borderTop: "1px solid #F4F4F5" }}>
-                  <td style={{ padding: "6px 4px", color: "#3F3F46" }}>{label}</td>
+                <tr key={k} style={{ borderTop: "1px solid #F0F3F7" }}>
+                  <td style={{ padding: "6px 4px", color: "#344050" }}>{label}</td>
                   <td style={{ padding: "6px 4px", textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{(r.logs[k] ?? 0).toLocaleString("en-US")} due</td>
                 </tr>
               ))}
@@ -437,7 +437,7 @@ function RetentionTab() {
             {r.by_year.some((y) => y.year <= cutoffYear) && (
               <ReferenceArea x1={r.by_year[0].year} x2={cutoffYear} fill="#FEF3C7" fillOpacity={0.5} ifOverflow="extendDomain" />
             )}
-            <Tooltip cursor={{ fill: "#F4F4F5" }} content={<Tip title={(p) => String(p.year)} rows={(p) => [["Archived", p.archived, SERIES_1], ["Working", p.active, SERIES_2]]} />} />
+            <Tooltip cursor={{ fill: "#F0F3F7" }} content={<Tip title={(p) => String(p.year)} rows={(p) => [["Archived", p.archived, SERIES_1], ["Working", p.active, SERIES_2]]} />} />
             <Bar dataKey="archived" stackId="a" fill={SERIES_1} stroke="#fff" strokeWidth={1} isAnimationActive={false} />
             <Bar dataKey="active" stackId="a" fill={SERIES_2} stroke="#fff" strokeWidth={1} radius={[4, 4, 0, 0]} isAnimationActive={false} />
           </BarChart>
@@ -455,7 +455,7 @@ function Due({ label, value, sub, warn }: { label: string; value: number; sub: s
   return (
     <div>
       <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: MUTED }}>{warn && <AlertTriangle size={12} style={{ color: "#B45309" }} aria-label="Needs attention" />}{label}</div>
-      <div style={{ fontSize: 24, fontWeight: 700, color: INK, fontVariantNumeric: "tabular-nums" }}>{value.toLocaleString("en-US")}</div>
+      <div style={{ fontSize: 24, fontWeight: 500, color: INK, fontVariantNumeric: "tabular-nums" }}>{value.toLocaleString("en-US")}</div>
       <div style={{ fontSize: 11.5, color: MUTED }}>{sub}</div>
     </div>
   );

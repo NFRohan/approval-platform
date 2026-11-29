@@ -56,8 +56,8 @@ function NoticeBoardPage() {
     <div className="max-w-4xl mx-auto" style={{ padding: "32px 28px 56px" }}>
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
-          <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: "#18181B", margin: 0 }}>Notice Board</h1>
-          <p style={{ marginTop: 5, fontSize: 13.5, color: "#71717A" }}>Company-wide announcements and updates.</p>
+          <h1 style={{ fontSize: 26, fontWeight: 500, letterSpacing: "-0.02em", color: "#1B2230", margin: 0 }}>Notice Board</h1>
+          <p style={{ marginTop: 5, fontSize: 13.5, color: "#5D6878" }}>Company-wide announcements and updates.</p>
         </div>
         {mayPost && (
           <Link
@@ -76,7 +76,7 @@ function NoticeBoardPage() {
         <>
           {pendingForMe.length > 0 && (
             <div className="mb-6">
-              <div style={{ fontSize: 12, fontWeight: 600, color: "#B45309", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+              <div style={{ fontSize: 12, fontWeight: 500, color: "#B45309", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.06em" }}>
                 Pending Your Approval
               </div>
               <div className="flex flex-col gap-2">
@@ -88,7 +88,7 @@ function NoticeBoardPage() {
                     className="block rounded-xl"
                     style={{ padding: 14, background: "#FFFBEB", border: "1px solid #FDE68A", textDecoration: "none" }}
                   >
-                    <div style={{ fontSize: 14, fontWeight: 600, color: "#18181B" }}>{n.title}</div>
+                    <div style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }}>{n.title}</div>
                     <div style={{ fontSize: 12, color: "#92400E", marginTop: 3 }}>Submitted {fmt(n.created_at)}</div>
                   </Link>
                 ))}
@@ -99,7 +99,7 @@ function NoticeBoardPage() {
           <div className="flex gap-1 flex-wrap mb-5">
             <button
               onClick={() => setCategory("all")}
-              style={{ padding: "5px 12px", fontSize: 12, borderRadius: 9999, border: `1px solid ${category === "all" ? "#18181B" : "#E4E4E7"}`, background: category === "all" ? "#F4F4F5" : "#fff", color: "#18181B", cursor: "pointer" }}
+              style={{ padding: "5px 12px", fontSize: 12, borderRadius: 9999, border: `1px solid ${category === "all" ? "#1B2230" : "#E3E8EF"}`, background: category === "all" ? "#F0F3F7" : "#fff", color: "#1B2230", cursor: "pointer" }}
             >
               All
             </button>
@@ -107,7 +107,7 @@ function NoticeBoardPage() {
               <button
                 key={c}
                 onClick={() => setCategory(c)}
-                style={{ padding: "5px 12px", fontSize: 12, borderRadius: 9999, border: `1px solid ${category === c ? "#18181B" : "#E4E4E7"}`, background: category === c ? "#F4F4F5" : "#fff", color: "#18181B", cursor: "pointer" }}
+                style={{ padding: "5px 12px", fontSize: 12, borderRadius: 9999, border: `1px solid ${category === c ? "#1B2230" : "#E3E8EF"}`, background: category === c ? "#F0F3F7" : "#fff", color: "#1B2230", cursor: "pointer" }}
               >
                 {c}
               </button>
@@ -115,7 +115,7 @@ function NoticeBoardPage() {
           </div>
 
           {published.length === 0 ? (
-            <div className="rounded-xl text-center" style={{ padding: "64px 24px", border: "1px dashed #E4E4E7", color: "#A1A1AA", fontSize: 13 }}>
+            <div className="rounded-xl text-center" style={{ padding: "64px 24px", border: "1px dashed #E3E8EF", color: "#8A94A3", fontSize: 13 }}>
               No published notices yet.
             </div>
           ) : (
@@ -126,15 +126,15 @@ function NoticeBoardPage() {
                   to="/notices/$noticeId"
                   params={{ noticeId: n.id }}
                   className="block rounded-xl bg-white"
-                  style={{ padding: 16, border: "1px solid #E4E4E7", textDecoration: "none" }}
+                  style={{ padding: 16, border: "1px solid #E3E8EF", textDecoration: "none" }}
                 >
                   <div className="flex items-center gap-2 mb-1.5">
-                    <Megaphone size={13} style={{ color: "#4F46E5" }} />
-                    <span style={{ fontSize: 15, fontWeight: 600, color: "#18181B" }}>{n.title}</span>
-                    {n.category && <span style={{ fontSize: 11, color: "#71717A", marginLeft: "auto" }}>{n.category}</span>}
+                    <Megaphone size={13} style={{ color: "#3A4FC0" }} />
+                    <span style={{ fontSize: 15, fontWeight: 500, color: "#1B2230" }}>{n.title}</span>
+                    {n.category && <span style={{ fontSize: 11, color: "#5D6878", marginLeft: "auto" }}>{n.category}</span>}
                   </div>
-                  <div style={{ fontSize: 13, color: "#52525B", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.content}</div>
-                  <div style={{ fontSize: 11.5, color: "#A1A1AA", marginTop: 6 }}>{fmt(n.created_at)}</div>
+                  <div style={{ fontSize: 13, color: "#4A5668", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.content}</div>
+                  <div style={{ fontSize: 11.5, color: "#8A94A3", marginTop: 6 }}>{fmt(n.created_at)}</div>
                 </Link>
               ))}
             </div>

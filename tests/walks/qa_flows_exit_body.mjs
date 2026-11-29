@@ -19,7 +19,7 @@ async function queueRow(who, sub) {
 }
 async function expand(row) {
   if (!(await row.getByText(/View full timeline/).count())) {
-    await row.getByText(/Submitted by/).first().click();
+    await row.getByRole('button', { name: 'Show details' }).click();
     await settle(2000);
   }
 }

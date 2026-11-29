@@ -57,10 +57,10 @@ function InitOverlay({ active, children }: { active: boolean; children: ReactNod
           className="absolute inset-0 flex items-center justify-center"
           style={{ background: "rgba(255,255,255,0.75)", backdropFilter: "blur(2px)", zIndex: 10 }}
         >
-          <div className="flex items-center gap-2.5 rounded-xl" style={{ padding: "12px 20px", background: "#fff", border: "1px solid #E4E4E7", boxShadow: "0 2px 12px rgba(0,0,0,0.06)", fontSize: 13, color: "#52525B" }}>
+          <div className="flex items-center gap-2.5 rounded-xl" style={{ padding: "12px 20px", background: "#fff", border: "1px solid #E3E8EF", boxShadow: "0 2px 12px rgba(0,0,0,0.06)", fontSize: 13, color: "#4A5668" }}>
             <span
               className="inline-block rounded-full"
-              style={{ width: 14, height: 14, border: "2px solid #E4E4E7", borderTopColor: "var(--color-brand-500)", animation: "spin 0.7s linear infinite" }}
+              style={{ width: 14, height: 14, border: "2px solid #E3E8EF", borderTopColor: "var(--color-brand-500)", animation: "spin 0.7s linear infinite" }}
             />
             Setting up form…
           </div>
@@ -89,8 +89,8 @@ function FormPicker({ access }: { access: BuilderAccess }) {
     <div className="h-full flex flex-col bg-white overflow-auto">
       <AccessBanner access={access} />
       <div className="max-w-2xl w-full mx-auto" style={{ padding: "28px 24px" }}>
-        <h1 style={{ fontSize: 20, fontWeight: 650, color: "#18181B", margin: "0 0 4px" }}>Workflows</h1>
-        <p style={{ fontSize: 13, color: "#71717A", margin: "0 0 16px" }}>
+        <h1 style={{ fontSize: 20, fontWeight: 650, color: "#1B2230", margin: "0 0 4px" }}>Workflows</h1>
+        <p style={{ fontSize: 13, color: "#5D6878", margin: "0 0 16px" }}>
           {access === "settings" ? "Choose a workflow to change its task settings." : "Choose a workflow to look at."}
         </p>
         <div className="flex flex-col gap-2" data-testid="workflow-picker">
@@ -100,13 +100,13 @@ function FormPicker({ access }: { access: BuilderAccess }) {
               to="/builder"
               search={{ templateId: f.id }}
               className="flex items-center justify-between rounded-lg"
-              style={{ padding: "11px 14px", border: "1px solid #E4E4E7", textDecoration: "none", color: "#18181B", fontSize: 13.5 }}
+              style={{ padding: "11px 14px", border: "1px solid #E3E8EF", textDecoration: "none", color: "#1B2230", fontSize: 13.5 }}
             >
               <span>{f.name}</span>
-              <span style={{ fontSize: 11.5, color: "#A1A1AA" }}>{f.status}</span>
+              <span style={{ fontSize: 11.5, color: "#8A94A3" }}>{f.status}</span>
             </Link>
           ))}
-          {forms === null && <div style={{ fontSize: 13, color: "#A1A1AA" }}>Loading…</div>}
+          {forms === null && <div style={{ fontSize: 13, color: "#8A94A3" }}>Loading…</div>}
         </div>
       </div>
     </div>
