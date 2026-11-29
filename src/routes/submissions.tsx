@@ -59,6 +59,19 @@ function SubmissionsPage() {
   const [status, setStatus] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  // When it was raised, as one dropdown: a range by name, or a custom one.
+  const [range, setRange] = useState("any");
+  const pickRange = (v: string) => {
+    setRange(v);
+    const today = todayInOrg();
+    const back = (days: number) => todayInOrg(new Date(Date.now() - days * 86_400_000));
+    if (v === "any") { setFrom(""); setTo(""); }
+    else if (v === "7") { setFrom(back(6)); setTo(today); }
+    else if (v === "30") { setFrom(back(29)); setTo(today); }
+    else if (v === "month") { setFrom(today.slice(0, 8) + "01"); setTo(today); }
+    else if (v === "90") { setFrom(back(89)); setTo(today); }
+    else if (v === "year") { setFrom(today.slice(0, 5) + "01-01"); setTo(today); }
+  };
 
   useEffect(() => {
     let active = true;
@@ -240,9 +253,22 @@ function SubmissionsPage() {
             <option key={s} value={s}>{s.replace("_", " ")}</option>
           ))}
         </select>
-        <DateInput value={from} onChange={(iso) => setFrom(iso)} aria-label="From date" style={ctl} />
-        <span style={{ fontSize: 12, color: "#A1A1AA" }}>to</span>
-        <DateInput value={to} onChange={(iso) => setTo(iso)} aria-label="To date" style={ctl} />
+        <select value={range} onChange={(e) => pickRange(e.target.value)} aria-label="Submitted" style={ctl}>
+          <option value="any">Any time</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+          <option value="month">This month</option>
+          <option value="90">Last 3 months</option>
+          <option value="year">This year</option>
+          <option value="custom">Custom range…</option>
+        </select>
+        {range === "custom" && (
+          <span className="inline-flex items-center gap-1.5">
+            <DateInput value={from} onChange={(iso) => setFrom(iso)} aria-label="From date" style={{ ...ctl, width: 140 }} />
+            <span style={{ fontSize: 12, color: "#A1A1AA" }}>to</span>
+            <DateInput value={to} onChange={(iso) => setTo(iso)} aria-label="To date" style={{ ...ctl, width: 140 }} />
+          </span>
+        )}
       </div>
 
       {loading ? (

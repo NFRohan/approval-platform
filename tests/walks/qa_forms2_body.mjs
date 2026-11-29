@@ -223,7 +223,8 @@ for (const name of PART) {
         vals: { 'NFA type': 'Requires SO configuration', 'Total cost': '600000' } });
       break;
     case 'MNO Campaign Request':
-      subs[name] = await raise(name, { as: 'EMP-0416', first: ['EMP-0520'] });
+      // The telecom point of contact checks a partner's request (Shahriar).
+      subs[name] = await raise(name, { as: 'EMP-0416', first: ['EMP-0415'] });
       break;
     case 'New Employee Onboarding':
       subs[name] = await raise(name, { first: ['EMP-0201'], vals: { 'Department': 'Operations' } });

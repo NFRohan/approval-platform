@@ -256,14 +256,17 @@ await page.getByLabel('Search submissions', { exact: true }).fill(someRef);
 await settle(800);
 ok('submissions: searching a reference finds exactly that request', (await subRows()) === 1 && (await text()).includes(someRef), someRef);
 await page.getByLabel('Search submissions', { exact: true }).fill('');
+// Dates are one dropdown now; a custom range shows the two fields.
+await page.getByLabel('Submitted', { exact: true }).selectOption('custom');
 await page.getByLabel('From date').fill(days.a);
 await page.getByLabel('To date').fill(days.b);
 await settle(800);
 const inRange = liveMine.filter((r) => r.d >= days.a && r.d <= days.b).length;
 ok(`submissions: the date range narrows to what was raised between ${days.a} and ${days.b}`, inRange === 0 ? /Nothing matches/.test(await text()) : (await subRows()) === inRange, `${await subRows()} vs ${inRange}`);
 // The date range stays across the tabs; clear it first.
-await page.getByLabel('From date').fill('');
-await page.getByLabel('To date').fill('');
+await page.getByLabel('Submitted', { exact: true }).selectOption('any');
+await settle(800);
+ok('submissions: "Any time" clears the range', (await page.getByLabel('From date').count()) === 0 && (await subRows()) === liveMine.length, `${await subRows()} vs ${liveMine.length}`);
 await page.getByRole('tab', { name: /Copied to me/ }).click();
 await settle(2500);
 body = await text();

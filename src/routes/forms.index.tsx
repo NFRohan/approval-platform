@@ -32,7 +32,9 @@ type Creator = { name: string; designation: string | null };
 // The divisions the scope of work names. Compliance holds the ABC
 // declarations; Commercial the campaign requests and their NFAs.
 const TABS = ["Finance", "HR", "Admin", "Compliance", "Commercial"] as const;
-type Tab = (typeof TABS)[number];
+// "Drafts" sits after the categories, for whoever builds forms: unpublished
+// forms used to be listed above everything, pushing the forms down.
+type Tab = (typeof TABS)[number] | "Drafts";
 
 function FormsPage() {
   const [forms, setForms] = useState<FormRow[]>([]);
@@ -134,12 +136,6 @@ function FormsPage() {
         )}
       </div>
 
-      {isAdmin && drafts.length > 0 && (
-        <DraftForms drafts={drafts} creators={creators}
-          onEdit={(id) => navigate({ to: "/builder", search: { templateId: id } })}
-          onChanged={loadDrafts} />
-      )}
-
       <div className="flex items-center gap-2 mb-4 flex-wrap">
         <input
           aria-label="Find a form"
@@ -161,7 +157,7 @@ function FormsPage() {
 
       {/* Tabs */}
       <div className="flex gap-1 border-b mb-6 overflow-x-auto scroll-thin tabs-scroll" style={{ borderColor: "#E4E4E7", opacity: term ? 0.4 : 1 }}>
-        {TABS.map((t) => {
+        {[...TABS, ...(isAdmin && drafts.length > 0 ? ["Drafts" as const] : [])].map((t) => {
           const active = t === tab;
           return (
             <button
@@ -174,13 +170,22 @@ function FormsPage() {
                 marginBottom: -1,
               }}
             >
-              {t}
+              {t === "Drafts" ? `Drafts (${drafts.length})` : t}
             </button>
           );
         })}
       </div>
 
-      {/* Cards */}
+      {tab === "Drafts" && !term ? (
+        isAdmin && drafts.length > 0 ? (
+          <DraftForms drafts={drafts} creators={creators}
+            onEdit={(id) => navigate({ to: "/builder", search: { templateId: id } })}
+            onChanged={loadDrafts} />
+        ) : (
+          <div className="text-center text-muted-foreground py-12 border rounded-xl bg-white">No drafts.</div>
+        )
+      ) : (
+      /* Cards */
       <div className="grid gap-4 md:grid-cols-2">
         {loading && (
           <div className="col-span-full">
@@ -203,6 +208,7 @@ function FormsPage() {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

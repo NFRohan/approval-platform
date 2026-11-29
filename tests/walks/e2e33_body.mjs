@@ -9,6 +9,9 @@ const blank = (await one(`insert into public.form_templates (tenant_id, name, st
 
 await page.goto(`${BASE}/forms?as=${FARAH}`); await settle(3500);
 const drafts = page.locator('[data-testid="draft-forms"]');
+const draftsTab = page.getByRole('button', { name: /^Drafts \(\d+\)$/ });
+ok('drafts no longer sit above the forms: a Drafts tab, with a count', (await drafts.count()) === 0 && (await draftsTab.count()) === 1, await draftsTab.innerText().catch(() => 'no tab'));
+await draftsTab.click(); await settle(800);
 ok('Available Forms shows a Drafts section to a form builder', (await drafts.count()) === 1 && (await drafts.innerText()).includes('QA half-built form'));
 
 // Unpublishing a form with requests moves it to Drafts, where it cannot be deleted.
@@ -18,6 +21,8 @@ await page.locator('input[aria-label="Find a form"]').fill(used.name); await set
 const card = page.locator('.rounded-xl.border', { hasText: used.name }).first();
 await card.getByRole('button', { name: 'Unpublish form' }).click(); await settle(300);
 await card.getByRole('button', { name: 'Yes' }).click(); await settle(2500);
+await page.locator('input[aria-label="Find a form"]').fill(''); await settle(500);
+await draftsTab.click(); await settle(800);
 ok(`unpublishing ${used.name} moves it to Drafts`, (await one(`select status from public.form_templates where id = $1`, [used.id])).status === 'draft'
   && (await drafts.innerText()).includes(used.name));
 const usedRow = drafts.locator('div', { hasText: used.name }).filter({ has: page.getByRole('button', { name: 'Delete' }) }).last();
@@ -36,7 +41,7 @@ await db.query(`update public.form_templates set status = 'published' where id =
 
 // Somebody who does not build forms sees no Drafts.
 await page.goto(`${BASE}/forms?as=EMP-2847`); await settle(3500);
-ok('a requester sees no Drafts section', (await page.locator('[data-testid="draft-forms"]').count()) === 0);
+ok('a requester sees no Drafts section or tab', (await page.locator('[data-testid="draft-forms"]').count()) === 0 && (await page.getByRole('button', { name: /^Drafts/ }).count()) === 0);
 
 ok('no page errors', pageErrors.length === 0, pageErrors.slice(0, 2).join(' | '));
 await browser.close(); await local.stop(); process.exit(failures ? 1 : 0);
