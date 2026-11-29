@@ -38,10 +38,17 @@ await page.getByRole('link', { name: 'Open the ABC tracker →' }).click();
 await settle(3500);
 ok('the tracker link opens the ABC declarations tracker', /open=/.test(page.url()) && /ABC declarations/.test(await text()), page.url());
 
-// Anybody can reach it: a requester with nothing to approve.
+// It is Compliance's desk and the administrators': a requester declares
+// from Available Forms and is not offered it.
 await page.goto(`${BASE}/abc?as=EMP-2847`); await settle(4500);
-ok('a requester sees the portal too, with nothing waiting on them', (await page.locator('[data-testid="abc-forms"]').count()) === 1
-  && (await page.locator('[data-testid="abc-mine-empty"]').count()) === 1);
+ok('a requester is not offered the portal, and is pointed to Available Forms',
+  (await page.getByText('ABC Portal', { exact: true }).count()) <= 1 // the page title only
+  && (await page.locator('[data-testid="abc-portal"]').count()) === 0 && /is for Compliance and administrators/.test(await text()));
+await page.goto(`${BASE}/forms?as=EMP-2847`); await settle(3500);
+ok('...nor is it in their sidebar', (await page.getByText('ABC Portal', { exact: true }).count()) === 0);
+// The system administrator is.
+await page.goto(`${BASE}/abc?as=EMP-0445`); await settle(4500);
+ok('the system administrator has it', (await page.locator('[data-testid="abc-portal"]').count()) === 1);
 
 ok('no page errors', pageErrors.length === 0, pageErrors.slice(0, 2).join(' | '));
 await browser.close(); await local.stop(); process.exit(failures ? 1 : 0);

@@ -61,6 +61,8 @@ type NavCtx = {
   isApprover: boolean;
   /** Departments the campaign forms are offered to (they follow a rename). */
   campaignDepartments?: string[];
+  /** Divisions that own an ABC form (Compliance): they run the ABC Portal. */
+  abcDepartments?: string[];
 };
 
 /** The approvals section, for anybody the chain actually asks. */
@@ -111,6 +113,13 @@ const has = (sections: Section[], to: string) =>
  * So the per-person branches decide the extras, and these three put back
  * whatever they left out. A sixth branch cannot reintroduce any of it.
  */
+/** Who works the ABC Portal: the ABC forms' owning division, and administrators. */
+export function abcAllowed(user: CurrentUser, ctx: { abcDepartments?: string[] }): boolean {
+  const can = (p: string) => user.permissions.includes(p);
+  return (ctx.abcDepartments ?? []).includes(user.department ?? "")
+    || can("users.manage") || can("roles.manage");
+}
+
 function buildNav(user: CurrentUser, ctx: NavCtx): Section[] {
   let sections = buildNavFor(user, ctx);
 
@@ -155,10 +164,11 @@ function buildNav(user: CurrentUser, ctx: NavCtx): Section[] {
   if (can("reports.view") || can("reports.manage") || (ctx.campaignDepartments ?? []).includes(user.department ?? "")) {
     insights.push({ id: "campaigns", label: "Campaigns", Icon: CampaignIcon, to: "/campaigns" });
   }
-  // The ABC Portal is for everybody: anyone may have a gift to declare,
-  // and accessors and approvers work their ABC steps from it (SOW v1.1,
-  // §2.1 "ABC Portal").
-  insights.unshift({ id: "abc", label: "ABC Portal", Icon: Gift, to: "/abc" });
+  // The ABC Portal is Compliance's desk (SOW v1.1, §2.1 "ABC Portal"):
+  // for the division that owns the ABC forms, read from the forms so a
+  // renamed division keeps it, and for administrators. Everybody else
+  // declares from Available Forms like any other request.
+  if (abcAllowed(user, ctx)) insights.unshift({ id: "abc", label: "ABC Portal", Icon: Gift, to: "/abc" });
   // Trackers are for everybody: the main one, and the ones kept for them.
   insights.push({ id: "trackers", label: "Trackers", Icon: ClipboardList, to: "/trackers" });
   insights.push({ id: "documents", label: "Documents", Icon: FolderSearch, to: "/documents" });
@@ -327,14 +337,20 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
   const [pendingCount, setPendingCount] = useState(0);
   const [isApprover, setIsApprover] = useState(false);
   const [campaignDepartments, setCampaignDepartments] = useState<string[]>([]);
+  const [abcDepartments, setAbcDepartments] = useState<string[]>([]);
   useEffect(() => {
     let alive = true;
-    void db.from("form_templates").select("audience_departments").ilike("name", "%Campaign%")
+    void db.from("form_templates").select("name, audience_departments, owner_department, keywords, status")
       .then(({ data }) => {
         if (!alive) return;
+        const rows = (data ?? []) as { name: string; audience_departments: string[] | null; owner_department: string | null; keywords: string[] | null; status: string }[];
         const set = new Set<string>();
-        for (const r of (data ?? []) as { audience_departments: string[] | null }[]) for (const d of r.audience_departments ?? []) set.add(d);
+        for (const r of rows.filter((x) => /campaign/i.test(x.name))) for (const d of r.audience_departments ?? []) set.add(d);
         setCampaignDepartments([...set]);
+        // The ABC forms' owning division (Compliance) runs the portal.
+        const abc = new Set<string>();
+        for (const r of rows) if (r.status === "published" && (r.keywords ?? []).some((k) => k.trim().toLowerCase() === "abc") && r.owner_department) abc.add(r.owner_department);
+        setAbcDepartments([...abc]);
       });
     return () => { alive = false; };
   }, [currentUser.employee_id]);
@@ -414,7 +430,7 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
     return () => { alive = false; window.clearInterval(every); window.removeEventListener(ADMIN_QUEUE_CHANGED, fetchAdmin); };
   }, [currentUser.employee_id, decides]);
 
-  const nav = buildNav(currentUser, { pendingCount: pendingCount + adminCount, isApprover: isApprover || adminCount > 0, campaignDepartments });
+  const nav = buildNav(currentUser, { pendingCount: pendingCount + adminCount, isApprover: isApprover || adminCount > 0, campaignDepartments, abcDepartments });
 
   if (pathname === "/approvals" || pathname.startsWith("/approvals/")) lastList = "/approvals";
   else if (pathname.startsWith("/submissions") || pathname === "/") lastList = "/submissions";

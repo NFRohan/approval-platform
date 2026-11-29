@@ -28,6 +28,7 @@ import { AttachmentLink } from "@/components/AttachmentLink";
 import { StatusBadge, type StatusKey } from "@/components/StatusBadge";
 import { Card, Page, Pill } from "@/components/admin/kit";
 import { fmtDate } from "@/lib/dates";
+import { abcAllowed } from "@/components/shell/Sidebar";
 
 export const Route = createFileRoute("/abc")({
   head: () => ({ meta: [{ title: "ABC Portal · Admin Services Portal" }] }),
@@ -67,15 +68,19 @@ function AbcPortal() {
   const [people, setPeople] = useState<Map<string, Person>>(new Map());
   const [docs, setDocs] = useState<DocumentRow[]>([]);
   const [tracker, setTracker] = useState<string | null>(null);
+  const [allowed, setAllowed] = useState<boolean | null>(null);
 
   useEffect(() => {
     let live = true;
     void (async () => {
-      const { data: f } = await db.from("form_templates").select("id, name, category, classification, keywords")
+      const { data: f } = await db.from("form_templates").select("id, name, category, classification, keywords, owner_department")
         .eq("status", "published").order("name");
-      const abc = ((f ?? []) as (Form & { keywords: string[] | null })[])
+      const abc = ((f ?? []) as (Form & { keywords: string[] | null; owner_department: string | null })[])
         .filter((x) => (x.keywords ?? []).some((k) => k.trim().toLowerCase() === "abc"));
       if (!live) return;
+      const ok = abcAllowed(currentUser, { abcDepartments: abc.map((x) => x.owner_department ?? "").filter(Boolean) });
+      setAllowed(ok);
+      if (!ok) return;
       setForms(abc);
       const ids = abc.map((x) => x.id);
       if (!ids.length) return;
@@ -124,7 +129,7 @@ function AbcPortal() {
       setDocs(docLists.flatMap((d) => d?.rows ?? []).sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 8));
     })();
     return () => { live = false; };
-  }, [me]);
+  }, [me, currentUser.department, currentUser.permissions.join(",")]);
 
   const formName = useMemo(() => new Map((forms ?? []).map((f) => [f.id, f.name])), [forms]);
   const nameOf = (id: string | null) => (id ? people.get(id)?.name ?? id : "—");
@@ -159,6 +164,14 @@ function AbcPortal() {
     }
     return c;
   }, [subs]);
+
+  if (allowed === false) {
+    return (
+      <Page title="ABC Portal">
+        <Card><div style={{ fontSize: 13.5, color: "#52525B" }}>The ABC Portal is for Compliance and administrators. To declare a gift, hospitality or a donation, use <Link to="/forms" style={{ color: "#4338CA" }}>Available Forms</Link>.</div></Card>
+      </Page>
+    );
+  }
 
   if (forms && forms.length === 0) {
     return (
