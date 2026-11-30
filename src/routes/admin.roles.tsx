@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Plus, X } from "lucide-react";
+import { KeyRound, Plus, ShieldCheck, X } from "lucide-react";
 import { db } from "@/lib/db";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
 import { assignRole, createRole, decideRole, proposeRoleChange, assignRoleGroup } from "@/lib/admin-fn";
-import {
-  Button, Card, Field, NoPermission, Notice, Page, Pill, PERMISSION_LABELS, inputStyle,
-} from "@/components/admin/kit";
+import { NoPermission, PERMISSION_LABELS } from "@/components/admin/kit";
+import { Avatar, CARD16 } from "@/components/campaigns/Bits";
+import { Modal, Tag, btn, btnDark, dashed, field } from "@/components/admin/design";
 
 export const Route = createFileRoute("/admin/roles")({
   head: () => ({ meta: [{ title: "Roles · Admin Services Portal" }] }),
@@ -22,6 +22,7 @@ type Role = {
 };
 type Employee = { employee_id: string; name: string; designation: string | null; active: boolean };
 type Holding = { employee_id: string; role_id: string };
+type Act = (label: string, fn: () => Promise<{ ok: boolean; error?: string }>) => Promise<boolean>;
 
 const ALL = Object.keys(PERMISSION_LABELS);
 
@@ -74,53 +75,90 @@ function RolesPage() {
     return true;
   }
 
+  const head = (
+    <div className="flex flex-wrap items-end justify-between" style={{ gap: 12, padding: "4px 2px 0" }}>
+      <div className="flex flex-col" style={{ gap: 4, maxWidth: 680 }}>
+        <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230", letterSpacing: "-0.01em" }}>Roles</h1>
+        <p style={{ margin: 0, fontSize: 13.5, color: "#5D6878" }}>A role is a set of permissions. New roles and changes take effect once someone other than the author approves them.</p>
+      </div>
+      {manage && <button type="button" style={btnDark} onClick={() => setCreating(true)}><Plus size={15} />New role</button>}
+    </div>
+  );
+
   if (!manage && !approve && !assign && !can("audit.view")) {
-    return <Page title="Roles"><NoPermission need="roles.manage or roles.approve" /></Page>;
+    return <Frame>{head}<NoPermission need="roles.manage or roles.approve" /></Frame>;
   }
 
   const waiting = roles.filter((r) => r.status === "pending" || r.pending_permissions);
 
   return (
-    <Page
-      wide
-      title="Roles"
-      intro="A role is a named set of permissions. A new role, or a change to one, takes effect only once somebody other than its author approves it; until then the role works as it was."
-    >
+    <Frame>
+      {head}
+
       {waiting.length > 0 && (
-        <Card title={`Waiting for approval (${waiting.length})`}>
-          <div className="flex flex-col gap-2" data-testid="roles-waiting">
-            {waiting.map((r) => (
-              <div key={r.id} className="flex items-center gap-3 flex-wrap rounded-lg" style={{ padding: "10px 12px", background: "#FFFBEB", border: "1px solid #FDE68A" }}>
-                <div style={{ flex: 1, minWidth: 240, fontSize: 13 }}>
-                  {r.status === "pending" ? (
-                    <>New role <strong>{r.name}</strong> — asked for by {nameOf.get(r.created_by ?? "") ?? r.created_by ?? "—"}</>
-                  ) : (
-                    <>Change to <strong>{r.name}</strong>{r.pending_name && r.pending_name !== r.name && <> (renamed <strong>{r.pending_name}</strong>)</>} — proposed by {nameOf.get(r.changed_by ?? "") ?? r.changed_by ?? "—"}</>
-                  )}
-                  <div className="flex gap-1 flex-wrap" style={{ marginTop: 6 }}>
+        <section style={{ ...CARD16, overflow: "hidden" }}>
+          <div className="flex items-center" style={{ gap: 8, padding: "14px 20px", borderBottom: "1px solid #EDF1F5" }}>
+            <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>Waiting for approval</h2>
+            <Tag tone="blue">{waiting.length}</Tag>
+          </div>
+          <div data-testid="roles-waiting">
+            {waiting.map((r, i) => (
+              <div key={r.id} className="flex items-center flex-wrap" style={{ gap: 14, padding: "14px 20px", borderTop: i ? "1px solid #F0F3F7" : undefined }}>
+                <span style={iconBox}><KeyRound size={15} /></span>
+                <span className="flex flex-col min-w-0" style={{ flex: 1, gap: 5 }}>
+                  <span style={{ fontSize: 13.5, color: "#1B2230" }}>
+                    {r.status === "pending" ? (
+                      <><span style={{ fontWeight: 500 }}>New role</span> {r.name} <span style={{ color: "#5D6878" }}>· asked for by {nameOf.get(r.created_by ?? "") ?? r.created_by ?? "—"}</span></>
+                    ) : (
+                      <><span style={{ fontWeight: 500 }}>Change to</span> {r.name}{r.pending_name && r.pending_name !== r.name && <> (renamed {r.pending_name})</>} <span style={{ color: "#5D6878" }}>· proposed by {nameOf.get(r.changed_by ?? "") ?? r.changed_by ?? "—"}</span></>
+                    )}
+                  </span>
+                  <span className="flex flex-wrap" style={{ gap: 5 }}>
                     {(r.status === "pending" ? r.permissions : r.pending_permissions ?? []).map((p) => {
                       const added = r.status !== "pending" && !r.permissions.includes(p);
-                      return <Pill key={p} tone={added ? "green" : "zinc"}>{added ? "+ " : ""}{PERMISSION_LABELS[p] ?? p}</Pill>;
+                      return <Tag key={p} tone={added ? "green" : "zinc"}>{added ? "+ " : ""}{PERMISSION_LABELS[p] ?? p}</Tag>;
                     })}
                     {r.status !== "pending" && r.permissions.filter((p) => !(r.pending_permissions ?? []).includes(p)).map((p) => (
-                      <Pill key={p} tone="red">− {PERMISSION_LABELS[p] ?? p}</Pill>
+                      <Tag key={p} tone="red">− {PERMISSION_LABELS[p] ?? p}</Tag>
                     ))}
-                  </div>
-                </div>
+                  </span>
+                </span>
                 {approve ? (
-                  <div className="flex gap-2">
-                    <Button small tone="good" name={`approve-role-${r.name}`} onClick={() => void act("Approved", () => decideRole({ data: { roleId: r.id, approve: true } }))}>Approve</Button>
-                    <Button small tone="danger" onClick={() => void act("Rejected", () => decideRole({ data: { roleId: r.id, approve: false } }))}>Reject</Button>
-                  </div>
-                ) : <Pill tone="amber">needs roles.approve</Pill>}
+                  <span className="flex" style={{ gap: 8 }}>
+                    <button type="button" style={{ ...btn, height: 32, color: "#A3352C" }} onClick={() => void act("Rejected", () => decideRole({ data: { roleId: r.id, approve: false } }))}>Reject</button>
+                    <button type="button" name={`approve-role-${r.name}`} style={{ ...btnDark, height: 32 }} onClick={() => void act("Approved", () => decideRole({ data: { roleId: r.id, approve: true } }))}>Approve</button>
+                  </span>
+                ) : <Tag tone="blue" title="Someone with roles.approve must approve this">Needs an approver (roles.approve)</Tag>}
               </div>
             ))}
           </div>
-        </Card>
+        </section>
       )}
 
-      {manage && (creating ? (
+      <div className="flex flex-col" style={{ gap: 18 }} data-testid="roles">
+      {roles.filter((r) => r.status !== "rejected").map((r) => (
+        <RoleCard
+          key={r.id}
+          role={r}
+          manage={manage}
+          assign={assign}
+          me={currentUser.employee_id}
+          holders={holdings.filter((h) => h.role_id === r.id).map((h) => h.employee_id)}
+          employees={employees}
+          nameOf={nameOf}
+          act={act}
+          groups={groups.filter((x) => x.role_id === r.id).map((x) => x.department)}
+          departments={departments}
+          myDepartment={currentUser.department ?? null}
+          oversees={overseen.filter((x) => x.role_id === r.id).map((x) => x.form_template_id)}
+          forms={forms}
+        />
+      ))}
+      </div>
+
+      {manage && (
         <RoleEditor
+          open={creating}
           title="New role"
           departments={departments}
           onCancel={() => setCreating(false)}
@@ -128,35 +166,19 @@ function RolesPage() {
             if (await act("Role created — it waits for approval", () => createRole({ data: { name, description, permissions, scope } }))) setCreating(false);
           }}
         />
-      ) : (
-        <div className="mb-5"><Button tone="brand" onClick={() => setCreating(true)}><Plus size={14} /> New role</Button></div>
-      ))}
-
-      <div data-testid="roles">
-        {roles.filter((r) => r.status !== "rejected").map((r) => (
-          <RoleCard
-            key={r.id}
-            role={r}
-            manage={manage}
-            assign={assign}
-            me={currentUser.employee_id}
-            holders={holdings.filter((h) => h.role_id === r.id).map((h) => h.employee_id)}
-            employees={employees}
-            nameOf={nameOf}
-            act={act}
-            groups={groups.filter((x) => x.role_id === r.id).map((x) => x.department)}
-            departments={departments}
-            myDepartment={currentUser.department ?? null}
-            oversees={overseen.filter((x) => x.role_id === r.id).map((x) => x.form_template_id)}
-            forms={forms}
-          />
-        ))}
-      </div>
-    </Page>
+      )}
+    </Frame>
   );
 }
 
-function RoleEditor({ title, initial, departments, onSave, onCancel }: {
+const iconBox: React.CSSProperties = { width: 32, height: 32, borderRadius: 9, background: "#F3F6FA", border: "1px solid #E7ECF2", color: "#4A5668", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 };
+
+function Frame({ children }: { children: React.ReactNode }) {
+  return <div className="mx-auto flex flex-col" style={{ maxWidth: 1080, padding: "18px 28px 48px", gap: 18 }}>{children}</div>;
+}
+
+function RoleEditor({ open, title, initial, departments, onSave, onCancel }: {
+  open: boolean;
   title: string;
   initial?: { name: string; description: string | null; permissions: string[]; scope_department?: string | null };
   departments: string[];
@@ -169,41 +191,86 @@ function RoleEditor({ title, initial, departments, onSave, onCancel }: {
   const [description, setDescription] = useState(initial?.description ?? "");
   const [permissions, setPermissions] = useState<string[]>(initial?.permissions ?? []);
   const [busy, setBusy] = useState(false);
+  const off = busy || !name.trim();
 
   return (
-    <Card title={title}>
-      <div className="flex flex-col gap-3.5" style={{ maxWidth: 560 }}>
-        <Field label="Name"><input name="role-name" style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} /></Field>
-        {!initial && <Field label="What it is for"><input style={inputStyle} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>}
-        <Field label="Limited to division">
-          <select aria-label="Limited to division" style={inputStyle} value={scope} onChange={(e) => setScope(e.target.value)}>
-            <option value="">The whole organisation (central)</option>
-            {departments.map((d) => <option key={d} value={d}>{d} only</option>)}
-          </select>
-        </Field>
-        <div className="grid grid-cols-2 gap-1.5">
-          {ALL.map((p) => (
-            <label key={p} className="flex items-center gap-2" style={{ fontSize: 13 }}>
-              <input
-                type="checkbox"
-                name={`perm-${p}`}
-                checked={permissions.includes(p)}
-                onChange={() => setPermissions((ps) => ps.includes(p) ? ps.filter((x) => x !== p) : [...ps, p])}
-              />
-              {PERMISSION_LABELS[p]} <span style={{ color: "#8A94A3", fontSize: 11 }}>{p}</span>
-            </label>
-          ))}
-        </div>
-        <div className="flex gap-2">
-          <Button tone="brand" busy={busy} disabled={!name.trim()} onClick={async () => {
-            setBusy(true);
-            await onSave(name, description, permissions, scope || null);
-            setBusy(false);
-          }}>{initial ? "Propose change" : "Create"}</Button>
-          <Button onClick={onCancel}>Cancel</Button>
+    <Modal open={open} onClose={onCancel} width={620} title={title} sub="Takes effect once someone else approves it"
+      foot={<>
+        <button type="button" style={btn} onClick={onCancel}>Cancel</button>
+        <button type="button" disabled={off} style={{ ...btnDark, opacity: off ? 0.55 : 1 }} onClick={async () => {
+          setBusy(true);
+          await onSave(name, description, permissions, scope || null);
+          setBusy(false);
+        }}>{initial ? "Propose change" : "Create role"}</button>
+      </>}>
+      <label className="flex flex-col" style={{ gap: 6 }}>
+        <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>Name</span>
+        <input name="role-name" placeholder="e.g. Vendor risk reviewer" style={field} value={name} onChange={(e) => setName(e.target.value)} />
+      </label>
+      {!initial && (
+        <label className="flex flex-col" style={{ gap: 6 }}>
+          <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>What it is for</span>
+          <input placeholder="One line about the role" style={field} value={description} onChange={(e) => setDescription(e.target.value)} />
+        </label>
+      )}
+      <label className="flex flex-col" style={{ gap: 6 }}>
+        <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>Limited to division</span>
+        <select aria-label="Limited to division" style={field} value={scope} onChange={(e) => setScope(e.target.value)}>
+          <option value="">The whole organisation (central)</option>
+          {departments.map((d) => <option key={d} value={d}>{d} only</option>)}
+        </select>
+      </label>
+      <div className="flex flex-col" style={{ gap: 8 }}>
+        <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>
+          Permissions <span style={{ fontWeight: 400, color: "#8A94A3" }}>· {permissions.length ? `${permissions.length} selected` : "none selected"}</span>
+        </span>
+        <div className="grid" style={{ gap: 6, gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
+          {ALL.map((p) => {
+            const on = permissions.includes(p);
+            return (
+              <label key={p} title={p} className="flex items-center" style={{ gap: 9, height: 36, padding: "0 11px", borderRadius: 9, fontSize: 13, cursor: "pointer",
+                border: on ? "1px solid #C9D2F7" : "1px solid #E3E8EF", background: on ? "#F5F7FF" : "#FFFFFF", color: on ? "#1B2230" : "#344050" }}>
+                <input type="checkbox" name={`perm-${p}`} checked={on} style={{ accentColor: "#344462", margin: 0 }}
+                       onChange={() => setPermissions((ps) => ps.includes(p) ? ps.filter((x) => x !== p) : [...ps, p])} />
+                {PERMISSION_LABELS[p]}
+              </label>
+            );
+          })}
         </div>
       </div>
-    </Card>
+    </Modal>
+  );
+}
+
+/** One line of a role's card: what it is about, then its chips. */
+function Line({ label, children, ...rest }: { label: string; children: React.ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className="grid items-center" style={{ gridTemplateColumns: "minmax(120px, 160px) 1fr", gap: "8px 16px", padding: "12px 20px", borderTop: "1px solid #F0F3F7" }}>
+      <span style={{ fontSize: 12.5, color: "#5D6878" }}>{label}</span>
+      <span className="flex flex-wrap items-center" style={{ gap: 6 }} {...rest}>{children}</span>
+    </div>
+  );
+}
+
+const chip: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 4, height: 26, padding: "0 9px", border: "1px solid #E3E8EF", borderRadius: 7, fontSize: 12.5, color: "#344050", background: "#FFFFFF" };
+const remove: React.CSSProperties = { border: 0, background: "transparent", padding: 0, marginLeft: 2, color: "inherit", opacity: 0.6, display: "inline-flex", cursor: "pointer" };
+const none: React.CSSProperties = { fontSize: 12.5, color: "#8A94A3" };
+
+/** A dashed "+ Person" chip that is the picker; Give appears once something is picked. */
+function Adder({ name, label, aria, value, onChange, options, button, onGive }: {
+  name: string; label: string; aria?: string; value: string; onChange: (v: string) => void;
+  options: { value: string; label: string }[]; button: string; onGive: () => void;
+}) {
+  if (!options.length) return null;
+  return (
+    <span className="inline-flex items-center" style={{ gap: 6 }}>
+      <select name={name} aria-label={aria ?? label} value={value} onChange={(e) => onChange(e.target.value)}
+              style={{ ...dashed, height: 26, padding: "0 9px", appearance: value ? "auto" : "none", width: value ? undefined : `${label.length + 5}ch`, maxWidth: 240, color: value ? "#1B2230" : "#5D6878" }}>
+        <option value="">+ {label}</option>
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+      {value && <button type="button" style={{ ...btnDark, height: 26, padding: "0 10px", fontSize: 12.5, borderRadius: 7 }} onClick={onGive}>{button}</button>}
+    </span>
   );
 }
 
@@ -211,8 +278,7 @@ function RoleCard({ role: r, manage, assign, me, holders, employees, nameOf, act
   role: Role; manage: boolean; assign: boolean; me: string; holders: string[]; employees: Employee[];
   groups: string[]; departments: string[]; myDepartment: string | null;
   oversees: string[]; forms: { id: string; name: string }[];
-  nameOf: Map<string, string>;
-  act: (label: string, fn: () => Promise<{ ok: boolean; error?: string }>) => Promise<boolean>;
+  nameOf: Map<string, string>; act: Act;
 }) {
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState("");
@@ -223,145 +289,114 @@ function RoleCard({ role: r, manage, assign, me, holders, employees, nameOf, act
     const { error } = await db.rpc("set_form_oversight", { p_role: r.id, p_form: formId, p_on: on });
     return error ? { ok: false, error: error.message } : { ok: true };
   };
-
-  if (editing) {
-    return (
-      <RoleEditor
-        title={`Change ${r.name}`}
-        initial={r}
-        departments={departments}
-        onCancel={() => setEditing(false)}
-        onSave={async (name, _d, permissions, scope) => {
-          if (await act("Change proposed — it waits for approval", () =>
-            proposeRoleChange({ data: { roleId: r.id, name: name !== r.name ? name : null, permissions, scope } }))) setEditing(false);
-        }}
-      />
-    );
-  }
+  const live = r.status === "active";
 
   return (
-    <Card
-      title={<span className="inline-flex items-center gap-2">{r.name} {r.status === "pending" && <Pill tone="amber">awaiting approval</Pill>}{r.pending_permissions && <Pill tone="amber">change waiting</Pill>}</span>}
-      aside={manage && r.status === "active" && !r.pending_permissions ? <Button small onClick={() => setEditing(true)}>Change</Button> : undefined}
-    >
-      {r.description && <p style={{ fontSize: 13, color: "#4A5668", margin: "0 0 10px" }}>{r.description}</p>}
-      <div className="flex gap-1 flex-wrap" style={{ marginBottom: 12 }}>
-        <Pill tone={r.scope_department ? "amber" : "zinc"}>{r.scope_department ? `${r.scope_department} only` : "Whole organisation"}</Pill>
-        {r.permissions.map((p) => <Pill key={p} tone="brand">{PERMISSION_LABELS[p] ?? p}</Pill>)}
-        {r.permissions.length === 0 && <span style={{ fontSize: 12, color: "#8A94A3" }}>No permissions</span>}
+    <section style={{ ...CARD16, overflow: "hidden" }}>
+      <div className="flex items-start justify-between" style={{ gap: 12, padding: "16px 20px" }}>
+        <span className="flex items-start min-w-0" style={{ gap: 12 }}>
+          <span style={{ ...iconBox, width: 34, height: 34, borderRadius: 10 }}><ShieldCheck size={16} /></span>
+          <span className="flex flex-col" style={{ gap: 3 }}>
+            <span className="flex flex-wrap items-center" style={{ gap: 8 }}>
+              <span style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>{r.name}</span>
+              {r.status === "pending" && <Tag tone="blue">Awaiting approval</Tag>}
+              {r.pending_permissions && <Tag tone="blue">Change waiting</Tag>}
+            </span>
+            {r.description && <span style={{ fontSize: 12.5, color: "#5D6878" }}>{r.description}</span>}
+          </span>
+        </span>
+        {manage && live && !r.pending_permissions && <button type="button" style={btn} onClick={() => setEditing(true)}>Change</button>}
       </div>
-      <div style={{ fontSize: 12, color: "#5D6878", marginBottom: 6 }}>Held by</div>
-      <div className="flex gap-1.5 flex-wrap items-center" data-role={r.name}>
+
+      <Line label="Scope & permissions">
+        <span style={chip}>{r.scope_department ? `${r.scope_department} only` : "Whole organisation"}</span>
+        {r.permissions.map((p) => <span key={p} style={{ ...chip, background: "#EEF1FD", borderColor: "#DFE4FB", color: "#3A4FC0" }}>{PERMISSION_LABELS[p] ?? p}</span>)}
+        {r.permissions.length === 0 && <span style={none}>No permissions</span>}
+      </Line>
+
+      <Line label="Held by" data-role={r.name}>
         {holders.map((id) => (
-          <span key={id} className="inline-flex items-center gap-1 rounded-full" style={{ padding: "2px 4px 2px 9px", fontSize: 12, background: "#F0F3F7", border: "1px solid #E3E8EF" }}>
-            {nameOf.get(id) ?? id}
+          <span key={id} style={{ ...chip, gap: 6, padding: "0 9px 0 3px" }}>
+            <Avatar name={nameOf.get(id) ?? id} size={20} />{nameOf.get(id) ?? id}
             {assign && id !== me && (
-              <button
-                title="Take this role away"
-                onClick={() => void act(`${r.name} taken from ${nameOf.get(id) ?? id}`, () => assignRole({ data: { employeeId: id, roleId: r.id, assign: false } }))}
-                style={{ border: "none", background: "transparent", cursor: "pointer", padding: 2, display: "inline-flex" }}
-              ><X size={12} /></button>
+              <button type="button" title="Take this role away" aria-label={`Take ${r.name} from ${nameOf.get(id) ?? id}`} style={remove}
+                      onClick={() => void act(`${r.name} taken from ${nameOf.get(id) ?? id}`, () => assignRole({ data: { employeeId: id, roleId: r.id, assign: false } }))}>
+                <X size={12} />
+              </button>
             )}
           </span>
         ))}
-        {holders.length === 0 && <span style={{ fontSize: 12, color: "#8A94A3" }}>Nobody</span>}
-        {assign && r.status === "active" && (
-          <span className="inline-flex items-center gap-1.5">
-            <select
-              name={`give-${r.name}`}
-              style={{ ...inputStyle, width: 220, padding: "4px 8px", fontSize: 12 }}
-              value={adding}
-              onChange={(e) => setAdding(e.target.value)}
-            >
-              <option value="">Give to…</option>
-              {employees.filter((e) => e.active && !holders.includes(e.employee_id) && e.employee_id !== me).map((e) => (
-                <option key={e.employee_id} value={e.employee_id}>{e.name} ({e.employee_id})</option>
-              ))}
-            </select>
-            <Button small disabled={!adding} onClick={async () => {
-              if (await act(`${r.name} given to ${nameOf.get(adding) ?? adding}`, () => assignRole({ data: { employeeId: adding, roleId: r.id, assign: true } }))) setAdding("");
-            }}>Give</Button>
-          </span>
+        {holders.length === 0 && <span style={none}>Nobody</span>}
+        {assign && live && (
+          <Adder name={`give-${r.name}`} label="Person" aria={`Give ${r.name} to`} value={adding} onChange={setAdding} button="Give"
+                 options={employees.filter((e) => e.active && !holders.includes(e.employee_id) && e.employee_id !== me).map((e) => ({ value: e.employee_id, label: `${e.name} (${e.employee_id})` }))}
+                 onGive={async () => { if (await act(`${r.name} given to ${nameOf.get(adding) ?? adding}`, () => assignRole({ data: { employeeId: adding, roleId: r.id, assign: true } }))) setAdding(""); }} />
         )}
-      </div>
-      <div style={{ fontSize: 12, color: "#5D6878", margin: "12px 0 6px" }}>Held by everyone in</div>
-      <div className="flex gap-1.5 flex-wrap items-center" data-role-groups={r.name}>
+      </Line>
+
+      <Line label="Departments" data-role-groups={r.name}>
         {groups.map((d) => (
-          <span key={d} className="inline-flex items-center gap-1 rounded-full" style={{ padding: "2px 4px 2px 9px", fontSize: 12, background: "#EEF1FD", border: "1px solid #D3DAF7", color: "#33449F" }}>
+          <span key={d} style={chip}>
             {d}
             {assign && d !== myDepartment && (
-              <button
-                title="Take this role from the department"
-                onClick={() => void act(`${r.name} taken from everyone in ${d}`, () => assignRoleGroup({ data: { department: d, roleId: r.id, assign: false } }))}
-                style={{ border: "none", background: "transparent", cursor: "pointer", padding: 2, display: "inline-flex" }}
-              ><X size={12} /></button>
+              <button type="button" title="Take this role from the department" aria-label={`Remove ${d}`} style={remove}
+                      onClick={() => void act(`${r.name} taken from everyone in ${d}`, () => assignRoleGroup({ data: { department: d, roleId: r.id, assign: false } }))}>
+                <X size={12} />
+              </button>
             )}
           </span>
         ))}
-        {groups.length === 0 && <span style={{ fontSize: 12, color: "#8A94A3" }}>No department</span>}
-        {assign && r.status === "active" && (
-          <span className="inline-flex items-center gap-1.5">
-            <select
-              name={`give-group-${r.name}`}
-              style={{ ...inputStyle, width: 220, padding: "4px 8px", fontSize: 12 }}
-              value={addingGroup}
-              onChange={(e) => setAddingGroup(e.target.value)}
-            >
-              <option value="">Give to a department…</option>
-              {departments.filter((d) => !groups.includes(d) && d !== myDepartment).map((d) => <option key={d} value={d}>{d}</option>)}
-            </select>
-            <Button small disabled={!addingGroup} onClick={async () => {
-              if (await act(`${r.name} given to everyone in ${addingGroup}`, () => assignRoleGroup({ data: { department: addingGroup, roleId: r.id, assign: true } }))) setAddingGroup("");
-            }}>Give</Button>
-          </span>
+        {groups.length === 0 && <span style={none}>No department</span>}
+        {assign && live && (
+          <Adder name={`give-group-${r.name}`} label="Department" aria={`Give ${r.name} to everyone in`} value={addingGroup} onChange={setAddingGroup} button="Give"
+                 options={departments.filter((d) => !groups.includes(d) && d !== myDepartment).map((d) => ({ value: d, label: d }))}
+                 onGive={async () => { if (await act(`${r.name} given to everyone in ${addingGroup}`, () => assignRoleGroup({ data: { department: addingGroup, roleId: r.id, assign: true } }))) setAddingGroup(""); }} />
         )}
-      </div>
+      </Line>
+
       {(oversees.length > 0 || manage) && (
-        <>
-          <div style={{ fontSize: 12, color: "#5D6878", margin: "12px 0 6px" }}
-            title="Whoever holds this role sees every request of these forms, and no others they have no part in">
-            Sees every request of
-          </div>
-          <div className="flex gap-1.5 flex-wrap items-center" data-role-oversees={r.name}>
-            {oversees.map((id) => (
-              <span key={id} className="inline-flex items-center gap-1 rounded-full" style={{ padding: "2px 4px 2px 9px", fontSize: 12, background: "#ECFDF5", border: "1px solid #A7F3D0", color: "#065F46" }}>
-                {formName(id)}
-                {manage && (
-                  <button
-                    title="Stop this role seeing every request of the form"
-                    aria-label={`Stop overseeing ${formName(id)}`}
-                    onClick={() => void act(`${r.name} no longer sees every ${formName(id)}`, oversee(id, false))}
-                    style={{ border: "none", background: "transparent", cursor: "pointer", padding: 2, display: "inline-flex" }}
-                  ><X size={12} /></button>
-                )}
-              </span>
-            ))}
-            {oversees.length === 0 && <span style={{ fontSize: 12, color: "#8A94A3" }}>Only the requests they have a part in</span>}
-            {manage && r.status === "active" && (
-              <span className="inline-flex items-center gap-1.5">
-                <select
-                  name={`oversee-${r.name}`}
-                  aria-label={`${r.name}: see every request of`}
-                  style={{ ...inputStyle, width: 240, padding: "4px 8px", fontSize: 12 }}
-                  value={addingForm}
-                  onChange={(e) => setAddingForm(e.target.value)}
-                >
-                  <option value="">Add a form…</option>
-                  {forms.filter((f) => !oversees.includes(f.id)).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-                </select>
-                <Button small disabled={!addingForm} onClick={async () => {
-                  if (await act(`${r.name} now sees every ${formName(addingForm)}`, oversee(addingForm, true))) setAddingForm("");
-                }}>Add</Button>
-              </span>
-            )}
-          </div>
-        </>
+        <Line label="Sees requests of" data-role-oversees={r.name}
+              title="Whoever holds this role sees every request of these forms, and no others they have no part in">
+          {oversees.map((id) => (
+            <span key={id} style={chip}>
+              {formName(id)}
+              {manage && (
+                <button type="button" title="Stop this role seeing every request of the form" aria-label={`Stop overseeing ${formName(id)}`} style={remove}
+                        onClick={() => void act(`${r.name} no longer sees every ${formName(id)}`, oversee(id, false))}>
+                  <X size={12} />
+                </button>
+              )}
+            </span>
+          ))}
+          {oversees.length === 0 && <span style={none}>Only requests they have a part in</span>}
+          {manage && live && (
+            <Adder name={`oversee-${r.name}`} label="Form" aria={`${r.name}: see every request of`} value={addingForm} onChange={setAddingForm} button="Add"
+                   options={forms.filter((f) => !oversees.includes(f.id)).map((f) => ({ value: f.id, label: f.name }))}
+                   onGive={async () => { if (await act(`${r.name} now sees every ${formName(addingForm)}`, oversee(addingForm, true))) setAddingForm(""); }} />
+          )}
+        </Line>
       )}
-      {r.status === "active" && holders.length > 0 && (
-        <Notice tone="zinc">
-          <span style={{ fontSize: 12 }}>Approved by {nameOf.get(r.approved_by ?? "") ?? r.approved_by ?? "—"}; created by {nameOf.get(r.created_by ?? "") ?? r.created_by ?? "—"}.</span>
-        </Notice>
+
+      {live && (r.approved_by || r.created_by) && (
+        <div style={{ padding: "11px 20px", borderTop: "1px solid #F0F3F7", background: "#FBFCFD", fontSize: 12.5, color: "#5D6878" }}>
+          Approved by <span style={{ color: "#1B2230" }}>{nameOf.get(r.approved_by ?? "") ?? r.approved_by ?? "—"}</span>
+          {" · "}created by <span style={{ color: "#1B2230" }}>{nameOf.get(r.created_by ?? "") ?? r.created_by ?? "—"}</span>
+        </div>
       )}
-    </Card>
+
+      {editing && (
+        <RoleEditor
+          open
+          title={`Change ${r.name}`}
+          initial={r}
+          departments={departments}
+          onCancel={() => setEditing(false)}
+          onSave={async (name, _d, permissions, scope) => {
+            if (await act("Change proposed — it waits for approval", () =>
+              proposeRoleChange({ data: { roleId: r.id, name: name !== r.name ? name : null, permissions, scope } }))) setEditing(false);
+          }}
+        />
+      )}
+    </section>
   );
 }

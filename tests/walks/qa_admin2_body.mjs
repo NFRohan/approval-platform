@@ -46,18 +46,18 @@ await go('/admin/roles', 'EMP-0445');
 await page.getByRole('button', { name: /New role/ }).click();
 await page.locator('input[name="role-name"]').fill('QA records clerk');
 await page.locator('input[name="perm-audit.view"]').check();
-await page.getByRole('button', { name: /^Create$/ }).click();
+await page.getByRole('button', { name: /^Create role$/ }).click();
 await settle(2500);
 let r = await role('QA records clerk');
 ok('a new role is created waiting for approval', r?.status === 'pending' && r.created_by === 'EMP-0445' && JSON.stringify(r.permissions) === '["audit.view"]');
 ok('...its author is told it needs somebody with roles.approve', /New role\s+QA records clerk/.test(await page.locator('[data-testid="roles-waiting"]').innerText())
-  && (await page.locator('[data-testid="roles-waiting"]').innerText()).includes('needs roles.approve')
+  && (await page.locator('[data-testid="roles-waiting"]').innerText()).includes('roles.approve')
   && (await page.locator('button[name="approve-role-QA records clerk"]').count()) === 0);
 ok('...and it cannot be given to anybody yet', (await page.locator('select[name="give-QA records clerk"]').count()) === 0);
 await page.getByRole('button', { name: /New role/ }).click();
 await page.locator('input[name="role-name"]').fill('QA unwanted role');
 await page.locator('input[name="perm-users.manage"]').check();
-await page.getByRole('button', { name: /^Create$/ }).click();
+await page.getByRole('button', { name: /^Create role$/ }).click();
 await settle(2500);
 
 await go('/admin/roles', 'EMP-0520');
@@ -76,7 +76,7 @@ await page.getByRole('button', { name: /New role/ }).click();
 await page.locator('input[name="role-name"]').fill('QA role steward');
 await page.locator('input[name="perm-roles.manage"]').check();
 await page.locator('input[name="perm-roles.approve"]').check();
-await page.getByRole('button', { name: /^Create$/ }).click();
+await page.getByRole('button', { name: /^Create role$/ }).click();
 await settle(2500);
 await go('/admin/roles', 'EMP-0520');
 await page.locator('button[name="approve-role-QA role steward"]').click();
@@ -89,7 +89,7 @@ await go('/admin/roles', 'EMP-0830');
 await page.getByRole('button', { name: /New role/ }).click();
 await page.locator('input[name="role-name"]').fill('QA self-made');
 await page.locator('input[name="perm-reports.view"]').check();
-await page.getByRole('button', { name: /^Create$/ }).click();
+await page.getByRole('button', { name: /^Create role$/ }).click();
 await settle(2500);
 await page.locator('button[name="approve-role-QA self-made"]').click();
 await settle(2000);

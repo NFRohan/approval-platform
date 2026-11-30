@@ -26,6 +26,8 @@ const audits = async (action, like) => (await one(
   `select count(*)::int n from public.activity_log where tenant_id = $1 and action = $2 and ($3::text is null or detail like $3)`,
   [tenant, action, like ?? null])).n;
 const row = (u) => page.locator(`[data-username="${u}"]`);
+// Account actions sit in each row's menu (the design's "..." button).
+const rowAct = async (u, name) => { await row(u).getByRole('button', { name: `Actions for ${u}` }).click(); await settle(300); await row(u).getByRole('menuitem', { name }).click(); };
 const usersAs = async (emp) => { await page.goto(`${BASE}/admin/users?as=${emp}`); await settle(3000); };
 const back = async () => { await signOut(); await signInAs(USER, PASS); };
 
@@ -58,7 +60,7 @@ ok('the System administrator is offered every administration page', ADMIN_PAGES.
 await page.getByRole('button', { name: /Register an account/ }).click();
 await settle(500);
 ok('without a directory, signing in with the directory password is offered but off',
-  (await text()).includes('no directory is connected here') && await page.locator('input[type="radio"]').nth(1).isDisabled());
+  /no directory is connected here/i.test(await text()) && await page.getByRole('dialog').locator('input[type="radio"]').nth(1).isDisabled());
 await page.locator('select[name="employee"]').selectOption('EMP-9001');
 ok('a username is suggested from the name', (await page.locator('input[name="username"]').inputValue()) === 'ivan.petrov');
 await page.getByRole('button', { name: /^Register$/ }).click();
@@ -75,7 +77,7 @@ await settle(500);
 await usersAs('EMP-0445');
 ok('the temporary password is shown once: gone after Done and a reload', (await page.locator('[data-testid="one-time-secret"]').count()) === 0 && !(await text()).includes(IVAN_TEMP));
 ok('the author sees it waiting, needing somebody with users.approve',
-  /New account\s+ivan\.petrov/.test(await page.locator('[data-testid="waiting"]').innerText()) && (await page.locator('[data-testid="waiting"]').innerText()).includes('needs users.approve'));
+  /New account\W+ivan\.petrov/.test(await page.locator('[data-testid="waiting"]').innerText()) && (await page.locator('[data-testid="waiting"]').innerText()).includes('users.approve'));
 await page.getByRole('button', { name: /Register an account/ }).click();
 await settle(400);
 ok('somebody with an account is not offered again', (await page.locator('select[name="employee"] option[value="EMP-9001"]').count()) === 0);
@@ -103,7 +105,7 @@ ok('the HR administrator approves it', a.approval_state === 'approved' && a.appr
 await page.locator('[data-testid="waiting"] > div', { hasText: 'farzana.akter' }).getByRole('button', { name: /^Reject$/ }).click();
 await settle(2500);
 ok('...and rejects the other', (await acct('farzana.akter')).approval_state === 'rejected' && (await audits('account_rejected', 'farzana.akter')) === 1);
-ok('...which is shown as rejected in the list', (await row('farzana.akter').innerText()).includes('rejected'));
+ok('...which is shown as rejected in the list', (await row('farzana.akter').innerText()).toLowerCase().includes('rejected'));
 // Somebody holding both permissions still cannot approve what they asked for.
 await page.getByRole('button', { name: /Register an account/ }).click();
 await page.locator('select[name="employee"]').selectOption('EMP-0831');
@@ -187,16 +189,16 @@ let ivanPw = PW[0];
 // ------------------------------------------------- an administrator resets it
 await back();
 await usersAs('EMP-0445');
-await row('ivan.petrov').getByRole('button', { name: /Reset password/ }).click();
+await rowAct('ivan.petrov', /Reset password/);
 await settle(2500);
 const IVAN_TEMP2 = (await page.locator('[data-testid="one-time-secret"]').innerText()).trim();
 ok('a reset shows a new temporary password once', /^[A-Za-z0-9]{4}(-[A-Za-z0-9]{4}){3}$/.test(IVAN_TEMP2) && IVAN_TEMP2 !== IVAN_TEMP);
 await page.getByRole('button', { name: /^Done$/ }).click();
 await settle(1500);
 ok('...the account must change it at next sign-in', (await acct('ivan.petrov')).must_change_pw === true);
-ok('...which the list says straight away', (await row('ivan.petrov').innerText()).includes('must change password'), await row('ivan.petrov').innerText());
+ok('...which the list says straight away', (await row('ivan.petrov').innerText()).toLowerCase().includes('must change password'), await row('ivan.petrov').innerText());
 await usersAs('EMP-0445');
-ok('...and after a reload', (await row('ivan.petrov').innerText()).includes('must change password'), await row('ivan.petrov').innerText());
+ok('...and after a reload', (await row('ivan.petrov').innerText()).toLowerCase().includes('must change password'), await row('ivan.petrov').innerText());
 ok('...and the reset is on the trail', (await audits('password_reset', 'ivan.petrov')) === 1);
 await signOut();
 await signInAs('ivan.petrov', ivanPw);
@@ -221,14 +223,14 @@ for (let i = 0; i < 10; i++) {
 ok('ten wrong passwords lock the account', !!(await acct('ivan.petrov')).locked_at);
 await back();
 await usersAs('EMP-0445');
-ok('the list shows it locked', (await row('ivan.petrov').innerText()).includes('locked'));
+ok('the list shows it locked', (await row('ivan.petrov').innerText()).toLowerCase().includes('locked'));
 await row('ivan.petrov').getByRole('button', { name: /Unlock/ }).click();
 await settle(2500);
 a = await acct('ivan.petrov');
 ok('an administrator unlocks it, on the trail', !a.locked_at && a.failed_attempts === 0 && (await audits('account_unlocked', 'ivan.petrov')) === 1);
 
 // ------------------------------------------------- a profile change, maker and checker
-await row('ivan.petrov').getByRole('button', { name: /Change profile/ }).click();
+await rowAct('ivan.petrov', /Change profile/);
 await settle(400);
 await row('ivan.petrov').locator('input').nth(0).fill('Ivan P. Petrov');
 await row('ivan.petrov').locator('input').nth(1).fill('ivan.petrov@corp.example');
@@ -237,14 +239,14 @@ await settle(2500);
 a = await acct('ivan.petrov');
 ok('a profile change is proposed, not made', a.pending_profile?.full_name === 'Ivan P. Petrov' && a.pending_profile?.by === 'EMP-0445' && a.full_name === 'Ivan Petrov');
 const waitTxt = await page.locator('[data-testid="waiting"]').innerText();
-ok('...and waits, saying what changes and who asked', /Profile change for\s+ivan\.petrov/.test(waitTxt) && waitTxt.includes('Ivan P. Petrov') && waitTxt.includes('Farah Haddad') && waitTxt.includes('needs users.approve'), waitTxt);
+ok('...and waits, saying what changes and who asked', /Profile change\W+ivan\.petrov/.test(waitTxt) && waitTxt.includes('Ivan P. Petrov') && waitTxt.includes('Farah Haddad') && waitTxt.includes('users.approve'), waitTxt);
 await usersAs('EMP-0650');
 await page.locator('button[name="approve-ivan.petrov"]').click();
 await settle(2500);
 a = await acct('ivan.petrov');
 ok('somebody else approves it, and it takes effect', a.full_name === 'Ivan P. Petrov' && a.email === 'ivan.petrov@corp.example' && !a.pending_profile && (await audits('profile_change_approved', 'ivan.petrov')) === 1);
 await usersAs('EMP-0445');
-await row('ivan.petrov').getByRole('button', { name: /Change profile/ }).click();
+await rowAct('ivan.petrov', /Change profile/);
 await row('ivan.petrov').locator('input').nth(1).fill('somebody.else@elsewhere.example');
 await row('ivan.petrov').getByRole('button', { name: /^Propose$/ }).click();
 await settle(2500);
@@ -253,7 +255,7 @@ await page.locator('[data-testid="waiting"] > div', { hasText: 'ivan.petrov' }).
 await settle(2500);
 a = await acct('ivan.petrov');
 ok('a rejected profile change leaves the profile as it was', a.email === 'ivan.petrov@corp.example' && !a.pending_profile && (await audits('profile_change_rejected', 'ivan.petrov')) === 1);
-await row('ivan.petrov').getByRole('button', { name: /Change profile/ }).click();
+await rowAct('ivan.petrov', /Change profile/);
 await row('ivan.petrov').locator('input').nth(0).fill('Ivan Self-Approved');
 await row('ivan.petrov').getByRole('button', { name: /^Propose$/ }).click();
 await settle(2500);
@@ -264,7 +266,7 @@ ok('whoever proposed a profile change cannot approve it', /somebody other than w
 
 // ------------------------------------------------- filtering the list
 await usersAs('EMP-0445');
-const filter = page.locator('input[placeholder="Filter by name, username, department"]');
+const filter = page.locator('input[placeholder="Filter by name, username or department"]');
 const shown = async () => page.locator('[data-testid="accounts"] [data-username]').evaluateAll((els) => els.map((e) => e.getAttribute('data-username')));
 const all = await shown();
 await filter.fill('ivan');
@@ -307,9 +309,9 @@ const tanvirCookies = await ctx.cookies();
 
 await back();
 await usersAs('EMP-0445');
-await row('tanvir.hasan').getByRole('button', { name: /^Disable$/ }).click();
+await rowAct('tanvir.hasan', /^Disable$/);
 await settle(2500);
-ok('an administrator disables an account', (await acct('tanvir.hasan')).status === 'disabled' && (await row('tanvir.hasan').innerText()).includes('disabled')
+ok('an administrator disables an account', (await acct('tanvir.hasan')).status === 'disabled' && (await row('tanvir.hasan').innerText()).toLowerCase().includes('disabled')
   && (await audits('account_disabled', 'tanvir.hasan')) === 1);
 
 // Tanvir's own browser, still holding the session issued before: its next request is refused.
@@ -338,7 +340,7 @@ ok('a disabled account cannot sign in, and says why', /has been disabled/.test(a
 
 await back();
 await usersAs('EMP-0445');
-await row('tanvir.hasan').getByRole('button', { name: /^Enable$/ }).click();
+await rowAct('tanvir.hasan', /^Enable$/);
 await settle(2500);
 ok('enabling it again', (await acct('tanvir.hasan')).status === 'active' && (await audits('account_active', 'tanvir.hasan')) === 1);
 await signOut();
@@ -348,18 +350,18 @@ ok('...lets him sign in again', (await acting()) === 'Tanvir Hasan');
 await back();
 await usersAs('EMP-0445');
 page.once('dialog', (d) => d.dismiss());
-await row('tanvir.hasan').getByRole('button', { name: /^Deactivate$/ }).click();
+await rowAct('tanvir.hasan', /^Deactivate$/);
 await settle(1500);
 ok('deactivating asks first, and a "no" leaves it alone', (await acct('tanvir.hasan')).status === 'active');
 let dialogText = '';
 page.once('dialog', (d) => { dialogText = d.message(); d.accept(); });
-await row('tanvir.hasan').getByRole('button', { name: /^Deactivate$/ }).click();
+await rowAct('tanvir.hasan', /^Deactivate$/);
 await settle(2500);
 a = await acct('tanvir.hasan');
 ok('...says it is permanent, and on "yes" deactivates it', /cannot be undone/.test(dialogText) && a.status === 'deactivated' && !!a.deactivated_at && (await audits('account_deactivated', 'tanvir.hasan')) === 1, dialogText);
 const tanRow = await row('tanvir.hasan').innerText();
-ok('...after which the list offers nothing to do with it', tanRow.includes('deactivated')
-  && (await row('tanvir.hasan').getByRole('button', { name: /^(Enable|Disable|Deactivate|Reset password|Change profile|Unlock)$/ }).count()) === 0, tanRow);
+ok('...after which the list offers nothing to do with it', tanRow.toLowerCase().includes('deactivated')
+  && (await row('tanvir.hasan').getByRole('button', { name: /^(Actions for tanvir\.hasan|Enable|Disable|Deactivate|Reset password|Change profile|Unlock)$/ }).count()) === 0, tanRow);
 await page.goto('about:blank');
 await settle(800);
 let reactivate = null;

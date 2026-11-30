@@ -93,7 +93,7 @@ ok('registering shows a temporary password once', /^[A-Za-z0-9]{4}(-[A-Za-z0-9]{
 // The hash is kept in the vault, apart from the account (db/009_sow_gaps.sql).
 let acct = await one(`select u.approval_state, u.created_by_employee, u.password_hash as row_hash, c.password_hash from public.app_users u left join vault.credentials c on c.user_id = u.id where u.username = 'mei.sun'`);
 ok('...stores only its hash, in the vault, and the account waits', acct.approval_state === 'pending' && acct.created_by_employee === 'EMP-0445' && acct.password_hash?.startsWith('scrypt$') && !acct.password_hash.includes(temp) && acct.row_hash === null, JSON.stringify({ ...acct, password_hash: acct.password_hash?.slice(0, 8) }));
-ok('the person who registered it cannot approve it', (await page.locator('[data-testid="waiting"]').innerText()).includes('needs users.approve'));
+ok('the person who registered it cannot approve it', (await page.locator('[data-testid="waiting"]').innerText()).includes('users.approve'));
 
 await signOut();
 await signInAs('mei.sun', temp);
@@ -190,10 +190,10 @@ await settle(2500);
 await page.getByRole('button', { name: /New role/ }).click();
 await page.locator('input[name="role-name"]').fill('Report reader');
 await page.locator('input[name="perm-reports.view"]').check();
-await page.getByRole('button', { name: /^Create$/ }).click();
+await page.getByRole('button', { name: /^Create role$/ }).click();
 await settle(2000);
 ok('a new role waits for approval', (await one(`select status from public.roles where tenant_id = $1 and name = 'Report reader'`, [tenant])).status === 'pending');
-ok('...which its author cannot give', (await page.locator('[data-testid="roles-waiting"]').innerText()).includes('needs roles.approve'));
+ok('...which its author cannot give', (await page.locator('[data-testid="roles-waiting"]').innerText()).includes('roles.approve'));
 await page.goto(`${BASE}/admin/roles?as=EMP-0520`);
 await settle(2500);
 await page.locator('button[name="approve-role-Report reader"]').click();
