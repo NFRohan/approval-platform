@@ -9,13 +9,21 @@
 #   AMS_DB_PASSWORD='a long random password' \
 #   bash scripts/neon-to-droplet.sh
 #
+# Or restore a dump taken earlier (pg_dump --format=custom --no-owner
+# --no-privileges): DUMP_FILE=/path/to/ams.dump in place of NEON_URL.
+#
 # NEON_URL is the DIRECT string (the host WITHOUT -pooler): DIRECT_URL in
 # the old .env. Afterwards set, in the app's .env,
 #   DATABASE_URL=postgres://ams:<AMS_DB_PASSWORD>@127.0.0.1:5432/ams
 # and remove DIRECT_URL. A database on 127.0.0.1 is reached without TLS.
 # =====================================================================
 set -euo pipefail
-: "${NEON_URL:?set NEON_URL to the direct Neon connection string}"
+NEON_URL="${NEON_URL:-}"
+DUMP_FILE="${DUMP_FILE:-}"
+if [ -z "$NEON_URL" ] && [ -z "$DUMP_FILE" ]; then
+  echo "set NEON_URL (copy live from Neon) or DUMP_FILE (restore a dump taken earlier)" >&2
+  exit 1
+fi
 : "${AMS_DB_PASSWORD:?set AMS_DB_PASSWORD for the new database user}"
 
 # 1. Postgres 18, the version Neon runs (a dump restores into the same or newer).
@@ -53,9 +61,13 @@ LOCAL="postgres://ams:${AMS_DB_PASSWORD}@127.0.0.1:5432/ams"
 
 # 3. Copy. Owners and grants are left behind (Neon's roles do not exist
 #    here); step 4 grants app_api again.
-DUMP="/root/ams-neon-$(date -u +%Y%m%dT%H%M%SZ).dump"
-"$PGBIN/pg_dump" "$NEON_URL" --format=custom --no-owner --no-privileges --file="$DUMP"
-echo "Dumped to $DUMP ($(du -h "$DUMP" | cut -f1)). Keep it: it is the backup."
+if [ -n "$DUMP_FILE" ]; then
+  DUMP="$DUMP_FILE"
+else
+  DUMP="/root/ams-neon-$(date -u +%Y%m%dT%H%M%SZ).dump"
+  "$PGBIN/pg_dump" "$NEON_URL" --format=custom --no-owner --no-privileges --file="$DUMP"
+  echo "Dumped to $DUMP ($(du -h "$DUMP" | cut -f1)). Keep it: it is the backup."
+fi
 "$PGBIN/pg_restore" --no-owner --no-privileges --exit-on-error --dbname="$LOCAL" "$DUMP"
 
 # 4. The migrations again: they are idempotent, and they re-grant app_api
