@@ -1,7 +1,13 @@
-import { ChevronRight, Workflow } from "lucide-react";
 import type { ReactNode } from "react";
-import { StepProgress, type Step } from "./StepProgress";
+import { type Step } from "./StepProgress";
 import { AccessBanner, useBuilderAccess } from "./access";
+
+const PRIMARY = "linear-gradient(180deg, #45577A 0%, #344462 100%)";
+const STEPS: { n: Step; label: string }[] = [
+  { n: 1, label: "Fields" },
+  { n: 2, label: "Approvers" },
+  { n: 3, label: "Notifications" },
+];
 
 type Props = {
   /** The form on screen, so the banner says what this person may do with it. */
@@ -16,6 +22,11 @@ type Props = {
   children: ReactNode;
 };
 
+/**
+ * The Form Builder's frame, as the design lays it out inside the app: one
+ * card with the form's name and state, the three steps, and the step's
+ * actions; under it the step's own columns, each a card.
+ */
 export function BuilderChrome({
   step,
   formName,
@@ -29,152 +40,93 @@ export function BuilderChrome({
 }: Props) {
   const access = useBuilderAccess(formId);
   return (
-    <div className="h-full flex flex-col bg-white overflow-hidden">
+    <div className="h-full flex flex-col overflow-hidden" style={{ background: "#F6F8FB" }}>
       <AccessBanner access={access} />
-      {/* Top bar */}
-      <div
-        className="flex items-center gap-3 shrink-0"
-        style={{ height: 48, padding: "0 20px", background: "#fff", borderBottom: "1px solid #E3E8EF" }}
-      >
-        <span
-          className="rounded-full"
-          style={{
-            width: 10,
-            height: 10,
-            background: "var(--color-brand-500)",
-            boxShadow: "0 0 0 4px color-mix(in oklab, var(--color-brand-500) 10%, transparent)",
-          }}
-        />
-        <span className="font-medium" style={{ fontSize: 13, color: "#1B2230", letterSpacing: "-0.005em" }}>
-          Admin Services Portal
-        </span>
-        <span style={{ color: "#CFD7E2", fontSize: 12 }}>—</span>
-        <span style={{ fontSize: 12, color: "#5D6878" }}>Form Builder</span>
-
-        <div className="ml-4 flex items-center gap-1.5" style={{ fontSize: 12, color: "#5D6878" }}>
-          <span>Forms</span>
-          <ChevronRight size={11} style={{ color: "#8A94A3" }} />
-          {/* The form being built; this once read "HR › Departure Due Diligence" on every form. */}
-          <span className="font-medium truncate" style={{ color: "#1B2230", maxWidth: 360 }}>
-            {formName || "…"}
-          </span>
+      <div style={{ padding: "16px 24px 0" }} className="shrink-0">
+        <div className="flex flex-wrap items-center" data-testid="builder-head"
+             style={{ gap: "10px 14px", padding: "10px 12px", border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)" }}>
+          <div className="flex items-center min-w-0" style={{ gap: 10, flex: "1 1 220px" }}>
+            <label className="min-w-0">
+              <span className="sr-only">Form name</span>
+              <input
+                value={formName}
+                onChange={(e) => onFormNameChange?.(e.target.value)}
+                onBlur={(e) => { e.currentTarget.style.borderColor = "transparent"; onFormNameBlur?.(); }}
+                readOnly={!onFormNameChange}
+                aria-label="Form name"
+                style={{ height: 34, boxSizing: "border-box", width: 260, maxWidth: "100%", padding: "0 8px", border: "1px solid transparent", borderRadius: 8,
+                         background: "transparent", fontSize: 15, fontWeight: 500, color: "#1B2230", outline: "none" }}
+                onFocus={(e) => { if (onFormNameChange) e.currentTarget.style.borderColor = "#E3E8EF"; }}
+              />
+            </label>
+            <span style={{ fontSize: 12, color: "#4A5668", background: "#EEF2F6", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>Draft</span>
+            <span style={{ fontSize: 12, color: "#8A94A3", whiteSpace: "nowrap" }}>Saved {savedAgo}</span>
+          </div>
+          <nav aria-label="Steps" className="flex items-center" style={{ gap: 4, padding: 4, background: "#F3F6FA", borderRadius: 11 }}>
+            {STEPS.map((s) => {
+              const on = s.n === step, done = s.n < step;
+              return (
+                <span key={s.n} aria-current={on ? "step" : undefined}
+                      style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 32, padding: "0 12px 0 6px", borderRadius: 8, fontSize: 13,
+                               ...(on ? { background: "#FFFFFF", color: "#1B2230", fontWeight: 500, boxShadow: "0 1px 2px rgba(30,45,70,0.08)" } : { color: "#5D6878" }) }}>
+                  <span style={{ width: 20, height: 20, borderRadius: 6, fontSize: 11.5, display: "inline-flex", alignItems: "center", justifyContent: "center",
+                                 ...(on ? { background: PRIMARY, color: "#FFFFFF" } : done ? { background: "#EAF6EF", color: "#1F6B47" } : { background: "#FFFFFF", color: "#8A94A3", border: "1px solid #E3E8EF" }) }}>
+                    {done ? "✓" : s.n}
+                  </span>
+                  {s.label}
+                </span>
+              );
+            })}
+          </nav>
+          <div className="flex items-center flex-wrap" style={{ gap: 6, flex: "1 1 220px", justifyContent: "flex-end" }}>
+            {leftActions}
+            {rightActions}
+          </div>
         </div>
       </div>
 
-      {/* Step progress */}
-      <div className="shrink-0" style={{ background: "#FBFCFD", borderBottom: "1px solid #E3E8EF" }}>
-        <StepProgress current={step} />
-      </div>
-
-      {/* Form name + actions */}
-      <div
-        className="flex items-center gap-4 shrink-0 flex-wrap"
-        style={{ padding: "12px 24px", background: "#fff", borderBottom: "1px solid #E3E8EF" }}
-      >
-        <div className="flex items-center gap-2.5 flex-1" style={{ minWidth: 240 }}>
-          <Workflow size={16} style={{ color: "#4A5668" }} />
-          <input
-            value={formName}
-            onChange={(e) => onFormNameChange?.(e.target.value)}
-            onBlur={onFormNameBlur}
-            readOnly={!onFormNameChange}
-            className="font-sans font-medium rounded-md flex-1"
-            style={{
-              fontSize: 15,
-              color: "#1B2230",
-              letterSpacing: "-0.005em",
-              padding: "4px 8px",
-              border: "1px solid transparent",
-              background: "transparent",
-              outline: "none",
-              minWidth: 200,
-            }}
-            onFocus={(e) => {
-              if (!onFormNameChange) return;
-              e.currentTarget.style.borderColor = "#E3E8EF";
-              e.currentTarget.style.background = "#FBFCFD";
-            }}
-          />
-          <span
-            className="inline-flex items-center rounded-full font-medium"
-            style={{
-              padding: "2px 8px",
-              fontSize: 11,
-              background: "#F0F3F7",
-              color: "#4A5668",
-              border: "1px solid #E3E8EF",
-            }}
-          >
-            Draft
-          </span>
-          <span className="font-mono" style={{ fontSize: 11, color: "#8A94A3" }}>
-            saved {savedAgo}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          {leftActions}
-          {rightActions}
-        </div>
-      </div>
-
-      {/* Body */}
-      <div className="flex-1 flex" style={{ minHeight: 0 }}>
+      {/* The step's columns */}
+      <div className="flex-1 flex" style={{ minHeight: 0, padding: 16, paddingLeft: 24, paddingRight: 24, gap: 16 }}>
         {children}
       </div>
     </div>
   );
 }
 
-// Shared button styles
-export function PrimaryButton({
-  children,
-  onClick,
-  disabled,
-}: {
-  children: ReactNode;
-  onClick?: () => void;
-  disabled?: boolean;
-}) {
+export function PrimaryButton({ children, onClick, disabled }: { children: ReactNode; onClick?: () => void; disabled?: boolean }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex items-center gap-1.5 rounded-md text-white"
-      style={{
-        padding: "7px 14px",
-        fontSize: 13,
-        fontWeight: 500,
-        background: "var(--color-brand-500)",
-        border: "1px solid var(--color-brand-500)",
-        cursor: disabled ? "not-allowed" : "pointer",
-        opacity: disabled ? 0.6 : 1,
-      }}
+      style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 16px", border: 0, background: PRIMARY, borderRadius: 9,
+               fontSize: 13, fontWeight: 500, color: "#FFFFFF", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)",
+               cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.6 : 1, whiteSpace: "nowrap" }}
     >
       {children}
     </button>
   );
 }
 
-export function SecondaryButton({
-  children,
-  onClick,
-}: {
-  children: ReactNode;
-  onClick?: () => void;
-}) {
+export function SecondaryButton({ children, onClick }: { children: ReactNode; onClick?: () => void }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 rounded-md cursor-pointer bg-white"
-      style={{
-        padding: "7px 12px",
-        fontSize: 13,
-        fontWeight: 500,
-        color: "#344050",
-        border: "1px solid #E3E8EF",
-      }}
+      style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 12px", border: "1px solid #E3E8EF", background: "#FFFFFF",
+               borderRadius: 9, fontSize: 13, color: "#344050", cursor: "pointer", whiteSpace: "nowrap" }}
     >
       {children}
     </button>
+  );
+}
+
+/** A column of a builder step, drawn as a card. */
+export function BuilderColumn({ children, width, label, style }: { children: ReactNode; width?: number; label: string; style?: React.CSSProperties }) {
+  return (
+    <aside aria-label={label} className="flex flex-col min-h-0 overflow-hidden"
+           style={{ ...(width ? { flex: `0 0 ${width}px`, width } : { flex: "1 1 auto", minWidth: 0 }), border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)", ...style }}>
+      {children}
+    </aside>
   );
 }

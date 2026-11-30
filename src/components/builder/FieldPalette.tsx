@@ -1,171 +1,78 @@
 import { useState } from "react";
-import { ChevronRight, GripVertical, Layers, Link2, Search, X } from "lucide-react";
+import { Link2, Plus, Search, X } from "lucide-react";
 import { useDraggable } from "@dnd-kit/core";
 import { PALETTE } from "./palette";
-import type { PaletteItem, PaletteSection } from "./types";
+import type { FieldKind, PaletteItem } from "./types";
 
-function SlabChip() {
-  return (
-    <span
-      className="inline-flex items-center rounded-full font-medium"
-      style={{ padding: "1px 7px", fontSize: 10, background: "var(--color-brand-50, #EEF1FD)", color: "#3A4FC0", border: "1px solid #D3DAF7", lineHeight: 1.3 }}
-    >
-      Slab
-    </span>
-  );
-}
-
-function DraggablePaletteItem({ item, accent }: { item: PaletteItem; accent?: boolean }) {
+/**
+ * One field in the library: click it to add it at the end of the form, or
+ * drag it to where it should go.
+ */
+function LibraryItem({ item, accent, onAdd }: { item: PaletteItem; accent?: boolean; onAdd?: (kind: FieldKind) => void }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `palette-${item.kind}`,
     data: { from: "palette", kind: item.kind, label: item.label },
   });
-  const Icon = item.Icon;
-  const isLinked = item.linked;
-
+  const Icon = item.linked ? Link2 : item.Icon;
   return (
     <div
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      className="field-card flex items-center gap-2.5 rounded-lg cursor-grab relative"
-      style={{
-        padding: "8px 10px",
-        border: `1px solid ${isLinked ? "#D3DAF7" : "#E3E8EF"}`,
-        background: isLinked ? "#F5F7FF" : "#fff",
-        opacity: isDragging ? 0.4 : 1,
-        touchAction: "none",
-      }}
+      role="button"
+      tabIndex={0}
+      title={item.hint ? `${item.hint}. Click to add, or drag into place.` : "Click to add, or drag into place"}
+      aria-label={`Add ${item.label}`}
+      onClick={() => onAdd?.(item.kind as FieldKind)}
+      onKeyDown={(e) => { if (e.key === "Enter") onAdd?.(item.kind as FieldKind); }}
+      className="lib-i field-card flex items-center"
+      style={{ gap: 10, width: "100%", height: 36, padding: "0 8px", borderRadius: 8, cursor: "pointer", fontSize: 13.5, color: "#1B2230",
+               opacity: isDragging ? 0.4 : 1, touchAction: "none", boxSizing: "border-box" }}
     >
-      <span className="drag-handle inline-flex shrink-0" style={{ opacity: 0, transition: "opacity 120ms", color: "#8A94A3" }}>
-        <GripVertical size={14} />
+      <span style={{ width: 26, height: 26, borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+                     ...(accent || item.linked ? { background: "#EEF1FD", border: "1px solid #DFE4FB", color: "#3A4FC0" } : { background: "#F3F6FA", border: "1px solid #E7ECF2", color: "#4A5668" }) }}>
+        <Icon size={13} />
       </span>
-      <span
-        className="inline-flex items-center justify-center rounded-md shrink-0"
-        style={{
-          width: 24,
-          height: 24,
-          background: isLinked ? "#EEF1FD" : accent ? "#EEF1FD" : "#F0F3F7",
-          color: isLinked ? "#3A4FC0" : accent ? "#3A4FC0" : "#4A5668",
-        }}
-      >
-        {isLinked ? <Link2 size={13} /> : <Icon size={13} />}
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="font-medium" style={{ fontSize: 12.5, lineHeight: 1.25, color: "#1B2230", display: "flex", alignItems: "center", gap: 6 }}>
-          <span className="truncate">{item.label}</span>
-          {item.slab && <SlabChip />}
-        </div>
-        {item.hint && (
-          <div className="mt-0.5" style={{ fontSize: 10.5, color: "#8A94A3", lineHeight: 1.3 }}>
-            {item.hint}
-          </div>
-        )}
-      </div>
+      <span className="truncate" style={{ flex: 1, minWidth: 0 }}>{item.label}</span>
+      {item.slab && <span style={{ fontSize: 11, color: "#3A4FC0", background: "#EEF1FD", borderRadius: 5, padding: "0 5px", lineHeight: "18px" }}>Slab</span>}
+      <span className="lib-plus" style={{ color: "#8A94A3", display: "flex" }}><Plus size={14} /></span>
     </div>
   );
 }
 
-function Section({ section, openByDefault }: { section: PaletteSection; openByDefault: boolean }) {
-  const [open, setOpen] = useState(openByDefault);
-  const Icon = section.Icon;
-  return (
-    <div style={{ marginBottom: 4 }}>
-      <button
-        onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center gap-2 cursor-pointer"
-        style={{ padding: "8px 10px", color: "#344050", background: "transparent", border: "none" }}
-      >
-        <span className="inline-flex items-center justify-center" style={{ width: 18, height: 18, color: section.accent ? "var(--color-brand-500)" : "#4A5668" }}>
-          <Icon size={14} />
-        </span>
-        <span className="uppercase font-medium" style={{ fontSize: 11, letterSpacing: "0.08em", color: section.accent ? "#3A4FC0" : "#4A5668" }}>
-          {section.title}
-        </span>
-        <span className="ml-auto inline-flex" style={{ color: "#8A94A3", transform: open ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 120ms" }}>
-          <ChevronRight size={14} />
-        </span>
-      </button>
-      {open && (
-        <div className="flex flex-col gap-1.5" style={{ padding: "4px 6px 8px" }}>
-          {section.items.map((item) => (
-            <DraggablePaletteItem key={item.kind} item={item} accent={section.accent} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function SearchResults({ query }: { query: string }) {
-  const q = query.toLowerCase();
-  const allItems: (PaletteItem & { sectionAccent?: boolean })[] = [];
-  for (const sec of PALETTE) {
-    for (const item of sec.items) {
-      if (
-        item.label.toLowerCase().includes(q) ||
-        item.kind.toLowerCase().includes(q) ||
-        (item.hint?.toLowerCase().includes(q) ?? false)
-      ) {
-        allItems.push({ ...item, sectionAccent: sec.accent });
-      }
-    }
-  }
-
-  if (allItems.length === 0) {
-    return (
-      <div style={{ padding: "24px 12px", textAlign: "center", fontSize: 12.5, color: "#8A94A3" }}>
-        No fields match "{query}"
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex flex-col gap-1.5" style={{ padding: "8px 6px" }}>
-      {allItems.map((item) => (
-        <DraggablePaletteItem key={item.kind} item={item} accent={item.sectionAccent} />
-      ))}
-    </div>
-  );
-}
-
-export function FieldPalette() {
+export function FieldPalette({ onAdd }: { onAdd?: (kind: FieldKind) => void }) {
   const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const sections = PALETTE.map((s) => ({
+    ...s,
+    items: q ? s.items.filter((i) => i.label.toLowerCase().includes(q) || i.kind.toLowerCase().includes(q) || (i.hint?.toLowerCase().includes(q) ?? false)) : s.items,
+  })).filter((s) => s.items.length > 0);
 
   return (
-    <aside className="w-[280px] shrink-0 flex flex-col h-full" style={{ background: "#FBFCFD", borderRight: "1px solid #E3E8EF" }}>
-      <div style={{ padding: "16px 16px 12px", borderBottom: "1px solid #E3E8EF" }}>
-        <div className="flex items-center gap-2 mb-2.5">
-          <Layers size={14} style={{ color: "#1B2230" }} />
-          <span className="font-medium" style={{ fontSize: 13, color: "#1B2230" }}>Field Library</span>
-        </div>
-        <div className="flex items-center gap-2 bg-white rounded-md" style={{ padding: "7px 10px", border: "1px solid #E3E8EF" }}>
-          <Search size={13} style={{ color: "#8A94A3", flexShrink: 0 }} />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search fields…"
-            className="flex-1 bg-transparent outline-none font-sans"
-            style={{ fontSize: 12, color: "#1B2230" }}
-          />
+    <aside aria-label="Field library" className="flex flex-col min-h-0 overflow-hidden"
+           style={{ flex: "0 0 248px", width: 248, border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)" }}>
+      <div style={{ padding: "10px 10px 4px" }}>
+        <label style={{ position: "relative", display: "block" }}>
+          <span className="sr-only">Search fields</span>
+          <Search size={14} style={{ position: "absolute", left: 10, top: 11, color: "#8A94A3" }} />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search fields"
+                 style={{ height: 36, boxSizing: "border-box", width: "100%", padding: "0 28px 0 31px", border: "1px solid #E3E8EF", borderRadius: 9, background: "#FFFFFF", fontSize: 13, color: "#1B2230", outline: "none" }} />
           {query && (
-            <button
-              onClick={() => setQuery("")}
-              style={{ background: "none", border: "none", cursor: "pointer", color: "#8A94A3", padding: 0, display: "flex" }}
-            >
-              <X size={12} />
+            <button type="button" onClick={() => setQuery("")} aria-label="Clear the search"
+                    style={{ position: "absolute", right: 8, top: 10, background: "none", border: "none", cursor: "pointer", color: "#8A94A3", padding: 0, display: "flex" }}>
+              <X size={14} />
             </button>
           )}
-        </div>
+        </label>
       </div>
-      <div className="scroll-thin flex-1 overflow-auto" style={{ padding: "8px 4px" }}>
-        {query ? (
-          <SearchResults query={query} />
-        ) : (
-          PALETTE.map((s, i) => (
-            <Section key={s.id} section={s} openByDefault={i < 3} />
-          ))
-        )}
+      <div className="scroll-thin flex-1 overflow-auto" style={{ padding: "0 8px 10px" }}>
+        {sections.map((s) => (
+          <div key={s.id} className="flex flex-col">
+            <span style={{ fontSize: 12, color: s.accent ? "#3A4FC0" : "#8A94A3", padding: "10px 6px 4px" }}>{s.title}</span>
+            {s.items.map((item) => <LibraryItem key={item.kind} item={item} accent={s.accent} onAdd={onAdd} />)}
+          </div>
+        ))}
+        {sections.length === 0 && <div style={{ padding: "24px 12px", textAlign: "center", fontSize: 12.5, color: "#8A94A3" }}>No fields match "{query}"</div>}
       </div>
     </aside>
   );

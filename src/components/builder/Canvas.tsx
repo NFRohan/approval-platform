@@ -183,45 +183,40 @@ function PlacedCard({
     transform: CSS.Transform.toString(transform),
     transition,
     opacity: isDragging ? 0.5 : 1,
-    background: "#fff",
-    border: `1px solid ${selected ? "var(--color-brand-500)" : accent ? "#D3DAF7" : "#E3E8EF"}`,
-    borderRadius: 10,
-    padding: "14px 16px",
-    boxShadow: selected ? "0 0 0 3px rgba(79,70,229,0.10)" : undefined,
+    background: "#FFFFFF",
+    border: selected ? "1.5px solid #6476F2" : `1px solid ${accent ? "#D3DAF7" : "#E3E8EF"}`,
+    borderRadius: 12,
+    padding: "14px 14px 16px",
+    boxShadow: selected ? "0 0 0 3px rgba(100,118,242,0.12)" : "0 1px 2px rgba(30,45,70,0.04)",
     cursor: "pointer",
     position: "relative",
   };
 
   return (
     <div ref={setNodeRef} style={style} onClick={onSelect} className="placed-field">
-      <div
-        {...attributes}
-        {...listeners}
-        className="absolute cursor-grab"
-        style={{ left: -22, top: 18, color: "#CFD7E2", touchAction: "none" }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <GripVertical size={14} />
-      </div>
-
-      <div className="flex items-center gap-2.5 mb-2.5 flex-wrap">
+      <div className="flex items-center flex-wrap" style={{ gap: 10, marginBottom: 12 }}>
+        <span
+          {...attributes}
+          {...listeners}
+          className="cursor-grab inline-flex"
+          aria-label="Drag to move"
+          style={{ color: "#B4BDC9", touchAction: "none" }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <GripVertical size={15} />
+        </span>
         {Icon && (
           <span
-            className="inline-flex items-center justify-center rounded-md shrink-0"
-            style={{
-              width: 22,
-              height: 22,
-              background: accent ? "#EEF1FD" : "#F0F3F7",
-              color: accent ? "#3A4FC0" : "#4A5668",
-            }}
+            className="inline-flex items-center justify-center shrink-0"
+            style={{ width: 26, height: 26, borderRadius: 7, background: accent ? "#EEF1FD" : "#F3F6FA", color: accent ? "#3A4FC0" : "#4A5668" }}
           >
-            <Icon size={12} />
+            <Icon size={13} />
           </span>
         )}
-        <span className="font-medium" style={{ fontSize: 13, color: "#1B2230" }}>
+        <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>
           {field.label}
+          {field.required && <span style={{ color: "#B4372D", marginLeft: 3 }}>*</span>}
         </span>
-        {field.required && <span style={{ color: "#DC2626", fontSize: 12 }}>*</span>}
         {smart && <Chip color="brand" icon={Zap}>Smart</Chip>}
         {linked && <Chip color="brand" icon={Link2}>Embedded</Chip>}
 
@@ -229,16 +224,18 @@ function PlacedCard({
           <button
             onClick={(e) => { e.stopPropagation(); onDuplicate(); }}
             title="Duplicate field"
-            className="inline-flex items-center justify-center rounded-md cursor-pointer"
-            style={{ width: 24, height: 24, color: "#8A94A3", background: "transparent", border: "none" }}
+            aria-label="Duplicate field"
+            className="inline-flex items-center justify-center cursor-pointer hover:bg-zinc-50"
+            style={{ width: 28, height: 28, borderRadius: 7, color: "#8A94A3", background: "transparent", border: "none" }}
           >
             <Copy size={13} />
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); onDelete(); }}
             title="Delete field"
-            className="inline-flex items-center justify-center rounded-md cursor-pointer"
-            style={{ width: 24, height: 24, color: "#8A94A3", background: "transparent", border: "none" }}
+            aria-label="Remove field"
+            className="inline-flex items-center justify-center cursor-pointer hover:bg-zinc-50"
+            style={{ width: 28, height: 28, borderRadius: 7, color: "#8A94A3", background: "transparent", border: "none" }}
           >
             <X size={14} />
           </button>
@@ -519,16 +516,12 @@ export function Canvas({
   const layoutCount = fields.filter((f) => isLayout(f.kind)).length;
 
   return (
-    <div className="canvas-bg scroll-thin flex-1 overflow-auto" style={{ padding: "32px 56px 80px" }}>
-      <div style={{ maxWidth: 720, margin: "0 auto" }}>
+    <section aria-label="Form canvas" className="scroll-thin flex-1 overflow-auto" style={{ minWidth: 0, padding: "0 2px 40px" }}>
+      <div style={{ maxWidth: 760, margin: "0 auto" }}>
         {/* Stats bar */}
-        <div className="mb-5 flex items-center gap-2.5 flex-wrap">
-          <span className="uppercase font-medium" style={{ fontSize: 10.5, letterSpacing: "0.10em", color: "#5D6878" }}>
-            Form canvas
-          </span>
-          <span style={{ color: "#E3E8EF" }}>·</span>
-          <span style={{ fontSize: 11, color: "#8A94A3" }}>
-            {dataFields.length} data field{dataFields.length !== 1 ? "s" : ""}
+        <div className="flex items-center flex-wrap" style={{ gap: 8, marginBottom: 10, padding: "0 2px" }}>
+          <span style={{ fontSize: 12.5, color: "#5D6878" }}>
+            {dataFields.length} field{dataFields.length !== 1 ? "s" : ""}
           </span>
           {dataFields.length > 0 && (
             <>
@@ -555,9 +548,10 @@ export function Canvas({
               )}
             </>
           )}
+          <span style={{ marginLeft: "auto", fontSize: 12, color: "#8A94A3" }}>Click a field in the library to add it, or drag it into place</span>
         </div>
 
-        <div ref={setNodeRef} className="flex flex-col gap-3.5">
+        <div ref={setNodeRef} className="flex flex-col" style={{ gap: 10 }}>
           <SortableContext items={fields.map((f) => f.id)} strategy={verticalListSortingStrategy}>
             {fields.map((f) => (
               <PlacedCard
@@ -572,12 +566,13 @@ export function Canvas({
           </SortableContext>
 
           <div
-            className="flex items-center justify-center gap-2 rounded-[10px]"
+            className="flex items-center justify-center gap-2"
             style={{
-              marginTop: 6,
+              marginTop: 4,
               padding: "20px 14px",
-              border: `1.5px dashed ${isOver ? "var(--color-brand-500)" : "#CFD7E2"}`,
-              background: isOver ? "#F5F7FF" : "rgba(255,255,255,0.6)",
+              borderRadius: 12,
+              border: `1.5px dashed ${isOver ? "#6476F2" : "#CBD3DE"}`,
+              background: isOver ? "#F5F7FF" : "#FBFCFD",
               color: isOver ? "#3A4FC0" : "#8A94A3",
               fontSize: 13,
               transition: "all 120ms",
@@ -588,6 +583,6 @@ export function Canvas({
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

@@ -11,9 +11,11 @@ import {
 } from "@/lib/report-catalogue";
 import type { FilterOptions } from "@/lib/report-fn";
 
+// The pickers and small buttons of the report pages, as the rest of the
+// app draws them (36 high, rounded 9).
 export const control: React.CSSProperties = {
-  padding: "6px 9px", fontSize: 12.5, border: "1px solid #E3E8EF", borderRadius: 6,
-  background: "#fff", color: "#1B2230", fontFamily: "inherit",
+  height: 36, boxSizing: "border-box", padding: "0 10px", fontSize: 13, border: "1px solid #E3E8EF", borderRadius: 9,
+  background: "#FFFFFF", color: "#1B2230", fontFamily: "inherit",
 };
 
 const titleCase = (s: string) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());

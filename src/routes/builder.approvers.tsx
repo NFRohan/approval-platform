@@ -424,7 +424,7 @@ function ApproversStep({ templateId }: { templateId: string }) {
               lock={access === "full" ? "none" : access === "settings" ? "structure" : "all"} />
             {/* The amount bands, in the column with the stages: beside it they took the width and squeezed the approvers to a sliver. */}
             {fieldTypes.has("money") && (
-              <div className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", padding: 18, margin: "24px 0 0" }}>
+              <div className="bg-white" style={{ border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", padding: 18, margin: "16px 0 0" }}>
                 <div className="flex items-center justify-between mb-3">
                   <div>
                     <div style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }}>Finance Approval Slabs</div>

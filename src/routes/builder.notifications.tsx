@@ -330,7 +330,7 @@ function NotificationsStep({ templateId }: { templateId: string }) {
         manual={manual}
         onManualChange={setManual}
         footer={manual.length > 0 ? (<>
-        <section className="rounded-xl bg-white mt-4" style={{ border: "1px solid #E3E8EF", padding: "14px 16px" }} data-testid="notify-when">
+        <section className="bg-white mt-4" style={{ border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", padding: "16px 18px" }} data-testid="notify-when">
           <div style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>When each is told</div>
           <div style={{ fontSize: 12, color: "#5D6878", margin: "2px 0 10px" }}>
             Tick when each person hears about a request, and narrow it to requests whose answers meet a condition — e.g. only above an amount.
@@ -386,6 +386,48 @@ function NotificationsStep({ templateId }: { templateId: string }) {
         ]}
       />
       )}
+      {!loading && (
+        <NotifySummary
+          auto={autoNotify.map((x) => x.name)}
+          manual={manual.map((m) => ({ name: m.name, events: (when[m.user_id] ?? DEFAULT_WHEN).events }))}
+        />
+      )}
     </BuilderChrome>
+  );
+}
+
+/**
+ * Who hears about what, at a glance (the design's summary column): the
+ * auto-added hear about every step; the others on the moments ticked.
+ */
+function NotifySummary({ auto, manual }: { auto: string[]; manual: { name: string; events: string[] }[] }) {
+  const ini = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
+  const total = auto.length + manual.length;
+  return (
+    <aside aria-label="Notification summary" data-testid="notify-summary" className="hidden lg:flex flex-col self-start"
+           style={{ flex: "0 0 280px", width: 280, border: "1px solid #E3E8EF", borderRadius: 16, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)", overflow: "hidden" }}>
+      <div className="flex items-baseline justify-between" style={{ gap: 8, padding: "14px 16px", borderBottom: "1px solid #EDF1F5" }}>
+        <span style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }}>Summary</span>
+        <span style={{ fontSize: 12.5, color: "#8A94A3" }}>{total} {total === 1 ? "person" : "people"}</span>
+      </div>
+      <div className="flex flex-col" style={{ padding: "6px 16px" }}>
+        {EVENTS.map((ev) => {
+          const who = [...auto, ...manual.filter((m) => m.events.includes(ev.key)).map((m) => m.name)];
+          return (
+            <div key={ev.key} className="flex items-center" style={{ gap: 10, padding: "10px 0", borderBottom: "1px solid #F2F4F7" }}>
+              <span style={{ flex: 1, fontSize: 13, color: "#344050" }}>{ev.label}</span>
+              <span className="flex">
+                {who.slice(0, 4).map((n, i) => (
+                  <span key={i} title={n} style={{ width: 22, height: 22, borderRadius: "50%", background: "#EEF2F6", color: "#344050", fontSize: 9.5, fontWeight: 500,
+                                                   display: "inline-flex", alignItems: "center", justifyContent: "center", border: "2px solid #FFFFFF", marginLeft: i ? -6 : 0 }}>{ini(n)}</span>
+                ))}
+              </span>
+              <span style={{ width: 22, textAlign: "right", fontSize: 12.5, color: "#5D6878", fontVariantNumeric: "tabular-nums" }}>{who.length}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ padding: "10px 16px 14px", fontSize: 12, color: "#8A94A3" }}>Auto-added people hear about every step.</div>
+    </aside>
   );
 }

@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { reportFilterOptions, type FilterOptions } from "@/lib/report-fn";
 import { NoPermission, Notice, Page } from "@/components/admin/kit";
 import { control } from "@/components/reports/ReportParts";
+import { PRIMARY } from "@/components/admin/kit";
 import { ChartCard, Panel, RankedBars, SimpleTable, Tip } from "@/components/viz";
 
 export const Route = createFileRoute("/analytics")({
@@ -103,7 +104,7 @@ function AnalyticsPage() {
   }
 
   return (
-    <div className="mx-auto analytics-print" style={{ maxWidth: 1280, padding: "28px 28px 56px" }}>
+    <div className="mx-auto analytics-print" style={{ maxWidth: 1280, padding: "18px 28px 48px" }}>
       {/* On paper: what this is, for whom, over what, and when. */}
       <div className="print-only" style={{ borderBottom: "2px solid #1B2230", paddingBottom: 10, marginBottom: 16 }}>
         <div className="flex items-end justify-between gap-4">
@@ -124,17 +125,17 @@ function AnalyticsPage() {
       </div>
       <div className="flex items-start justify-between gap-4 flex-wrap mb-5 print:hidden">
         <div>
-          <h1 style={{ fontSize: 26, fontWeight: 500, letterSpacing: "-0.02em", color: INK, margin: 0 }}>Analytics</h1>
-          <p style={{ marginTop: 6, fontSize: 14, color: MUTED }}>
+          <h1 style={{ fontSize: 15, fontWeight: 500, letterSpacing: "-0.01em", color: INK, margin: 0 }}>Analytics</h1>
+          <p style={{ marginTop: 4, fontSize: 13.5, color: MUTED }}>
             Volume, turnaround and SLA across the organisation — where work is moving and where it is stuck.
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap print:hidden" data-testid="analytics-filters">
-          <div className="inline-flex rounded-md" style={{ border: "1px solid #E3E8EF", background: "#fff", padding: 2 }} role="group" aria-label="Period">
+          <div className="inline-flex" style={{ gap: 2, padding: 4, background: "#FFFFFF", border: "1px solid #E3E8EF", borderRadius: 12, boxShadow: "0 1px 2px rgba(30,45,70,0.04)" }} role="group" aria-label="Period">
             {DAYS.map((d) => (
               <button key={d} type="button" onClick={() => setDays(d)} aria-pressed={days === d}
-                style={{ padding: "5px 10px", fontSize: 12.5, borderRadius: 5, border: "none", cursor: "pointer",
-                  background: days === d ? "#1B2230" : "transparent", color: days === d ? "#fff" : "#4A5668", fontWeight: 500 }}>
+                style={{ height: 34, padding: "0 14px", fontSize: 14, borderRadius: 9, border: "none", cursor: "pointer", whiteSpace: "nowrap",
+                  background: days === d ? PRIMARY : "transparent", color: days === d ? "#FFFFFF" : "#344050", fontWeight: days === d ? 500 : 400 }}>
                 {d === 365 ? "12 months" : `${d} days`}
               </button>
             ))}
@@ -347,7 +348,7 @@ function Kpi({ label, value, sub, delta: d, span, lowerIsBetter, warn }: {
   const good = d && d.dir !== "flat" ? (d.dir === "down") === !!lowerIsBetter : null;
   const Icon = !d || d.dir === "flat" ? Minus : d.dir === "up" ? ArrowUpRight : ArrowDownRight;
   return (
-    <div className="rounded-xl bg-white print-keep" style={{ border: "1px solid #E3E8EF", padding: "14px 16px" }}>
+    <div className="bg-white print-keep" style={{ border: "1px solid #E3E8EF", borderRadius: 14, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", padding: "14px 16px" }}>
       <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: MUTED }}>
         {warn && <AlertTriangle size={13} style={{ color: "#B45309" }} aria-label="Needs attention" />}
         {label}

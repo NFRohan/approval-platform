@@ -172,7 +172,8 @@ function RootComponent() {
   return (
     <CurrentUserProvider session={session ?? null}>
       <IdleWatcher idleSeconds={session?.idleSeconds ?? 300} />
-      <AppShell hideTopBar={isBuilder} sidebarDefaultCollapsed={isBuilder} noScroll={isBuilder}>
+      {/* The builder sits in the app like any page (the design shows its top bar and sidebar); its columns scroll on their own. */}
+      <AppShell noScroll={isBuilder}>
         <div key={shownPath ?? pathname} className="page-enter h-full">
           <Outlet />
         </div>

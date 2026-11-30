@@ -277,6 +277,34 @@ function BuilderEditor() {
     );
   }
 
+  // A field from the library, at a place in the form: dropped there, or
+  // clicked (the end).
+  function addField(kind: FieldKind, at: number) {
+    if (readOnly) {
+      toast.info("Changing the form needs the Workflow designer role.");
+      return;
+    }
+    const newField: PlacedField = {
+      id: crypto.randomUUID(),
+      kind,
+      label: DEFAULT_LABELS[kind],
+      required: false,
+      helper: "",
+      options: DEFAULT_OPTIONS[kind] ? [...DEFAULT_OPTIONS[kind]!] : undefined,
+      placeholder: undefined,
+      order_index: at,
+    };
+    const next = [...fields.slice(0, at), newField, ...fields.slice(at)]
+      .map((f, i) => ({ ...f, order_index: i }));
+    setFields(next);
+    setSelectedId(newField.id);
+    // Inserting in the middle shifts everything after it, so the whole
+    // order has to be written, not just the new row.
+    void persistInsert(newField).then(() => {
+      if (at < fields.length) void persistReorder(next);
+    });
+  }
+
   function handleDragEnd(e: DragEndEvent) {
     const { active, over } = e;
     if (!over) return;
@@ -293,27 +321,7 @@ function BuilderEditor() {
       // reads `over` correctly — so dropping between two fields sent the
       // new one to the bottom.
       const overIndex = fields.findIndex((f) => f.id === over.id);
-      const at = overIndex < 0 ? fields.length : overIndex;
-
-      const newField: PlacedField = {
-        id: crypto.randomUUID(),
-        kind,
-        label: DEFAULT_LABELS[kind],
-        required: false,
-        helper: "",
-        options: DEFAULT_OPTIONS[kind] ? [...DEFAULT_OPTIONS[kind]!] : undefined,
-        placeholder: undefined,
-        order_index: at,
-      };
-      const next = [...fields.slice(0, at), newField, ...fields.slice(at)]
-        .map((f, i) => ({ ...f, order_index: i }));
-      setFields(next);
-      setSelectedId(newField.id);
-      // Inserting in the middle shifts everything after it, so the whole
-      // order has to be written, not just the new row.
-      void persistInsert(newField).then(() => {
-        if (at < fields.length) void persistReorder(next);
-      });
+      addField(kind, overIndex < 0 ? fields.length : overIndex);
       return;
     }
 
@@ -524,7 +532,7 @@ function BuilderEditor() {
           <LivePreview fields={fields} formName={formName} />
         ) : (
           <>
-            <FieldPalette />
+            <FieldPalette onAdd={(kind) => addField(kind, fields.length)} />
             <InitOverlay active={isInitializing}>
               <Canvas
                 fields={fields}

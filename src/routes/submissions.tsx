@@ -260,7 +260,7 @@ function SubmissionsPage() {
         </div>
       ) : (
         <section aria-label="Submissions" style={{ ...CARD16, overflow: "hidden" }}>
-          <div style={{ overflowX: "auto" }}>
+          <div style={{ overflowX: "auto", position: "relative" }}>
             <table style={{ width: "100%", minWidth: 720, borderCollapse: "collapse", fontSize: 13.5, color: "#1B2230" }} data-testid="submission-rows">
               <thead>
                 <tr>

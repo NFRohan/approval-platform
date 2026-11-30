@@ -684,7 +684,7 @@ function Panel({ children, foot }: { children: React.ReactNode; foot?: React.Rea
 
 function Table({ head, children, min, testid }: { head: (string | [string, "right"])[]; children: React.ReactNode; min: number; testid: string }) {
   return (
-    <div style={{ overflowX: "auto" }} data-testid={testid}>
+    <div style={{ overflowX: "auto", position: "relative" }} data-testid={testid}>
       <table style={{ width: "100%", minWidth: min, borderCollapse: "collapse", fontSize: 13.5, color: "#1B2230" }}>
         <thead>
           <tr>

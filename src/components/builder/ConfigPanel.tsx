@@ -1,6 +1,6 @@
 import { SlabTable } from "./SlabTable";
 import { useEffect, useRef, useState } from "react";
-import { Settings, Trash } from "lucide-react";
+import { Trash } from "lucide-react";
 import type { PlacedField } from "./types";
 import { db } from "@/lib/db";
 
@@ -13,7 +13,7 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
       role="switch"
       aria-checked={on}
       className="cursor-pointer relative shrink-0 rounded-full"
-      style={{ width: 32, height: 18, background: on ? "var(--color-brand-500)" : "#CFD7E2", transition: "background 120ms", border: "none" }}
+      style={{ width: 32, height: 18, background: on ? "#344462" : "#CFD7E2", transition: "background 120ms", border: "none" }}
     >
       <span
         className="absolute rounded-full bg-white"
@@ -507,24 +507,27 @@ export function ConfigPanel({
   return (
     <aside
       key={field?.id ?? "none"}
-      className="w-[360px] shrink-0 flex flex-col h-full bg-white"
-      style={{ borderLeft: "1px solid #E3E8EF" }}
+      aria-label="Configuration"
+      className="flex flex-col min-h-0 overflow-hidden"
+      style={{ flex: "0 0 340px", width: 340, border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)" }}
     >
-      {/* Header */}
-      <div className="flex items-center gap-2" style={{ padding: "14px 16px", borderBottom: "1px solid #E3E8EF" }}>
-        <Settings size={14} style={{ color: "#1B2230" }} />
-        <span className="font-medium" style={{ fontSize: 13, color: "#1B2230" }}>
-          Configuration
-        </span>
-        <span className="ml-auto truncate max-w-[140px]" style={{ fontSize: 11, color: "#8A94A3" }}>
-          {field ? field.label : "Form settings"}
-        </span>
-        {field && onDeselect && emptyState && (
-          <button type="button" onClick={onDeselect} title="The form's own settings: who can raise it, after approval, classification"
-            style={{ fontSize: 11, color: "#3A4FC0", background: "none", border: "none", padding: 0, cursor: "pointer", whiteSpace: "nowrap" }}>
-            Form settings
-          </button>
-        )}
+      {/* What it configures: the field picked on the canvas, or the form itself */}
+      <div style={{ padding: "12px 12px 0" }}>
+        <div className="flex" style={{ gap: 2, padding: 3, background: "#F3F6FA", borderRadius: 10 }}>
+          {([["field", "Field"], ["form", "Form settings"]] as const).map(([k, label]) => {
+            const on = k === "field" ? !!field : !field;
+            const off = k === "field" ? !field : !(field && onDeselect && emptyState);
+            return (
+              <button key={k} type="button" aria-pressed={on} disabled={off && !on}
+                      onClick={() => { if (k === "form" && field) onDeselect?.(); }}
+                      title={k === "form" ? "The form's own settings: who can raise it, after approval, classification" : field ? field.label : "Pick a field on the form"}
+                      style={{ flex: 1, height: 30, border: 0, borderRadius: 8, fontSize: 13, cursor: on || off ? "default" : "pointer",
+                               ...(on ? { background: "#FFFFFF", color: "#1B2230", fontWeight: 500, boxShadow: "0 1px 2px rgba(30,45,70,0.08)" } : { background: "transparent", color: "#5D6878" }) }}>
+                {label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {!field ? (
@@ -536,21 +539,24 @@ export function ConfigPanel({
       ) : (
         <>
           {/* Tab bar */}
-          <div className="flex" style={{ borderBottom: "1px solid #E3E8EF" }}>
+          <div role="tablist" aria-label="Field settings" className="flex" style={{ gap: 2, margin: "10px 12px 2px", borderBottom: "1px solid #EDF1F5" }}>
             {tabs.map((t) => (
               <button
                 key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === t.id}
                 onClick={() => setTab(t.id)}
                 className="flex-1 cursor-pointer"
                 style={{
-                  padding: "9px 4px",
-                  fontSize: 12,
-                  fontWeight: tab === t.id ? 600 : 400,
-                  color: tab === t.id ? "var(--color-brand-500)" : "#5D6878",
+                  height: 34,
+                  fontSize: 13,
+                  fontWeight: tab === t.id ? 500 : 400,
+                  color: tab === t.id ? "#1B2230" : "#5D6878",
                   background: "transparent",
                   border: "none",
-                  borderBottom: `2px solid ${tab === t.id ? "var(--color-brand-500)" : "transparent"}`,
-                  transition: "color 100ms, border-color 100ms",
+                  borderBottom: `2px solid ${tab === t.id ? "#344462" : "transparent"}`,
+                  marginBottom: -1,
                 }}
               >
                 {t.label}

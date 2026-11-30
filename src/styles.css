@@ -406,3 +406,7 @@ input[type="checkbox"], input[type="radio"] {
   .ovc:nth-child(3) { border-left: 0 !important; }
   .ovc:nth-child(n+3) { border-top: 1px solid #EEF1F5; }
 }
+
+/* Form Builder: a library field lights up under the pointer. */
+.lib-i:hover { background: #F6F8FB; }
+.lib-i:hover .lib-plus { color: #344462 !important; }

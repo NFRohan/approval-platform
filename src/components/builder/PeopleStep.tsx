@@ -97,25 +97,25 @@ export function PeopleStep({
   }
 
   return (
-    <div className="flex-1 overflow-y-auto" style={{ background: "#FBFCFD", padding: "32px 0" }}>
-      <div className="mx-auto" style={{ maxWidth: 880, padding: "0 24px" }}>
-        <div className="mb-6">
-          <h1 className="font-medium" style={{ fontSize: 20, color: "#1B2230", letterSpacing: "-0.01em" }}>
+    <div className="scroll-thin flex-1 overflow-y-auto" style={{ padding: "4px 0 32px" }}>
+      <div className="mx-auto" style={{ maxWidth: 880 }}>
+        <div className="mb-4" style={{ padding: "0 2px" }}>
+          <h2 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230", letterSpacing: "-0.01em" }}>
             {title}
-          </h1>
-          <p style={{ fontSize: 13, color: "#5D6878", marginTop: 4 }}>{subtitle}</p>
+          </h2>
+          <p style={{ fontSize: 13.5, color: "#5D6878", marginTop: 4 }}>{subtitle}</p>
         </div>
 
         {/* Auto-added section */}
-        <section className="mb-6 rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", overflow: "hidden" }}>
+        <section className="mb-4 bg-white" style={{ border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", overflow: "hidden" }}>
           <div
             className="flex items-center gap-2"
-            style={{ padding: "12px 16px", background: "#FBFCFD", borderBottom: "1px solid #E3E8EF" }}
+            style={{ padding: "13px 18px", borderBottom: "1px solid #EDF1F5" }}
           >
             <Lock size={13} style={{ color: "#8A94A3" }} />
-            <span className="font-medium" style={{ fontSize: 12.5, color: "#344050" }}>Auto-added</span>
-            <span style={{ fontSize: 11, color: "#8A94A3" }}>
-              · derived from form fields & defaults · cannot be removed
+            <span style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }}>Auto-added</span>
+            <span style={{ fontSize: 12.5, color: "#8A94A3" }}>
+              From form fields &amp; defaults · cannot be removed
             </span>
           </div>
 
@@ -137,9 +137,9 @@ export function PeopleStep({
                     <div className="flex items-center gap-2 mt-1.5">
                       <span
                         className="inline-flex items-center rounded-full font-medium"
-                        style={{ padding: "2px 8px", fontSize: 10.5, background: "#EEF1FD", color: "#3A4FC0", letterSpacing: "0.02em" }}
+                        style={{ padding: "0 8px", lineHeight: "20px", borderRadius: 6, fontSize: 12, background: "#EEF1FD", color: "#3A4FC0" }}
                       >
-                        AUTO
+                        Auto
                       </span>
                       {e.slab ? (
                         <span
@@ -185,7 +185,7 @@ export function PeopleStep({
 
         {/* Manual section — or whatever the page puts in its place */}
         {manualSlot ?? (
-        <section className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", overflow: "hidden" }}>
+        <section className="bg-white" style={{ border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", overflow: "hidden" }}>
           <div
             className="flex items-center justify-between"
             style={{ padding: "12px 16px", background: "#FBFCFD", borderBottom: "1px solid #E3E8EF" }}
