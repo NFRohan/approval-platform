@@ -37,7 +37,7 @@ export function FormSettingsPanel({ templateId, readOnly }: { templateId: string
       db.from("form_templates").select("followup_template_id, audience_departments, audience_roles, classification, keywords, forward_within_line").eq("id", templateId).maybeSingle(),
       db.from("departments").select("name").order("name"),
       db.from("roles").select("id, name").eq("status", "active").order("name"),
-      db.from("form_templates").select("id, name").order("name"),
+      db.from("form_templates").select("id, name, status").order("name"),
     ]).then(([t, d, r, f]) => {
       if (!alive) return;
       const row = (t.data ?? {}) as Record<string, unknown>;
@@ -51,7 +51,12 @@ export function FormSettingsPanel({ templateId, readOnly }: { templateId: string
       });
       setDepartments(((d.data ?? []) as { name: string }[]).map((x) => x.name));
       setRoles((r.data ?? []) as { id: string; name: string }[]);
-      setForms(((f.data ?? []) as { id: string; name: string }[]).filter((x) => x.id !== templateId));
+      // Published forms only: drafts (every unfinished builder visit leaves
+      // one) are no form to follow with. One already chosen stays listed.
+      const chosen = (row.followup_template_id as string | null) ?? null;
+      setForms(((f.data ?? []) as { id: string; name: string; status: string }[])
+        .filter((x) => x.id !== templateId && (x.status === "published" || x.id === chosen))
+        .map((x) => ({ id: x.id, name: x.status === "published" ? x.name : `${x.name} (draft)` })));
     });
     return () => { alive = false; };
   }, [templateId]);
