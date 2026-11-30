@@ -16,7 +16,8 @@ type Props = {
   formName: string;
   onFormNameChange?: (v: string) => void;
   onFormNameBlur?: () => void;
-  savedAgo?: string;
+  /** When it was last saved; null for a new form not saved yet. */
+  savedAgo?: string | null;
   leftActions?: ReactNode;
   rightActions: ReactNode;
   children: ReactNode;
@@ -60,7 +61,7 @@ export function BuilderChrome({
               />
             </label>
             <span style={{ fontSize: 12, color: "#4A5668", background: "#EEF2F6", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>Draft</span>
-            <span style={{ fontSize: 12, color: "#8A94A3", whiteSpace: "nowrap" }}>Saved {savedAgo}</span>
+            <span style={{ fontSize: 12, color: savedAgo === null ? "#8A5300" : "#8A94A3", whiteSpace: "nowrap" }}>{savedAgo === null ? "Not saved yet" : `Saved ${savedAgo}`}</span>
           </div>
           <nav aria-label="Steps" className="flex items-center" style={{ gap: 4, padding: 4, background: "#F3F6FA", borderRadius: 11 }}>
             {STEPS.map((s) => {

@@ -87,61 +87,66 @@ export function FormSettingsPanel({ templateId, readOnly }: { templateId: string
   };
 
   if (!templateId) {
-    return <div style={{ padding: 16, fontSize: 12.5, color: "#8A94A3" }}>Add a field and the form's own settings appear here.</div>;
+    return (
+      <div style={{ padding: 16, fontSize: 13, color: "#5D6878", lineHeight: 1.5 }}>
+        Save the draft first (Save draft at the top), and who can raise it, what follows its approval, its classification and forwarding are set here.
+      </div>
+    );
   }
-  if (!s) return <div style={{ padding: 16, fontSize: 12.5, color: "#8A94A3" }}>Loading form settings…</div>;
+  if (!s) return <div style={{ padding: 16, fontSize: 13, color: "#8A94A3" }}>Loading form settings…</div>;
+
+  const label: React.CSSProperties = { fontSize: 12.5, fontWeight: 500, color: "#344050" };
+  const sub: React.CSSProperties = { fontSize: 12, color: "#8A94A3" };
+  const field: React.CSSProperties = { height: 36, boxSizing: "border-box", width: "100%", padding: "0 11px", border: "1px solid #E3E8EF", borderRadius: 9, background: "#FFFFFF", fontSize: 13, color: "#1B2230" };
+  const audienceNote = !s.audience.length && !s.audienceRoles.length
+    ? "Everybody may raise it. Pick departments or roles to narrow it."
+    : `Offered only to ${[s.audience.length ? `${s.audience.length} department${s.audience.length === 1 ? "" : "s"}` : "", s.audienceRoles.length ? `${s.audienceRoles.length} role${s.audienceRoles.length === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ")}.`;
 
   return (
-    <fieldset disabled={readOnly} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }} data-testid="form-settings">
-      <div className="flex items-center justify-between" style={{ padding: "12px 16px 4px" }}>
-        <div style={{ fontSize: 11.5, color: "#5D6878" }}>Select a field on the canvas to configure it. Below, the form's own settings.</div>
-        {saved && <span style={{ fontSize: 11.5, color: "#15803D" }}>{saved}</span>}
-      </div>
+    <fieldset disabled={readOnly} className="flex flex-col" style={{ border: 0, margin: 0, padding: 16, gap: 20, minWidth: 0 }} data-testid="form-settings">
+      {saved && <span style={{ alignSelf: "flex-end", marginBottom: -12, fontSize: 12, color: "#1F6B47" }}>{saved}</span>}
 
-      <div style={card} data-testid="audience">
-        <div style={head}>Who can raise it</div>
-        <div style={note}>Offered only to people in these departments, or holding these roles. Leave all unticked for everybody.</div>
-        <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-col" style={{ gap: 8 }} data-testid="audience">
+        <span style={label} title="Leave all unticked for everybody">Who can raise it</span>
+        <span style={sub}>Departments</span>
+        <div className="flex flex-wrap" style={{ gap: 6 }}>
           {departments.map((d) => {
             const on = s.audience.includes(d);
             return (
-              <label key={d} className="inline-flex items-center gap-1.5 rounded-md" style={{ padding: "3px 8px", fontSize: 12, border: `1px solid ${on ? "#D3DAF7" : "#E3E8EF"}`, background: on ? "#EEF1FD" : "#fff", cursor: "pointer" }}>
-                <input type="checkbox" checked={on} name={`audience-${d}`}
-                  onChange={() => change({ audience: on ? s.audience.filter((x) => x !== d) : [...s.audience, d] })} />
-                {d}
-              </label>
+              <Chip key={d} on={on} name={`audience-${d}`} label={d}
+                onToggle={() => change({ audience: on ? s.audience.filter((x) => x !== d) : [...s.audience, d] })} />
             );
           })}
         </div>
         {roles.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mt-2" data-testid="audience-roles">
-            {roles.map((r) => {
-              const on = s.audienceRoles.includes(r.id);
-              return (
-                <label key={r.id} className="inline-flex items-center gap-1.5 rounded-md" style={{ padding: "3px 8px", fontSize: 12, border: `1px solid ${on ? "#D3DAF7" : "#E3E8EF"}`, background: on ? "#EEF1FD" : "#fff", cursor: "pointer" }}>
-                  <input type="checkbox" checked={on} name={`audience-role-${r.name}`}
-                    onChange={() => change({ audienceRoles: on ? s.audienceRoles.filter((x) => x !== r.id) : [...s.audienceRoles, r.id] })} />
-                  {r.name}
-                </label>
-              );
-            })}
-          </div>
+          <>
+            <span style={{ ...sub, marginTop: 4 }}>Roles</span>
+            <div className="flex flex-wrap" style={{ gap: 6 }} data-testid="audience-roles">
+              {roles.map((r) => {
+                const on = s.audienceRoles.includes(r.id);
+                return (
+                  <Chip key={r.id} on={on} name={`audience-role-${r.name}`} label={r.name}
+                    onToggle={() => change({ audienceRoles: on ? s.audienceRoles.filter((x) => x !== r.id) : [...s.audienceRoles, r.id] })} />
+                );
+              })}
+            </div>
+          </>
         )}
+        <span style={sub}>{audienceNote}</span>
       </div>
 
-      <div style={card}>
-        <div style={head}>After approval</div>
-        <div style={note}>Start a follow-up for the same requester, with every answer both forms ask already filled in. It waits as a draft for them to check and submit.</div>
-        <select value={s.followup} onChange={(e) => change({ followup: e.target.value })} aria-label="Follow-up form" style={ctl}>
+      <label className="flex flex-col" style={{ gap: 6 }}>
+        <span style={label} title="Starts a follow-up draft for the same requester, with shared answers filled in">After approval</span>
+        <select value={s.followup} onChange={(e) => change({ followup: e.target.value })} aria-label="Follow-up form" style={field}>
           <option value="">Nothing follows</option>
           {forms.map((f) => <option key={f.id} value={f.id}>Start: {f.name}</option>)}
         </select>
-      </div>
+        <span style={sub}>A follow-up starts as a draft for the same requester, with every answer both forms ask filled in.</span>
+      </label>
 
-      <div style={card} data-testid="classification">
-        <div style={head}>Classification and search</div>
-        <div style={note}>NFAs are classified so they can be told apart in lists and reports; keywords find the form from the search box.</div>
-        <select value={s.classification} onChange={(e) => change({ classification: e.target.value })} aria-label="Classification" style={ctl}>
+      <div className="flex flex-col" style={{ gap: 6 }} data-testid="classification">
+        <span style={label}>Classification</span>
+        <select value={s.classification} onChange={(e) => change({ classification: e.target.value })} aria-label="Classification" style={field}>
           <option value="">Not classified</option>
           <option value="budgetary">Budgetary</option>
           <option value="non_budgetary">Non-budgetary</option>
@@ -149,20 +154,29 @@ export function FormSettingsPanel({ templateId, readOnly }: { templateId: string
           <option value="operational">Operational</option>
         </select>
         <input value={s.keywords} onChange={(e) => change({ keywords: e.target.value }, true)} aria-label="Keywords"
-          placeholder="Keywords, separated by commas" style={{ ...ctl, marginTop: 8 }} />
+          placeholder="Keywords, separated by commas" style={field} />
       </div>
 
-      <div style={card}>
-        <div style={head}>Forwarding</div>
-        <label className="flex items-start gap-2 mt-1" style={{ fontSize: 12.5, color: "#344050" }}>
-          <input type="checkbox" checked={s.withinLine} onChange={(e) => change({ withinLine: e.target.checked })}
-            aria-label="Forward only within the reporting line" style={{ marginTop: 2 }} />
-          <span>
-            Forward only within the reporting line
-            <span style={{ display: "block", fontSize: 11.5, color: "#5D6878" }}>An approver may pass their step to the people above or below them, and nobody else.</span>
-          </span>
-        </label>
-      </div>
+      <label className="flex items-center justify-between" style={{ gap: 12, padding: "10px 12px", border: "1px solid #E3E8EF", borderRadius: 10, cursor: "pointer" }}>
+        <span className="flex flex-col">
+          <span style={{ fontSize: 13, color: "#1B2230" }}>Forward within reporting line only</span>
+          <span style={sub}>Approvers pass only up or down</span>
+        </span>
+        <input type="checkbox" className="fs-switch" checked={s.withinLine} onChange={(e) => change({ withinLine: e.target.checked })}
+          aria-label="Forward only within the reporting line" />
+      </label>
     </fieldset>
+  );
+}
+
+/** A department or role to tick: the design's chip, with a real checkbox laid over it. */
+function Chip({ on, name, label, onToggle }: { on: boolean; name: string; label: string; onToggle: () => void }) {
+  return (
+    <label style={{ position: "relative", display: "inline-flex", alignItems: "center", height: 30, padding: "0 11px", borderRadius: 8, fontSize: 12.5, cursor: "pointer",
+                    ...(on ? { border: "1px solid #344462", background: "#344462", color: "#FFFFFF" } : { border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#344050" }) }}>
+      <input type="checkbox" name={name} checked={on} onChange={onToggle} aria-label={label}
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", margin: 0, opacity: 0, cursor: "pointer" }} />
+      {label}
+    </label>
   );
 }

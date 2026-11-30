@@ -31,13 +31,16 @@ const templateCount = async () => (await one(`select count(*)::int n from public
 const countBefore = await templateCount();
 await page.goto(`${BASE}/builder?as=EMP-0445`);
 await settle(4000);
+// Opening the builder saves nothing: it used to leave an "Untitled form"
+// draft behind on every visit.
+ok('Builder: opening it saves no form, and says the new one is not saved yet',
+  (await templateCount()) === countBefore && /Not saved yet/.test(await text()), `${await templateCount()} vs ${countBefore}`);
+await page.getByLabel('Form name').fill(FORM);
+await page.getByRole('button', { name: 'Save draft' }).click();
+await settle(2500);
 const tpl = (await one(`select id, name, status from public.form_templates where tenant_id = $1 and created_by = 'EMP-0445' order by created_at desc limit 1`, [tenant]));
-ok('Builder: a new form starts as a draft owned by its designer', (await templateCount()) === countBefore + 1 && tpl?.status === 'draft', JSON.stringify(tpl));
+ok('Builder: Save draft makes it a draft owned by its designer, under the name given', (await templateCount()) === countBefore + 1 && tpl?.status === 'draft' && tpl?.name === FORM && page.url().includes(tpl?.id), JSON.stringify(tpl));
 const tid = tpl?.id;
-
-await page.locator(`input[value="${tpl?.name}"]`).first().fill(FORM);
-await page.locator(`input[value="${FORM}"]`).first().press('Tab');
-await settle(1200);
 ok('Builder: the form is renamed', (await one(`select name from public.form_templates where id = $1`, [tid]))?.name === FORM);
 
 // Several field types at once, from an exported definition.

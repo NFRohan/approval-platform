@@ -129,8 +129,11 @@ function BuilderEditor() {
   const [savedAgo, setSavedAgo] = useState<string>("just now");
   const [isPreview, setIsPreview] = useState(false);
   const importFileRef = useRef<HTMLInputElement>(null);
-  // True only on the very first load when we haven't yet created/loaded the template
-  const [isInitializing, setIsInitializing] = useState(!search.templateId);
+  // True only while an existing form loads. A new form is not saved until
+  // its designer saves it (Save draft, Next, or an import): opening the
+  // builder used to leave an "Untitled form" draft behind every time.
+  const [isInitializing, setIsInitializing] = useState(!!search.templateId);
+  const [saving, setSaving] = useState(false);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
 
@@ -178,24 +181,6 @@ function BuilderEditor() {
         return;
       }
 
-      const { data, error } = await db
-        .from("form_templates")
-        .insert({
-          name: DEFAULT_FORM_NAME,
-          status: "draft",
-          category: "HR",
-          created_by: currentUser.employee_id,
-        })
-        .select("id")
-        .single();
-      if (cancelled) return;
-      if (error) {
-        toast.error("Could not create draft form: " + error.message);
-        setIsInitializing(false);
-        return;
-      }
-      setTemplateId(data.id);
-      setIsInitializing(false);
     })();
     return () => {
       cancelled = true;
@@ -204,6 +189,51 @@ function BuilderEditor() {
   }, []);
 
   const selectedField = fields.find((f) => f.id === selectedId) ?? null;
+
+  // A new form saved for the first time: the form, then every field on the
+  // page. Returns its id (the existing one, once saved).
+  async function saveDraft(): Promise<string | null> {
+    if (templateId) return templateId;
+    if (readOnly) return null;
+    setSaving(true);
+    const { data, error } = await db
+      .from("form_templates")
+      .insert({ name: formName.trim() || DEFAULT_FORM_NAME, status: "draft", category: "HR", created_by: currentUser.employee_id })
+      .select("id")
+      .single();
+    if (error || !data) {
+      setSaving(false);
+      toast.error("Could not save the draft: " + (error?.message ?? "no reply"));
+      return null;
+    }
+    if (fields.length) {
+      const { error: fe } = await db.from("form_fields").insert(fields.map((field, i) => ({
+        id: field.id,
+        form_template_id: data.id,
+        field_name: field.label,
+        field_type: field.kind,
+        is_required: field.required,
+        order_index: i,
+        field_config: { helper: field.helper, options: field.options, placeholder: field.placeholder, validation: field.validation, formula: field.formula, team: field.team, ccTeam: field.ccTeam, allowOther: field.allowOther, prefill: field.prefill || undefined },
+      })));
+      if (fe) toast.error("The draft is saved, but its fields were not: " + fe.message);
+    }
+    setSaving(false);
+    setTemplateId(data.id);
+    setSavedAgo("just now");
+    // The address names the form, so a reload or the next step finds it.
+    void navigate({ to: "/builder", search: { templateId: data.id }, replace: true });
+    toast.success("Draft saved");
+    return data.id;
+  }
+
+  // Leaving with an unsaved new form loses it: say so first.
+  useEffect(() => {
+    if (templateId || readOnly || fields.length === 0) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [templateId, readOnly, fields.length]);
 
   async function persistInsert(field: PlacedField) {
     if (!templateId || readOnly) return;
@@ -369,6 +399,7 @@ function BuilderEditor() {
   }
 
   function handleNext() {
+    if (readOnly && !templateId) return;
     if (fields.length === 0) {
       toast.warning("Add at least one field before continuing.");
       return;
@@ -390,8 +421,11 @@ function BuilderEditor() {
       );
       return;
     }
-    if (!templateId) return;
-    navigate({ to: "/builder/approvers", search: { templateId } });
+    // Next saves a new form first: the approvers belong to a saved form.
+    void (async () => {
+      const id = await saveDraft();
+      if (id) navigate({ to: "/builder/approvers", search: { templateId: id } });
+    })();
   }
 
   function handleExport() {
@@ -420,7 +454,7 @@ function BuilderEditor() {
   async function handleImport(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (!file || !templateId || readOnly) return;
+    if (!file || readOnly) return;
 
     let parsed: { version: number; formName?: string; fields: Omit<PlacedField, "id" | "order_index">[] };
     try {
@@ -435,8 +469,12 @@ function BuilderEditor() {
       return;
     }
 
+    // A new form is saved first, so the imported fields have a form to belong to.
+    const tid = templateId ?? (await saveDraft());
+    if (!tid) return;
+
     // Delete existing fields
-    await db.from("form_fields").delete().eq("form_template_id", templateId);
+    await db.from("form_fields").delete().eq("form_template_id", tid);
 
     // Assign fresh IDs and order
     const newFields: PlacedField[] = parsed.fields.map((f, i) => ({
@@ -448,7 +486,7 @@ function BuilderEditor() {
     if (newFields.length > 0) {
       const rows = newFields.map((field) => ({
         id: field.id,
-        form_template_id: templateId,
+        form_template_id: tid,
         field_name: field.label,
         field_type: field.kind,
         is_required: field.required,
@@ -475,7 +513,7 @@ function BuilderEditor() {
     // Update form name from file if provided
     if (parsed.formName && parsed.formName !== formName) {
       setFormName(parsed.formName);
-      await db.from("form_templates").update({ name: parsed.formName }).eq("id", templateId);
+      await db.from("form_templates").update({ name: parsed.formName }).eq("id", tid);
     }
 
     setFields(newFields);
@@ -494,7 +532,7 @@ function BuilderEditor() {
         await db.from("form_templates").update({ name: formName }).eq("id", templateId);
         setSavedAgo("just now");
       }}
-      savedAgo={savedAgo}
+      savedAgo={templateId ? savedAgo : null}
       leftActions={
         <>
           <input
@@ -514,6 +552,9 @@ function BuilderEditor() {
       }
       rightActions={
         <>
+          {!templateId && !readOnly && (
+            <SecondaryButton onClick={() => void saveDraft()}>{saving ? "Saving…" : "Save draft"}</SecondaryButton>
+          )}
           <SecondaryButton onClick={() => setIsPreview((v) => !v)}>
             {isPreview ? (
               <><Code2 size={13} /> Build</>
@@ -521,8 +562,8 @@ function BuilderEditor() {
               <><Eye size={13} /> Preview</>
             )}
           </SecondaryButton>
-          <PrimaryButton onClick={handleNext} disabled={isInitializing}>
-            {isInitializing ? "Setting up…" : "Next →"}
+          <PrimaryButton onClick={handleNext} disabled={isInitializing || saving}>
+            {isInitializing ? "Loading…" : saving ? "Saving…" : "Next →"}
           </PrimaryButton>
         </>
       }
