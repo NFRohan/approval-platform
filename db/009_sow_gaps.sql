@@ -927,10 +927,13 @@ begin
    where s.id = new.subject_id;
   v_actor := coalesce((select name from public.employees where tenant_id = new.tenant_id and employee_id = new.actor_id), new.actor_id, 'Business Finance');
 
-  if v_stage ilike 'business finance%' and v_requester is not null and v_requester is distinct from new.actor_id then
+  -- An organisation without a Business Finance team has Finance review
+  -- campaigns ("Finance review"); the requester hears the same way.
+  if (v_stage ilike 'business finance%' or v_stage ilike 'finance review%') and v_requester is not null and v_requester is distinct from new.actor_id then
     perform app.notify(v_requester, 'step.business_finance',
-      'Business Finance has approved your request',
-      app.subject_label('form_submission', new.subject_id) || ' was approved by ' || v_actor || ' in Business Finance'
+      case when v_stage ilike 'business%' then 'Business Finance' else 'Finance' end || ' has approved your request',
+      app.subject_label('form_submission', new.subject_id) || ' was approved by ' || v_actor
+        || case when v_stage ilike 'business%' then ' in Business Finance' else ' in Finance' end
         || coalesce(': "' || nullif(trim(new.comment), '') || '"', '') || '.',
       'form_submission', new.subject_id);
   elsif v_stage ilike 'payroll%' then

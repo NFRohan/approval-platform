@@ -297,6 +297,16 @@ function FillFormPage() {
     return () => { cancelled = true; };
   }, [currentUser.employee_id]);
 
+  // Whether a blank required question blocks the request here.
+  const [enforceRequired, setEnforceRequired] = useState(true);
+  useEffect(() => {
+    let live = true;
+    void db.rpc("required_fields_enforced", {}).then(({ data, error }) => {
+      if (live && !error && data === false) setEnforceRequired(false);
+    });
+    return () => { live = false; };
+  }, []);
+
   // Who will be asked, from the planner the chain is built from, given
   // the answers on screen — worked out again as they change (an amount can
   // add a step), a moment after the typing stops.
@@ -359,10 +369,14 @@ function FillFormPage() {
   // filled, because it asked whether *every* half was empty.
   function problemWith(field: PlacedField): string | null {
     if (isPermission(field.kind) || field.kind === "calculation") return null;
+    // An organisation may let a request go in with required questions
+    // blank (tenants.enforce_required): the star stays, the block goes;
+    // what is answered is still checked.
+    const required = field.required && enforceRequired;
     if (field.kind.startsWith("gen_")) {
-      return field.required && !genValue(field.kind) ? `${field.label} is required` : null;
+      return required && !genValue(field.kind) ? `${field.label} is required` : null;
     }
-    return validateField(field, values[field.id]);
+    return validateField({ ...field, required }, values[field.id]);
   }
 
   // Values are stored against the field's label rather than its id,

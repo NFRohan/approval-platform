@@ -274,7 +274,7 @@ export function sampleNfaDocx(today = new Date()): Uint8Array {
   };
   const body = [
     para('Note for Approval — Winter Wallet Campaigns', 'Title'),
-    para('Prepared by Campaign & Promotion for Business Finance vetting. Two business cases are proposed under one NFA.'),
+    para('Prepared by Campaign & Promotion for Finance vetting. Two business cases are proposed under one NFA.'),
     kv('Cost Centre', 'CC-4120'),
     kv('GL Code', '623045'),
     kv('Product', 'Send Money and Payment'),

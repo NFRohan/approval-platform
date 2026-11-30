@@ -102,10 +102,11 @@ begin
   v_wallets := app.parse_wallets(a ->> 'Wallet-wise budget');
   -- Whoever Business Finance put on the campaign request, or whoever
   -- decided a Business Finance step: the request's, else the NFA's own
-  -- (a partner's NFA is where Business Finance sees it).
-  v_reviewer := coalesce(nullif(pa ->> 'Business finance reviewer', ''),
+  -- (a partner's NFA is where Business Finance sees it). An organisation
+  -- without a Business Finance team has Finance review campaigns instead.
+  v_reviewer := coalesce(nullif(pa ->> 'Business finance reviewer', ''), nullif(pa ->> 'Finance reviewer', ''),
     (select ar.approver_user_id from public.approval_requests ar
-      where ar.submission_id in (s.parent_submission_id, s.id) and ar.stage_label = 'Business finance review'
+      where ar.submission_id in (s.parent_submission_id, s.id) and ar.stage_label in ('Business finance review', 'Finance review')
         and ar.status = 'approved' order by ar.submission_id = s.id limit 1));
 
   -- A partner's campaign: the NFA after a partner's ticket. Its targets

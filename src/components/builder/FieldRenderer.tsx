@@ -81,7 +81,10 @@ export function FieldRenderer({
     return (
       <div className="placed-field flex flex-col" style={{ gap: 7, minWidth: 0, gridColumn: WIDE_KINDS.has(field.kind) ? "1 / -1" : undefined }}>
         <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
-          <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{field.label}</span>
+          <span className="inline-flex items-baseline">
+            <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{field.label}</span>
+            {field.required && field.kind !== "calculation" && <span aria-label="required" style={{ color: "#B4372D", marginLeft: 3, fontSize: 13.5 }}>*</span>}
+          </span>
           {/* Nothing to fill in a calculated answer, so nothing optional about it. */}
           {!field.required && field.kind !== "calculation" && <span style={{ fontSize: 12, color: "#8A94A3" }}>Optional</span>}
           {smart && (

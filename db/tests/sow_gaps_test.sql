@@ -779,6 +779,42 @@ begin
 end $$;
 do $$ begin raise notice 'pass: a designer limited to Finance designs Finance''s forms only, and the forms they make are Finance''s; central designs all'; end $$;
 
+-- The Commercial division's campaign manager changes Commercial's forms
+-- (routes and task settings), and nobody else's.
+do $$
+declare v_com uuid; v_hr uuid; v_n int;
+begin
+  select id into v_com from public.form_templates where tenant_id = current_setting('t.tpl')::uuid and name = 'Campaign Request';
+  select id into v_hr  from public.form_templates where tenant_id = current_setting('t.tpl')::uuid and name = 'Leave Application';
+  set local role app_api;
+  perform pg_temp.as_emp('EMP-0416');   -- the campaign manager
+  if public.may_design_form(v_com) <> 'full' then raise exception 'FAIL: the campaign manager cannot change a Commercial form (%)', public.may_design_form(v_com); end if;
+  if public.may_design_form(v_hr) <> 'read' then raise exception 'FAIL: the campaign manager may change an HR form'; end if;
+  update public.approval_rules set deadline_days = deadline_days where form_template_id = v_com;
+  get diagnostics v_n = row_count;
+  if v_n = 0 then raise exception 'FAIL: the campaign manager could not change a Commercial form''s route'; end if;
+  update public.approval_rules set deadline_days = deadline_days where form_template_id = v_hr;
+  get diagnostics v_n = row_count;
+  if v_n <> 0 then raise exception 'FAIL: the campaign manager changed an HR form''s route'; end if;
+end $$;
+do $$ begin raise notice 'pass: the campaign manager changes the routes of Commercial''s forms, and no others'; end $$;
+
+-- Required questions block a request unless the organisation says not.
+do $$
+begin
+  set local role app_api;
+  perform pg_temp.as_emp('EMP-2847');
+  if public.required_fields_enforced() is not true then raise exception 'FAIL: required questions are not enforced by default'; end if;
+  reset role;
+  update public.tenants set enforce_required = false where id = current_setting('t.tpl')::uuid;
+  set local role app_api;
+  perform pg_temp.as_emp('EMP-2847');
+  if public.required_fields_enforced() is not false then raise exception 'FAIL: the organisation''s choice not to enforce is not read'; end if;
+  reset role;
+  update public.tenants set enforce_required = true where id = current_setting('t.tpl')::uuid;
+end $$;
+do $$ begin raise notice 'pass: an organisation may let requests go in with required questions blank'; end $$;
+
 -- Tidy: the evaluation goes, and everything it held with it.
 -- Removing an organisation is platform staff's to do (row security on tenants).
 select set_config('app.is_staff', 'true', false);

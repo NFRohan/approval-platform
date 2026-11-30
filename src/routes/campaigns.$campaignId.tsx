@@ -275,7 +275,7 @@ function GoLive({ c, ticket, nfaRef, names }: { c: Campaign; ticket: { ref_numbe
   }
   steps.push({ done: true, title: <>NFA {nfaRef && c.submission_id
     ? <Link to="/status/$submissionId" params={{ submissionId: c.submission_id }} style={{ color: "#3A4FC0" }}>{nfaRef}</Link> : ""} approved</>,
-    detail: `Heads of department and Business Finance${names[c.reviewer_id ?? ""] ? ` (${names[c.reviewer_id ?? ""]})` : ""}` });
+    detail: `Heads of department and the finance review${names[c.reviewer_id ?? ""] ? ` (${names[c.reviewer_id ?? ""]})` : ""}` });
   steps.push({ done: !!c.so_configured_at, title: c.so_configured_at ? "Configured by SO" : "Not configured by SO",
     detail: c.so_configured_at ? `${when(c.so_configured_at)}${c.so_configured_by ? ` · ${names[c.so_configured_by] ?? c.so_configured_by}` : ""}` : "Its NFA did not need SO configuration" });
   if (c.partner) {
@@ -397,7 +397,7 @@ function ExtendForm({ campaign, onDone }: { campaign: Campaign; onDone: () => Pr
   return (
     <Card title="Extend this campaign">
       <p style={{ fontSize: 13, color: "#4A5668", margin: "0 0 12px" }}>
-        An extension keeps the modality it was approved with ({campaign.modality}). The updated business case goes to Business Finance, and the
+        An extension keeps the modality it was approved with ({campaign.modality}). The updated business case goes to the finance review, and the
         extension follows the regular or the exceptional approval route like the original.
       </p>
       <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>

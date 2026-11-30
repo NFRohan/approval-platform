@@ -134,11 +134,11 @@ begin
   insert into public.tenants (name, slug, kind, expires_at, notes, created_by,
                               persona_switching, require_admin_mfa, default_persona, history_seeded,
                               inbound_domains, inbound_poc, inbound_form, campaigns_seeded, campaigns_portfolio_seeded,
-                              retention_years, archive_after_months, purge_logs_after_months, holidays_seeded)
+                              retention_years, archive_after_months, purge_logs_after_months, holidays_seeded, enforce_required)
   select p_name, v_slug || '-' || substr(gen_random_uuid()::text, 1, 6), 'demo', v_exp, p_notes, p_actor,
          t.persona_switching, t.require_admin_mfa, t.default_persona, t.history_seeded,
          t.inbound_domains, t.inbound_poc, t.inbound_form, t.campaigns_seeded, t.campaigns_portfolio_seeded,
-         t.retention_years, t.archive_after_months, t.purge_logs_after_months, t.holidays_seeded
+         t.retention_years, t.archive_after_months, t.purge_logs_after_months, t.holidays_seeded, t.enforce_required
     from public.tenants t where t.id = v_tpl
   returning id, tenants.slug into v_new, v_slug;
 

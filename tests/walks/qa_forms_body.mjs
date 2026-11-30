@@ -273,6 +273,17 @@ for (const name of PART) {
 }
 void opsHead;
 
+// An organisation may let a request go in with required questions blank
+// (a demonstration has no time to fill them all): the star stays.
+await db.query(`update public.tenants set enforce_required = false where id = $1`, [tenant]);
+await page.goto(`${BASE}/forms/${await formId('IT System Access Request')}?as=EMP-2847`); await settle(4000);
+const stars = await page.locator('span', { hasText: /^\*$/ }).count();
+await submitBtn().click();
+let wentIn = true;
+try { await page.waitForURL(/\/status\//, { timeout: 20000 }); } catch { wentIn = false; }
+ok('with required questions not enforced, a blank request goes in, the stars still shown', wentIn && stars > 0, `${stars} stars; ${page.url()} — ${await toasts()}`);
+await db.query(`update public.tenants set enforce_required = true where id = $1`, [tenant]);
+
 ok('no page errors along the way', pageErrors.length === 0, pageErrors.slice(0, 3).join(' | '));
 await browser.close();
 await local.stop();
