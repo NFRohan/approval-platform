@@ -42,19 +42,5 @@
       "source": "/(.*)",
       "destination": "/api/index"
     }
-  ],
-  "crons": [
-    {
-      "path": "/cron/directory-sync",
-      "schedule": "0 22 * * *"
-    },
-    {
-      "path": "/cron/reminders",
-      "schedule": "0 14 * * *"
-    },
-    {
-      "path": "/cron/daily",
-      "schedule": "0 2 * * *"
-    }
   ]
 }
