@@ -736,8 +736,9 @@ begin
   if (select count(*) from public.activity_log where tenant_id = current_setting('t.tpl')::uuid and action = 'configuration_changed') - v_before <> 7 then
     raise exception 'FAIL: expected 7 configuration entries, got: %', v_rows;
   end if;
-  if v_rows not like '%Leave Application — approval rules: 2 added%' or v_rows not like '%approval rules: deadline days%'
-     or v_rows not like '%approval rules: 2 removed%' or v_rows not like '%fields: 1 added%' or v_rows not like '%money slabs: 1 added%'
+  -- Named, not only counted (db/016_config_log_names.sql).
+  if v_rows not like '%Leave Application — approval rules: 2 added: %' or v_rows not like '%approval rules: % (deadline days)%'
+     or v_rows not like '%approval rules: 2 removed: %' or v_rows not like '%fields: 1 added: QA field%' or v_rows not like '%money slabs: 1 added: From 99,999,999%'
      or v_rows not like '%form: status published → draft%' or v_rows not like '%form: status draft → published%' then
     raise exception 'FAIL: the entries do not say what changed: %', v_rows;
   end if;

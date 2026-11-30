@@ -284,18 +284,19 @@ ok('movement: the administrator\'s counts still match the database after the cha
   JSON.stringify(c));
 
 // ---------------------------------------------------------------- activity log
-const actRows = async () => page.locator('[data-testid="activity-rows"] tbody tr').count();
-const activityText = async () => (await page.locator('[data-testid="activity-rows"]').count()) ? page.locator('[data-testid="activity-rows"]').innerText() : '';
+// The timeline groups one save's changes to a form into one card; each card says how many entries it holds.
+const actRows = async () => page.locator('[data-testid="activity-items"] [data-count]').evaluateAll((els) => els.reduce((n, e) => n + Number(e.getAttribute('data-count')), 0));
+const activityText = async () => (await page.locator('[data-testid="activity-items"]').count()) ? page.locator('[data-testid="activity-items"]').innerText() : '';
 await quiet();
 const lenaTop = await rows(`select entity_type, actor_id from public.activity_log where tenant_id = $1 order by created_at desc limit 200`, [tenant]);
 await go('/activity', LENA, 3500);
 ok('activity: the auditor sees the latest 200 entries', (await actRows()) === lenaTop.length, `${await actRows()} vs ${lenaTop.length}`);
-await page.getByRole('button', { name: /^notices$/i }).click();
+await page.getByRole('tab', { name: /^notices/i }).click();
 await settle(600);
 let shown = await actRows();
 const noticeTop = lenaTop.filter((r) => r.entity_type === 'notice').length;
 ok('activity: filtered to notices, it shows only notice entries (as many as the database has)', shown === noticeTop && /notice/i.test(await activityText()) && !/form submission/.test(await activityText()), `${shown} vs ${noticeTop}`);
-await page.getByRole('button', { name: /^movement orders$/i }).last().click();  // the filter chip, not the sidebar
+await page.getByRole('tab', { name: /^movement orders/i }).click();
 await settle(600);
 shown = await actRows();
 ok('activity: filtered to movement orders, likewise', shown === lenaTop.filter((r) => r.entity_type === 'movement_order').length && shown >= 4, String(shown));

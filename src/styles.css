@@ -417,3 +417,8 @@ input[type="checkbox"], input[type="radio"] {
 .fs-switch:checked { background: #344462; }
 .fs-switch:checked::after { left: 18px; }
 .fs-switch:focus-visible { outline: 2px solid #5B6CF0; outline-offset: 2px; }
+
+/* Activity log: time, the line with its dot, then the card. */
+.tl-row { grid-template-columns: 52px 24px minmax(0, 1fr); }
+@media (max-width: 560px) { .tl-row { grid-template-columns: 40px 18px minmax(0, 1fr); } }
+.utab:hover { color: #1B2230 !important; }
