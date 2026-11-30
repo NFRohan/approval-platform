@@ -58,7 +58,7 @@ const definition = {
 };
 await page.locator('input[type="file"][accept=".json"]').setInputFiles({ name: 'qa-asset.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(definition)) });
 await settle(2500);
-ok('Builder: importing a definition places its fields', /Imported 9 fields/.test(await toasts()) && /9 fieldsb/.test(await text()), await toasts());
+ok('Builder: importing a definition places its fields', /Imported 9 fields/.test(await toasts()) && /\b9 fields\b/.test(await text()), await toasts());
 
 // And one more by hand: dragged from the palette onto the canvas, then labelled.
 await drag(page.locator('.field-card', { hasText: 'Long Text' }).first(), page.locator('.placed-field', { hasText: 'Quotation' }).first());
