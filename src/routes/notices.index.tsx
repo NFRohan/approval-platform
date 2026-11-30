@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Megaphone, Plus } from "lucide-react";
 import { db } from "@/lib/db";
+import { TabBar } from "@/components/admin/design";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
 import { fmtDate } from "@/lib/dates";
 
@@ -53,17 +54,17 @@ function NoticeBoardPage() {
   const categories = Array.from(new Set(notices.filter((n) => n.status === "published").map((n) => n.category).filter(Boolean) as string[]));
 
   return (
-    <div className="max-w-4xl mx-auto" style={{ padding: "32px 28px 56px" }}>
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+    <div className="max-w-4xl mx-auto" style={{ padding: "18px 28px 48px" }}>
+      <div className="flex items-center justify-between mb-5 flex-wrap gap-3" style={{ padding: "4px 2px 0" }}>
         <div>
-          <h1 style={{ fontSize: 26, fontWeight: 500, letterSpacing: "-0.02em", color: "#1B2230", margin: 0 }}>Notice Board</h1>
-          <p style={{ marginTop: 5, fontSize: 13.5, color: "#5D6878" }}>Company-wide announcements and updates.</p>
+          <h1 style={{ fontSize: 15, fontWeight: 500, letterSpacing: "-0.01em", color: "#1B2230", margin: 0 }}>Notice Board</h1>
+          <p style={{ marginTop: 4, fontSize: 13.5, color: "#5D6878" }}>Company-wide announcements and updates.</p>
         </div>
         {mayPost && (
           <Link
             to="/notices/new"
-            className="inline-flex items-center gap-1.5 rounded-lg"
-            style={{ padding: "9px 16px", fontSize: 13, fontWeight: 500, background: "var(--color-brand-500)", color: "#fff", textDecoration: "none" }}
+            className="inline-flex items-center gap-1.5"
+            style={{ height: 36, padding: "0 16px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "linear-gradient(180deg, #45577A 0%, #344462 100%)", color: "#fff", border: "none", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)", textDecoration: "none" }}
           >
             <Plus size={14} /> New Notice
           </Link>
@@ -71,13 +72,13 @@ function NoticeBoardPage() {
       </div>
 
       {loading ? (
-        <div className="text-sm text-zinc-500">Loading…</div>
+        <div style={{ fontSize: 13.5, color: "#8A94A3" }}>Loading…</div>
       ) : (
         <>
           {pendingForMe.length > 0 && (
             <div className="mb-6">
-              <div style={{ fontSize: 12, fontWeight: 500, color: "#B45309", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                Pending Your Approval
+              <div style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230", marginBottom: 10 }}>
+                Pending Your Approval <span style={{ fontSize: 12.5, fontWeight: 400, color: "#8A94A3", fontVariantNumeric: "tabular-nums" }}>{pendingForMe.length}</span>
               </div>
               <div className="flex flex-col gap-2">
                 {pendingForMe.map((n) => (
@@ -85,37 +86,34 @@ function NoticeBoardPage() {
                     key={n.id}
                     to="/notices/$noticeId"
                     params={{ noticeId: n.id }}
-                    className="block rounded-xl"
-                    style={{ padding: 14, background: "#FFFBEB", border: "1px solid #FDE68A", textDecoration: "none" }}
+                    className="flex items-center gap-3"
+                    style={{ padding: "12px 16px", background: "#F2F7FE", border: "1px solid #D3E3F8", borderRadius: 12, textDecoration: "none" }}
                   >
-                    <div style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }}>{n.title}</div>
-                    <div style={{ fontSize: 12, color: "#92400E", marginTop: 3 }}>Submitted {fmt(n.created_at)}</div>
+                    <Megaphone size={15} style={{ color: "#D9534A", flexShrink: 0 }} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{n.title}</div>
+                      <div style={{ fontSize: 12.5, color: "#33557F", marginTop: 2 }}>Submitted {fmt(n.created_at)} · waiting for you</div>
+                    </div>
                   </Link>
                 ))}
               </div>
             </div>
           )}
 
-          <div className="flex gap-1 flex-wrap mb-5">
-            <button
-              onClick={() => setCategory("all")}
-              style={{ padding: "5px 12px", fontSize: 12, borderRadius: 9999, border: `1px solid ${category === "all" ? "#1B2230" : "#E3E8EF"}`, background: category === "all" ? "#F0F3F7" : "#fff", color: "#1B2230", cursor: "pointer" }}
-            >
-              All
-            </button>
-            {categories.map((c) => (
-              <button
-                key={c}
-                onClick={() => setCategory(c)}
-                style={{ padding: "5px 12px", fontSize: 12, borderRadius: 9999, border: `1px solid ${category === c ? "#1B2230" : "#E3E8EF"}`, background: category === c ? "#F0F3F7" : "#fff", color: "#1B2230", cursor: "pointer" }}
-              >
-                {c}
-              </button>
-            ))}
+          <div className="mb-4" style={{ display: "flex" }}>
+            <TabBar
+              label="Notice categories"
+              value={category}
+              onChange={setCategory}
+              tabs={[
+                { id: "all", label: "All", count: notices.filter((n) => n.status === "published").length },
+                ...categories.map((c) => ({ id: c, label: c, count: notices.filter((n) => n.status === "published" && n.category === c).length })),
+              ]}
+            />
           </div>
 
           {published.length === 0 ? (
-            <div className="rounded-xl text-center" style={{ padding: "64px 24px", border: "1px dashed #E3E8EF", color: "#8A94A3", fontSize: 13 }}>
+            <div className="text-center" style={{ padding: "64px 24px", border: "1px dashed #E3E8EF", borderRadius: 16, color: "#8A94A3", fontSize: 13.5 }}>
               No published notices yet.
             </div>
           ) : (
@@ -125,16 +123,20 @@ function NoticeBoardPage() {
                   key={n.id}
                   to="/notices/$noticeId"
                   params={{ noticeId: n.id }}
-                  className="block rounded-xl bg-white"
-                  style={{ padding: 16, border: "1px solid #E3E8EF", textDecoration: "none" }}
+                  className="flex items-start gap-3 bg-white"
+                  style={{ padding: "16px 18px", border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", textDecoration: "none" }}
                 >
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <Megaphone size={13} style={{ color: "#3A4FC0" }} />
-                    <span style={{ fontSize: 15, fontWeight: 500, color: "#1B2230" }}>{n.title}</span>
-                    {n.category && <span style={{ fontSize: 11, color: "#5D6878", marginLeft: "auto" }}>{n.category}</span>}
+                  <span className="inline-flex items-center justify-center" style={{ width: 34, height: 34, borderRadius: 10, background: "#EEF1FD", color: "#3A4FC0", flexShrink: 0 }}>
+                    <Megaphone size={15} />
+                  </span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className="flex items-center gap-2">
+                      <span style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.title}</span>
+                      {n.category && <span style={{ marginLeft: "auto", flexShrink: 0, padding: "0 8px", lineHeight: "22px", fontSize: 12, borderRadius: 6, background: "#EEF1FD", color: "#3A4FC0" }}>{n.category}</span>}
+                    </div>
+                    <div style={{ fontSize: 13.5, color: "#5D6878", marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.content}</div>
+                    <div style={{ fontSize: 12, color: "#8A94A3", marginTop: 6 }}>{fmt(n.created_at)}</div>
                   </div>
-                  <div style={{ fontSize: 13, color: "#4A5668", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.content}</div>
-                  <div style={{ fontSize: 11.5, color: "#8A94A3", marginTop: 6 }}>{fmt(n.created_at)}</div>
                 </Link>
               ))}
             </div>

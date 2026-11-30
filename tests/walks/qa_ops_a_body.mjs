@@ -78,7 +78,7 @@ ok('notices: ...and the publishing is on the activity log', !!(await one(`select
 await go('/notices', TOM);
 body = await text();
 ok('notices: the published notice is on the board for everyone', body.includes('QA canteen reopening'));
-await page.getByRole('button', { name: 'Event', exact: true }).click();
+await page.getByRole('tab', { name: /^Event\b/ }).click();
 await settle(600);
 body = await text();
 ok('notices: the category filter narrows the board', body.includes('QA canteen reopening') && !body.includes('Quarterly all-hands'));

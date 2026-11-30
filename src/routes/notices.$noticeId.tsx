@@ -125,26 +125,26 @@ function NoticeDetailPage() {
   const canApprove = notice.status === "pending" && notice.current_approver_id === currentUser.employee_id;
 
   return (
-    <div className="max-w-2xl mx-auto" style={{ padding: "32px 28px 56px" }}>
-      <div className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", padding: 22 }}>
+    <div className="max-w-2xl mx-auto" style={{ padding: "18px 28px 48px" }}>
+      <div className="bg-white" style={{ border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", padding: 22 }}>
         <div className="flex items-center gap-2 mb-2">
           {notice.category && (
-            <span style={{ fontSize: 11, fontWeight: 500, color: "#3A4FC0", background: "#EEF1FD", border: "1px solid #D3DAF7", borderRadius: 9999, padding: "2px 9px" }}>
+            <span style={{ fontSize: 12, fontWeight: 500, color: "#3A4FC0", background: "#EEF1FD", borderRadius: 6, padding: "0 8px", lineHeight: "22px" }}>
               {notice.category}
             </span>
           )}
           <span style={{ fontSize: 12, color: "#8A94A3" }}>{fmt(notice.created_at)}</span>
         </div>
-        <h1 style={{ fontSize: 22, fontWeight: 500, color: "#1B2230", margin: "0 0 6px" }}>{notice.title}</h1>
+        <h1 style={{ fontSize: 18, fontWeight: 500, letterSpacing: "-0.01em", color: "#1B2230", margin: "0 0 6px" }}>{notice.title}</h1>
         <div style={{ fontSize: 12.5, color: "#5D6878", marginBottom: 16 }}>Posted by {creatorName}</div>
-        <p style={{ fontSize: 14, color: "#344050", lineHeight: 1.6, whiteSpace: "pre-wrap" }}>{notice.content}</p>
+        <p style={{ fontSize: 14, color: "#344050", lineHeight: 1.6, whiteSpace: "pre-wrap", margin: 0 }}>{notice.content}</p>
 
         {canApprove && (
-          <div className="flex gap-2 mt-5 pt-4" style={{ borderTop: "1px solid #F0F0F0" }}>
-            <button onClick={handleApprove} disabled={busy} className="rounded-md text-white font-medium" style={{ padding: "7px 14px", fontSize: 13, background: "#3A4FC0", border: "none", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>
+          <div className="flex gap-2 mt-5 pt-4" style={{ borderTop: "1px solid #EEF1F5" }}>
+            <button onClick={handleApprove} disabled={busy} style={{ height: 36, padding: "0 16px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "linear-gradient(180deg, #45577A 0%, #344462 100%)", color: "#fff", border: "none", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>
               Approve
             </button>
-            <button onClick={() => setRejectOpen(true)} className="rounded-md font-medium bg-white" style={{ padding: "7px 12px", fontSize: 13, color: "#B91C1C", border: "1px solid #FECACA", cursor: "pointer" }}>
+            <button onClick={() => setRejectOpen(true)} style={{ height: 36, padding: "0 14px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "#fff", color: "#B4372D", border: "1px solid #E3E8EF", cursor: "pointer" }}>
               Reject
             </button>
           </div>
@@ -152,17 +152,17 @@ function NoticeDetailPage() {
       </div>
 
       {notice.status === "published" && (
-        <div className="rounded-xl bg-white mt-4" style={{ border: "1px solid #E3E8EF", padding: 18 }}>
-          <div style={{ fontSize: 13, fontWeight: 500, color: "#1B2230", marginBottom: 10 }}>Comments</div>
+        <div className="bg-white mt-4" style={{ border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", padding: "18px 20px" }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230", marginBottom: 12 }}>Comments</div>
           <div className="flex flex-col gap-3 mb-4">
             {comments.length === 0 ? (
-              <div style={{ fontSize: 13, color: "#8A94A3" }}>No comments yet.</div>
+              <div style={{ fontSize: 13.5, color: "#8A94A3" }}>No comments yet.</div>
             ) : (
               comments.map((c) => (
-                <div key={c.id} style={{ padding: 10, background: "#FBFCFD", border: "1px solid #F0F3F7", borderRadius: 8 }}>
+                <div key={c.id} style={{ padding: "10px 12px", background: "#F6F8FB", border: "1px solid #EEF1F5", borderRadius: 10 }}>
                   <div style={{ fontSize: 12.5, fontWeight: 500, color: "#1B2230" }}>{c.authorName ?? c.author_id}</div>
-                  <div style={{ fontSize: 13, color: "#344050", marginTop: 3 }}>{c.text}</div>
-                  <div style={{ fontSize: 11, color: "#8A94A3", marginTop: 4 }}>{fmt(c.created_at)}</div>
+                  <div style={{ fontSize: 13.5, color: "#344050", marginTop: 3 }}>{c.text}</div>
+                  <div style={{ fontSize: 12, color: "#8A94A3", marginTop: 4 }}>{fmt(c.created_at)}</div>
                 </div>
               ))
             )}
@@ -172,10 +172,10 @@ function NoticeDetailPage() {
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
               placeholder="Ask a question or leave a comment…"
-              style={{ flex: 1, padding: "8px 10px", fontSize: 13, border: "1px solid #E3E8EF", borderRadius: 6 }}
+              style={{ flex: 1, minWidth: 0, height: 36, padding: "0 11px", fontSize: 13, border: "1px solid #E3E8EF", borderRadius: 9, color: "#1B2230", boxSizing: "border-box" }}
               onKeyDown={(e) => { if (e.key === "Enter") handleComment(); }}
             />
-            <button onClick={handleComment} disabled={busy} className="rounded-md text-white font-medium" style={{ padding: "8px 14px", fontSize: 13, background: "var(--color-brand-500)", border: "none", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>
+            <button onClick={handleComment} disabled={busy} style={{ height: 36, padding: "0 16px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "linear-gradient(180deg, #45577A 0%, #344462 100%)", color: "#fff", border: "none", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)", flexShrink: 0, cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>
               Post
             </button>
           </div>
@@ -187,8 +187,8 @@ function NoticeDetailPage() {
           <DialogHeader><DialogTitle>Reason for rejection</DialogTitle></DialogHeader>
           <Textarea value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} rows={4} placeholder="Explain why this notice is being rejected…" />
           <DialogFooter>
-            <button onClick={() => setRejectOpen(false)} className="rounded-md font-medium bg-white" style={{ padding: "7px 12px", fontSize: 13, color: "#4A5668", border: "1px solid #E3E8EF" }}>Cancel</button>
-            <button onClick={handleReject} disabled={busy} className="rounded-md text-white font-medium" style={{ padding: "7px 14px", fontSize: 13, background: "#B91C1C", border: "none", opacity: busy ? 0.6 : 1 }}>Confirm</button>
+            <button onClick={() => setRejectOpen(false)} style={{ height: 36, padding: "0 14px", borderRadius: 9, fontSize: 13.5, background: "#fff", color: "#344050", border: "1px solid #E3E8EF", cursor: "pointer" }}>Cancel</button>
+            <button onClick={handleReject} disabled={busy} style={{ height: 36, padding: "0 16px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "#B4372D", color: "#fff", border: "none", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>Confirm</button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
