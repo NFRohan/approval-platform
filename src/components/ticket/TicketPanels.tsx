@@ -29,8 +29,9 @@ type Person = { employee_id: string; name: string; designation: string | null };
 // The design's card: hairline, rounded, a breath of shadow; a calm heading.
 const card: React.CSSProperties = { border: "1px solid #E3E8EF", borderRadius: 14, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", padding: "16px 18px" };
 const heading = "flex items-center gap-2 text-[14.5px] font-medium mb-3";
-const input: React.CSSProperties = { height: 34, padding: "0 11px", fontSize: 13.5, border: "1px solid #E3E8EF", borderRadius: 8, background: "#fff" };
-const button: React.CSSProperties = { height: 34, padding: "0 14px", fontSize: 13.5, borderRadius: 8, fontWeight: 500 };
+// A field in a row shrinks to its card (a select is otherwise as wide as its longest option).
+const input: React.CSSProperties = { height: 34, padding: "0 11px", fontSize: 13.5, border: "1px solid #E3E8EF", borderRadius: 8, background: "#fff", minWidth: 0, maxWidth: "100%", boxSizing: "border-box" };
+const button: React.CSSProperties = { height: 34, padding: "0 14px", fontSize: 13.5, borderRadius: 8, fontWeight: 500, flexShrink: 0, whiteSpace: "nowrap" };
 
 function usePeople() {
   const [people, setPeople] = useState<Person[]>([]);
