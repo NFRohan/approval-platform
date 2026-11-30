@@ -284,8 +284,8 @@ ok('movement: the administrator\'s counts still match the database after the cha
   JSON.stringify(c));
 
 // ---------------------------------------------------------------- activity log
-const actRows = async () => page.locator('.rounded-xl.bg-white.overflow-hidden > div').count();
-const activityText = async () => (await page.locator('.rounded-xl.bg-white.overflow-hidden').count()) ? page.locator('.rounded-xl.bg-white.overflow-hidden').innerText() : '';
+const actRows = async () => page.locator('[data-testid="activity-rows"] tbody tr').count();
+const activityText = async () => (await page.locator('[data-testid="activity-rows"]').count()) ? page.locator('[data-testid="activity-rows"]').innerText() : '';
 await quiet();
 const lenaTop = await rows(`select entity_type, actor_id from public.activity_log where tenant_id = $1 order by created_at desc limit 200`, [tenant]);
 await go('/activity', LENA, 3500);
