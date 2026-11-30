@@ -46,7 +46,7 @@ export const STATUS_STYLE: Record<Campaign["status"], { label: string; bg: strin
   upcoming:     { label: "Upcoming",     bg: "#EEF1FD", fg: "#3A4FC0", bd: "#DFE4FB", dot: "#4F6BED" },
   ongoing:      { label: "Ongoing",      bg: "#EAF6EF", fg: "#1F6B47", bd: "#CDEBD9", dot: "#2F9E6B" },
   completed:    { label: "Completed",    bg: "#EEF2F6", fg: "#344050", bd: "#E3E8EF", dot: "#6B7686" },
-  discontinued: { label: "Discontinued", bg: "#FFF5E5", fg: "#8A5300", bd: "#F7E1BC", dot: "#D99A2B" },
+  discontinued: { label: "Discontinued", bg: "#EEF5FD", fg: "#2C4F7C", bd: "#D3E3F8", dot: "#6FA3E0" },
   discarded:    { label: "Discarded",    bg: "#FDEEEC", fg: "#A3352C", bd: "#F6D3CF", dot: "#D9534A" },
 };
 

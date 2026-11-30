@@ -15,12 +15,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, Download, Handshake, Hourglass, Megaphone, Search, SlidersHorizontal } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Download, Handshake, Hourglass, LayoutGrid, List, Megaphone, MoreHorizontal, Search, SlidersHorizontal } from "lucide-react";
 import { db } from "@/lib/db";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
 import { NOTHING, STATUS_STYLE, TEAMS, attainment, dmy, isoDay, lakh, money, pace, type Achieved, type Campaign } from "@/lib/campaigns";
 import { downloadSheet } from "@/lib/sheet-fn";
-import { useOutsideClose, Avatar, BarPct, CARD16, Chip, Ring, Section, Stat, StatusPill, Uat } from "@/components/campaigns/Bits";
+import { useOutsideClose, BarPct, CARD16, Chip, Section, Stat, Uat } from "@/components/campaigns/Bits";
 import { Page, PRIMARY } from "@/components/admin/kit";
 
 export const Route = createFileRoute("/campaigns/")({
@@ -61,6 +61,7 @@ function CampaignsPage() {
   const [pipeline, setPipeline] = useState<InApproval[] | null>(null);
   const [attentionOnly, setAttentionOnly] = useState(false);
   const [filtOpen, setFiltOpen] = useState(false);
+  const [view, setView] = useState<"list" | "grid">("list");
   const filtRef = useOutsideClose(filtOpen, () => setFiltOpen(false));
 
   useEffect(() => {
@@ -197,14 +198,14 @@ function CampaignsPage() {
           </Stat>
           {top ? (
             <div data-testid="campaign-attention" className="flex flex-col"
-                 style={{ border: "1px solid #F1D9B0", borderRadius: 16, background: "#FFFAF1", padding: 18, gap: 10, minWidth: 0 }}>
+                 style={{ border: "1px solid #D3E3F8", borderRadius: 16, background: "#F2F7FE", padding: 18, gap: 10, minWidth: 0 }}>
               <span className="flex items-center justify-between" style={{ gap: 8 }}>
-                <span className="inline-flex items-center" style={{ gap: 6, fontSize: 12.5, color: "#8A5300" }}>
-                  <AlertTriangle size={14} />Needs attention
+                <span className="inline-flex items-center" style={{ gap: 6, fontSize: 12.5, color: "#2C4F7C" }}>
+                  <AlertTriangle size={14} style={{ color: "#D9534A" }} />Needs attention
                 </span>
                 {attention.length > 1 && (
                   <button type="button" onClick={() => setAttentionOnly(!attentionOnly)} aria-pressed={attentionOnly}
-                          style={{ border: 0, background: "transparent", padding: 0, fontSize: 12.5, color: "#8A5300", cursor: "pointer", textDecoration: "underline" }}>
+                          style={{ border: 0, background: "transparent", padding: 0, fontSize: 12.5, color: "#2C4F7C", cursor: "pointer", textDecoration: "underline" }}>
                     {attentionOnly ? "Show all campaigns" : `All ${attention.length}`}
                   </button>
                 )}
@@ -214,7 +215,7 @@ function CampaignsPage() {
                 {top.r.c.name}
               </Link>
               <span className="flex flex-wrap" style={{ gap: 6 }}>
-                {top.why.map((w) => <Chip key={w.text} tone={w.tone}>{w.text}</Chip>)}
+                {top.why.map((w) => <Chip key={w.text} tone="blue">{w.text}</Chip>)}
               </span>
             </div>
           ) : (
@@ -254,6 +255,15 @@ function CampaignsPage() {
                 <input type="search" aria-label="Find a campaign" placeholder="Find a campaign or partner" value={q} onChange={(e) => setQ(e.target.value)}
                        style={{ ...ctl, width: "100%", padding: "0 10px 0 31px" }} />
               </label>
+              <div role="group" aria-label="View" className="flex" style={{ gap: 2, padding: 3, background: "#FFFFFF", border: "1px solid #E3E8EF", borderRadius: 9, flexShrink: 0 }}>
+                {(["list", "grid"] as const).map((v) => (
+                  <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v} aria-label={v === "list" ? "List view" : "Card view"}
+                          style={{ width: 30, height: 28, border: 0, borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
+                                   background: view === v ? "#EEF2F7" : "transparent", color: view === v ? "#1B2230" : "#8A94A3" }}>
+                    {v === "list" ? <List size={15} /> : <LayoutGrid size={15} />}
+                  </button>
+                ))}
+              </div>
               <button type="button" onClick={() => setFiltOpen(!filtOpen)} aria-expanded={filtOpen} aria-label="More filters"
                       style={{ ...ctl, padding: "0 10px", display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", background: filtersOn ? "#F3F6FA" : "#FFFFFF", color: "#5D6878", flexShrink: 0 }}>
                 <SlidersHorizontal size={14} />Filters{filtersOn ? " ·" : ""}
@@ -294,71 +304,105 @@ function CampaignsPage() {
             </div>
           )}
 
-          <section aria-label="Campaigns" className="cgrid grid" style={{ gap: 14 }} data-testid="campaign-list">
-            {cards.map(({ c, got: g, p, a }) => {
-              const why = flagged.get(c.id);
-              const warn = !!why;
-              const ring = warn ? "#E08A3C" : c.status === "ongoing" ? "#6476F2" : c.status === "upcoming" ? "#9AA8F7" : "#B4BDC9";
-              const startsIn = Math.max(0, Math.round((new Date(c.starts_on + "T00:00:00Z").getTime() - Date.now()) / 86_400_000));
-              const paceLine: { text: string; sub: string; tone: "bad" | "ok" | "muted" } =
-                c.status === "ongoing" && p.projected !== null
-                  ? { text: `On pace for ${Math.round(p.projected)}%`, sub: `${p.daysLeft} day${p.daysLeft === 1 ? "" : "s"} left`, tone: p.projected > 100 ? "bad" : "ok" }
-                  : c.status === "upcoming" ? { text: `Starts ${dmy(c.starts_on)}`, sub: startsIn ? `In ${startsIn} day${startsIn === 1 ? "" : "s"}` : "Today", tone: "muted" }
-                  : c.status === "completed" ? { text: `Ended ${dmy(c.ends_on)}`, sub: "Completed", tone: "muted" }
-                  : c.status === "discontinued" ? { text: "Stopped early", sub: c.status_note ?? "", tone: "muted" }
-                  : { text: "Not launched", sub: c.status_note ?? "", tone: "muted" };
-              const time = c.status === "upcoming" || c.status === "discarded" ? 0 : c.status === "ongoing" ? a.timeShare : 100;
-              // What the pace line does not already say.
-              const extra = (why ?? []).filter((w) => !/spent|On pace|Ends/.test(w.text));
-              return (
-                <Link key={c.id} to="/campaigns/$campaignId" params={{ campaignId: c.id }} className="ccard flex flex-col"
-                      style={{ gap: 16, padding: 18, borderRadius: 16, background: "#FFFFFF", color: "#1B2230", textDecoration: "none",
-                               ...(warn ? { border: "1px solid #F1D3A6", boxShadow: "0 0 0 3px rgba(224,138,60,0.08)" } : { border: "1px solid #E3E8EF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)" }) }}>
-                  <div className="flex items-start justify-between" style={{ gap: 10 }}>
-                    <span className="flex flex-wrap" style={{ gap: 6 }}>
-                      <StatusPill status={c.status} />
-                      {c.exceptional && <Chip tone="pink" title="Approved on the exceptional route, CXO first">Exceptional</Chip>}
-                      {c.partner && <Chip tone="indigo" title="A mobile operator's campaign, from its mail"><Handshake size={11} />{c.partner}</Chip>}
-                    </span>
-                    <Avatar name={nameOf(c.requester_id)} />
-                  </div>
-                  <div className="flex flex-col" style={{ gap: 3 }}>
-                    <span style={{ fontSize: 15, fontWeight: 500, color: "#1B2230", letterSpacing: "-0.01em" }}>{c.name}</span>
-                    <span style={{ fontSize: 12.5, color: "#5D6878" }}>{[c.modality, c.audience, c.team].filter(Boolean).join(" · ")}</span>
-                  </div>
-                  <div className="flex items-center" style={{ gap: 16 }}>
-                    <Ring pct={p.pct} color={ring} warn={warn && p.pct >= 95} />
-                    <span className="flex flex-col min-w-0" style={{ gap: 2 }}>
-                      <span className="flex items-baseline" style={{ gap: 4, fontVariantNumeric: "tabular-nums" }}>
-                        <span style={{ fontSize: 12.5, color: "#5D6878" }}>BDT</span>
-                        <span style={{ fontSize: 20, fontWeight: 500, letterSpacing: "-0.02em", color: "#1B2230" }}>{lakh(g.cost)}</span>
-                        <span style={{ fontSize: 12.5, color: "#5D6878" }}>lakh</span>
+          <section aria-label="Campaigns" data-testid="campaign-list"
+                   className={view === "grid" ? "pgrid2 grid" : undefined}
+                   style={view === "grid" ? { gap: 16 } : { ...CARD16, padding: "0 20px", overflowX: "auto" }}>
+            {view === "list" ? (
+              <div style={{ minWidth: 980 }}>
+                {cards.map(({ c, got: g, p, a }, i) => {
+                  const why = flagged.get(c.id);
+                  const warn = !!why;
+                  const live = c.status === "ongoing", up = c.status === "upcoming";
+                  const s = STATUS_STYLE[c.status];
+                  const lp = live && p.projected !== null
+                    ? { label: "Pace", value: `${Math.round(p.projected)}%` }
+                    : up ? { label: "Starts", value: dmy(c.starts_on).slice(0, 5) }
+                    : { label: "Outcome", value: `${Math.round(p.pct)}%` };
+                  const extra = (why ?? []).filter((w) => !/spent|On pace|Ends/.test(w.text));
+                  return (
+                    <div key={c.id} data-campaign={c.name} className="lrow grid items-center"
+                         style={{ gap: 20, padding: "20px 0", borderBottom: i < cards.length - 1 ? "1px solid #EEF1F5" : 0,
+                                  ...(warn ? { boxShadow: "inset 3px 0 0 #1B2230", margin: "0 -20px", padding: "20px 20px" } : {}) }}>
+                      <span style={{ width: 56, height: 56, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center",
+                                     ...(live ? { background: "#EEF3FF", color: "#3A4FC0" } : up ? { background: "#F2F0FF", color: "#5B4FD6" } : { background: "#F3F5F8", color: "#8A94A3" }) }}>
+                        <Megaphone size={22} />
                       </span>
-                      <span style={{ fontSize: 12.5, color: "#8A94A3" }}>of {lakh(c.budget)} lakh budget</span>
-                    </span>
-                  </div>
-                  <div className="flex flex-col" style={{ gap: 7, paddingTop: 12, borderTop: "1px solid #F0F3F7", marginTop: "auto" }}>
-                    <div className="flex items-baseline justify-between" style={{ gap: 8 }}>
-                      <span style={{ fontSize: 13, ...(paceLine.tone === "bad" ? { color: "#B4372D", fontWeight: 500 } : paceLine.tone === "ok" ? { color: "#1B2230", fontWeight: 500 } : { color: "#4A5668" }) }}>{paceLine.text}</span>
-                      <span style={{ fontSize: 12.5, color: "#8A94A3", textAlign: "right" }} className="truncate">{paceLine.sub}</span>
+                      <span className="flex flex-col min-w-0" style={{ gap: 4 }}>
+                        <span className="flex items-center min-w-0 flex-wrap" style={{ gap: 8 }}>
+                          <Link to="/campaigns/$campaignId" params={{ campaignId: c.id }} className="truncate"
+                                style={{ fontSize: 15.5, fontWeight: 500, letterSpacing: "-0.01em", color: "#1B2230", textDecoration: "none" }}>{c.name}</Link>
+                          {c.exceptional && <span title="Approved on the exceptional route, CXO first" style={{ fontSize: 11.5, color: "#A3335F", background: "#FCEEF4", borderRadius: 5, padding: "0 6px", lineHeight: "20px" }}>Exceptional</span>}
+                          {c.partner && <Chip tone="indigo" title="A mobile operator's campaign, from its mail"><Handshake size={11} />{c.partner}</Chip>}
+                          {c.partner && <Uat c={c} />}
+                        </span>
+                        <span className="truncate" style={{ fontSize: 12.5, color: "#5D6878" }}>
+                          {[c.audience, c.team].filter(Boolean).join(" · ")} · {dmy(c.starts_on)} – {dmy(c.ends_on)}
+                        </span>
+                        <span className="truncate" style={{ fontSize: 12, color: "#8A94A3" }}>
+                          {nameOf(c.requester_id)} · reviewed by {nameOf(c.reviewer_id)}
+                          {a.headline !== null && !up && c.status !== "discarded" ? <span style={{ color: a.behind ? "#2C4F7C" : undefined }}> · KPI {pct(a.headline)} of target</span> : null}
+                        </span>
+                        {extra.length > 0 && <span className="flex flex-wrap" style={{ gap: 6, marginTop: 2 }}>{extra.map((w) => <Chip key={w.text} tone="blue">{w.text}</Chip>)}</span>}
+                      </span>
+                      <span className="flex flex-col items-start" style={{ gap: 6 }}>
+                        <span style={{ fontSize: 12.5, color: "#3A4FC0", background: "#EEF3FF", borderRadius: 7, padding: "0 9px", lineHeight: "26px", whiteSpace: "nowrap" }}>{c.modality ?? "—"}</span>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, borderRadius: 7, padding: "0 9px", lineHeight: "26px", whiteSpace: "nowrap", background: s.bg, color: s.fg }}>
+                          <span style={{ width: 7, height: 7, borderRadius: "50%", background: s.dot, ...(live ? { boxShadow: "0 0 0 3px rgba(47,158,107,0.15)" } : {}) }} />
+                          {live ? "Live" : s.label}
+                        </span>
+                      </span>
+                      <Fig label="Spent" value={lakh(g.cost)} unit="lakh" tone={warn && p.pct >= 95 ? "#2C4F7C" : undefined} />
+                      <Fig label="Budget" value={lakh(c.budget)} unit="lakh" />
+                      <Fig label={lp.label} value={lp.value} tone={warn ? "#2C4F7C" : undefined} />
+                      <RowActions c={c} />
                     </div>
-                    <span style={{ display: "block", height: 4, borderRadius: 2, background: "#EEF2F6", overflow: "hidden" }}>
-                      <span style={{ display: "block", height: "100%", borderRadius: 2, width: `${time}%`, background: c.status === "ongoing" ? "#B4BDC9" : "#D4DBE5" }} />
+                  );
+                })}
+              </div>
+            ) : cards.map(({ c, got: g, p }) => {
+              const warn = flagged.has(c.id);
+              const live = c.status === "ongoing", up = c.status === "upcoming";
+              const s = STATUS_STYLE[c.status];
+              return (
+                <Link key={c.id} data-campaign={c.name} to="/campaigns/$campaignId" params={{ campaignId: c.id }} className="pcard flex flex-col"
+                      style={{ position: "relative", overflow: "hidden", gap: 20, padding: "18px 20px 20px", borderRadius: 16, textDecoration: "none", color: "#1B2230",
+                               background: live || up ? "#FFFFFF" : "#FCFDFE", border: "1px solid #E8ECF2", boxShadow: "0 1px 2px rgba(30,45,70,0.04)",
+                               ...(warn ? { borderLeft: "3px solid #1B2230", paddingLeft: 18 } : {}) }}>
+                  <span className="flex items-center" style={{ gap: 12 }}>
+                    <span style={{ fontSize: 12, fontWeight: 500, borderRadius: 7, padding: "0 9px", lineHeight: "26px", whiteSpace: "nowrap", background: "#F3F6FA", color: s.fg }}>{live ? "Live" : s.label}</span>
+                    <span className="truncate" style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 500, letterSpacing: "-0.01em" }}>{c.name}</span>
+                    <span className="parrow" style={{ width: 34, height: 34, borderRadius: "50%", border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#4A5668", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                      <ArrowUpRight size={15} />
                     </span>
-                    <div className="flex items-baseline justify-between" style={{ gap: 8, fontSize: 12, color: "#8A94A3", fontVariantNumeric: "tabular-nums" }}>
-                      <span>{dmy(c.starts_on)} – {dmy(c.ends_on)}</span>
-                      {a.headline !== null && c.status !== "upcoming" && c.status !== "discarded" && (
-                        <span title="The headline KPI (beneficiaries where set) against its target" style={{ color: a.behind ? "#8A5300" : "#4A5668" }}>KPI {pct(a.headline)} of target</span>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap items-center" style={{ gap: "4px 8px", fontSize: 12, color: "#8A94A3" }}>
-                      <span className="truncate">{nameOf(c.requester_id)} · reviewed by {nameOf(c.reviewer_id)}</span>
+                  </span>
+                  {(c.exceptional || c.partner) && (
+                    <span className="flex flex-wrap" style={{ gap: 6, marginTop: -8 }}>
+                      {c.exceptional && <Chip tone="pink">Exceptional</Chip>}
+                      {c.partner && <Chip tone="indigo"><Handshake size={11} />{c.partner}</Chip>}
                       {c.partner && <Uat c={c} />}
-                    </div>
-                    {extra.length > 0 && (
-                      <div className="flex flex-wrap" style={{ gap: 6 }}>{extra.map((w) => <Chip key={w.text} tone={w.tone}>{w.text}</Chip>)}</div>
-                    )}
-                  </div>
+                    </span>
+                  )}
+                  <span className="grid" style={{ gridTemplateColumns: "1fr 1fr", gap: "18px 24px" }}>
+                    <span className="flex flex-col" style={{ gap: 3 }}>
+                      <span className="flex items-baseline" style={{ gap: 8 }}>
+                        <span style={{ fontSize: 15, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>BDT {lakh(g.cost)} lakh</span>
+                        <span style={{ fontSize: 12.5, fontVariantNumeric: "tabular-nums", ...(warn ? { color: "#2C4F7C", fontWeight: 500 } : { color: "#8A94A3" }) }}>{Math.round(p.pct)}%</span>
+                      </span>
+                      <span style={{ fontSize: 12.5, color: "#8A94A3" }}>Spent</span>
+                    </span>
+                    <span className="flex flex-col" style={{ gap: 3 }}>
+                      <span style={{ fontSize: 15, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>BDT {lakh(c.budget)} lakh</span>
+                      <span style={{ fontSize: 12.5, color: "#8A94A3" }}>Budget</span>
+                    </span>
+                    <span className="flex flex-col" style={{ gap: 3 }}>
+                      <span style={{ fontSize: 15, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{dmy(c.starts_on)}</span>
+                      <span style={{ fontSize: 12.5, color: "#8A94A3" }}>Start date</span>
+                    </span>
+                    <span className="flex flex-col" style={{ gap: 3 }}>
+                      <span style={{ fontSize: 15, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{dmy(c.ends_on)}</span>
+                      <span style={{ fontSize: 12.5, color: "#8A94A3" }}>End date</span>
+                    </span>
+                  </span>
                 </Link>
               );
             })}
@@ -496,3 +540,41 @@ function Track({ pct: p, mark, label }: { pct: number; mark: number; label: stri
     </div>
   );
 }
+
+/** A figure in a list row: its label over the value. */
+function Fig({ label, value, unit, tone }: { label: string; value: string; unit?: string; tone?: string }) {
+  return (
+    <span className="flex flex-col" style={{ gap: 4 }}>
+      <span style={{ fontSize: 12.5, color: "#8A94A3" }}>{label}</span>
+      <span style={{ fontSize: 15, fontWeight: 500, fontVariantNumeric: "tabular-nums", color: tone ?? "#1B2230" }}>
+        {value}{unit && <span style={{ fontSize: 12.5, fontWeight: 400, color: "#8A94A3", marginLeft: 4 }}>{unit}</span>}
+      </span>
+    </span>
+  );
+}
+
+/** A row's way in: its report, and the rest under the menu. */
+function RowActions({ c }: { c: Campaign }) {
+  const [open, setOpen] = useState(false);
+  const ref = useOutsideClose(open, () => setOpen(false));
+  return (
+    <span className="flex items-center justify-end" style={{ gap: 6, position: "relative" }} ref={ref as React.RefObject<HTMLSpanElement>}>
+      <Link to="/campaigns/$campaignId" params={{ campaignId: c.id }}
+            style={{ height: 34, padding: "0 14px", border: "1px solid #E3E8EF", background: "#FFFFFF", borderRadius: 9, fontSize: 13, color: "#1B2230", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap", textDecoration: "none" }}>
+        View report
+      </Link>
+      <button type="button" aria-label={`More actions for ${c.name}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}
+              style={{ width: 34, height: 34, border: "1px solid #E3E8EF", background: "#FFFFFF", borderRadius: 9, color: "#5D6878", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+        <MoreHorizontal size={16} />
+      </button>
+      {open && (
+        <span role="menu" style={{ position: "absolute", right: 0, top: 40, minWidth: 190, padding: 5, background: "#FFFFFF", border: "1px solid #E3E8EF", borderRadius: 11, boxShadow: "0 12px 32px -8px rgba(20,30,50,0.18)", display: "flex", flexDirection: "column", gap: 1, zIndex: 10 }}>
+          <Link role="menuitem" to="/campaigns/$campaignId" params={{ campaignId: c.id }} className="hover:bg-zinc-50" style={menuItem}>Open the campaign</Link>
+          {c.submission_id && <Link role="menuitem" to="/status/$submissionId" params={{ submissionId: c.submission_id }} className="hover:bg-zinc-50" style={menuItem}>Open its NFA</Link>}
+          {c.request_id && <Link role="menuitem" to="/status/$submissionId" params={{ submissionId: c.request_id }} className="hover:bg-zinc-50" style={menuItem}>{c.partner ? "Open the partner's ticket" : "Open its request"}</Link>}
+        </span>
+      )}
+    </span>
+  );
+}
+const menuItem: React.CSSProperties = { display: "flex", alignItems: "center", height: 34, padding: "0 12px", borderRadius: 7, fontSize: 13, color: "#344050", textDecoration: "none", whiteSpace: "nowrap" };

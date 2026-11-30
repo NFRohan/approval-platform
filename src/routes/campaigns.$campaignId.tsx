@@ -3,13 +3,12 @@ import { setCrumbLabel } from "@/lib/crumb";
 import { DateInput } from "@/components/DateInput";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Area, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AlertTriangle, ArrowLeft, CalendarPlus, CheckCircle2, ChevronRight, Circle, FileSpreadsheet, Handshake, PauseCircle, Plus, Ticket, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CalendarPlus, CheckCircle2, ChevronRight, Circle, FileSpreadsheet, Handshake, Megaphone, PauseCircle, Plus, Ticket, XCircle } from "lucide-react";
 import { db } from "@/lib/db";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
-import { dmy, isoDay, lakh, money, pace, type Campaign } from "@/lib/campaigns";
+import { STATUS_STYLE, dmy, isoDay, lakh, money, pace, type Campaign } from "@/lib/campaigns";
 import { parseCsv } from "@/lib/hr-file";
-import { Avatar, BarPct, CARD16, Chip, Section, Stat, StatusPill } from "@/components/campaigns/Bits";
+import { CARD16, Chip, Section } from "@/components/campaigns/Bits";
 import { PRIMARY } from "@/components/admin/kit";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
@@ -23,8 +22,6 @@ type Coupon = { code: string; wallet: string | null; amount: number | null; issu
 type Extension = { id: string; submission_id: string | null; new_ends_on: string; added_budget: number; business_case: string | null; status: string; requested_by: string | null; created_at: string };
 
 const SPENT = "#6476F2";
-const DAY = 86_400_000;
-const at = (iso: string) => new Date(iso.slice(0, 10) + "T00:00:00Z").getTime();
 
 function CampaignPage() {
   const { campaignId } = Route.useParams();
@@ -83,15 +80,8 @@ function CampaignPage() {
   const nameOf = (id: string | null) => names[id ?? ""] ?? id ?? "—";
   const done = async () => { setPanel("none"); await load(); };
 
-  // Spending to date, and for a running campaign where its rate takes it by the last day.
-  let run = 0;
-  const burn: { t: number; spent?: number; projected?: number }[] = actuals.map((a) => ({ t: at(a.on_date), spent: (run += a.cost) }));
+  // Where the run rate takes a running campaign by its last day.
   const projectedEnd = p.projected !== null ? (p.projected / 100) * c.budget : null;
-  if (projectedEnd !== null && burn.length) {
-    burn[burn.length - 1].projected = burn[burn.length - 1].spent;
-    burn.push({ t: at(c.ends_on), projected: projectedEnd });
-  }
-  const t0 = at(c.starts_on), t1 = at(c.ends_on);
   const timeShare = c.status === "upcoming" || c.status === "discarded" ? 0 : c.status === "ongoing" ? (p.elapsed / p.length) * 100 : 100;
 
   const kpis: { key: string; label: string; target: number | undefined; actual: number; fmt: (n: number) => string }[] = [
@@ -111,20 +101,29 @@ function CampaignPage() {
         <ArrowLeft size={14} /> Campaigns
       </Link>
 
-      <div className="flex flex-wrap items-start justify-between" style={{ gap: 14 }}>
-        <div className="flex flex-col min-w-0" style={{ gap: 6 }}>
-          <div className="flex flex-wrap items-center" style={{ gap: 10 }}>
-            <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230" }} data-testid="campaign-name">{c.name}</h1>
-            <StatusPill status={c.status} small />
-            {c.exceptional && <Chip tone="pink" title="Approved on the exceptional route, CXO first">Exceptional approval</Chip>}
-            {c.partner && <Chip tone="indigo"><Handshake size={11} />{c.partner}</Chip>}
-          </div>
-          <span style={{ fontSize: 13, color: "#5D6878" }}>
-            {c.team ? <>{c.team} · </> : null}{c.modality} · {c.partner ? `${c.partner} customers` : `${c.audience ?? ""}s`} · {c.product ? <>{c.product} · </> : null}{dmy(c.starts_on)} – {dmy(c.ends_on)}
-            {nfaRef && c.submission_id && <> · NFA <Link to="/status/$submissionId" params={{ submissionId: c.submission_id }} style={{ color: "#3A4FC0" }}>{nfaRef}</Link></>}
-            {" · "}Requested by <span style={{ color: "#1B2230" }}>{nameOf(c.requester_id)}</span>
-            {" · "}reviewed by <span style={{ color: "#1B2230" }}>{nameOf(c.reviewer_id)}</span>
+      <div className="flex flex-wrap items-center justify-between" style={{ gap: 14 }}>
+        <div className="flex items-center min-w-0" style={{ gap: 14 }}>
+          <span style={{ width: 52, height: 52, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+                         ...(c.status === "ongoing" ? { background: "#EEF3FF", color: "#3A4FC0" } : c.status === "upcoming" ? { background: "#F2F0FF", color: "#5B4FD6" } : { background: "#F3F5F8", color: "#8A94A3" }) }}>
+            <Megaphone size={22} />
           </span>
+          <div className="flex flex-col min-w-0" style={{ gap: 5 }}>
+            <div className="flex flex-wrap items-center" style={{ gap: 10 }}>
+              <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230" }} data-testid="campaign-name">{c.name}</h1>
+              <span data-testid="campaign-status" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, borderRadius: 7, padding: "0 9px", lineHeight: "24px", background: STATUS_STYLE[c.status].bg, color: STATUS_STYLE[c.status].fg }}>
+                <span style={{ width: 6, height: 6, borderRadius: "50%", background: STATUS_STYLE[c.status].dot }} />{c.status === "ongoing" ? "Live" : STATUS_STYLE[c.status].label}
+              </span>
+              {c.exceptional && <Chip tone="pink" title="Approved on the exceptional route, CXO first">Exceptional approval</Chip>}
+              {c.partner && <Chip tone="indigo"><Handshake size={11} />{c.partner}</Chip>}
+            </div>
+            <span style={{ fontSize: 13, color: "#5D6878" }}>
+              {c.team ? <>{c.team} · </> : null}{c.modality} for {c.partner ? `${c.partner} customers` : `${(c.audience ?? "").toLowerCase()}s`} · {c.product ? <>{c.product} · </> : null}{dmy(c.starts_on)} – {dmy(c.ends_on)}
+              {nfaRef && c.submission_id && <> · NFA <Link to="/status/$submissionId" params={{ submissionId: c.submission_id }} style={{ color: "#3A4FC0" }}>{nfaRef}</Link></>}
+            </span>
+            <span style={{ fontSize: 13, color: "#5D6878" }}>
+              Requested by <span style={{ color: "#1B2230" }}>{nameOf(c.requester_id)}</span> · reviewed by <span style={{ color: "#1B2230" }}>{nameOf(c.reviewer_id)}</span>
+            </span>
+          </div>
         </div>
         {mine && (
           <div className="flex flex-wrap" style={{ gap: 8 }}>
@@ -142,93 +141,59 @@ function CampaignPage() {
       </div>
 
       {p.pct >= 95 && (
-        <Banner tone={p.pct >= 100 ? "red" : "amber"}>
+        <Banner tone={p.pct >= 100 ? "red" : "blue"}>
           <span style={{ fontWeight: 500, color: "#1B2230" }}>{Math.round(p.pct * 10) / 10}% of the budget is spent.</span>
           {c.alerted["95"] && ` ${nameOf(c.requester_id) === "—" ? "The requester" : nameOf(c.requester_id)} was told on ${dmy(isoDay(c.alerted["95"]))}.`}
         </Banner>
       )}
       {c.status_note && <Banner tone="zinc">{c.status_note}</Banner>}
       {pending && (
-        <Banner tone="amber">
+        <Banner tone="blue">
           An extension to <span style={{ fontWeight: 500, color: "#1B2230" }}>{dmy(pending.new_ends_on)}</span>{pending.added_budget ? <> with BDT {money(Number(pending.added_budget))} more</> : null} is waiting for approval.{" "}
-          {pending.submission_id && <Link to="/status/$submissionId" params={{ submissionId: pending.submission_id }} style={{ color: "#8A5300", fontWeight: 500 }}>See its approvals</Link>}
+          {pending.submission_id && <Link to="/status/$submissionId" params={{ submissionId: pending.submission_id }} style={{ color: "#2C4F7C", fontWeight: 500 }}>See its approvals</Link>}
         </Banner>
       )}
 
-      <section className="d-top grid" style={{ gap: 12 }} aria-label="Summary" data-testid="campaign-budget">
-        <Stat label="Spent" pre="BDT" value={lakh(spent)} post={`of ${lakh(c.budget)} lakh`}>
-          <BarPct pct={p.pct} color={p.pct >= 100 ? "#D9534A" : p.pct >= 95 ? "#E08A3C" : SPENT} />
-        </Stat>
-        <Stat label="Run rate" pre="BDT" value={Math.round(p.runRate).toLocaleString("en-US")} post="/ day"
-              sub={`Average over ${p.elapsed} day${p.elapsed === 1 ? "" : "s"} of ${p.length}`} />
-        {c.status === "ongoing" && p.projected !== null ? (
-          <Stat label="Projected" value={`${Math.round(p.projected)}%`} tone={p.projected > 100 ? "#B4372D" : undefined}
-                sub={`BDT ${lakh(projectedEnd ?? 0)} lakh by ${dmy(c.ends_on).slice(0, 5)}`} />
-        ) : (
-          <Stat label="Budget used" value={`${Math.round(p.pct)}%`} tone={p.pct > 100 ? "#B4372D" : undefined}
-                sub={c.status === "upcoming" ? `Starts ${dmy(c.starts_on)}` : `Ended ${dmy(c.ends_on)}`} />
-        )}
-        <Stat label="Time left" value={String(c.status === "upcoming" ? p.length : p.daysLeft)} post="days"
-              sub={c.status === "upcoming" ? "Not started yet" : undefined}>
-          {c.status !== "upcoming" && <BarPct pct={timeShare} color="#B4BDC9" />}
-        </Stat>
+      <section aria-label="Overview" style={{ ...CARD18, overflow: "hidden" }} data-testid="campaign-budget">
+        <div className="ov grid">
+          <Cell label="Budget" pre="BDT" value={lakh(c.budget)} post="lakh" sub="Approved in the NFA" />
+          <Cell label="Spent" warn={p.pct >= 95} pre="BDT" value={lakh(spent)} post="lakh" sub={`${Math.round(p.pct * 10) / 10}% of budget`} tone={p.pct >= 95 ? "#2C4F7C" : undefined} />
+          <Cell label="Run rate" pre="BDT" value={Math.round(p.runRate).toLocaleString("en-US")} post="/ day" sub={`${p.elapsed} of ${p.length} days run`} />
+          {c.status === "ongoing" && p.projected !== null
+            ? <Cell label="On pace for" warn={p.projected > 100} value={`${Math.round(p.projected)}%`} sub={`of budget by ${dmy(c.ends_on)}`} tone={p.projected > 100 ? "#2C4F7C" : undefined} />
+            : <Cell label={c.status === "upcoming" ? "Starts" : "Budget used"} value={c.status === "upcoming" ? dmy(c.starts_on) : `${Math.round(p.pct)}%`}
+                    sub={c.status === "upcoming" ? `${p.length} days, to ${dmy(c.ends_on)}` : `ended ${dmy(c.ends_on)}`} />}
+        </div>
       </section>
 
-      <div className="d-mid grid" style={{ gap: 16 }}>
-        <Section title="Spending" aside={
-          <span className="flex flex-wrap" style={{ gap: 14 }}>
-            <Legend line={`2px solid ${SPENT}`}>Spent</Legend>
-            {projectedEnd !== null && <Legend line="2px dotted #D9534A">Projected</Legend>}
-            <Legend line="2px dashed #8A94A3">Budget</Legend>
-          </span>}>
-          {actuals.length ? (
-            <ResponsiveContainer width="100%" height={250}>
-              <ComposedChart data={burn} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
-                <defs>
-                  <linearGradient id="spentFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor={SPENT} stopOpacity={0.16} /><stop offset="1" stopColor={SPENT} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <XAxis dataKey="t" type="number" scale="time" domain={[t0, t1]} ticks={[t0, t0 + (t1 - t0) / 2, t1]}
-                       tickFormatter={(v: number) => { const d = new Date(v); return `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`; }}
-                       tick={{ fontSize: 11, fill: "#9AA3B2" }} axisLine={false} tickLine={false} />
-                <YAxis domain={[0, Math.max(c.budget, spent, projectedEnd ?? 0) * 1.08]} ticks={[0, c.budget]} tickFormatter={(v: number) => (v / 1e5).toFixed(0)}
-                       tick={{ fontSize: 11, fill: "#9AA3B2" }} axisLine={false} tickLine={false} width={34} />
-                <ReferenceLine y={0} stroke="#F0F3F7" />
-                <ReferenceLine y={c.budget} stroke="#344462" strokeDasharray="4 4" strokeOpacity={0.6} />
-                <Tooltip cursor={{ stroke: "#CFD7E2" }} content={({ active, payload }) => {
-                  if (!active || !payload?.length) return null;
-                  const pt = payload[0].payload as { t: number; spent?: number; projected?: number };
-                  const v = pt.spent ?? pt.projected ?? 0;
-                  return (
-                    <div style={{ background: "#fff", border: "1px solid #E3E8EF", borderRadius: 10, padding: "8px 10px", fontSize: 12, boxShadow: "0 4px 12px rgba(0,0,0,.08)" }}>
-                      <div style={{ fontWeight: 500 }}>{dmy(new Date(pt.t).toISOString().slice(0, 10))}</div>
-                      <div>{pt.spent !== undefined ? "Spent to date" : "Projected"}: <span style={{ fontWeight: 500 }}>BDT {Math.round(v).toLocaleString("en-US")}</span></div>
-                      <div style={{ color: "#5D6878" }}>{Math.round((v / c.budget) * 1000) / 10}% of budget</div>
-                    </div>
-                  );
-                }} />
-                <Area type="linear" dataKey="spent" stroke={SPENT} strokeWidth={2.4} fill="url(#spentFill)" dot={false} activeDot={{ r: 4, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} connectNulls={false} />
-                <Line type="linear" dataKey="projected" stroke="#D9534A" strokeWidth={2} strokeDasharray="2 5" strokeLinecap="round" dot={false} isAnimationActive={false} connectNulls />
-              </ComposedChart>
-            </ResponsiveContainer>
-          ) : <div style={{ padding: "40px 0", textAlign: "center", fontSize: 13, color: "#8A94A3" }}>Nothing spent yet.</div>}
-        </Section>
+      <div className="cbx-row grid" style={{ gap: 16 }}>
+        <Card18 title="Spending against budget" aside={<span style={{ fontSize: 12.5, color: "#8A94A3" }}>BDT lakh</span>}>
+          <BudgetBar budget={c.budget} spent={spent} projected={projectedEnd} endsOn={c.ends_on} />
+          <div className="flex flex-col" style={{ gap: 12, paddingTop: 18, borderTop: "1px solid #F0F3F7" }}>
+            <Compare label="Budget used" pct={p.pct} color="#4F63D8" />
+            <Compare label="Time elapsed" pct={timeShare} color="#B4BDC9" />
+            <span style={{ fontSize: 12.5, color: "#8A94A3" }}>
+              {c.status === "upcoming" ? "It has not started yet."
+                : Math.abs(p.pct - timeShare) < 5 ? `Spending is in step with time: ${Math.round(p.pct)}% of the budget is used with ${Math.round(timeShare)}% of the days gone (${p.elapsed} of ${p.length}).`
+                : p.pct > timeShare ? `Spending is running ahead of time: ${Math.round(p.pct)}% of the budget is used with ${Math.round(timeShare)}% of the days gone (${p.elapsed} of ${p.length}).`
+                : `Spending is running behind time: ${Math.round(p.pct)}% of the budget is used with ${Math.round(timeShare)}% of the days gone (${p.elapsed} of ${p.length}).`}
+            </span>
+          </div>
+        </Card18>
 
-        <Section title="KPIs">
-          <div className="flex flex-col" style={{ gap: 18, paddingTop: 2 }} data-testid="campaign-kpi">
-            {kpis.map((k) => {
+        <Card18 title="KPI: target and actual" pad="4px 22px 8px">
+          <div className="flex flex-col" data-testid="campaign-kpi">
+            {kpis.map((k, i) => {
               const share = k.target ? (k.actual / k.target) * 100 : 0;
-              const cost = k.key === "total_cost";
-              const warnCost = cost && share >= 95;
+              const warnCost = k.key === "total_cost" && share >= 95;
               return (
-                <div key={k.key} className="flex flex-col" style={{ gap: 7 }}>
-                  <div className="flex items-baseline justify-between" style={{ gap: 8 }}>
+                <div key={k.key} className="flex flex-col" style={{ gap: 7, padding: "12px 0", borderBottom: i < kpis.length - 1 ? "1px solid #F2F4F7" : 0 }}>
+                  <div className="flex items-baseline justify-between" style={{ gap: 10 }}>
                     <span style={{ fontSize: 13, color: "#344050" }}>{k.label}</span>
-                    <span style={{ fontSize: 12.5, fontWeight: 500, color: warnCost ? "#B4372D" : "#1B2230", fontVariantNumeric: "tabular-nums" }}>{k.target ? `${Math.round(share)}%` : "—"}</span>
+                    <span style={{ fontSize: 13, fontWeight: 500, color: warnCost ? "#2C4F7C" : "#1B2230", fontVariantNumeric: "tabular-nums" }}>{k.target ? `${Math.round(share)}%` : "—"}</span>
                   </div>
-                  <span style={{ display: "block", height: 5, borderRadius: 3, background: "#EEF2F6", overflow: "hidden" }}>
-                    <span style={{ display: "block", height: "100%", width: `${Math.min(100, share)}%`, borderRadius: 3, background: warnCost ? (share >= 100 ? "#D9534A" : "#E08A3C") : SPENT }} />
+                  <span style={{ height: 4, borderRadius: 2, background: "#EEF1F6", overflow: "hidden" }}>
+                    <span style={{ display: "block", width: `${Math.min(100, share)}%`, height: "100%", borderRadius: 2, background: warnCost ? "#6FA3E0" : "#4F63D8" }} />
                   </span>
                   <span style={{ fontSize: 12, color: "#8A94A3", fontVariantNumeric: "tabular-nums" }}>
                     <span style={{ color: "#4A5668" }}>{k.fmt(k.actual)}</span> of {k.target ? k.fmt(k.target) : "no target set"}
@@ -237,22 +202,40 @@ function CampaignPage() {
               );
             })}
           </div>
-        </Section>
+        </Card18>
       </div>
 
       {(c.partner || c.so_configured_at) && <GoLive c={c} ticket={ticket} nfaRef={nfaRef} names={names} />}
 
-      <div className="flex flex-wrap items-start" style={{ gap: 16 }}>
-        <Section title="Actuals" pad={false} style={{ flex: "1.9 1 520px" }}
+      <div className="cbx-row2 grid items-start" style={{ gap: 16 }}>
+        <Card18 title="Reporting section" pad="6px 22px 4px">
+          {([["Modality", c.modality], ["Product", c.product], ["Beneficiary", c.beneficiary], ["Cost center", c.cost_center], ["GL code", c.gl_code]] as const).map(([k, v]) => (
+            <div key={k} className="flex justify-between" style={{ gap: 12, padding: "11px 0", borderBottom: "1px solid #F2F4F7" }}>
+              <span style={{ fontSize: 13, color: "#8A94A3" }}>{k}</span>
+              <span style={{ fontSize: 13, color: "#1B2230", fontWeight: 500, textAlign: "right" }}>{v ?? "—"}</span>
+            </div>
+          ))}
+          <div className="flex flex-col" style={{ padding: "14px 0 16px", gap: 8 }}>
+            <span style={{ fontSize: 12.5, color: "#8A94A3" }}>{c.wallets.length ? "Wallet-wise budget" : "No wallet-wise budget"}</span>
+            {c.wallets.map((w) => (
+              <div key={w.wallet} className="flex items-center justify-between" style={{ gap: 12, padding: "11px 14px", borderRadius: 10, background: "#F6F8FB" }}>
+                <span style={{ fontSize: 13, color: "#344050" }}>{w.wallet}</span>
+                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230", fontVariantNumeric: "tabular-nums" }}>BDT {Number(w.budget).toLocaleString("en-US")}</span>
+              </div>
+            ))}
+          </div>
+        </Card18>
+
+        <Card18 pad="0" title={<>Actuals <span style={{ fontWeight: 400, color: "#8A94A3" }}>({actuals.length})</span></>}
           aside={actuals.length > 5 ? (
             <button type="button" onClick={() => setAllActuals(!allActuals)} className="inline-flex items-center"
                     style={{ gap: 4, fontSize: 12.5, color: "#3A4FC0", border: 0, background: "transparent", cursor: "pointer", padding: 0 }}>
-              {allActuals ? "Show the latest 5" : `View all ${actuals.length}`}<ChevronRight size={13} />
+              {allActuals ? "Show the latest 5" : "View all"}<ChevronRight size={13} />
             </button>) : undefined}>
-          <div style={{ overflowX: "auto", marginTop: 12, maxHeight: allActuals ? 420 : undefined, overflowY: allActuals ? "auto" : undefined }}>
-            <table style={{ width: "100%", minWidth: 560, borderCollapse: "collapse", fontSize: 13.5, color: "#1B2230" }} data-testid="campaign-actuals">
+          <div style={{ overflowX: "auto", marginTop: 10, maxHeight: allActuals ? 420 : undefined, overflowY: allActuals ? "auto" : undefined }}>
+            <table style={{ width: "100%", minWidth: 540, borderCollapse: "collapse", fontSize: 13.5, color: "#1B2230" }} data-testid="campaign-actuals">
               <thead><tr>
-                <th style={th}>Date</th><th style={{ ...th, textAlign: "right" }}>Cost (BDT)</th><th style={{ ...th, textAlign: "right" }}>Beneficiaries</th>
+                <th style={th}>Date</th><th style={{ ...th, textAlign: "right" }}>Cost</th><th style={{ ...th, textAlign: "right" }}>Beneficiaries</th>
                 <th style={{ ...th, textAlign: "right" }}>Transactions</th><th style={th}>Recorded by</th>
               </tr></thead>
               <tbody>
@@ -264,11 +247,7 @@ function CampaignPage() {
                       <td style={{ ...td(last), textAlign: "right" }}>{a.cost.toLocaleString("en-US")}</td>
                       <td style={{ ...td(last), textAlign: "right" }}>{a.beneficiaries?.toLocaleString("en-US") ?? "—"}</td>
                       <td style={{ ...td(last), textAlign: "right" }}>{a.transactions?.toLocaleString("en-US") ?? "—"}</td>
-                      <td style={td(last)}>
-                        <span className="inline-flex items-center" style={{ gap: 7, color: "#4A5668" }} title={a.note ?? undefined}>
-                          <Avatar name={nameOf(a.recorded_by)} size={22} />{nameOf(a.recorded_by)}{a.note ? <span style={{ color: "#8A94A3" }}> · {a.note}</span> : null}
-                        </span>
-                      </td>
+                      <td style={{ ...td(last), color: "#5D6878" }} title={a.note ?? undefined}>{nameOf(a.recorded_by)}{a.note ? <span style={{ color: "#8A94A3" }}> · {a.note}</span> : null}</td>
                     </tr>
                   );
                 })}
@@ -276,29 +255,7 @@ function CampaignPage() {
               </tbody>
             </table>
           </div>
-        </Section>
-
-        <Section title="Reporting details" pad={false} style={{ flex: "1 1 300px" }}>
-          <div className="grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, padding: "14px 20px" }}>
-            {([["Modality", c.modality], ["Product", c.product], ["Beneficiary", c.beneficiary], ["Cost center", c.cost_center], ["GL code", c.gl_code]] as const).map(([k, v]) => (
-              <div key={k} className="flex flex-col" style={{ gap: 3, padding: "12px 14px", borderRadius: 12, background: "#F6F8FB" }}>
-                <span style={{ fontSize: 12, color: "#5D6878" }}>{k}</span>
-                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{v ?? "—"}</span>
-              </div>
-            ))}
-          </div>
-          <div className="flex flex-col" style={{ padding: "0 20px 20px", gap: 8 }}>
-            <span style={{ fontSize: 12.5, color: "#5D6878" }}>
-              {c.wallets.length ? "Wallet-wise budget" : "No wallet-wise budget"}{c.reviewer_id ? ` · reviewed by ${nameOf(c.reviewer_id)}` : ""}
-            </span>
-            {c.wallets.map((w) => (
-              <div key={w.wallet} className="flex items-center justify-between" style={{ gap: 12, padding: "12px 14px", borderRadius: 12, border: "1px solid #E3E8EF" }}>
-                <span style={{ fontSize: 13, color: "#1B2230" }}>{w.wallet}</span>
-                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230", fontVariantNumeric: "tabular-nums" }}>BDT {Number(w.budget).toLocaleString("en-US")}</span>
-              </div>
-            ))}
-          </div>
-        </Section>
+        </Card18>
       </div>
 
       {c.coupon && <Coupons coupons={coupons} />}
@@ -324,19 +281,116 @@ function CampaignPage() {
   );
 }
 
-const th: React.CSSProperties = { textAlign: "left", fontSize: 12.5, fontWeight: 400, color: "#5D6878", padding: "10px 18px", background: "#FBFCFD", borderBottom: "1px solid #EDF1F5", whiteSpace: "nowrap" };
-const td = (last: boolean): React.CSSProperties => ({ padding: "12px 18px", borderBottom: last ? 0 : "1px solid #F0F3F7", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" });
+const th: React.CSSProperties = { textAlign: "left", fontSize: 12.5, fontWeight: 400, color: "#8A94A3", padding: "12px 22px", borderBottom: "1px solid #EEF1F5", whiteSpace: "nowrap" };
+const td = (last: boolean): React.CSSProperties => ({ padding: "13px 22px", borderBottom: last ? 0 : "1px solid #F2F4F7", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" });
 
-function Legend({ line, children }: { line: string; children: React.ReactNode }) {
-  return <span className="inline-flex items-center" style={{ gap: 6, fontSize: 12, color: "#5D6878" }}><span style={{ width: 14, height: 0, borderTop: line }} />{children}</span>;
-}
-
-function Banner({ tone, children }: { tone: "amber" | "red" | "zinc"; children: React.ReactNode }) {
-  const t = { amber: ["#F1D9B0", "#FFFAF1", "#6B4A12", "#C27C1A"], red: ["#F3C9C4", "#FFF6F5", "#7A2A22", "#B4372D"], zinc: ["#E3E8EF", "#FBFCFD", "#4A5668", "#8A94A3"] }[tone];
+function Banner({ tone, children }: { tone: "blue" | "red" | "zinc"; children: React.ReactNode }) {
+  const t = { blue: ["#D3E3F8", "#F2F7FE", "#33557F", "#D9534A"], red: ["#F3C9C4", "#FFF6F5", "#7A2A22", "#B4372D"], zinc: ["#E3E8EF", "#FBFCFD", "#4A5668", "#8A94A3"] }[tone];
   return (
-    <div className="flex items-center" style={{ gap: 10, padding: "11px 16px", border: `1px solid ${t[0]}`, borderRadius: 12, background: t[1], fontSize: 13, color: t[2] }}>
+    <div className="flex items-center" style={{ gap: 10, padding: "12px 16px", border: `1px solid ${t[0]}`, borderRadius: 12, background: t[1], fontSize: 13, color: t[2] }}>
       <AlertTriangle size={15} style={{ color: t[3], flexShrink: 0 }} />
       <span>{children}</span>
+    </div>
+  );
+}
+
+const CARD18: React.CSSProperties = { border: "1px solid #E8ECF2", borderRadius: 18, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)" };
+
+function Card18({ title, aside, pad = "26px 22px 22px", children }: { title: React.ReactNode; aside?: React.ReactNode; pad?: string; children: React.ReactNode }) {
+  return (
+    <section style={{ ...CARD18, overflow: "hidden", minWidth: 0 }}>
+      <div className="flex flex-wrap items-center justify-between" style={{ gap: 10, padding: "18px 22px 0" }}>
+        <h2 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230" }}>{title}</h2>
+        {aside}
+      </div>
+      <div className="flex flex-col" style={{ padding: pad, gap: 26 }}>{children}</div>
+    </section>
+  );
+}
+
+/** One figure of the overview. */
+function Cell({ label, value, pre, post, sub, tone, warn }: { label: string; value: string; pre?: string; post?: string; sub: string; tone?: string; warn?: boolean }) {
+  return (
+    <div className="ovc flex flex-col" style={{ padding: "20px 22px", gap: 6 }}>
+      <span className="inline-flex items-center" style={{ gap: 6, fontSize: 12.5, color: "#8A94A3" }}>
+        {warn && <AlertTriangle size={13} style={{ color: "#D9534A" }} aria-label="Needs attention" />}{label}
+      </span>
+      <span className="flex items-baseline" style={{ gap: 6, fontVariantNumeric: "tabular-nums" }}>
+        {pre && <span style={{ fontSize: 13, color: "#8A94A3" }}>{pre}</span>}
+        <span style={{ fontSize: 26, fontWeight: 500, letterSpacing: "-0.02em", color: tone ?? "#1B2230" }}>{value}</span>
+        {post && <span style={{ fontSize: 13, color: "#8A94A3" }}>{post}</span>}
+      </span>
+      <span style={{ fontSize: 12.5, color: "#8A94A3" }}>{sub}</span>
+    </div>
+  );
+}
+
+/**
+ * Spending against budget, as one bar: what is spent, what is left in the
+ * budget, and (for a running campaign) what its pace will spend past the
+ * budget by the last day; the budget marked across it.
+ */
+function BudgetBar({ budget, spent, projected, endsOn }: { budget: number; spent: number; projected: number | null; endsOn: string }) {
+  const L = (n: number) => (n / 1e5).toFixed(1);
+  const max = Math.max(budget, spent, projected ?? 0, 1);
+  const at = (n: number) => `${((n / max) * 100).toFixed(2)}%`;
+  const left = Math.max(0, budget - spent);
+  const over = projected !== null ? Math.max(0, projected - Math.max(budget, spent)) : 0;
+  const label = (pos: number, top: string, bottom: string, color: string, align: "end" | "mid" | "start") => (
+    <span style={{ position: "absolute", left: at(pos), top: 0, transform: align === "end" ? "translateX(-100%)" : align === "mid" ? "translateX(-50%)" : "none",
+                   display: "flex", flexDirection: "column", gap: 2, textAlign: align === "end" ? "right" : align === "mid" ? "center" : "left", whiteSpace: "nowrap" }}>
+      <span style={{ fontSize: 13.5, fontWeight: 500, color, fontVariantNumeric: "tabular-nums" }}>{top}</span>
+      <span style={{ fontSize: 12, color: "#8A94A3" }}>{bottom}</span>
+    </span>
+  );
+  // Labels too close together would overlap: the spent one gives way.
+  const crowded = projected !== null && over > 0 && (projected - spent) / max < 0.12;
+  const hatch = "repeating-linear-gradient(135deg, #C9DCF5 0 6px, #E3EEFB 6px 12px)";
+  return (
+    <div className="flex flex-col" style={{ gap: 14 }}>
+      <div className="flex flex-col" style={{ gap: 12 }}>
+        <div style={{ position: "relative", height: 40 }}>
+          {!crowded && label(spent, L(spent), "Spent", "#1B2230", spent / max > 0.15 ? "end" : "start")}
+          {projected !== null && projected > spent && label(projected, L(projected), `Projected by ${dmy(endsOn).slice(0, 5)}`, projected > budget ? "#2C4F7C" : "#1B2230", "end")}
+        </div>
+        <div style={{ position: "relative" }}>
+          <div role="img" data-testid="campaign-spending"
+               aria-label={`Spent ${L(spent)} of ${L(budget)} lakh budget${projected !== null ? `; projected ${L(projected)} lakh${projected > budget ? `, ${L(projected - budget)} over budget` : ""}` : ""}`}
+               className="flex" style={{ height: 20, borderRadius: 10, overflow: "hidden", background: "#F1F3F7" }}>
+            <span style={{ display: "block", height: "100%", width: at(spent), background: spent > budget ? "#2C4F7C" : "#4F63D8" }} />
+            {left > 0 && <span style={{ display: "block", height: "100%", width: at(left), background: "#C9D1F6" }} />}
+            {over > 0 && <span style={{ display: "block", height: "100%", width: at(over), background: hatch }} />}
+          </div>
+          <span style={{ position: "absolute", left: at(budget), top: -6, bottom: -6, width: 2, marginLeft: -1, borderRadius: 1, background: "#1B2230" }} />
+        </div>
+        <div style={{ position: "relative", height: 40 }}>
+          {label(0, "0", "Start", "#8A94A3", "start")}
+          {label(budget, L(budget), "Budget", "#1B2230", budget / max > 0.9 ? "end" : "mid")}
+        </div>
+      </div>
+      <div className="flex flex-wrap" style={{ gap: "8px 20px" }}>
+        <Key color="#4F63D8">Spent {L(spent)}</Key>
+        <Key color="#C9D1F6">Left in budget {L(left)}</Key>
+        {over > 0 && <Key color={hatch}>Projected overspend {L((projected ?? 0) - budget)}</Key>}
+        {spent > budget && <Key color="#2C4F7C">Over budget {L(spent - budget)}</Key>}
+      </div>
+    </div>
+  );
+}
+
+function Key({ color, children }: { color: string; children: React.ReactNode }) {
+  return <span className="inline-flex items-center" style={{ gap: 7, fontSize: 12.5, color: "#5D6878" }}><span style={{ width: 10, height: 10, borderRadius: 3, background: color }} />{children}</span>;
+}
+
+/** Budget used, or time gone: one line of the comparison. */
+function Compare({ label, pct, color }: { label: string; pct: number; color: string }) {
+  return (
+    <div className="grid items-center" style={{ gridTemplateColumns: "120px 1fr 56px", gap: 14 }}>
+      <span style={{ fontSize: 13, color: "#5D6878" }}>{label}</span>
+      <span style={{ height: 8, borderRadius: 4, background: "#EEF1F6", overflow: "hidden" }}>
+        <span style={{ display: "block", width: `${Math.max(0, Math.min(100, pct))}%`, height: "100%", borderRadius: 4, background: color }} />
+      </span>
+      <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230", textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{Math.round(pct)}%</span>
     </div>
   );
 }

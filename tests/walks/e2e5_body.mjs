@@ -17,14 +17,14 @@ await page.goto(BASE + '/campaigns?as=EMP-0416');
 await settle(3000);
 const total = (await one(`select count(*)::int n from public.campaigns where tenant_id = $1`, [tenant])).n;
 const liveN = (await one(`select count(*)::int n from public.campaigns where tenant_id = $1 and status = 'ongoing'`, [tenant])).n;
-ok('the tracker lists every campaign', total >= 20 && (await page.locator('[data-testid="campaign-list"] > a').count()) === total, String(total));
+ok('the tracker lists every campaign', total >= 20 && (await page.locator('[data-testid="campaign-list"] [data-campaign]').count()) === total, String(total));
 const kpiText = await page.locator('[data-testid="campaign-kpis"]').innerText();
 ok('...with what is live, its budget and spend',
   new RegExp(`Live campaigns\\s+${liveN}\\b`).test(kpiText) && /Budget, live\s+BDT/.test(kpiText) && /Spent, live\s+BDT[\s\S]*\d+%/.test(kpiText), kpiText.replace(/\s+/g, ' '));
 const attention = await page.locator('[data-testid="campaign-attention"]').innerText();
 ok('...the campaign that most needs attention, and why', /Needs attention[\s\S]+(spent|Behind on KPI|UAT|Ends|On pace)/.test(attention), attention.replace(/\s+/g, ' ').slice(0, 300));
 await page.locator('[data-testid="campaign-attention"] button').click(); await settle(400);
-const flaggedN = await page.locator('[data-testid="campaign-list"] > a').count();
+const flaggedN = await page.locator('[data-testid="campaign-list"] [data-campaign]').count();
 ok('...all of them a click away, each card saying why', flaggedN > 1 && flaggedN < total && /Behind on KPI/.test(await page.locator('[data-testid="campaign-list"]').innerText()), String(flaggedN));
 await page.locator('[data-testid="campaign-attention"] button').click(); await settle(400);
 const waiting = (await one(`select count(*)::int n from public.form_submissions s join public.form_templates f on f.id = s.form_template_id
@@ -40,11 +40,11 @@ const list = await page.locator('[data-testid="campaign-list"]').innerText();
 ok('...exceptional ones marked, partners named with their UAT, requester and reviewer shown',
   list.includes('Exceptional') && /Grameenphone[\s\S]*UAT passed/.test(list) && /reviewed by/.test(list));
 await page.locator('[data-testid="by-team"] button', { hasText: 'Telecom' }).click(); await settle(500);
-ok('a team picked on the chart filters the list to it', (await page.locator('[data-testid="campaign-list"] > a').count()) === 4);
+ok('a team picked on the chart filters the list to it', (await page.locator('[data-testid="campaign-list"] [data-campaign]').count()) === 4);
 await page.locator('[data-testid="by-team"] button', { hasText: 'Telecom' }).click(); await settle(500);
 await page.getByRole('button', { name: 'More filters' }).click(); await settle(300);
 await page.getByLabel('Exceptional only').check(); await settle(400);
-ok('...and exceptional ones can be listed alone', (await page.locator('[data-testid="campaign-list"] > a').count())
+ok('...and exceptional ones can be listed alone', (await page.locator('[data-testid="campaign-list"] [data-campaign]').count())
   === (await one(`select count(*)::int n from public.campaigns where tenant_id = $1 and exceptional`, [tenant])).n);
 await page.getByLabel('Exceptional only').uncheck(); await settle(400);
 const [xlsx] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }).catch(() => null), page.locator('button[name="export-campaigns"]').click()]);
@@ -67,7 +67,7 @@ await page.goto(`${BASE}/campaigns/${boishakhi}?as=EMP-0416`);
 await settle(3000);
 let t = await text();
 ok('a campaign at 96% says so, and that its requester was told', /96(\.\d)?% of the budget is spent/.test(t) && /was told on/.test(t));
-ok('...draws its spending against budget and the 95% line', (await page.locator('.recharts-surface').count()) === 1);
+ok('...draws its spending against budget and the 95% line', (await page.locator('[data-testid="campaign-spending"]').count()) === 1);
 ok('...and its KPI, target against actual', /Beneficiaries[\s\S]*of[\s\S]*Transactions/.test(await page.locator('[data-testid="campaign-kpi"]').innerText()));
 await shot('s5-campaign');
 

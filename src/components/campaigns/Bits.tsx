@@ -54,10 +54,10 @@ export function StatusPill({ status, small }: { status: Campaign["status"]; smal
   );
 }
 
-export function Chip({ children, tone = "zinc", title }: { children: ReactNode; tone?: "amber" | "red" | "zinc" | "pink" | "indigo" | "green"; title?: string }) {
+export function Chip({ children, tone = "zinc", title }: { children: ReactNode; tone?: "amber" | "red" | "zinc" | "pink" | "indigo" | "green" | "blue"; title?: string }) {
   const t = {
     amber: ["#FFEFD6", "#8A5300"], red: ["#FDEEEC", "#A3352C"], zinc: ["#F3F6FA", "#4A5668"],
-    pink: ["#FCEEF4", "#A3335F"], indigo: ["#EEF1FD", "#3A4FC0"], green: ["#EAF6EF", "#1F6B47"],
+    pink: ["#FCEEF4", "#A3335F"], indigo: ["#EEF1FD", "#3A4FC0"], green: ["#EAF6EF", "#1F6B47"], blue: ["#E3EEFB", "#2C4F7C"],
   }[tone];
   return (
     <span title={title} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, color: t[1], background: t[0], borderRadius: 6, padding: "0 8px", lineHeight: "22px", whiteSpace: "nowrap" }}>{children}</span>
