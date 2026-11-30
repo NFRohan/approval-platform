@@ -14,13 +14,16 @@ import { DateInput } from "@/components/DateInput";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { AlarmClock, Download, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { Bell, Download, Plus, RefreshCw, Search, SlidersHorizontal, Trash2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
 import { fmtDate } from "@/lib/dates";
 import { todayInOrg } from "@/lib/workdays";
 import { downloadSheet } from "@/lib/sheet-fn";
-import { Button, Card, Field, Page, Pill, inputStyle } from "@/components/admin/kit";
+import { PRIMARY } from "@/components/admin/kit";
+import { Modal, Tag, btn, btnDark, field } from "@/components/admin/design";
+import { CARD16, useOutsideClose } from "@/components/campaigns/Bits";
+import { StatusBadge } from "@/components/StatusBadge";
 
 export const Route = createFileRoute("/trackers")({
   // ?open=<tracker id> opens that tracker: the ABC Portal links to its own.
@@ -81,6 +84,8 @@ function TrackersPage() {
   const [dateFields, setDateFields] = useState<string[]>([]);
   const [saving, setSaving] = useState<null | { name: string; description: string; shared: Tracker["shared_with"] }>(null);
   const [reminding, setReminding] = useState<null | { id: string; on: string; note: string }>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useOutsideClose(moreOpen, () => setMoreOpen(false));
 
   const { open: openId, q: linkQ, from: linkFrom, to: linkTo, dfrom: linkDfrom, dto: linkDto } = Route.useSearch();
   const tracker = trackers.find((t) => t.id === current) ?? null;
@@ -212,164 +217,187 @@ function TrackersPage() {
     reminders: (rows ?? []).filter((r) => r.remind_on).length,
   }), [rows]);
 
+  const ctl: React.CSSProperties = { height: 36, boxSizing: "border-box", border: "1px solid #E3E8EF", borderRadius: 9, background: "#FFFFFF", fontSize: 13, color: "#1B2230", padding: "0 8px" };
+  const th: React.CSSProperties = { textAlign: "left", fontSize: 12.5, fontWeight: 400, color: "#5D6878", padding: "10px 16px", background: "#FBFCFD", borderBottom: "1px solid #EDF1F5", whiteSpace: "nowrap" };
+  const td: React.CSSProperties = { padding: "12px 16px", borderBottom: "1px solid #F0F3F7", verticalAlign: "top" };
+  const moreOn = !!(filters.priority || filters.from || filters.to || filters.decided_from || filters.decided_to || filters.answer || filters.answer_field || filters.overdue || filters.flagged);
+  const stat = (label: string, value: number | string, color?: string, bg?: string) => (
+    <div style={{ border: "1px solid #E3E8EF", borderRadius: 14, background: bg ?? "#FFFFFF", padding: "14px 16px", display: "flex", flexDirection: "column", gap: 6 }}>
+      <span style={{ fontSize: 12.5, color: "#5D6878" }}>{label}</span>
+      <span style={{ fontSize: 24, lineHeight: 1.1, fontWeight: 500, letterSpacing: "-0.02em", color: color ?? "#1B2230", fontVariantNumeric: "tabular-nums" }}>{value}</span>
+    </div>
+  );
+  const lbl = (text: string, child: React.ReactNode) => (
+    <label className="flex flex-col" style={{ gap: 6 }}><span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>{text}</span>{child}</label>
+  );
+
   return (
-    <Page
-      full
-      title="Trackers"
-      intro="The main tracker follows every request; your trackers are filtered views kept for you, your department or everyone. Set a reminder on any request and you are told on the day."
-    >
-      <div className="grid gap-4 grid-cols-1 md:grid-cols-[minmax(180px,200px)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-1.5" data-testid="tracker-list">
-          {[{ id: MAIN, name: "Main tracker", shared_with: "everyone" as const }, ...trackers].map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => open(t.id)}
-              className="text-left rounded-lg"
-              style={{
-                padding: "9px 11px", fontSize: 13, cursor: "pointer",
-                border: `1px solid ${current === t.id ? "#D3DAF7" : "#E3E8EF"}`, background: current === t.id ? "#EEF1FD" : "#fff",
-                color: "#1B2230", fontWeight: current === t.id ? 600 : 500,
-              }}
-            >
-              {t.name}
-              <span style={{ display: "block", fontSize: 11.5, color: "#5D6878", fontWeight: 400 }}>
-                {t.id === MAIN ? "Every request" : SHARE[(t as Tracker).shared_with]}
-              </span>
-            </button>
-          ))}
-          <Button small onClick={() => setSaving({ name: "", description: "", shared: "me" })}><Plus size={12} /> New tracker from this view</Button>
+    <div className="mx-auto flex flex-col" style={{ maxWidth: 1480, padding: "18px 28px 48px", gap: 16 }}>
+      <div className="flex flex-wrap items-end justify-between" style={{ gap: 12, padding: "4px 2px 0" }}>
+        <div className="flex flex-col" style={{ gap: 4, maxWidth: 680 }}>
+          <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230", letterSpacing: "-0.01em" }}>Trackers</h1>
+          <p style={{ margin: 0, fontSize: 13.5, color: "#5D6878" }}>The main tracker follows every request. Saved trackers are filtered views; set a reminder on any request.</p>
+        </div>
+        <div className="flex flex-wrap" style={{ gap: 8 }}>
+          {tracker && mine && dirty && <button type="button" style={btnDark} onClick={() => void save(false)}>Save changes</button>}
+          {tracker && mine && <button type="button" style={{ ...btn, color: "#A3352C" }} onClick={() => void remove()} title="Remove this tracker"><Trash2 size={14} />Remove</button>}
+          <button type="button" style={btn} onClick={() => void loadRows(filters)}><RefreshCw size={14} />Refresh</button>
+          <button type="button" style={btn} onClick={() => void exportExcel()} disabled={!rows?.length}><Download size={14} />Excel</button>
+        </div>
+      </div>
+
+      <div className="flex flex-col min-w-0" style={{ gap: 14 }}>
+        <div className="flex flex-wrap items-center justify-between" style={{ gap: 10 }}>
+          <div role="tablist" aria-label="Trackers" data-testid="tracker-list" className="flex"
+               style={{ maxWidth: "100%", gap: 2, padding: 4, ...CARD16, borderRadius: 12, overflowX: "auto" }}>
+            {[{ id: MAIN, name: "Main tracker", shared_with: "everyone" as const }, ...trackers].map((t) => {
+              const sel = current === t.id;
+              return (
+                <button key={t.id} type="button" role="tab" aria-selected={sel} onClick={() => open(t.id)}
+                        title={t.id === MAIN ? "Every request" : `${SHARE[(t as Tracker).shared_with]}${(t as Tracker).description ? ` · ${(t as Tracker).description}` : ""}`}
+                        style={{ display: "inline-flex", alignItems: "center", height: 34, padding: "0 14px", border: 0, borderRadius: 9, fontSize: 14, whiteSpace: "nowrap", cursor: "pointer",
+                                 background: sel ? PRIMARY : "transparent", color: sel ? "#FFFFFF" : "#344050", fontWeight: sel ? 500 : 400 }}>
+                  {t.name}
+                </button>
+              );
+            })}
+          </div>
+          <button type="button" style={btn} onClick={() => setSaving({ name: "", description: "", shared: "me" })}><Plus size={14} />Save this view</button>
+        </div>
+        {tracker?.description && <p style={{ fontSize: 13, color: "#4A5668", margin: 0 }}>{tracker.description} <span style={{ color: "#8A94A3" }}>· {SHARE[tracker.shared_with]}</span></p>}
+
+        <section className="tr-stats grid" aria-label="Summary" style={{ gap: 12 }}>
+          {stat("Requests", rows ? rows.length : "…")}
+          {stat("Open", counts.open, "#3A4FC0")}
+          {stat("Overdue", counts.overdue, counts.overdue ? "#B4372D" : undefined, counts.overdue ? "#FFFAFA" : undefined)}
+          {stat("With your reminder", counts.reminders)}
+        </section>
+
+        <div className="flex flex-wrap items-center" style={{ gap: 8, position: "relative" }} data-testid="tracker-filters" ref={moreRef as React.RefObject<HTMLDivElement>}>
+          <label style={{ flex: "1 1 260px", minWidth: 200, position: "relative", display: "block" }}>
+            <span className="sr-only">Reference, form, person or any answer</span>
+            <Search size={14} style={{ position: "absolute", left: 10, top: 11, color: "#8A94A3" }} />
+            <input type="search" aria-label="Search the tracker" placeholder="Reference, form, person or any answer" value={filters.search ?? ""}
+                   onChange={(e) => set({ search: e.target.value || undefined })} style={{ ...ctl, width: "100%", padding: "0 10px 0 31px" }} />
+          </label>
+          <select aria-label="Form" style={{ ...ctl, maxWidth: 220 }} value={filters.forms?.length === 1 ? filters.forms[0] : ""}
+            onChange={(e) => set({ forms: e.target.value ? [e.target.value] : [] })}>
+            <option value="">{filters.forms && filters.forms.length > 1 ? `${filters.forms.length} forms` : "Every form"}</option>
+            {forms.map((f) => <option key={f}>{f}</option>)}
+          </select>
+          <select aria-label="Status" style={ctl} value={statusKey(filters.statuses)}
+            onChange={(e) => set({ statuses: STATUS_SETS.find((x) => x.key === e.target.value)?.statuses ?? [] })}>
+            {STATUS_SETS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+          </select>
+          <select aria-label="Department" style={ctl} value={filters.departments?.[0] ?? ""}
+            onChange={(e) => set({ departments: e.target.value ? [e.target.value] : [] })}>
+            <option value="">Every department</option>
+            {departments.map((d) => <option key={d}>{d}</option>)}
+          </select>
+          <button type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)}
+                  style={{ ...btn, background: moreOn ? "#F3F6FA" : "#FFFFFF" }}><SlidersHorizontal size={14} />More filters{moreOn ? " ·" : ""}</button>
+          {moreOpen && (
+            <div data-testid="tracker-more-filters" className="flex flex-col"
+                 style={{ position: "absolute", right: 0, top: 46, width: 360, maxWidth: "100%", padding: 16, gap: 12, ...CARD16, borderRadius: 12, boxShadow: "0 12px 32px -8px rgba(20,30,50,0.18), 0 2px 6px rgba(20,30,50,0.06)", zIndex: 10 }}>
+              {lbl("Priority", (
+                <select aria-label="Priority" style={field} value={filters.priority ?? ""} onChange={(e) => set({ priority: e.target.value || undefined })}>
+                  <option value="">Any priority</option><option value="urgent">Urgent</option><option value="high">High</option><option value="normal">Normal</option>
+                </select>
+              ))}
+              <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                {lbl("Raised from", <DateInput aria-label="From" style={field} value={filters.from ?? ""} onChange={(iso) => set({ from: iso || undefined })} />)}
+                {lbl("to", <DateInput aria-label="To" style={field} value={filters.to ?? ""} onChange={(iso) => set({ to: iso || undefined })} />)}
+              </div>
+              <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                {lbl("Decided from", <DateInput aria-label="Decided from" style={field} value={filters.decided_from ?? ""} onChange={(iso) => set({ decided_from: iso || undefined })} />)}
+                {lbl("to", <DateInput aria-label="Decided to" style={field} value={filters.decided_to ?? ""} onChange={(iso) => set({ decided_to: iso || undefined })} />)}
+              </div>
+              {lbl("Answer is exactly", (
+                <input aria-label="An answer exactly" placeholder="e.g. a reference number" style={field}
+                       value={filters.answer ?? ""} onChange={(e) => set({ answer: e.target.value || undefined })} />
+              ))}
+              {lbl("Date answer", (
+                <select aria-label="Date answer" style={field} value={filters.answer_field ?? ""}
+                  onChange={(e) => set({ answer_field: e.target.value || undefined, ...(e.target.value ? {} : { answer_from: undefined, answer_to: undefined }) })}>
+                  <option value="">A date answer…</option>
+                  {dateFields.map((f) => <option key={f}>{f}</option>)}
+                </select>
+              ))}
+              {filters.answer_field && (
+                <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                  {lbl("between", <DateInput aria-label="Date answer from" style={field} value={filters.answer_from ?? ""} onChange={(iso) => set({ answer_from: iso || undefined })} />)}
+                  {lbl("and", <DateInput aria-label="Date answer to" style={field} value={filters.answer_to ?? ""} onChange={(iso) => set({ answer_to: iso || undefined })} />)}
+                </div>
+              )}
+              <div className="flex" style={{ gap: 16, fontSize: 13, color: "#344050" }}>
+                <label className="flex items-center" style={{ gap: 7 }}>
+                  <input type="checkbox" checked={!!filters.overdue} onChange={(e) => set({ overdue: e.target.checked || undefined })} style={{ accentColor: "#344462", margin: 0 }} />Overdue only
+                </label>
+                <label className="flex items-center" style={{ gap: 7 }}>
+                  <input type="checkbox" checked={!!filters.flagged} onChange={(e) => set({ flagged: e.target.checked || undefined })} style={{ accentColor: "#344462", margin: 0 }} />Flagged only
+                </label>
+              </div>
+              <div className="flex justify-between" style={{ gap: 8 }}>
+                <button type="button" style={btn} onClick={() => set({ priority: undefined, from: undefined, to: undefined, decided_from: undefined, decided_to: undefined, answer: undefined, answer_field: undefined, answer_from: undefined, answer_to: undefined, overdue: undefined, flagged: undefined })}>Clear</button>
+                <button type="button" style={btnDark} onClick={() => setMoreOpen(false)}>Done</button>
+              </div>
+            </div>
+          )}
         </div>
 
-        <div className="min-w-0">
-          <Card
-            title={tracker?.name ?? "Main tracker"}
-            aside={
-              <span className="flex gap-2 flex-wrap justify-end">
-                <Button small onClick={() => void loadRows(filters)}><RefreshCw size={12} /> Refresh</Button>
-                <Button small onClick={() => void exportExcel()} disabled={!rows?.length}><Download size={12} /> Excel</Button>
-                {tracker && mine && dirty && <Button small tone="brand" onClick={() => void save(false)}>Save changes</Button>}
-                {tracker && mine && <Button small onClick={() => void remove()}><Trash2 size={12} /></Button>}
-              </span>
-            }
-            style={{ marginBottom: 12 }}
-          >
-            {tracker?.description && <p style={{ fontSize: 13, color: "#4A5668", margin: "-6px 0 10px" }}>{tracker.description}</p>}
-            <div className="flex gap-2 flex-wrap" data-testid="tracker-filters">
-              <select aria-label="Form" style={{ ...inputStyle, width: 220 }} value={filters.forms?.length === 1 ? filters.forms[0] : ""}
-                onChange={(e) => set({ forms: e.target.value ? [e.target.value] : [] })}>
-                <option value="">{filters.forms && filters.forms.length > 1 ? `${filters.forms.length} forms` : "Every form"}</option>
-                {forms.map((f) => <option key={f}>{f}</option>)}
-              </select>
-              <select aria-label="Status" style={{ ...inputStyle, width: 140 }} value={statusKey(filters.statuses)}
-                onChange={(e) => set({ statuses: STATUS_SETS.find((x) => x.key === e.target.value)?.statuses ?? [] })}>
-                {STATUS_SETS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
-              </select>
-              <select aria-label="Department" style={{ ...inputStyle, width: 170 }} value={filters.departments?.[0] ?? ""}
-                onChange={(e) => set({ departments: e.target.value ? [e.target.value] : [] })}>
-                <option value="">Every department</option>
-                {departments.map((d) => <option key={d}>{d}</option>)}
-              </select>
-              <select aria-label="Priority" style={{ ...inputStyle, width: 130 }} value={filters.priority ?? ""} onChange={(e) => set({ priority: e.target.value || undefined })}>
-                <option value="">Any priority</option><option value="urgent">Urgent</option><option value="high">High</option><option value="normal">Normal</option>
-              </select>
-              <span className="inline-flex items-center gap-1.5" style={{ fontSize: 12.5, color: "#4A5668" }}>Raised
-                <DateInput aria-label="From" style={{ ...inputStyle, width: 130 }} value={filters.from ?? ""} onChange={(iso) => set({ from: iso || undefined })} />
-                to <DateInput aria-label="To" style={{ ...inputStyle, width: 130 }} value={filters.to ?? ""} onChange={(iso) => set({ to: iso || undefined })} />
-              </span>
-              <input aria-label="Search the tracker" placeholder="Reference, form, person or any answer" style={{ ...inputStyle, width: 240 }} value={filters.search ?? ""}
-                onChange={(e) => set({ search: e.target.value || undefined })} />
-              <label className="inline-flex items-center gap-1.5" style={{ fontSize: 12.5, color: "#344050" }}>
-                <input type="checkbox" checked={!!filters.overdue} onChange={(e) => set({ overdue: e.target.checked || undefined })} /> Overdue only
-              </label>
-              <label className="inline-flex items-center gap-1.5" style={{ fontSize: 12.5, color: "#344050" }}>
-                <input type="checkbox" checked={!!filters.flagged} onChange={(e) => set({ flagged: e.target.checked || undefined })} /> Flagged only
-              </label>
-            </div>
-            <div className="flex gap-2 flex-wrap items-center mt-2" style={{ fontSize: 12.5, color: "#4A5668" }} data-testid="tracker-more-filters">
-              <span className="inline-flex items-center gap-1.5">Decided
-                <DateInput aria-label="Decided from" style={{ ...inputStyle, width: 130 }} value={filters.decided_from ?? ""} onChange={(iso) => set({ decided_from: iso || undefined })} />
-                to <DateInput aria-label="Decided to" style={{ ...inputStyle, width: 130 }} value={filters.decided_to ?? ""} onChange={(iso) => set({ decided_to: iso || undefined })} />
-              </span>
-              <input aria-label="An answer exactly" placeholder="An answer exactly, e.g. a reference number" style={{ ...inputStyle, width: 250 }}
-                value={filters.answer ?? ""} onChange={(e) => set({ answer: e.target.value || undefined })} />
-              <select aria-label="Date answer" style={{ ...inputStyle, width: 170 }} value={filters.answer_field ?? ""}
-                onChange={(e) => set({ answer_field: e.target.value || undefined, ...(e.target.value ? {} : { answer_from: undefined, answer_to: undefined }) })}>
-                <option value="">A date answer…</option>
-                {dateFields.map((f) => <option key={f}>{f}</option>)}
-              </select>
-              {filters.answer_field && (
-                <span className="inline-flex items-center gap-1.5">between
-                  <DateInput aria-label="Date answer from" style={{ ...inputStyle, width: 130 }} value={filters.answer_from ?? ""} onChange={(iso) => set({ answer_from: iso || undefined })} />
-                  and <DateInput aria-label="Date answer to" style={{ ...inputStyle, width: 130 }} value={filters.answer_to ?? ""} onChange={(iso) => set({ answer_to: iso || undefined })} />
-                </span>
-              )}
-            </div>
-            <div className="flex gap-2 mt-3 flex-wrap" style={{ fontSize: 12.5, color: "#4A5668" }}>
-              <Pill>{rows ? `${rows.length} request${rows.length === 1 ? "" : "s"}` : "Loading…"}</Pill>
-              <Pill tone="brand">{counts.open} open</Pill>
-              <Pill tone={counts.overdue ? "red" : "zinc"}>{counts.overdue} overdue</Pill>
-              <Pill tone={counts.reminders ? "amber" : "zinc"}>{counts.reminders} with your reminder</Pill>
-            </div>
-          </Card>
-
-          {saving && (
-            <Card title="Keep this view as a tracker" style={{ marginBottom: 12 }}>
-              <div className="grid gap-3 grid-cols-1 md:grid-cols-[1fr_1.4fr_180px_auto] items-end">
-                <Field label="Name"><input aria-label="Tracker name" style={inputStyle} value={saving.name} onChange={(e) => setSaving({ ...saving, name: e.target.value })} placeholder="e.g. Vendor gifts this quarter" /></Field>
-                <Field label="What it is for"><input aria-label="Tracker description" style={inputStyle} value={saving.description} onChange={(e) => setSaving({ ...saving, description: e.target.value })} /></Field>
-                <Field label="Shared with">
-                  <select aria-label="Shared with" style={inputStyle} value={saving.shared} onChange={(e) => setSaving({ ...saving, shared: e.target.value as Tracker["shared_with"] })}>
-                    <option value="me">Only me</option><option value="department">My department</option><option value="everyone">Everyone</option>
-                  </select>
-                </Field>
-                <span className="flex gap-2 flex-wrap">
-                  <Button tone="brand" disabled={!saving.name.trim()} onClick={() => void save(true)}>Save</Button>
-                  <Button onClick={() => setSaving(null)}>Cancel</Button>
-                </span>
-              </div>
-            </Card>
-          )}
-
-          <div className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", overflowX: "auto" }}>
-            <table className="w-full" style={{ fontSize: 12.5, borderCollapse: "collapse", minWidth: 860 }} data-testid="tracker-rows">
+        <section aria-label={tracker?.name ?? "Main tracker"} style={{ ...CARD16, overflow: "hidden" }}>
+          <div className="flex items-center justify-between" style={{ gap: 8, padding: "13px 16px", borderBottom: "1px solid #EDF1F5" }}>
+            <span style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>{tracker?.name ?? "Main tracker"}</span>
+            <span style={{ fontSize: 12.5, color: "#5D6878" }}>{rows ? `${rows.length} request${rows.length === 1 ? "" : "s"}` : "Loading…"}</span>
+          </div>
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", minWidth: 980, borderCollapse: "collapse", fontSize: 13.5, color: "#1B2230" }} data-testid="tracker-rows">
               <thead>
-                <tr style={{ color: "#5D6878", fontSize: 11.5, textAlign: "left", background: "#FBFCFD" }}>
-                  {["Reference", "Form", "Raised by", "Status", "With", "Waiting since", "Due", "", "Remind"].map((h, i) => (
-                    <th key={i} style={{ padding: "8px 8px", fontWeight: 500 }}>{h}</th>
+                <tr>
+                  {["Reference", "Form", "Raised by", "Status", "With", "Waiting since", "Due · overdue", "Remind"].map((h) => (
+                    <th key={h} scope="col" style={{ ...th, textAlign: h === "Remind" ? "right" : "left" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {(rows ?? []).map((r) => (
-                  <tr key={r.id} style={{ borderTop: "1px solid #F0F3F7" }}>
-                    <td style={{ padding: "8px 8px", whiteSpace: "nowrap" }}>
-                      <Link to="/status/$submissionId" params={{ submissionId: r.id }} style={{ color: "#3A4FC0", fontWeight: 500 }}>{r.reference ?? "Open"}</Link>
+                  <tr key={r.id} className="row">
+                    <td style={{ ...td, whiteSpace: "nowrap", fontWeight: 500 }}>
+                      <Link to="/status/$submissionId" params={{ submissionId: r.id }} style={{ color: "#3A4FC0", fontVariantNumeric: "tabular-nums", textDecoration: "none" }}>{r.reference ?? "Open"}</Link>
                     </td>
-                    <td style={{ padding: "8px 8px", color: "#1B2230" }}>{r.form}</td>
-                    <td style={{ padding: "8px 8px" }}>{r.requester_name ?? r.requester}<span style={{ display: "block", color: "#8A94A3", fontSize: 11.5 }}>{r.department}</span></td>
-                    <td style={{ padding: "8px 8px" }}>{STATUS_WORD[r.status] ?? r.status}</td>
-                    <td style={{ padding: "8px 8px" }}>{r.with_whom ?? "—"}{r.stage && <span style={{ display: "block", color: "#8A94A3", fontSize: 11.5 }}>{r.stage}</span>}</td>
-                    <td style={{ padding: "8px 8px", whiteSpace: "nowrap" }}>{fmtDate(r.waiting_since)}</td>
-                    <td style={{ padding: "8px 8px", whiteSpace: "nowrap", color: r.overdue ? "#B91C1C" : undefined, fontWeight: r.overdue ? 600 : 400 }}>
-                      {fmtDate(r.due_at)}{r.overdue ? " · overdue" : ""}
+                    <td style={td}>{r.form}</td>
+                    <td style={{ ...td, whiteSpace: "nowrap" }} title={r.department ?? undefined}>
+                      {r.requester_name ?? r.requester}
+                      {r.department && <span style={{ display: "block", fontSize: 12, color: "#8A94A3" }}>{r.department}</span>}
                     </td>
-                    <td style={{ padding: "8px 8px" }}>
-                      <span className="flex gap-1">
-                        {r.priority !== "normal" && <Pill tone={r.priority === "urgent" ? "red" : "amber"}>{r.priority === "urgent" ? "Urgent" : "High"}</Pill>}
-                        {r.flag && <Pill tone="amber">{r.flag}</Pill>}
-                      </span>
+                    <td style={{ ...td, whiteSpace: "nowrap" }}>
+                      <StatusBadge status={r.status as never} size="sm" />
+                      {(r.priority !== "normal" || r.flag) && (
+                        <span className="flex flex-wrap" style={{ gap: 4, marginTop: 4 }}>
+                          {r.priority !== "normal" && <Tag tone={r.priority === "urgent" ? "red" : "blue"}>{r.priority === "urgent" ? "Urgent" : "High"}</Tag>}
+                          {r.flag && <Tag tone="amber">{r.flag}</Tag>}
+                        </span>
+                      )}
                     </td>
-                    <td style={{ padding: "8px 8px", whiteSpace: "nowrap" }}>
+                    <td style={{ ...td, whiteSpace: "nowrap", color: "#4A5668" }}>
+                      {r.with_whom ?? "—"}{r.stage && <span style={{ display: "block", fontSize: 12, color: "#8A94A3" }}>{r.stage}</span>}
+                    </td>
+                    <td style={{ ...td, whiteSpace: "nowrap", color: "#5D6878", fontVariantNumeric: "tabular-nums" }}>{fmtDate(r.waiting_since)}</td>
+                    <td style={{ ...td, whiteSpace: "nowrap" }}>
+                      {r.due_at ? (r.overdue
+                        ? <span style={{ display: "inline-flex", alignItems: "center", height: 24, padding: "0 8px", borderRadius: 6, background: "#FDEEEC", color: "#A3352C", fontSize: 12.5, fontVariantNumeric: "tabular-nums" }}>{fmtDate(r.due_at)} · overdue</span>
+                        : <span style={{ color: "#4A5668", fontVariantNumeric: "tabular-nums" }}>{fmtDate(r.due_at)}</span>) : <span style={{ color: "#8A94A3" }}>—</span>}
+                    </td>
+                    <td style={{ ...td, textAlign: "right", whiteSpace: "nowrap" }}>
                       {reminding?.id === r.id ? (
-                        <span className="flex items-center gap-1.5">
-                          <DateInput aria-label="Remind me on" min={todayInOrg()} style={{ ...inputStyle, width: 140, padding: "4px 6px" }}
+                        <span className="inline-flex items-center" style={{ gap: 6 }}>
+                          <DateInput aria-label="Remind me on" min={todayInOrg()} style={{ ...ctl, width: 130 }}
                             value={reminding.on} onChange={(iso) => setReminding({ ...reminding, on: iso })} />
-                          <input aria-label="Reminder note" placeholder="Note" style={{ ...inputStyle, width: 140, padding: "4px 6px" }}
+                          <input aria-label="Reminder note" placeholder="Note" style={{ ...ctl, width: 140 }}
                             value={reminding.note} onChange={(e) => setReminding({ ...reminding, note: e.target.value })} />
-                          <Button small tone="brand" disabled={!reminding.on} onClick={() => void remind(r.id, reminding.on, reminding.note)}>Set</Button>
-                          {r.remind_on && <Button small onClick={() => void remind(r.id, null, "")}>Clear</Button>}
-                          <Button small onClick={() => setReminding(null)}>Cancel</Button>
+                          <button type="button" style={{ ...btnDark, height: 32, padding: "0 12px" }} disabled={!reminding.on} onClick={() => void remind(r.id, reminding.on, reminding.note)}>Set</button>
+                          {r.remind_on && <button type="button" style={{ ...btn, height: 32 }} onClick={() => void remind(r.id, null, "")}>Clear</button>}
+                          <button type="button" style={{ ...btn, height: 32 }} onClick={() => setReminding(null)}>Cancel</button>
                         </span>
                       ) : (
                         <button
@@ -377,23 +405,42 @@ function TrackersPage() {
                           onClick={() => setReminding({ id: r.id, on: r.remind_on ?? todayInOrg(), note: r.reminder_note ?? "" })}
                           title={r.reminder_note ?? "Remind me about this on a day I choose"}
                           aria-label={r.remind_on ? `Remind me — set for ${fmtDate(r.remind_on)}` : "Remind me"}
-                          className="inline-flex items-center gap-1"
-                          style={{ border: "none", background: "none", cursor: "pointer", color: r.remind_on ? "#B45309" : "#5D6878", fontSize: 12.5 }}
+                          aria-pressed={!!r.remind_on}
+                          style={{ height: 32, minWidth: 32, padding: r.remind_on ? "0 9px" : 0, borderRadius: 8, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, cursor: "pointer", fontSize: 12.5,
+                                   ...(r.remind_on ? { border: "1px solid #C9D2F7", background: "#EEF1FD", color: "#3A4FC0" } : { border: "1px solid transparent", background: "transparent", color: "#8A94A3" }) }}
                         >
-                          <AlarmClock size={14} />{r.remind_on ? ` ${fmtDate(r.remind_on)}` : null}
+                          <Bell size={15} />{r.remind_on ? fmtDate(r.remind_on) : null}
                         </button>
                       )}
                     </td>
                   </tr>
                 ))}
                 {rows && rows.length === 0 && (
-                  <tr><td colSpan={9} style={{ padding: "18px 10px", color: "#8A94A3", textAlign: "center" }}>Nothing matches.</td></tr>
+                  <tr><td colSpan={8} style={{ padding: "22px 16px", color: "#8A94A3", textAlign: "center" }}>Nothing matches.</td></tr>
                 )}
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
       </div>
-    </Page>
+
+      <Modal open={!!saving} onClose={() => setSaving(null)} title="Save this view as a tracker" sub="Keeps the current filters"
+        foot={<>
+          <button type="button" style={btn} onClick={() => setSaving(null)}>Cancel</button>
+          <button type="button" style={{ ...btnDark, opacity: saving?.name.trim() ? 1 : 0.55 }} disabled={!saving?.name.trim()} onClick={() => void save(true)}>Save tracker</button>
+        </>}>
+        {saving && (
+          <>
+            {lbl("Name", <input aria-label="Tracker name" style={field} value={saving.name} onChange={(e) => setSaving({ ...saving, name: e.target.value })} placeholder="e.g. Vendor gifts this quarter" />)}
+            {lbl("What it is for", <input aria-label="Tracker description" style={field} value={saving.description} onChange={(e) => setSaving({ ...saving, description: e.target.value })} placeholder="Optional" />)}
+            {lbl("Shared with", (
+              <select aria-label="Shared with" style={field} value={saving.shared} onChange={(e) => setSaving({ ...saving, shared: e.target.value as Tracker["shared_with"] })}>
+                <option value="me">Only me</option><option value="department">My department</option><option value="everyone">Everyone</option>
+              </select>
+            ))}
+          </>
+        )}
+      </Modal>
+    </div>
   );
 }

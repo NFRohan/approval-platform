@@ -44,7 +44,7 @@ export function TabBar<T extends string>({ tabs, value, onChange, label }: { tab
           <button key={t.id} type="button" role="tab" aria-selected={sel} onClick={() => onChange(t.id)}
                   style={{ display: "inline-flex", alignItems: "center", gap: 7, height: 34, padding: "0 14px", border: 0, borderRadius: 9, fontSize: 14, whiteSpace: "nowrap", cursor: "pointer",
                            background: sel ? PRIMARY : "transparent", color: sel ? "#FFFFFF" : "#344050", fontWeight: sel ? 500 : 400 }}>
-            {t.label}<span style={{ fontWeight: 400, fontSize: 12.5, fontVariantNumeric: "tabular-nums", color: sel ? "#C9D1DE" : "#8A94A3" }}>{t.count}</span>
+            {t.label}{Number.isFinite(t.count) && <span style={{ fontWeight: 400, fontSize: 12.5, fontVariantNumeric: "tabular-nums", color: sel ? "#C9D1DE" : "#8A94A3" }}>{t.count}</span>}
           </button>
         );
       })}

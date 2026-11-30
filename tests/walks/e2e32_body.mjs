@@ -31,6 +31,7 @@ if (tag) {
 const decided = await one(`select s.ref_number, (s.closed_at at time zone 'Asia/Dhaka')::date::text d from public.form_submissions s
   where s.tenant_id = $1 and s.status = 'completed' and s.closed_at is not null and s.archived_at is null order by s.closed_at desc limit 1`, [tenant]);
 await page.goto(`${BASE}/trackers?as=${FARAH}`); await settle(3500);
+await (async () => { if (!(await page.locator('[data-testid="tracker-more-filters"]').count())) { await page.getByRole('button', { name: /More filters/ }).click(); await settle(300); } })(); 
 ok('the tracker offers "Decided" dates, an exact answer and a date answer', (await page.getByLabel('Decided from').count()) === 1 && (await page.getByLabel('An answer exactly').count()) === 1 && (await page.getByLabel('Date answer').count()) === 1);
 if (decided) {
   const [y, m, d] = decided.d.split('-');
@@ -44,6 +45,7 @@ const answer = await one(`select v.value, s.ref_number from public.submission_va
     and v.field_name not in ('Employee name') limit 1`, [tenant]);
 if (answer) {
   await page.goto(`${BASE}/trackers?as=${FARAH}`); await settle(3000);
+  await (async () => { if (!(await page.locator('[data-testid="tracker-more-filters"]').count())) { await page.getByRole('button', { name: /More filters/ }).click(); await settle(300); } })(); 
   await page.getByLabel('An answer exactly').fill(answer.value); await settle(2500);
   ok('an answer exactly finds its request', (await text()).includes(answer.ref_number), `${answer.value} → ${answer.ref_number}`);
 }

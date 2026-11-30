@@ -88,7 +88,7 @@ ok('trackers: ...but does see the request he was copied on', body.includes(ccSub
 await quiet();
 const tomOverdue = (await visibleSubs(TOM, `exists (select 1 from public.approval_requests r where r.submission_id = s.id and r.status = 'pending' and r.deadline_at < now())`)).length;
 await go('/trackers', TOM, 4000);
-ok('trackers: the overdue count is right for Tom', new RegExp(`\\b${tomOverdue} overdue`).test(await text()), `expected ${tomOverdue} overdue`);
+ok('trackers: the overdue count is right for Tom', new RegExp(`Overdue\\s+${tomOverdue}\\b`).test(await text()), `expected ${tomOverdue} overdue`);
 
 // ---------------------------------------------------------------- trackers: filters (as the auditor, who sees every request)
 const ALL = `s.tenant_id = $1 and s.status <> 'draft' and s.archived_at is null`;
@@ -101,11 +101,11 @@ const FILTERS = [
   ['status = Open', async () => page.locator('[data-testid="tracker-filters"] select[aria-label="Status"]').selectOption('open'), `s.status in ('submitted','in_progress','on_hold')`],
   ['status = Rejected', async () => page.locator('[data-testid="tracker-filters"] select[aria-label="Status"]').selectOption('rejected'), `s.status = 'rejected'`],
   ['department = Finance', async () => page.locator('[data-testid="tracker-filters"] select[aria-label="Department"]').selectOption('Finance'), `e.department = 'Finance'`],
-  ['priority = Urgent', async () => page.locator('select[aria-label="Priority"]').selectOption('urgent'), `s.priority = 'urgent'`],
-  [`raised between ${days.a} and ${days.b}`, async () => { await page.locator('input[aria-label="From"]').fill(days.a); await settle(1200); await page.locator('input[aria-label="To"]').fill(days.b); },
+  ['priority = Urgent', async () => { await (async () => { if (!(await page.locator('[data-testid="tracker-more-filters"]').count())) { await page.getByRole('button', { name: /More filters/ }).click(); await settle(300); } })(); await page.locator('select[aria-label="Priority"]').selectOption('urgent'); }, `s.priority = 'urgent'`],
+  [`raised between ${days.a} and ${days.b}`, async () => { await (async () => { if (!(await page.locator('[data-testid="tracker-more-filters"]').count())) { await page.getByRole('button', { name: /More filters/ }).click(); await settle(300); } })(); await page.locator('input[aria-label="From"]').fill(days.a); await settle(1200); await page.locator('input[aria-label="To"]').fill(days.b); },
     `(s.submitted_at at time zone 'Asia/Dhaka')::date between '${days.a}' and '${days.b}'`],
-  ['overdue only', async () => page.getByLabel('Overdue only').check(), `exists (select 1 from public.approval_requests r where r.submission_id = s.id and r.status = 'pending' and r.deadline_at < now())`],
-  ['flagged only', async () => page.getByLabel('Flagged only').check(), `s.flag is not null`],
+  ['overdue only', async () => { await (async () => { if (!(await page.locator('[data-testid="tracker-more-filters"]').count())) { await page.getByRole('button', { name: /More filters/ }).click(); await settle(300); } })(); await page.getByLabel('Overdue only').check(); }, `exists (select 1 from public.approval_requests r where r.submission_id = s.id and r.status = 'pending' and r.deadline_at < now())`],
+  ['flagged only', async () => { await (async () => { if (!(await page.locator('[data-testid="tracker-more-filters"]').count())) { await page.getByRole('button', { name: /More filters/ }).click(); await settle(300); } })(); await page.getByLabel('Flagged only').check(); }, `s.flag is not null`],
   ['search "Bexley"', async () => page.locator('input[aria-label="Search the tracker"]').fill('Bexley'), `concat_ws(' ', s.ref_number, s.legacy_ref, t.name, e.name, s.submitted_by) ilike '%Bexley%'`],
 ];
 for (const [label, apply, where] of FILTERS) {
@@ -133,15 +133,16 @@ async function keepView(who, name, shared, setFilter) {
   await go('/trackers', who, 3500);
   await setFilter();
   await settle(1500);
-  await page.getByRole('button', { name: /New tracker from this view/ }).click();
+  await page.keyboard.press('Escape'); await settle(300);
+  await page.getByRole('button', { name: /Save this view/ }).click();
   await page.getByLabel('Tracker name').fill(name);
   await page.getByLabel('Shared with').selectOption(shared);
-  await page.getByRole('button', { name: /^Save$/ }).click();
+  await page.getByRole('button', { name: /^Save tracker$/ }).click();
   await settle(2500);
 }
-await keepView(TOM, 'QA Tom private', 'me', () => page.locator('select[aria-label="Priority"]').selectOption('high'));
+await keepView(TOM, 'QA Tom private', 'me', async () => { await (async () => { if (!(await page.locator('[data-testid="tracker-more-filters"]').count())) { await page.getByRole('button', { name: /More filters/ }).click(); await settle(300); } })(); await page.locator('select[aria-label="Priority"]').selectOption('high'); });
 await keepView(SAM, 'QA Ops open', 'department', () => page.locator('[data-testid="tracker-filters"] select[aria-label="Status"]').selectOption('open'));
-await keepView(KOFI, 'QA for everyone', 'everyone', () => page.getByLabel('Overdue only').check());
+await keepView(KOFI, 'QA for everyone', 'everyone', async () => { await (async () => { if (!(await page.locator('[data-testid="tracker-more-filters"]').count())) { await page.getByRole('button', { name: /More filters/ }).click(); await settle(300); } })(); await page.getByLabel('Overdue only').check(); });
 await quiet();
 const kept = Object.fromEntries((await rows(`select name, owner_id, shared_with, department, filters from public.trackers where tenant_id = $1 and name like 'QA %'`, [tenant])).map((t) => [t.name, t]));
 ok('trackers: three views kept, each with its owner, sharing and filters',
@@ -176,7 +177,7 @@ await page.locator('[data-testid="tracker-rows"] tbody tr').first().getByRole('b
 await page.getByLabel('Reminder note').fill('QA chase the approver');
 await page.getByRole('button', { name: /^Set$/ }).click();
 await settle(2500);
-ok('trackers: Tom sets a reminder for today on a row, and the tracker counts it', /1 with your reminder/.test(await text()));
+ok('trackers: Tom sets a reminder for today on a row, and the tracker counts it', /With your reminder\s+1\b/.test(await text()));
 await quiet();
 const rem = await one(`select x.submission_id, x.remind_on::text d, x.note, (now() at time zone 'Asia/Dhaka')::date::text today from public.tracker_reminders x
                         join public.form_submissions s on s.id = x.submission_id where x.tenant_id = $1 and x.employee_id = $2 and x.sent_at is null`, [tenant, TOM]);
@@ -236,7 +237,7 @@ for (const who of [TOM, SAM, KOFI]) {
 }
 
 // ---------------------------------------------------------------- My Submissions
-const subRows = async () => page.locator('.space-y-3 > div').count();
+const subRows = async () => page.locator('[data-testid="submission-rows"] tbody tr').count();
 await quiet();
 const mine = await rows(`select id, ref_number, status, (submitted_at at time zone 'Asia/Dhaka')::date::text d, archived_at is not null arch from public.form_submissions where tenant_id = $1 and submitted_by = $2`, [tenant, TOM]);
 const liveMine = mine.filter((r) => !r.arch);
@@ -337,7 +338,7 @@ const note = await one(`select title, body from public.notifications where tenan
 ok('reminders: ...Tom is reminded about the request, with his note', !!note && note.body === 'QA chase the approver' && /^Reminder:/.test(note.title), JSON.stringify(note));
 ok('reminders: ...and the reminder is marked sent, so it is sent once', !!(await one(`select 1 from public.tracker_reminders where tenant_id = $1 and employee_id = $2 and sent_at is not null`, [tenant, TOM])));
 await go('/trackers', TOM, 4000);
-ok('reminders: once sent it no longer shows as pending on the tracker', /0 with your reminder/.test(await text()));
+ok('reminders: once sent it no longer shows as pending on the tracker', /With your reminder\s+0\b/.test(await text()));
 void firstRef;
 
 ok('no page errors', pageErrors.length === 0, pageErrors.slice(0, 3).join(' | '));

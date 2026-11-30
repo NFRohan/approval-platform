@@ -11,6 +11,8 @@ import { downloadSheet } from "@/lib/sheet-fn";
 import { fmtDate } from "@/lib/dates";
 import { todayInOrg } from "@/lib/workdays";
 import { copySubmission, deleteDraft } from "@/lib/chain";
+import { TabBar, Tag, btn } from "@/components/admin/design";
+import { CARD16 } from "@/components/campaigns/Bits";
 
 export const Route = createFileRoute("/submissions")({
   validateSearch: (s: Record<string, unknown>): { archived?: number } => (Number(s.archived) === 1 ? { archived: 1 } : {}),
@@ -188,168 +190,144 @@ function SubmissionsPage() {
     navigate({ to: "/forms/$formId", params: { formId: r.form_template_id }, search: { draft: data as string } });
   }
 
-  const ctl: React.CSSProperties = { padding: "7px 10px", fontSize: 13, border: "1px solid #E3E8EF", borderRadius: 6, background: "#fff" };
+  const ctl: React.CSSProperties = { height: 36, boxSizing: "border-box", border: "1px solid #E3E8EF", borderRadius: 9, background: "#FFFFFF", fontSize: 13, color: "#1B2230", padding: "0 8px" };
+  const th: React.CSSProperties = { textAlign: "left", fontSize: 12.5, fontWeight: 400, color: "#5D6878", padding: "10px 16px", background: "#FBFCFD", borderBottom: "1px solid #EDF1F5", whiteSpace: "nowrap" };
+  const td = (last: boolean): React.CSSProperties => ({ padding: "13px 16px", borderBottom: last ? 0 : "1px solid #F0F3F7" });
+  const small: React.CSSProperties = { height: 30, padding: "0 10px", border: "1px solid #E3E8EF", background: "#FFFFFF", borderRadius: 8, fontSize: 12.5, color: "#344050", display: "inline-flex", alignItems: "center", gap: 5, cursor: "pointer" };
+  const archiveLabel = wholeArchive ? "Archive" : "Archived";
 
   return (
-    <div className="max-w-4xl mx-auto" style={{ padding: "32px 28px 56px" }}>
-      <div className="mb-5 flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 style={{ fontSize: 26, fontWeight: 500, letterSpacing: "-0.02em", color: "#1B2230", margin: 0 }}>
-            My Submissions
-          </h1>
-          <p style={{ marginTop: 6, fontSize: 14, color: "#5D6878" }}>
-            What you raised, and what you were copied on ({currentUser.name}).
-          </p>
+    <div className="mx-auto flex flex-col" style={{ maxWidth: 1180, padding: "18px 28px 48px", gap: 16 }}>
+      <div className="flex flex-wrap items-end justify-between" style={{ gap: 12, padding: "4px 2px 0" }}>
+        <div className="flex flex-col" style={{ gap: 4, maxWidth: 680 }}>
+          <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230", letterSpacing: "-0.01em" }}>My Submissions</h1>
+          <p style={{ margin: 0, fontSize: 13.5, color: "#5D6878" }}>What you raised, and what you were copied on.</p>
         </div>
         {shown.length > 0 && (
-          <div className="flex gap-2 flex-wrap">
-            <button
-              onClick={() => void handleExportExcel()}
-              className="inline-flex items-center gap-1.5 rounded-md"
-              style={{ padding: "8px 14px", fontSize: 13, background: "#fff", border: "1px solid #E3E8EF", color: "#344050", cursor: "pointer" }}
-            >
-              <Download size={13} /> Export Excel
-            </button>
-            <button
-              onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 rounded-md"
-              style={{ padding: "8px 14px", fontSize: 13, background: "#fff", border: "1px solid #E3E8EF", color: "#344050", cursor: "pointer" }}
-            >
-              <Download size={13} /> Export CSV
-            </button>
+          <div className="flex flex-wrap" style={{ gap: 8 }}>
+            <button type="button" aria-label="Export Excel" onClick={() => void handleExportExcel()} style={{ ...btn }}><Download size={14} />Excel</button>
+            <button type="button" aria-label="Export CSV" onClick={handleExportCsv} style={{ ...btn }}><Download size={14} />CSV</button>
           </div>
         )}
       </div>
 
-      <div className="flex gap-1 mb-4" role="tablist">
-        {(["mine", "copied", "archive"] as const).map((t) => (
-          <button
-            key={t}
-            role="tab"
-            aria-selected={tab === t}
-            onClick={() => setTab(t)}
-            className="rounded-md text-[13px] font-medium"
-            style={{ padding: "6px 12px", border: `1px solid ${tab === t ? "#D3DAF7" : "#E3E8EF"}`, background: tab === t ? "#EEF1FD" : "#fff", color: tab === t ? "#3A4FC0" : "#4A5668" }}
-          >
-            {t === "mine" ? "Raised by me" : t === "copied" ? "Copied to me" : wholeArchive ? "Archive" : `Archived${archivedCount ? ` (${archivedCount})` : ""}`}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between" style={{ gap: 10 }}>
+        <TabBar label="View" value={tab} onChange={setTab} tabs={[
+          { id: "mine", label: "Raised by me", count: tab === "mine" && !loading ? rows.length : NaN },
+          { id: "copied", label: "Copied to me", count: tab === "copied" && !loading ? rows.length : NaN },
+          { id: "archive", label: archiveLabel, count: tab === "archive" && !loading ? rows.length : !wholeArchive && archivedCount ? archivedCount : NaN },
+        ]} />
+        <div role="search" className="flex items-center flex-wrap" style={{ gap: 6, flex: "0 1 520px", minWidth: 260 }}>
+          <label style={{ flex: 1, minWidth: 180, position: "relative", display: "block" }}>
+            <span className="sr-only">Reference, form or person</span>
+            <Search size={14} style={{ position: "absolute", left: 10, top: 11, color: "#8A94A3" }} />
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Reference, form or person" aria-label="Search submissions"
+                   style={{ ...ctl, width: "100%", padding: "0 10px 0 31px" }} />
+          </label>
+          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" style={ctl}>
+            <option value="">Any status</option>
+            {["draft", "submitted", "in_progress", "on_hold", "completed", "rejected", "cancelled"].map((s) => (
+              <option key={s} value={s}>{s === "in_progress" ? "In progress" : s === "on_hold" ? "On hold" : s[0].toUpperCase() + s.slice(1)}</option>
+            ))}
+          </select>
+          <select value={range} onChange={(e) => pickRange(e.target.value)} aria-label="Submitted" style={ctl}>
+            <option value="any">Any time</option>
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="month">This month</option>
+            <option value="90">Last 3 months</option>
+            <option value="year">This year</option>
+            <option value="custom">Custom range…</option>
+          </select>
+        </div>
       </div>
-
-      <div className="flex gap-2 flex-wrap items-center mb-4">
-        <label className="inline-flex items-center gap-1.5 flex-1" style={{ ...ctl, minWidth: 220 }}>
-          <Search size={13} style={{ color: "#8A94A3" }} />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Reference, form or person"
-            aria-label="Search submissions"
-            style={{ border: "none", outline: "none", flex: 1, fontSize: 13 }}
-          />
-        </label>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" style={ctl}>
-          <option value="">Any status</option>
-          {["draft", "submitted", "in_progress", "on_hold", "completed", "rejected", "cancelled"].map((s) => (
-            <option key={s} value={s}>{s.replace("_", " ")}</option>
-          ))}
-        </select>
-        <select value={range} onChange={(e) => pickRange(e.target.value)} aria-label="Submitted" style={ctl}>
-          <option value="any">Any time</option>
-          <option value="7">Last 7 days</option>
-          <option value="30">Last 30 days</option>
-          <option value="month">This month</option>
-          <option value="90">Last 3 months</option>
-          <option value="year">This year</option>
-          <option value="custom">Custom range…</option>
-        </select>
-        {range === "custom" && (
-          <span className="inline-flex items-center gap-1.5">
-            <DateInput value={from} onChange={(iso) => setFrom(iso)} aria-label="From date" style={{ ...ctl, width: 140 }} />
-            <span style={{ fontSize: 12, color: "#8A94A3" }}>to</span>
-            <DateInput value={to} onChange={(iso) => setTo(iso)} aria-label="To date" style={{ ...ctl, width: 140 }} />
-          </span>
-        )}
-      </div>
+      {range === "custom" && (
+        <div className="flex items-center justify-end" style={{ gap: 6 }}>
+          <DateInput value={from} onChange={(iso) => setFrom(iso)} aria-label="From date" style={{ ...ctl, width: 140 }} />
+          <span style={{ fontSize: 12.5, color: "#8A94A3" }}>to</span>
+          <DateInput value={to} onChange={(iso) => setTo(iso)} aria-label="To date" style={{ ...ctl, width: 140 }} />
+        </div>
+      )}
 
       {loading ? (
-        <div className="text-sm text-zinc-500">Loading…</div>
+        <div style={{ ...CARD16, padding: "36px 20px", textAlign: "center", fontSize: 13.5, color: "#8A94A3" }}>Loading…</div>
       ) : shown.length === 0 ? (
-        <div className="flex flex-col items-center justify-center text-center" style={{ padding: "64px 20px" }}>
-          <div className="inline-flex items-center justify-center rounded-full" style={{ width: 72, height: 72, background: "#FBFCFD", border: "1px solid #E3E8EF", color: "#8A94A3", marginBottom: 16 }}>
-            <FileText size={32} />
-          </div>
-          <div style={{ fontSize: 15, fontWeight: 500, color: "#8A94A3" }}>
+        <div style={{ ...CARD16, padding: "36px 20px", textAlign: "center" }}>
+          <FileText size={26} style={{ color: "#8A94A3", margin: "0 auto 10px" }} />
+          <div style={{ fontSize: 14, fontWeight: 500, color: "#5D6878" }}>
             {rows.length ? "Nothing matches those filters" : tab === "mine" ? "No submissions yet" : tab === "copied" ? "Nothing has been copied to you" : "Nothing has been archived"}
           </div>
         </div>
       ) : (
-        <div className="space-y-3">
-          {shown.map((r) => (
-            <div key={r.id} className="rounded-xl bg-white flex items-start gap-3" style={{ border: "1px solid #E3E8EF", padding: 18 }}>
-              {/* A draft goes back to its form with everything in it; anything
-                  else to its status page. */}
-              <Link
-                {...(r.status === "draft" && r.form_template_id
-                  ? { to: "/forms/$formId" as const, params: { formId: r.form_template_id }, search: { draft: r.id } }
-                  : { to: "/status/$submissionId" as const, params: { submissionId: r.id } })}
-                className="block flex-1"
-                style={{ minWidth: 0 }}
-              >
-                <div style={{ fontSize: 15, fontWeight: 500, color: "#1B2230", marginBottom: 6 }}>
-                  {r.formName || "Submission"}
-                  <span className="font-mono" style={{ marginLeft: 8, fontSize: 11.5, fontWeight: 500, color: "#5D6878", whiteSpace: "nowrap", display: "inline-block" }}>{r.ref_number}</span>
-                  {r.flag && (
-                    <span className="rounded-full" style={{ marginLeft: 8, padding: "1px 8px", fontSize: 11, fontWeight: 500, background: "#FDF2F8", color: "#BE185D", border: "1px solid #FBCFE8" }}>{r.flag}</span>
-                  )}
-                  {r.priority && r.priority !== "normal" && (
-                    <span className="rounded-full" style={{ marginLeft: 6, padding: "1px 8px", fontSize: 11, fontWeight: 500, background: r.priority === "urgent" ? "#FEF2F2" : "#FFFBEB", color: r.priority === "urgent" ? "#B91C1C" : "#B45309" }}>
-                      {r.priority === "urgent" ? "Urgent" : "High"}
-                    </span>
-                  )}
-                </div>
-                <div style={{ fontSize: 12, color: "#5D6878" }}>
-                  {tab !== "mine" && r.requesterName ? `${r.requesterName} · ` : ""}{r.legacy_ref ? `Raised in ${r.legacy_source} ` : "Submitted "}{fmtDate(r.submitted_at)}
-                  {r.archived_at && <span> · {r.legacy_ref ? `migrated ${fmtDate(r.archived_at)}` : `archived ${fmtDate(r.archived_at)}`}</span>}
-                </div>
-              </Link>
-              <div className="flex flex-col items-end gap-2">
-                <StatusBadge status={(r.status as never) || "submitted"} size="sm" />
-                {r.archived_at && (
-                  <span className="rounded-full" style={{ padding: "1px 8px", fontSize: 11, fontWeight: 500, background: "#F0F3F7", color: "#4A5668", border: "1px solid #E3E8EF" }}>
-                    {r.legacy_source ? `From ${r.legacy_source}` : "Archived"}
-                  </span>
-                )}
-                {r.status === "draft" && tab === "mine" && (confirmDelete === r.id ? (
-                  <div className="flex items-center gap-1.5" style={{ fontSize: 12 }}>
-                    <span style={{ color: "#4A5668" }}>Delete this draft?</span>
-                    <button onClick={() => removeDraft(r)} className="rounded-md text-white"
-                            style={{ padding: "4px 8px", fontSize: 12, background: "#B91C1C" }}>Delete</button>
-                    <button onClick={() => setConfirmDelete(null)} className="rounded-md"
-                            style={{ padding: "4px 8px", fontSize: 12, border: "1px solid #E3E8EF", background: "#fff", color: "#4A5668" }}>Keep</button>
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => setConfirmDelete(r.id)}
-                    className="inline-flex items-center gap-1 rounded-md"
-                    title="Delete this draft"
-                    aria-label="Delete draft"
-                    style={{ padding: "4px 8px", fontSize: 12, border: "1px solid #FECACA", background: "#fff", color: "#B91C1C" }}
-                  >
-                    <Trash2 size={12} /> Delete
-                  </button>
-                ))}
-                {!r.legacy_ref && <button
-                  onClick={() => copy(r)}
-                  className="inline-flex items-center gap-1 rounded-md"
-                  title="Start a new request from this one"
-                  style={{ padding: "4px 8px", fontSize: 12, border: "1px solid #E3E8EF", background: "#fff", color: "#4A5668" }}
-                >
-                  <Copy size={12} /> Copy
-                </button>}
-              </div>
-            </div>
-          ))}
-        </div>
+        <section aria-label="Submissions" style={{ ...CARD16, overflow: "hidden" }}>
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", minWidth: 720, borderCollapse: "collapse", fontSize: 13.5, color: "#1B2230" }} data-testid="submission-rows">
+              <thead>
+                <tr>
+                  <th scope="col" style={th}>Request</th>
+                  <th scope="col" style={th}>Submitted</th>
+                  <th scope="col" style={th}>Priority</th>
+                  <th scope="col" style={th}>Status</th>
+                  <th scope="col" style={th}><span className="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((r, i) => {
+                  const last = i === shown.length - 1;
+                  // A draft goes back to its form with everything in it; anything else to its status page.
+                  const link = r.status === "draft" && r.form_template_id
+                    ? { to: "/forms/$formId" as const, params: { formId: r.form_template_id }, search: { draft: r.id } }
+                    : { to: "/status/$submissionId" as const, params: { submissionId: r.id } };
+                  return (
+                    <tr key={r.id} className="row">
+                      <td style={td(last)}>
+                        <span className="flex flex-wrap items-baseline" style={{ gap: "4px 10px" }}>
+                          <Link {...link} style={{ fontWeight: 500, color: "#1B2230", textDecoration: "none" }}>{r.formName || "Submission"}</Link>
+                          <span style={{ fontSize: 12.5, color: "#8A94A3", fontVariantNumeric: "tabular-nums" }}>{r.ref_number}</span>
+                          {r.flag && <Tag tone="red">{r.flag}</Tag>}
+                          {r.archived_at && <Tag>{r.legacy_source ? `From ${r.legacy_source}` : "Archived"}</Tag>}
+                        </span>
+                        {(tab !== "mine" && r.requesterName) || r.archived_at ? (
+                          <span style={{ display: "block", fontSize: 12.5, color: "#5D6878", marginTop: 2 }}>
+                            {tab !== "mine" && r.requesterName ? r.requesterName : ""}
+                            {r.archived_at ? `${tab !== "mine" && r.requesterName ? " · " : ""}${r.legacy_ref ? `migrated ${fmtDate(r.archived_at)}` : `archived ${fmtDate(r.archived_at)}`}` : ""}
+                          </span>
+                        ) : null}
+                      </td>
+                      <td style={{ ...td(last), whiteSpace: "nowrap", color: "#4A5668", fontVariantNumeric: "tabular-nums" }}>
+                        {fmtDate(r.submitted_at)}{r.legacy_ref ? <span style={{ display: "block", fontSize: 12, color: "#8A94A3" }}>in {r.legacy_source}</span> : null}
+                      </td>
+                      <td style={{ ...td(last), whiteSpace: "nowrap" }}>
+                        {r.priority === "urgent" ? <Tag tone="red">Urgent</Tag> : r.priority === "high" ? <Tag tone="blue">High</Tag> : <span style={{ fontSize: 12.5, color: "#8A94A3" }}>Normal</span>}
+                      </td>
+                      <td style={{ ...td(last), whiteSpace: "nowrap" }}><StatusBadge status={(r.status as never) || "submitted"} size="sm" /></td>
+                      <td style={{ ...td(last), textAlign: "right", whiteSpace: "nowrap" }}>
+                        <span className="inline-flex items-center justify-end" style={{ gap: 6 }}>
+                          {r.status === "draft" && tab === "mine" && (confirmDelete === r.id ? (
+                            <>
+                              <span style={{ fontSize: 12.5, color: "#4A5668" }}>Delete this draft?</span>
+                              <button type="button" onClick={() => removeDraft(r)} style={{ ...small, border: 0, background: "#B4372D", color: "#FFFFFF" }}>Delete</button>
+                              <button type="button" onClick={() => setConfirmDelete(null)} style={small}>Keep</button>
+                            </>
+                          ) : (
+                            <button type="button" onClick={() => setConfirmDelete(r.id)} title="Delete this draft" aria-label="Delete draft" style={{ ...small, color: "#A3352C" }}>
+                              <Trash2 size={13} />Delete
+                            </button>
+                          ))}
+                          {!r.legacy_ref && (
+                            <button type="button" onClick={() => copy(r)} title="Copy to a new request" style={small}>
+                              <Copy size={13} />Copy
+                            </button>
+                          )}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
     </div>
   );
