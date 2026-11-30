@@ -2,8 +2,9 @@ import { LoadingRows } from "@/components/Loading";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Archive, Building2, CalendarDays, ChevronDown, DoorOpen, FilePen, FileText, Gift, HandCoins, HeartHandshake, Megaphone, Pencil, Plus, Search, ShieldCheck, Trash2, Users, type LucideIcon } from "lucide-react";
+import { Archive, Copy, MoreHorizontal, Building2, CalendarDays, ChevronDown, DoorOpen, FilePen, FileText, Gift, HandCoins, HeartHandshake, Megaphone, Pencil, Plus, Search, ShieldCheck, Trash2, Users, type LucideIcon } from "lucide-react";
 import { PRIMARY } from "@/components/admin/kit";
+import { useOutsideClose } from "@/components/campaigns/Bits";
 import { db } from "@/lib/db";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
 import { fmtDate } from "@/lib/dates";
@@ -259,6 +260,20 @@ function FormCard({
 }) {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const menuRef = useOutsideClose(menu, () => setMenu(false));
+  const [copying, setCopying] = useState(false);
+  const navigate = useNavigate();
+
+  // A new draft from this one, opened in the builder to make it its own.
+  async function copy() {
+    setCopying(true);
+    const { data, error } = await db.rpc("copy_form", { p_form: form.id, p_name: null });
+    setCopying(false);
+    if (error) return void toast.error(error.message);
+    toast.success(`A copy of ${form.name} is in Drafts — make it your own, then publish it`);
+    navigate({ to: "/builder", search: { templateId: data as string } });
+  }
 
   async function handleDelete() {
     setDeleting(true);
@@ -268,6 +283,7 @@ function FormCard({
   }
 
   const Icon = iconFor(form);
+  const item: React.CSSProperties = { display: "flex", alignItems: "center", gap: 9, width: "100%", height: 34, padding: "0 12px", border: 0, background: "transparent", borderRadius: 7, fontSize: 13, textAlign: "left", cursor: "pointer", color: "#344050", whiteSpace: "nowrap" };
   const square: React.CSSProperties = { width: 34, height: 34, border: "1px solid #E3E8EF", background: "#FFFFFF", borderRadius: 8, color: "#4A5668", display: "inline-flex", alignItems: "center", justifyContent: "center" };
   return (
     <article style={{ border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)", display: "flex", flexDirection: "column", overflow: "hidden" }}>
@@ -336,15 +352,28 @@ function FormCard({
               Fill form
             </Link>
             {isAdmin && (
-              <>
-                <button onClick={onEdit} title="Edit form" aria-label={`Edit ${form.name}`} className="hover:bg-[#F3F6FA]" style={square}>
-                  <Pencil size={14} strokeWidth={1.6} />
+              <span ref={menuRef as React.RefObject<HTMLSpanElement>} style={{ position: "relative" }}>
+                <button onClick={() => setMenu(!menu)} title="More" aria-label={`More for ${form.name}`} aria-haspopup="menu" aria-expanded={menu}
+                  className="hover:bg-[#F3F6FA]" style={square}>
+                  <MoreHorizontal size={16} strokeWidth={1.6} />
                 </button>
-                <button onClick={() => setConfirming(true)} title="Unpublish: it moves to Drafts; requests already raised are kept"
-                  aria-label="Unpublish form" className="hover:bg-[#F3F6FA]" style={square}>
-                  <Archive size={14} strokeWidth={1.6} />
-                </button>
-              </>
+                {menu && (
+                  <span role="menu" style={{ position: "absolute", right: 0, bottom: 40, minWidth: 200, padding: 5, background: "#FFFFFF", border: "1px solid #E3E8EF", borderRadius: 11,
+                                             boxShadow: "0 12px 32px -8px rgba(20,30,50,0.18)", display: "flex", flexDirection: "column", gap: 1, zIndex: 20 }}>
+                    <button role="menuitem" onClick={() => { setMenu(false); onEdit(); }} className="hover:bg-[#F6F8FB]" style={item}>
+                      <Pencil size={14} strokeWidth={1.6} />Edit form
+                    </button>
+                    <button role="menuitem" onClick={() => { setMenu(false); void copy(); }} disabled={copying} className="hover:bg-[#F6F8FB]" style={item}
+                      title="A new draft with the same questions, approvers, notifications and settings">
+                      <Copy size={14} strokeWidth={1.6} />{copying ? "Copying…" : "Make a copy"}
+                    </button>
+                    <button role="menuitem" onClick={() => { setMenu(false); setConfirming(true); }} className="hover:bg-[#F6F8FB]" style={{ ...item, color: "#B4372D" }}
+                      title="It moves to Drafts; requests already raised are kept">
+                      <Archive size={14} strokeWidth={1.6} />Unpublish form
+                    </button>
+                  </span>
+                )}
+              </span>
             )}
           </>
         )}

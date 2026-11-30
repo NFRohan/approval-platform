@@ -799,6 +799,37 @@ begin
 end $$;
 do $$ begin raise notice 'pass: the campaign manager changes the routes of Commercial''s forms, and no others'; end $$;
 
+-- A form copied as the start of another: everything but its requests,
+-- by somebody who may design it, never by somebody who may not.
+do $$
+declare v_com uuid; v_hr uuid; v_copy uuid; v_copy2 uuid; f public.form_templates; v_err text;
+begin
+  select id into v_com from public.form_templates where tenant_id = current_setting('t.tpl')::uuid and name = 'Campaign Request';
+  select id into v_hr  from public.form_templates where tenant_id = current_setting('t.tpl')::uuid and name = 'Leave Application';
+  set local role app_api;
+  perform pg_temp.as_emp('EMP-0416');
+  v_copy := public.copy_form(v_com);
+  select * into f from public.form_templates where id = v_copy;
+  if f.name <> 'Copy of Campaign Request' or f.status <> 'draft' or f.owner_department is distinct from 'Commercial' then
+    raise exception 'FAIL: the copy is % (%), owned by %', f.name, f.status, f.owner_department;
+  end if;
+  if (select count(*) from public.form_fields where form_template_id = v_copy) <> (select count(*) from public.form_fields where form_template_id = v_com)
+     or (select count(*) from public.approval_rules where form_template_id = v_copy) <> (select count(*) from public.approval_rules where form_template_id = v_com)
+     or (select count(*) from public.notification_rules where form_template_id = v_copy) <> (select count(*) from public.notification_rules where form_template_id = v_com) then
+    raise exception 'FAIL: the copy did not bring every question, approver and notification';
+  end if;
+  if exists (select 1 from public.form_submissions where form_template_id = v_copy) then raise exception 'FAIL: the copy brought requests with it'; end if;
+  v_copy2 := public.copy_form(v_com);
+  if (select name from public.form_templates where id = v_copy2) <> 'Copy of Campaign Request (2)' then raise exception 'FAIL: a second copy took the same name'; end if;
+  begin
+    perform public.copy_form(v_hr);
+    v_err := 'none';
+  exception when others then v_err := sqlerrm;
+  end;
+  if v_err = 'none' then raise exception 'FAIL: the campaign manager copied an HR form'; end if;
+end $$;
+do $$ begin raise notice 'pass: a form copies as a draft with its questions, route and notifications, not its requests, by its designers only'; end $$;
+
 -- Required questions block a request unless the organisation says not.
 do $$
 begin
