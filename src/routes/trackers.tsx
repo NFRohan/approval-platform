@@ -218,8 +218,8 @@ function TrackersPage() {
   }), [rows]);
 
   const ctl: React.CSSProperties = { height: 36, boxSizing: "border-box", border: "1px solid #E3E8EF", borderRadius: 9, background: "#FFFFFF", fontSize: 13, color: "#1B2230", padding: "0 8px" };
-  const th: React.CSSProperties = { textAlign: "left", fontSize: 12.5, fontWeight: 400, color: "#5D6878", padding: "10px 16px", background: "#FBFCFD", borderBottom: "1px solid #EDF1F5", whiteSpace: "nowrap" };
-  const td: React.CSSProperties = { padding: "12px 16px", borderBottom: "1px solid #F0F3F7", verticalAlign: "top" };
+  const th: React.CSSProperties = { textAlign: "left", fontSize: 12.5, fontWeight: 400, color: "#5D6878", padding: "10px 12px", background: "#FBFCFD", borderBottom: "1px solid #EDF1F5", whiteSpace: "nowrap" };
+  const td: React.CSSProperties = { padding: "12px 12px", borderBottom: "1px solid #F0F3F7", verticalAlign: "top" };
   const moreOn = !!(filters.priority || filters.from || filters.to || filters.decided_from || filters.decided_to || filters.answer || filters.answer_field || filters.overdue || filters.flagged);
   const stat = (label: string, value: number | string, color?: string, bg?: string) => (
     <div style={{ border: "1px solid #E3E8EF", borderRadius: 14, background: bg ?? "#FFFFFF", padding: "14px 16px", display: "flex", flexDirection: "column", gap: 6 }}>
@@ -351,7 +351,7 @@ function TrackersPage() {
             <span style={{ fontSize: 12.5, color: "#5D6878" }}>{rows ? `${rows.length} request${rows.length === 1 ? "" : "s"}` : "Loading…"}</span>
           </div>
           <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", minWidth: 980, borderCollapse: "collapse", fontSize: 13.5, color: "#1B2230" }} data-testid="tracker-rows">
+            <table style={{ width: "100%", minWidth: 900, borderCollapse: "collapse", fontSize: 13.5, color: "#1B2230" }} data-testid="tracker-rows">
               <thead>
                 <tr>
                   {["Reference", "Form", "Raised by", "Status", "With", "Waiting since", "Due · overdue", "Remind"].map((h) => (
@@ -379,7 +379,7 @@ function TrackersPage() {
                         </span>
                       )}
                     </td>
-                    <td style={{ ...td, whiteSpace: "nowrap", color: "#4A5668" }}>
+                    <td style={{ ...td, color: "#4A5668", minWidth: 140 }}>
                       {r.with_whom ?? "—"}{r.stage && <span style={{ display: "block", fontSize: 12, color: "#8A94A3" }}>{r.stage}</span>}
                     </td>
                     <td style={{ ...td, whiteSpace: "nowrap", color: "#5D6878", fontVariantNumeric: "tabular-nums" }}>{fmtDate(r.waiting_since)}</td>
