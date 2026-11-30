@@ -19,8 +19,10 @@ function getPool() {
   if (!pool) {
     pool = new Pool({
       connectionString: process.env.DATABASE_URL,
-      // Verified, as the app does (src/server/db.ts dbSsl).
-      ssl: process.env.DATABASE_SSL_INSECURE === '1' ? { rejectUnauthorized: false }
+      // As the app does (src/server/db.ts dbSsl): verified, except a
+      // database on this machine, which is reached without TLS.
+      ssl: /localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL ?? '') ? false
+        : process.env.DATABASE_SSL_INSECURE === '1' ? { rejectUnauthorized: false }
         : process.env.DATABASE_CA ? { rejectUnauthorized: true, ca: process.env.DATABASE_CA.replace(/\\n/g, '\n') }
         : { rejectUnauthorized: true },
       max: 1,
