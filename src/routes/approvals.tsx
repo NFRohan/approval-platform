@@ -105,74 +105,81 @@ function ApprovalsInbox() {
   const load = useCallback(async () => {
     setLoading(true);
 
-    // There is no scheduler behind a demo, so the screen that shows
-    // overdue work is the thing that asks for the reminders. In a real
-    // deployment this would be a timer, not a page load — the function
-    // itself only writes one reminder per person per day, so calling it
-    // on every visit is harmless.
-    await db.rpc("remind_overdue", {});
+    // The reads below go out in four rounds. Reads sent in the same tick
+    // travel as one request (src/lib/db.ts), so the page costs four round
+    // trips, not one per table: on a server far from its users each trip
+    // is a quarter of a second, and fifteen in a row was the lag.
 
-    const { data: qs } = await db
-      .from("approval_queries")
-      .select("id, subject_id, subject_type, asked_by, question, answer, created_at")
-      .eq("asked_to", currentUser.employee_id)
-      .is("answer", null)
-      .order("created_at");
-    setMyQuestions((qs ?? []) as typeof myQuestions);
-    // The references everyone else sees, for the requests asked about.
-    const qSubs = Array.from(new Set((qs ?? []).filter((q) => q.subject_type === "form_submission").map((q) => q.subject_id as string)));
-    if (qSubs.length) {
-      const { data: refs } = await db.from("form_submissions").select("id, ref_number").in("id", qSubs);
-      setQuestionRefs(Object.fromEntries(((refs ?? []) as { id: string; ref_number: string | null }[]).map((r) => [r.id, r.ref_number ?? ""])));
-    }
+    // There is no scheduler behind a demo, so the screen that shows
+    // overdue work is the thing that asks for the reminders. It writes at
+    // most one reminder per person per day, and nothing here waits on it.
+    void Promise.resolve(db.rpc("remind_overdue", {})).catch(() => {});
 
     // Dhaka's date, not UTC's: the database judges delegation windows on
     // the same calendar, so the queue and the check agree.
     const today = todayInOrg();
 
-    // Load active delegations TO the current user (with optional form scope)
-    const { data: delegations } = await db
-      .from("delegation_rules")
-      .select("delegator_id, delegate_id, form_template_ids")
-      .eq("delegate_id", currentUser.employee_id)
-      .lte("start_date", today)
-      .gte("end_date", today);
+    // ---- round 1: my questions, and who has delegated to me
+    const [{ data: qs }, { data: delegations }] = await Promise.all([
+      db.from("approval_queries")
+        .select("id, subject_id, subject_type, asked_by, question, answer, created_at")
+        .eq("asked_to", currentUser.employee_id)
+        .is("answer", null)
+        .order("created_at"),
+      // Active delegations TO the current user (with optional form scope)
+      db.from("delegation_rules")
+        .select("delegator_id, delegate_id, form_template_ids")
+        .eq("delegate_id", currentUser.employee_id)
+        .lte("start_date", today)
+        .gte("end_date", today),
+    ]);
+    setMyQuestions((qs ?? []) as typeof myQuestions);
+    // The references everyone else sees, for the requests asked about.
+    const qSubs = Array.from(new Set((qs ?? []).filter((q) => q.subject_type === "form_submission").map((q) => q.subject_id as string)));
 
-    const delegatorIds = (delegations ?? []).map((d) => d.delegator_id);
-
+    const delegatorIds = (delegations ?? []).map((d) => d.delegator_id as string);
     // Map: delegator_id → scoped form_template_ids (null = all forms)
     const delegationScope: Record<string, string[] | null> = {};
     (delegations ?? []).forEach((d) => { delegationScope[d.delegator_id] = (d as { form_template_ids: string[] | null }).form_template_ids ?? null; });
-
-    let delegatorNames: Record<string, string> = {};
-    if (delegatorIds.length > 0) {
-      const { data: delEmps } = await db
-        .from("employees")
-        .select("employee_id, name")
-        .in("employee_id", delegatorIds);
-      (delEmps ?? []).forEach((e) => { delegatorNames[e.employee_id] = e.name; });
-    }
-
     const approverIds = [currentUser.employee_id, ...delegatorIds];
 
-    const { data: appr, error } = await db
-      .from("approval_requests")
-      .select("*")
-      .in("approver_user_id", approverIds)
-      // 'clarification' belongs here too. A step paused for clarification
-      // is still assigned to you and still needs you to act — leaving it
-      // out meant the only screen that could resume it never showed it,
-      // and the request could never move again.
-      .in("status", [...OPEN_STATUSES])
-      // Soonest target first, so the queue is ordered by what is most
-      // pressing rather than by insertion. This is the one thing the
-      // target date actually drives — see the note in the timeline.
-      .order("deadline_at");
+    // ---- round 2: the queue, what is coming, and the names round 1 needs
+    const none = Promise.resolve({ data: [] as any[], error: null });
+    const [{ data: appr, error }, { data: ahead }, { data: refs }, { data: delEmps }] = await Promise.all([
+      db.from("approval_requests")
+        .select("*")
+        .in("approver_user_id", approverIds)
+        // 'clarification' belongs here too. A step paused for clarification
+        // is still assigned to you and still needs you to act — leaving it
+        // out meant the only screen that could resume it never showed it,
+        // and the request could never move again.
+        .in("status", [...OPEN_STATUSES])
+        // Soonest target first, so the queue is ordered by what is most
+        // pressing rather than by insertion. This is the one thing the
+        // target date actually drives — see the note in the timeline.
+        .order("deadline_at"),
+      // What is coming: steps waiting on me behind somebody else. The
+      // "list of approvals that will be processed" — upcoming, not yet
+      // actionable, so shown apart from the queue.
+      db.from("approval_requests")
+        .select("id, submission_id, subject_id, subject_type, step_index, deadline_at")
+        .in("approver_user_id", approverIds)
+        .eq("status", "waiting")
+        .order("deadline_at"),
+      qSubs.length ? db.from("form_submissions").select("id, ref_number").in("id", qSubs) : none,
+      delegatorIds.length ? db.from("employees").select("employee_id, name").in("employee_id", delegatorIds) : none,
+    ]);
+    if (qSubs.length) {
+      setQuestionRefs(Object.fromEntries(((refs ?? []) as { id: string; ref_number: string | null }[]).map((r) => [r.id, r.ref_number ?? ""])));
+    }
     if (error) {
       toast.error("Failed to load approvals");
       setLoading(false);
       return;
     }
+    const delegatorNames: Record<string, string> = {};
+    ((delEmps ?? []) as { employee_id: string; name: string }[]).forEach((e) => { delegatorNames[e.employee_id] = e.name; });
+
     const list = ((appr || []) as Row[]).map((r) => ({
       ...r,
       actingFor:
@@ -181,113 +188,90 @@ function ApprovalsInbox() {
           : undefined,
     }));
 
-    const submissionIds = Array.from(
-      new Set(list.map((r) => r.submission_id).filter(Boolean) as string[]),
-    );
-    let subsMap: Record<
+    // ---- round 3: what each step hangs off — submissions, notices,
+    // stationery, maintenance, movement orders — for the queue and for
+    // what is coming, together.
+    // The queue is one queue. A step hangs off a submission, a notice, a
+    // stationery request or a maintenance request, and each of them
+    // names itself differently — so each is looked up in its own table
+    // and reduced to a label and a requester.
+    const aheadRows = (ahead ?? []) as { id: string; submission_id: string | null; subject_id: string | null; subject_type: string | null }[];
+    const submissionIds = Array.from(new Set(list.map((r) => r.submission_id).filter(Boolean) as string[]));
+    const aheadSubs = Array.from(new Set(aheadRows.map((a) => a.submission_id).filter(Boolean) as string[]));
+    const allSubs = Array.from(new Set([...submissionIds, ...aheadSubs]));
+    const idsOf = (t: string) =>
+      Array.from(new Set([
+        ...list.filter((r) => r.subject_type === t).map((r) => r.subject_id),
+        ...aheadRows.filter((a) => a.subject_type === t && !a.submission_id).map((a) => a.subject_id),
+      ].filter(Boolean) as string[]));
+    const noticeIds = idsOf("notice");
+    const stationeryIds = idsOf("stationery_request");
+    const maintenanceIds = idsOf("maintenance_request");
+    const moveIds = idsOf("movement_order");
+
+    const [{ data: subs }, { data: notices }, { data: stationery }, { data: maintenance }, { data: moves }] = await Promise.all([
+      allSubs.length ? db.from("form_submissions").select("id, form_template_id, submitted_at, submitted_by, ref_number, priority, flag").in("id", allSubs) : none,
+      noticeIds.length ? db.from("notices").select("id, title, created_by, created_at").in("id", noticeIds) : none,
+      stationeryIds.length ? db.from("stationery_requests").select("id, kind, name, requester_id, created_at").in("id", stationeryIds) : none,
+      maintenanceIds.length ? db.from("maintenance_requests").select("id, ref_number, location, requester_id, created_at").in("id", maintenanceIds) : none,
+      moveIds.length ? db.from("movement_orders").select("id, ref_number, item_name").in("id", moveIds) : none,
+    ]);
+
+    const subsMap: Record<
       string,
       {
         form_template_id: string | null; submitted_at: string | null; submitted_by: string | null;
         ref_number?: string | null; priority?: string | null; flag?: string | null;
       }
     > = {};
-    let formsMap: Record<string, string> = {};
-    let empMap: Record<string, { name: string; department: string | null }> = {};
+    (subs || []).forEach((s) => { subsMap[s.id] = s; });
 
-    if (submissionIds.length) {
-      const { data: subs } = await db
-        .from("form_submissions")
-        .select("id, form_template_id, submitted_at, submitted_by, ref_number, priority, flag")
-        .in("id", submissionIds);
-      (subs || []).forEach((s) => {
-        subsMap[s.id] = s;
-      });
-      const formIds = Array.from(
-        new Set((subs || []).map((s) => s.form_template_id).filter(Boolean) as string[]),
-      );
-      const submitterIds = Array.from(
-        new Set((subs || []).map((s) => s.submitted_by).filter(Boolean) as string[]),
-      );
-      if (formIds.length) {
-        const { data: forms } = await db
-          .from("form_templates")
-          .select("id, name")
-          .in("id", formIds);
-        (forms || []).forEach((f) => {
-          formsMap[f.id] = f.name;
-        });
-      }
-      if (submitterIds.length) {
-        const { data: emps } = await db
-          .from("employees")
-          .select("employee_id, name, department")
-          .in("employee_id", submitterIds);
-        (emps || []).forEach((e) => {
-          empMap[e.employee_id] = { name: e.name, department: e.department };
-        });
-      }
-    }
-
-    // The queue is one queue. A step hangs off a submission, a notice, a
-    // stationery request or a maintenance request, and each of them
-    // names itself differently — so each is looked up in its own table
-    // and reduced to a label and a requester.
     const subjectLabels: Record<string, string> = {};
     const subjectRequesters: Record<string, string> = {};
     // When the request itself was raised — the only thing that tells the
     // one you just fired from the ones that came with the demo.
     const subjectRaised: Record<string, string> = {};
+    // What is coming names them the way it always has: "Notice · title".
+    const aheadLabels: Record<string, string> = {};
 
-    const idsOf = (t: string) =>
-      Array.from(new Set(
-        list.filter((r) => r.subject_type === t)
-            .map((r) => r.subject_id)
-            .filter(Boolean) as string[]));
+    (notices ?? []).forEach((n) => {
+      subjectLabels[n.id] = n.title ?? "Notice";
+      aheadLabels[n.id] = `Notice · ${n.title ?? "untitled"}`;
+      if (n.created_at) subjectRaised[n.id] = n.created_at;
+      if (n.created_by) subjectRequesters[n.id] = n.created_by;
+    });
+    (stationery ?? []).forEach((r) => {
+      const kind = r.kind === "business_card" ? "Business card"
+        : r.kind === "stamp_seal" ? "Stamp and seal" : String(r.kind ?? "Stationery");
+      subjectLabels[r.id] = r.name ? kind + " — " + r.name : kind;
+      aheadLabels[r.id] = r.name ? `${kind} · ${r.name}` : kind;
+      if (r.created_at) subjectRaised[r.id] = r.created_at;
+      if (r.requester_id) subjectRequesters[r.id] = r.requester_id;
+    });
+    (maintenance ?? []).forEach((m) => {
+      subjectLabels[m.id] = [m.ref_number, m.location].filter(Boolean).join(" — ") || "Maintenance";
+      aheadLabels[m.id] = `Maintenance · ${[m.ref_number, m.location].filter(Boolean).join(" — ") || "request"}`;
+      if (m.created_at) subjectRaised[m.id] = m.created_at;
+      if (m.requester_id) subjectRequesters[m.id] = m.requester_id;
+    });
+    (moves ?? []).forEach((m) => {
+      aheadLabels[m.id] = `Movement order · ${[m.ref_number, m.item_name].filter(Boolean).join(" — ") || "order"}`;
+    });
 
-    const noticeIds = idsOf("notice");
-    if (noticeIds.length) {
-      const { data } = await db
-        .from("notices").select("id, title, created_by, created_at").in("id", noticeIds);
-      (data ?? []).forEach((n) => {
-        subjectLabels[n.id] = n.title ?? "Notice";
-        if (n.created_at) subjectRaised[n.id] = n.created_at;
-        if (n.created_by) subjectRequesters[n.id] = n.created_by;
-      });
-    }
-
-    const stationeryIds = idsOf("stationery_request");
-    if (stationeryIds.length) {
-      const { data } = await db
-        .from("stationery_requests").select("id, kind, name, requester_id, created_at").in("id", stationeryIds);
-      (data ?? []).forEach((r) => {
-        const kind = r.kind === "business_card" ? "Business card"
-          : r.kind === "stamp_seal" ? "Stamp and seal" : String(r.kind ?? "Stationery");
-        subjectLabels[r.id] = r.name ? kind + " — " + r.name : kind;
-        if (r.created_at) subjectRaised[r.id] = r.created_at;
-        if (r.requester_id) subjectRequesters[r.id] = r.requester_id;
-      });
-    }
-
-    const maintenanceIds = idsOf("maintenance_request");
-    if (maintenanceIds.length) {
-      const { data } = await db
-        .from("maintenance_requests").select("id, ref_number, location, requester_id, created_at").in("id", maintenanceIds);
-      (data ?? []).forEach((m) => {
-        subjectLabels[m.id] = [m.ref_number, m.location].filter(Boolean).join(" — ") || "Maintenance";
-        if (m.created_at) subjectRaised[m.id] = m.created_at;
-        if (m.requester_id) subjectRequesters[m.id] = m.requester_id;
-      });
-    }
-
-    const extraRequesters = Array.from(new Set(Object.values(subjectRequesters)))
-      .filter((id) => !(id in empMap));
-    if (extraRequesters.length) {
-      const { data } = await db
-        .from("employees").select("employee_id, name, department").in("employee_id", extraRequesters);
-      (data ?? []).forEach((e) => {
-        empMap[e.employee_id] = { name: e.name, department: e.department };
-      });
-    }
+    // ---- round 4: the forms' names and the requesters' names
+    const formIds = Array.from(new Set((subs || []).map((s) => s.form_template_id).filter(Boolean) as string[]));
+    const peopleIds = Array.from(new Set([
+      ...(subs || []).filter((s) => submissionIds.includes(s.id)).map((s) => s.submitted_by),
+      ...Object.values(subjectRequesters),
+    ].filter(Boolean) as string[]));
+    const [{ data: forms }, { data: emps }] = await Promise.all([
+      formIds.length ? db.from("form_templates").select("id, name").in("id", formIds) : none,
+      peopleIds.length ? db.from("employees").select("employee_id, name, department").in("employee_id", peopleIds) : none,
+    ]);
+    const formsMap: Record<string, string> = {};
+    (forms || []).forEach((f) => { formsMap[f.id] = f.name; });
+    const empMap: Record<string, { name: string; department: string | null }> = {};
+    (emps || []).forEach((e) => { empMap[e.employee_id] = { name: e.name, department: e.department }; });
 
     const enriched: Row[] = list
       .filter((r) => {
@@ -350,58 +334,20 @@ function ApprovalsInbox() {
 
     setRows(enriched);
 
-    // What is coming: steps waiting on me behind somebody else. The
-    // "list of approvals that will be processed" — upcoming, not yet
-    // actionable, so shown apart from the queue.
-    const { data: ahead } = await db
-      .from("approval_requests")
-      .select("id, submission_id, subject_id, subject_type, step_index, deadline_at")
-      .in("approver_user_id", approverIds)
-      .eq("status", "waiting")
-      .order("deadline_at");
-    const aheadSubs = Array.from(new Set((ahead ?? []).map((a) => a.submission_id).filter(Boolean) as string[]));
-    const aheadInfo: Record<string, { ref: string | null; form: string | null }> = {};
-    if (aheadSubs.length) {
-      const { data: s2 } = await db.from("form_submissions").select("id, ref_number, form_template_id").in("id", aheadSubs);
-      const tpl = Array.from(new Set((s2 ?? []).map((x) => x.form_template_id as string)));
-      const { data: t2 } = tpl.length ? await db.from("form_templates").select("id, name").in("id", tpl) : { data: [] };
-      (s2 ?? []).forEach((x) => {
-        aheadInfo[x.id] = { ref: x.ref_number, form: (t2 ?? []).find((t) => t.id === x.form_template_id)?.name ?? null };
-      });
-    }
-    // Notices, stationery, maintenance and movement orders coming my way
-    // are named the way the queue names them; it only looked up its own.
-    const aheadOf = (t: string) => Array.from(new Set((ahead ?? [])
-      .filter((a) => a.subject_type === t && !a.submission_id && a.subject_id && !subjectLabels[a.subject_id as string])
-      .map((a) => a.subject_id as string)));
-    const [aNotices, aStationery, aMaintenance, aMoves] = await Promise.all([
-      aheadOf("notice").length ? db.from("notices").select("id, title").in("id", aheadOf("notice")) : Promise.resolve({ data: [] }),
-      aheadOf("stationery_request").length ? db.from("stationery_requests").select("id, kind, name").in("id", aheadOf("stationery_request")) : Promise.resolve({ data: [] }),
-      aheadOf("maintenance_request").length ? db.from("maintenance_requests").select("id, ref_number, location").in("id", aheadOf("maintenance_request")) : Promise.resolve({ data: [] }),
-      aheadOf("movement_order").length ? db.from("movement_orders").select("id, ref_number, item_name").in("id", aheadOf("movement_order")) : Promise.resolve({ data: [] }),
-    ]);
-    ((aNotices.data ?? []) as { id: string; title: string | null }[]).forEach((n) => { subjectLabels[n.id] = `Notice · ${n.title ?? "untitled"}`; });
-    ((aStationery.data ?? []) as { id: string; kind: string | null; name: string | null }[]).forEach((r) => {
-      const kind = r.kind === "business_card" ? "Business card" : r.kind === "stamp_seal" ? "Stamp and seal" : "Stationery";
-      subjectLabels[r.id] = r.name ? `${kind} · ${r.name}` : kind;
-    });
-    ((aMaintenance.data ?? []) as { id: string; ref_number: string | null; location: string | null }[]).forEach((m) => {
-      subjectLabels[m.id] = `Maintenance · ${[m.ref_number, m.location].filter(Boolean).join(" — ") || "request"}`;
-    });
-    ((aMoves.data ?? []) as { id: string; ref_number: string | null; item_name: string | null }[]).forEach((m) => {
-      subjectLabels[m.id] = `Movement order · ${[m.ref_number, m.item_name].filter(Boolean).join(" — ") || "order"}`;
-    });
     const PAGE: Record<string, string> = { movement_order: "/movement-orders" };
-    setUpcoming((ahead ?? []).map((a) => ({
-      id: a.id as string,
-      submissionId: a.submission_id as string | null,
-      label: a.submission_id
-        ? `${aheadInfo[a.submission_id]?.form ?? "Request"} · ${aheadInfo[a.submission_id]?.ref ?? ""}`
-        : subjectLabels[a.subject_id as string] ?? "Request",
-      href: a.submission_id ? null
-        : a.subject_type === "notice" && a.subject_id ? `/notices/${a.subject_id}`
-        : PAGE[a.subject_type as string] ?? null,
-    })));
+    setUpcoming(aheadRows.map((a) => {
+      const s = a.submission_id ? subsMap[a.submission_id] : undefined;
+      return {
+        id: a.id,
+        submissionId: a.submission_id,
+        label: a.submission_id
+          ? `${(s?.form_template_id && formsMap[s.form_template_id]) || "Request"} · ${s?.ref_number ?? ""}`
+          : aheadLabels[a.subject_id as string] ?? "Request",
+        href: a.submission_id ? null
+          : a.subject_type === "notice" && a.subject_id ? `/notices/${a.subject_id}`
+          : PAGE[a.subject_type as string] ?? null,
+      };
+    }));
     setLoading(false);
   }, [currentUser.employee_id]);
 
@@ -666,10 +612,12 @@ function ApprovalsInbox() {
                         </button>
                         <button
                           onClick={() => void actions.approve(stepOf(r))}
+                          disabled={!!actions.approving}
+                          aria-busy={actions.approving === r.id}
                           className="primary-action"
-                          style={{ ...chipBtn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500 }}
+                          style={{ ...chipBtn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500, opacity: actions.approving && actions.approving !== r.id ? 0.6 : 1, cursor: actions.approving ? "default" : "pointer" }}
                         >
-                          Approve
+                          {actions.approving === r.id ? "Approving…" : "Approve"}
                         </button>
                       </>
                     )}

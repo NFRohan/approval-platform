@@ -690,8 +690,9 @@ function StatusPage() {
                     style={{ ...btn, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#B4372D" }}>
                     Reject
                   </button>
-                  <button onClick={() => void actions.approve(myStepRef)} style={{ ...btn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500 }}>
-                    Approve
+                  <button onClick={() => void actions.approve(myStepRef)} disabled={!!actions.approving} aria-busy={!!actions.approving}
+                          style={{ ...btn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500, cursor: actions.approving ? "default" : "pointer" }}>
+                    {actions.approving ? "Approving…" : "Approve"}
                   </button>
                 </>
               )}

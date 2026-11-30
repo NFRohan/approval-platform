@@ -13,7 +13,7 @@
 // turn, delegation, the checklist, the reporting line) and refuses.
 // =====================================================================
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { CornerUpRight, HelpCircle, MessageCircleQuestion, Undo2, UserPlus } from "lucide-react";
@@ -110,7 +110,22 @@ export function useStepActions({
     return true;
   };
 
+  // The step being approved. A second click while the first is on its
+  // way does nothing; the button says it is working.
+  const [approving, setApproving] = useState<string | null>(null);
+  const approvingRef = useRef<string | null>(null);
   const approve = async (row: StepRef, signed?: string | null) => {
+    if (approvingRef.current) return;
+    approvingRef.current = row.id;
+    setApproving(row.id);
+    try {
+      await approveOnce(row, signed);
+    } finally {
+      approvingRef.current = null;
+      setApproving(null);
+    }
+  };
+  const approveOnce = async (row: StepRef, signed?: string | null) => {
     // A checklist still open is refused anyway; say so before asking for a
     // signature, not after it has been drawn.
     if (row.submission_id && !signed) {
@@ -249,8 +264,8 @@ export function useStepActions({
           <SignaturePad onChange={setSignature} />
           <DialogFooter>
             <button onClick={() => setSigning(null)} style={plainBtn}>Cancel</button>
-            <button onClick={() => signing && approve(signing, signature)} disabled={!signature} style={{ ...primaryBtn, opacity: signature ? 1 : 0.5 }}>
-              Sign and approve
+            <button onClick={() => signing && approve(signing, signature)} disabled={!signature || !!approving} style={{ ...primaryBtn, opacity: signature && !approving ? 1 : 0.5 }}>
+              {approving ? "Approving…" : "Sign and approve"}
             </button>
           </DialogFooter>
         </DialogContent>
@@ -346,7 +361,7 @@ export function useStepActions({
     </>
   );
 
-  return { approve, resume, open, dialogs, nameFor };
+  return { approve, approving, resume, open, dialogs, nameFor };
 }
 
 /** The quieter five, as items of a "⋯" or "More actions" menu. */

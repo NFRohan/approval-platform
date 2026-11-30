@@ -240,6 +240,32 @@ export async function drainOutbox(opts: { tenantId?: string | null; limit?: numb
  */
 export async function kickMailer(tenantId: string | null | undefined): Promise<void> {
   if (!tenantId) return;
+  // Serverless (Vercel) freezes a function once it has answered, so there
+  // the request waits for its deliveries. A long-running server (the VM)
+  // answers at once and delivers behind it: an approval that tells five
+  // people waited on five SMTP handshakes, and on a ServiceDesk call,
+  // and a mail server or ServiceDesk that did not answer held the button
+  // for 20 seconds while people clicked it again. Each queue claims its
+  // rows (for update skip locked), so a delivery running already and one
+  // asked for now never send the same thing twice; one per organisation
+  // runs at a time, and a kick during it runs once more after.
+  if (process.env.VERCEL) return deliverQueued(tenantId);
+  const state = running.get(tenantId);
+  if (state) { state.again = true; return; }
+  const s = { again: false };
+  running.set(tenantId, s);
+  void (async () => {
+    try {
+      do { s.again = false; await deliverQueued(tenantId); } while (s.again);
+    } finally {
+      running.delete(tenantId);
+    }
+  })();
+}
+
+const running = new Map<string, { again: boolean }>();
+
+async function deliverQueued(tenantId: string): Promise<void> {
   // Whatever told somebody may also have told another system.
   await kickWebhooks(tenantId);
   await kickServicedesk(tenantId);

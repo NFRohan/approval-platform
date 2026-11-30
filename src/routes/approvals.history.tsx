@@ -63,75 +63,45 @@ function HistoryPage() {
         .order("acted_at", { ascending: false });
       const list = (appr || []) as Row[];
 
-      const subIds = Array.from(
-        new Set(list.map((r) => r.submission_id).filter(Boolean) as string[]),
-      );
-      let formNameMap: Record<string, string> = {};
-      let submitterNameMap: Record<string, string> = {};
-
-      if (subIds.length) {
-        const { data: subs } = await db
-          .from("form_submissions")
-          .select("id, form_template_id, submitted_by, ref_number")
-          .in("id", subIds);
-        const formIds = Array.from(
-          new Set((subs || []).map((s) => s.form_template_id).filter(Boolean) as string[]),
-        );
-        const empIds = Array.from(
-          new Set((subs || []).map((s) => s.submitted_by).filter(Boolean) as string[]),
-        );
-        if (formIds.length) {
-          const { data: f } = await db
-            .from("form_templates")
-            .select("id, name")
-            .in("id", formIds);
-          (f || []).forEach((x) => (formNameMap[x.id] = x.name));
-        }
-        if (empIds.length) {
-          const { data: e } = await db
-            .from("employees")
-            .select("employee_id, name")
-            .in("employee_id", empIds);
-          const nameByEmp: Record<string, string> = {};
-          (e || []).forEach((x) => (nameByEmp[x.employee_id] = x.name));
-          (subs || []).forEach((s) => {
-            if (s.submitted_by && nameByEmp[s.submitted_by]) {
-              submitterNameMap[s.id] = nameByEmp[s.submitted_by];
-            }
-          });
-        }
-        const subFormMap: Record<string, string> = {};
-        (subs || []).forEach((s) => {
-          if (s.form_template_id && formNameMap[s.form_template_id]) {
-            subFormMap[s.id] = formNameMap[s.form_template_id];
-          }
-        });
-        const refMap: Record<string, string> = {};
-        (subs || []).forEach((s) => { if (s.ref_number) refMap[s.id] = s.ref_number; });
-        list.forEach((r) => {
-          if (r.submission_id) {
-            (r as { reference?: string }).reference = refMap[r.submission_id];
-            r.formName = subFormMap[r.submission_id];
-            r.submitterName = submitterNameMap[r.submission_id];
-          }
-        });
-      }
-
+      // Three round trips, not six: what each decision hangs off is read
+      // together, then every form's and person's name together. Reads sent
+      // in the same tick travel as one request (src/lib/db.ts).
+      const none = Promise.resolve({ data: [] as any[], error: null });
+      const subIds = Array.from(new Set(list.map((r) => r.submission_id).filter(Boolean) as string[]));
       // Notices and movement orders are decided here too; they have no
       // request, so they are named by what they are (not "Submission").
       const ids = (t: string) => Array.from(new Set(list.filter((r) => (r as { subject_type?: string }).subject_type === t).map((r) => (r as { subject_id?: string }).subject_id).filter(Boolean) as string[]));
       const noticeIds = ids("notice"), moveIds = ids("movement_order");
-      const [{ data: ns }, { data: ms }] = await Promise.all([
-        noticeIds.length ? db.from("notices").select("id, title, created_by").in("id", noticeIds) : Promise.resolve({ data: [] }),
-        moveIds.length ? db.from("movement_orders").select("id, ref_number, item_name, requester_id").in("id", moveIds) : Promise.resolve({ data: [] }),
+      const [{ data: subs }, { data: ns }, { data: ms }] = await Promise.all([
+        subIds.length ? db.from("form_submissions").select("id, form_template_id, submitted_by, ref_number").in("id", subIds) : none,
+        noticeIds.length ? db.from("notices").select("id, title, created_by").in("id", noticeIds) : none,
+        moveIds.length ? db.from("movement_orders").select("id, ref_number, item_name, requester_id").in("id", moveIds) : none,
       ]);
-      const people = Array.from(new Set([...(ns ?? []).map((n) => n.created_by), ...(ms ?? []).map((m) => m.requester_id)].filter(Boolean) as string[]));
+
+      const formIds = Array.from(new Set((subs || []).map((s) => s.form_template_id).filter(Boolean) as string[]));
+      const people = Array.from(new Set([
+        ...(subs || []).map((s) => s.submitted_by),
+        ...(ns ?? []).map((n) => n.created_by),
+        ...(ms ?? []).map((m) => m.requester_id),
+      ].filter(Boolean) as string[]));
+      const [{ data: f }, { data: e }] = await Promise.all([
+        formIds.length ? db.from("form_templates").select("id, name").in("id", formIds) : none,
+        people.length ? db.from("employees").select("employee_id, name").in("employee_id", people) : none,
+      ]);
+      const formNameMap: Record<string, string> = {};
+      (f || []).forEach((x) => (formNameMap[x.id] = x.name));
       const who: Record<string, string> = {};
-      if (people.length) {
-        const { data: e } = await db.from("employees").select("employee_id, name").in("employee_id", people);
-        (e ?? []).forEach((x) => { who[x.employee_id] = x.name; });
-      }
+      (e ?? []).forEach((x) => { who[x.employee_id] = x.name; });
+
+      const subById: Record<string, { form_template_id: string | null; submitted_by: string | null; ref_number: string | null }> = {};
+      (subs || []).forEach((s) => { subById[s.id] = s; });
       for (const r of list) {
+        if (r.submission_id) {
+          const s = subById[r.submission_id];
+          (r as { reference?: string }).reference = s?.ref_number || undefined;
+          r.formName = s?.form_template_id ? formNameMap[s.form_template_id] : undefined;
+          r.submitterName = s?.submitted_by ? who[s.submitted_by] : undefined;
+        }
         const sid = (r as { subject_id?: string }).subject_id;
         const n = (ns ?? []).find((x) => x.id === sid);
         const m = (ms ?? []).find((x) => x.id === sid);
