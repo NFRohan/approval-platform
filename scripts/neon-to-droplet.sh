@@ -15,7 +15,7 @@
 # and remove DIRECT_URL. A database on 127.0.0.1 is reached without TLS.
 # =====================================================================
 set -euo pipefail
-: "${NEON_URL:?set NEON_URL to Neon's direct connection string}"
+: "${NEON_URL:?set NEON_URL to the direct Neon connection string}"
 : "${AMS_DB_PASSWORD:?set AMS_DB_PASSWORD for the new database user}"
 
 # 1. Postgres 18, the version Neon runs (a dump restores into the same or newer).
