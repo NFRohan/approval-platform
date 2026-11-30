@@ -365,3 +365,9 @@ input[type="checkbox"], input[type="radio"] {
   thead { display: table-header-group; }
 }
 .approval-secondary:hover { background: #F0F3F7 !important; color: #1B2230 !important; }
+
+/* ABC Portal: five summary figures and five tool tiles in a row, three on a
+   narrow screen, two on a phone (the design's breakpoints). */
+.abc-stats, .abc-links { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 1240px) { .abc-stats, .abc-links { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .abc-stats, .abc-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
