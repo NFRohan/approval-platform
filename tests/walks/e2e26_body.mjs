@@ -22,6 +22,7 @@ ok('the calendar opens', (await page.locator('[role=grid], table').count()) > 0)
 await page.keyboard.press('Escape');
 // The trackers' date filters and delegation dates use it too.
 await page.goto(`${BASE}/trackers?as=EMP-0830`); await settle(3500);
+await page.getByRole('button', { name: /More filters/ }).click(); await settle(400);  // the dates sit under More filters
 ok('trackers filter by dd/MM/yyyy dates', (await page.locator('input[data-date]').count()) >= 2 && (await page.locator('input[type="date"]').count()) === 0);
 await page.goto(`${BASE}/approvals/delegate?as=EMP-1134`); await settle(3000);
 ok('delegation dates are dd/MM/yyyy', (await page.locator('input[type="date"]').count()) === 0);
