@@ -28,6 +28,7 @@ import { StatusBadge, type StatusKey } from "@/components/StatusBadge";
 import { CARD, Card, Page, PRIMARY } from "@/components/admin/kit";
 import { fmtDate } from "@/lib/dates";
 import { abcAllowed } from "@/components/shell/Sidebar";
+import { useOutsideClose } from "@/components/campaigns/Bits";
 
 export const Route = createFileRoute("/abc")({
   head: () => ({ meta: [{ title: "ABC Portal · Admin Services Portal" }] }),
@@ -82,6 +83,7 @@ function AbcPortal() {
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>("clear");
   const [filt, setFilt] = useState(false);
+  const filtRef = useOutsideClose(filt, () => setFilt(false));
 
   useEffect(() => {
     let live = true;
@@ -379,7 +381,7 @@ function AbcPortal() {
             {/* Find a declaration: "To track document based on date and/or
                 reference number" — by reference, counterparty or any answer,
                 raised or decided between two dates. Results open in the tracker. */}
-            <form role="search" onSubmit={findGo} data-testid="abc-find" className="flex items-center"
+            <form role="search" ref={filtRef as React.RefObject<HTMLFormElement>} onSubmit={findGo} data-testid="abc-find" className="flex items-center"
                   style={{ gap: 6, position: "relative", flex: "0 1 340px", minWidth: 220 }}>
               <label style={{ flex: 1, minWidth: 0, position: "relative", display: "block" }}>
                 <span className="sr-only">Find a declaration</span>

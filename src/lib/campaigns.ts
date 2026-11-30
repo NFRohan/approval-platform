@@ -42,12 +42,12 @@ export function attainment(c: Campaign, got: Achieved, today = new Date()) {
   return { kpi, headline, timeShare, behind };
 }
 
-export const STATUS_STYLE: Record<Campaign["status"], { label: string; bg: string; fg: string; bd: string }> = {
-  upcoming:     { label: "Upcoming",     bg: "#EFF6FF", fg: "#1D4ED8", bd: "#BFDBFE" },
-  ongoing:      { label: "Ongoing",      bg: "#F0FDF4", fg: "#15803D", bd: "#BBF7D0" },
-  completed:    { label: "Completed",    bg: "#F0F3F7", fg: "#344050", bd: "#E3E8EF" },
-  discontinued: { label: "Discontinued", bg: "#FFFBEB", fg: "#B45309", bd: "#FDE68A" },
-  discarded:    { label: "Discarded",    bg: "#FEF2F2", fg: "#B91C1C", bd: "#FECACA" },
+export const STATUS_STYLE: Record<Campaign["status"], { label: string; bg: string; fg: string; bd: string; dot: string }> = {
+  upcoming:     { label: "Upcoming",     bg: "#EEF1FD", fg: "#3A4FC0", bd: "#DFE4FB", dot: "#4F6BED" },
+  ongoing:      { label: "Ongoing",      bg: "#EAF6EF", fg: "#1F6B47", bd: "#CDEBD9", dot: "#2F9E6B" },
+  completed:    { label: "Completed",    bg: "#EEF2F6", fg: "#344050", bd: "#E3E8EF", dot: "#6B7686" },
+  discontinued: { label: "Discontinued", bg: "#FFF5E5", fg: "#8A5300", bd: "#F7E1BC", dot: "#D99A2B" },
+  discarded:    { label: "Discarded",    bg: "#FDEEEC", fg: "#A3352C", bd: "#F6D3CF", dot: "#D9534A" },
 };
 
 const DAY = 86_400_000;
@@ -70,3 +70,7 @@ export const money = (n: number) => n >= 1e7 ? `${(n / 1e7).toFixed(2)} cr` : n 
 /** The day of a timestamp, however the driver hands it over (a string, or a Date). */
 export const isoDay = (v: unknown): string | null => (v ? new Date(v as string).toISOString().slice(0, 10) : null);
 export const dmy = (iso: string | null) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "—");
+/** Lakh, as the design reads money: 43.3 for BDT 43,30,000. */
+export const lakh = (n: number) => (n / 1e5).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+/** A person's initials, for an avatar. */
+export const initials = (name: string | null | undefined) => (name ?? "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");

@@ -3,14 +3,15 @@ import { setCrumbLabel } from "@/lib/crumb";
 import { DateInput } from "@/components/DateInput";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AlertTriangle, ArrowLeft, CalendarPlus, CheckCircle2, Circle, FileSpreadsheet, Handshake, PauseCircle, Plus, Sparkles, Ticket, XCircle } from "lucide-react";
+import { Area, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { AlertTriangle, ArrowLeft, CalendarPlus, CheckCircle2, ChevronRight, Circle, FileSpreadsheet, Handshake, PauseCircle, Plus, Ticket, XCircle } from "lucide-react";
 import { db } from "@/lib/db";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
-import { STATUS_STYLE, dmy, isoDay, money, pace, type Campaign } from "@/lib/campaigns";
+import { dmy, isoDay, lakh, money, pace, type Campaign } from "@/lib/campaigns";
 import { parseCsv } from "@/lib/hr-file";
-import { Bar, Tile } from "@/components/campaigns/Bits";
-import { Button, Card, Field, Notice, Pill, inputStyle } from "@/components/admin/kit";
+import { Avatar, BarPct, CARD16, Chip, Section, Stat, StatusPill } from "@/components/campaigns/Bits";
+import { PRIMARY } from "@/components/admin/kit";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/campaigns/$campaignId")({
   head: () => ({ meta: [{ title: "Campaign · Admin Services Portal" }] }),
@@ -21,8 +22,9 @@ type Actual = { id: string; on_date: string; cost: number; beneficiaries: number
 type Coupon = { code: string; wallet: string | null; amount: number | null; issued_at: string | null; redeemed_at: string | null; redeemed_via: string | null };
 type Extension = { id: string; submission_id: string | null; new_ends_on: string; added_budget: number; business_case: string | null; status: string; requested_by: string | null; created_at: string };
 
-// One series, the first categorical slot (validated in Stage 4).
-const SERIES = "#2a78d6";
+const SPENT = "#6476F2";
+const DAY = 86_400_000;
+const at = (iso: string) => new Date(iso.slice(0, 10) + "T00:00:00Z").getTime();
 
 function CampaignPage() {
   const { campaignId } = Route.useParams();
@@ -35,6 +37,7 @@ function CampaignPage() {
   const [nfaRef, setNfaRef] = useState<string | null>(null);
   const [ticket, setTicket] = useState<{ ref_number: string; submitted_at: string } | null>(null);
   const [panel, setPanel] = useState<"none" | "actuals" | "extend" | "status" | "coupons">("none");
+  const [allActuals, setAllActuals] = useState(false);
 
   const load = useCallback(async () => {
     const [{ data: cs }, { data: acts }, { data: cps }, { data: xs }, { data: emps }] = await Promise.all([
@@ -48,7 +51,7 @@ function CampaignPage() {
     if (camp) camp.budget = Number(camp.budget);
     setC(camp);
     if (camp) setCrumbLabel(`/campaigns/${camp.id}`, camp.name);
-    setActuals(((acts ?? []) as Actual[]).map((a) => ({ ...a, cost: Number(a.cost), volume: a.volume === null ? null : Number(a.volume) })));
+    setActuals(((acts ?? []) as Actual[]).map((a) => ({ ...a, on_date: isoDay(a.on_date) ?? String(a.on_date), cost: Number(a.cost), volume: a.volume === null ? null : Number(a.volume) })));
     setCoupons((cps ?? []) as Coupon[]);
     setExts((xs ?? []) as Extension[]);
     setNames(Object.fromEntries(((emps ?? []) as { employee_id: string; name: string }[]).map((e) => [e.employee_id, e.name])));
@@ -70,192 +73,314 @@ function CampaignPage() {
     transactions: actuals.reduce((s, a) => s + (a.transactions ?? 0), 0),
     volume: actuals.reduce((s, a) => s + (a.volume ?? 0), 0),
   }), [actuals]);
-  const burn = useMemo(() => {
-    let run = 0;
-    return actuals.map((a) => ({ date: a.on_date, spent: (run += a.cost) }));
-  }, [actuals]);
 
   if (!c) return <div className="mx-auto" style={{ maxWidth: 1280, padding: 28, color: "#8A94A3", fontSize: 13 }}>Loading…</div>;
 
   const p = pace(c, spent);
-  const st = STATUS_STYLE[c.status];
   const mine = currentUser.employee_id === c.requester_id || currentUser.employee_id === c.reviewer_id || can("reports.manage");
   const live = c.status === "ongoing" || c.status === "upcoming";
   const pending = exts.find((x) => x.status === "pending");
+  const nameOf = (id: string | null) => names[id ?? ""] ?? id ?? "—";
+  const done = async () => { setPanel("none"); await load(); };
 
-  const kpis: { key: string; label: string; target: number | undefined; actual: number; unit?: string }[] = [
-    { key: "beneficiaries", label: "Beneficiaries", target: c.kpi.beneficiaries, actual: totals.beneficiaries },
-    { key: "transactions", label: "Transactions", target: c.kpi.transactions, actual: totals.transactions },
-    { key: "volume", label: "Transaction volume", target: c.kpi.volume, actual: totals.volume, unit: "BDT" },
-    { key: "total_cost", label: "Cost", target: c.kpi.total_cost ?? c.budget, actual: spent, unit: "BDT" },
+  // Spending to date, and for a running campaign where its rate takes it by the last day.
+  let run = 0;
+  const burn: { t: number; spent?: number; projected?: number }[] = actuals.map((a) => ({ t: at(a.on_date), spent: (run += a.cost) }));
+  const projectedEnd = p.projected !== null ? (p.projected / 100) * c.budget : null;
+  if (projectedEnd !== null && burn.length) {
+    burn[burn.length - 1].projected = burn[burn.length - 1].spent;
+    burn.push({ t: at(c.ends_on), projected: projectedEnd });
+  }
+  const t0 = at(c.starts_on), t1 = at(c.ends_on);
+  const timeShare = c.status === "upcoming" || c.status === "discarded" ? 0 : c.status === "ongoing" ? (p.elapsed / p.length) * 100 : 100;
+
+  const kpis: { key: string; label: string; target: number | undefined; actual: number; fmt: (n: number) => string }[] = [
+    { key: "beneficiaries", label: "Beneficiaries", target: c.kpi.beneficiaries, actual: totals.beneficiaries, fmt: (n) => money(Math.round(n)) },
+    { key: "transactions", label: "Transactions", target: c.kpi.transactions, actual: totals.transactions, fmt: (n) => money(Math.round(n)) },
+    { key: "volume", label: "Transaction volume", target: c.kpi.volume, actual: totals.volume, fmt: (n) => `BDT ${money(Math.round(n))}` },
+    { key: "total_cost", label: "Cost", target: c.kpi.total_cost ?? c.budget, actual: spent, fmt: (n) => `BDT ${money(Math.round(n))}` },
   ];
+  const latest = [...actuals].reverse();
+  const shownActuals = allActuals ? latest : latest.slice(0, 5);
+
+  const btn: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 7, height: 36, padding: "0 14px", border: "1px solid #E3E8EF", background: "#FFFFFF", borderRadius: 9, fontSize: 13.5, color: "#344050", cursor: "pointer" };
 
   return (
-    <div className="mx-auto" style={{ maxWidth: 1280, padding: "24px 28px 56px" }}>
-      <Link to="/campaigns" className="inline-flex items-center gap-1" style={{ fontSize: 12.5, color: "#5D6878", textDecoration: "none", marginBottom: 10 }}>
-        <ArrowLeft size={13} /> Campaigns
+    <div className="mx-auto flex flex-col" style={{ maxWidth: 1480, padding: "14px 28px 48px", gap: 18 }}>
+      <Link to="/campaigns" className="inline-flex items-center" style={{ gap: 6, alignSelf: "flex-start", fontSize: 13, color: "#5D6878", padding: "4px 2px", textDecoration: "none" }}>
+        <ArrowLeft size={14} /> Campaigns
       </Link>
-      <div className="flex items-start justify-between gap-4 flex-wrap mb-4">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 style={{ fontSize: 24, fontWeight: 500, letterSpacing: "-0.02em", color: "#1B2230", margin: 0 }} data-testid="campaign-name">{c.name}</h1>
-            <span className="rounded-full" data-testid="campaign-status" style={{ padding: "2px 10px", fontSize: 12, fontWeight: 500, background: st.bg, color: st.fg, border: `1px solid ${st.bd}` }}>{st.label}</span>
-            {c.exceptional && (
-              <span className="inline-flex items-center gap-1 rounded-full" style={{ padding: "2px 9px", fontSize: 11.5, fontWeight: 500, background: "#FDF2F8", color: "#BE185D", border: "1px solid #FBCFE8" }}>
-                <Sparkles size={11} /> Exceptional approval
-              </span>
-            )}
+
+      <div className="flex flex-wrap items-start justify-between" style={{ gap: 14 }}>
+        <div className="flex flex-col min-w-0" style={{ gap: 6 }}>
+          <div className="flex flex-wrap items-center" style={{ gap: 10 }}>
+            <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230" }} data-testid="campaign-name">{c.name}</h1>
+            <StatusPill status={c.status} small />
+            {c.exceptional && <Chip tone="pink" title="Approved on the exceptional route, CXO first">Exceptional approval</Chip>}
+            {c.partner && <Chip tone="indigo"><Handshake size={11} />{c.partner}</Chip>}
           </div>
-          <div style={{ fontSize: 13, color: "#5D6878", marginTop: 6 }}>
-            {c.team ? <>{c.team} · </> : null}{c.modality} for {c.partner ? `${c.partner} customers` : `${c.audience?.toLowerCase()}s`} · {c.product} · {dmy(c.starts_on)} – {dmy(c.ends_on)}
+          <span style={{ fontSize: 13, color: "#5D6878" }}>
+            {c.team ? <>{c.team} · </> : null}{c.modality} · {c.partner ? `${c.partner} customers` : `${c.audience ?? ""}s`} · {c.product ? <>{c.product} · </> : null}{dmy(c.starts_on)} – {dmy(c.ends_on)}
             {nfaRef && c.submission_id && <> · NFA <Link to="/status/$submissionId" params={{ submissionId: c.submission_id }} style={{ color: "#3A4FC0" }}>{nfaRef}</Link></>}
-          </div>
-          <div style={{ fontSize: 12.5, color: "#4A5668", marginTop: 4 }}>
-            Requested by <strong>{names[c.requester_id ?? ""] ?? "—"}</strong> · reviewed by <strong>{names[c.reviewer_id ?? ""] ?? "—"}</strong>
-          </div>
+            {" · "}Requested by <span style={{ color: "#1B2230" }}>{nameOf(c.requester_id)}</span>
+            {" · "}reviewed by <span style={{ color: "#1B2230" }}>{nameOf(c.reviewer_id)}</span>
+          </span>
         </div>
         {mine && (
-          <div className="flex gap-2 flex-wrap">
-            {c.status !== "upcoming" && c.status !== "discarded" && <Button tone="brand" name="record-actuals" onClick={() => setPanel(panel === "actuals" ? "none" : "actuals")}><Plus size={14} /> Record actuals</Button>}
-            {live && !pending && <Button name="extend" onClick={() => setPanel(panel === "extend" ? "none" : "extend")}><CalendarPlus size={14} /> Extend</Button>}
-            {c.coupon && <Button onClick={() => setPanel(panel === "coupons" ? "none" : "coupons")}><Ticket size={14} /> Import coupons</Button>}
-            {live && <Button onClick={() => setPanel(panel === "status" ? "none" : "status")}><PauseCircle size={14} /> Status</Button>}
+          <div className="flex flex-wrap" style={{ gap: 8 }}>
+            {live && !pending && <button type="button" name="extend" style={btn} onClick={() => setPanel("extend")}><CalendarPlus size={14} />Extend</button>}
+            {c.coupon && <button type="button" style={btn} onClick={() => setPanel("coupons")}><Ticket size={14} />Import coupons</button>}
+            {live && <button type="button" style={btn} onClick={() => setPanel("status")}><PauseCircle size={14} />Status</button>}
+            {c.status !== "upcoming" && c.status !== "discarded" && (
+              <button type="button" name="record-actuals" aria-haspopup="dialog" onClick={() => setPanel("actuals")}
+                      style={{ ...btn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500, padding: "0 16px", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)" }}>
+                <Plus size={14} />Record actuals
+              </button>
+            )}
           </div>
         )}
       </div>
 
-      {c.status_note && <Notice tone="zinc">{c.status_note}</Notice>}
       {p.pct >= 95 && (
-        <Notice tone={p.pct >= 100 ? "red" : "amber"}>
-          <span className="inline-flex items-center gap-1.5"><AlertTriangle size={14} />
-            <strong>{Math.round(p.pct * 10) / 10}% of the budget is spent.</strong>
-            {c.alerted["95"] && ` ${names[c.requester_id ?? ""] ?? "The requester"} was told on ${dmy(c.alerted["95"].slice(0, 10))}.`}
-          </span>
-        </Notice>
+        <Banner tone={p.pct >= 100 ? "red" : "amber"}>
+          <span style={{ fontWeight: 500, color: "#1B2230" }}>{Math.round(p.pct * 10) / 10}% of the budget is spent.</span>
+          {c.alerted["95"] && ` ${nameOf(c.requester_id) === "—" ? "The requester" : nameOf(c.requester_id)} was told on ${dmy(isoDay(c.alerted["95"]))}.`}
+        </Banner>
       )}
+      {c.status_note && <Banner tone="zinc">{c.status_note}</Banner>}
       {pending && (
-        <Notice tone="amber">
-          An extension to <strong>{dmy(pending.new_ends_on)}</strong>{pending.added_budget ? <> with BDT {money(Number(pending.added_budget))} more</> : null} is waiting for approval.{" "}
-          {pending.submission_id && <Link to="/status/$submissionId" params={{ submissionId: pending.submission_id }} style={{ color: "#92400E", fontWeight: 500 }}>See its approvals</Link>}
-        </Notice>
+        <Banner tone="amber">
+          An extension to <span style={{ fontWeight: 500, color: "#1B2230" }}>{dmy(pending.new_ends_on)}</span>{pending.added_budget ? <> with BDT {money(Number(pending.added_budget))} more</> : null} is waiting for approval.{" "}
+          {pending.submission_id && <Link to="/status/$submissionId" params={{ submissionId: pending.submission_id }} style={{ color: "#8A5300", fontWeight: 500 }}>See its approvals</Link>}
+        </Banner>
       )}
 
-      {panel === "actuals" && <ActualsForm campaign={c} onDone={async () => { setPanel("none"); await load(); }} />}
-      {panel === "extend" && <ExtendForm campaign={c} onDone={async () => { setPanel("none"); await load(); }} />}
-      {panel === "status" && <StatusForm campaign={c} onDone={async () => { setPanel("none"); await load(); }} />}
-      {panel === "coupons" && <CouponImport campaign={c} onDone={async () => { setPanel("none"); await load(); }} />}
+      <section className="d-top grid" style={{ gap: 12 }} aria-label="Summary" data-testid="campaign-budget">
+        <Stat label="Spent" pre="BDT" value={lakh(spent)} post={`of ${lakh(c.budget)} lakh`}>
+          <BarPct pct={p.pct} color={p.pct >= 100 ? "#D9534A" : p.pct >= 95 ? "#E08A3C" : SPENT} />
+        </Stat>
+        <Stat label="Run rate" pre="BDT" value={Math.round(p.runRate).toLocaleString("en-US")} post="/ day"
+              sub={`Average over ${p.elapsed} day${p.elapsed === 1 ? "" : "s"} of ${p.length}`} />
+        {c.status === "ongoing" && p.projected !== null ? (
+          <Stat label="Projected" value={`${Math.round(p.projected)}%`} tone={p.projected > 100 ? "#B4372D" : undefined}
+                sub={`BDT ${lakh(projectedEnd ?? 0)} lakh by ${dmy(c.ends_on).slice(0, 5)}`} />
+        ) : (
+          <Stat label="Budget used" value={`${Math.round(p.pct)}%`} tone={p.pct > 100 ? "#B4372D" : undefined}
+                sub={c.status === "upcoming" ? `Starts ${dmy(c.starts_on)}` : `Ended ${dmy(c.ends_on)}`} />
+        )}
+        <Stat label="Time left" value={String(c.status === "upcoming" ? p.length : p.daysLeft)} post="days"
+              sub={c.status === "upcoming" ? "Not started yet" : undefined}>
+          {c.status !== "upcoming" && <BarPct pct={timeShare} color="#B4BDC9" />}
+        </Stat>
+      </section>
 
-      {(c.partner || c.so_configured_at) && <GoLive c={c} ticket={ticket} nfaRef={nfaRef} names={names} />}
-
-      <div className="grid gap-3 mb-4 grid-cols-2 md:grid-cols-4" data-testid="campaign-budget">
-        <Tile label="Budget" value={`BDT ${money(c.budget)}`} />
-        <Tile label="Spent" value={`BDT ${money(spent)}`} sub={`${Math.round(p.pct * 10) / 10}% of budget`} warn={p.pct >= 95} />
-        <Tile label="Run rate" value={`BDT ${money(Math.round(p.runRate))}/day`} sub={`${p.elapsed} of ${p.length} days run`} />
-        <Tile label={c.status === "ongoing" ? "On pace for" : "Days left"} value={c.status === "ongoing" && p.projected !== null ? `${Math.round(p.projected)}%` : String(p.daysLeft)}
-          sub={c.status === "ongoing" ? `of budget by ${dmy(c.ends_on)}` : undefined} warn={(p.projected ?? 0) > 100} />
-      </div>
-
-      <div className="grid gap-4 mb-4" style={{ gridTemplateColumns: "minmax(0, 1.6fr) minmax(0, 1fr)" }}>
-        <Card title="Spending against budget" style={{ marginBottom: 0 }}>
-          {burn.length ? (
-            <ResponsiveContainer width="100%" height={240}>
-              <LineChart data={burn} margin={{ top: 14, right: 16, bottom: 0, left: 4 }}>
-                <CartesianGrid vertical={false} stroke="#F1F1F3" />
-                <XAxis dataKey="date" tickFormatter={(d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`} tick={{ fontSize: 11, fill: "#8A94A3" }} axisLine={{ stroke: "#E3E8EF" }} tickLine={false} minTickGap={24} />
-                <YAxis domain={[0, Math.max(c.budget * 1.05, spent * 1.05)]} tickFormatter={(v: number) => money(v).replace(" ", "\u00a0")} tick={{ fontSize: 11, fill: "#8A94A3" }} axisLine={false} tickLine={false} width={72} />
-                <ReferenceLine y={c.budget} stroke="#1B2230" strokeWidth={1} label={{ value: "Budget", position: "insideBottomLeft", fontSize: 11, fill: "#344050" }} />
-                <ReferenceLine y={c.budget * 0.95} stroke="#D97706" strokeWidth={1} label={{ value: "95% of budget", position: "insideTopLeft", fontSize: 11, fill: "#B45309" }} />
-                <Tooltip cursor={{ stroke: "#CFD7E2" }} content={({ active, payload }) => active && payload?.length ? (
-                  <div className="rounded-lg" style={{ background: "#fff", border: "1px solid #E3E8EF", padding: "8px 10px", fontSize: 12, boxShadow: "0 4px 12px rgba(0,0,0,.08)" }}>
-                    <div style={{ fontWeight: 500 }}>{dmy(String(payload[0].payload.date))}</div>
-                    <div>Spent to date: <strong>BDT {Number(payload[0].payload.spent).toLocaleString("en-US")}</strong></div>
-                    <div style={{ color: "#5D6878" }}>{Math.round((Number(payload[0].payload.spent) / c.budget) * 1000) / 10}% of budget</div>
-                  </div>) : null} />
-                <Line type="linear" dataKey="spent" stroke={SERIES} strokeWidth={2} dot={false} activeDot={{ r: 4, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} />
-              </LineChart>
+      <div className="d-mid grid" style={{ gap: 16 }}>
+        <Section title="Spending" aside={
+          <span className="flex flex-wrap" style={{ gap: 14 }}>
+            <Legend line={`2px solid ${SPENT}`}>Spent</Legend>
+            {projectedEnd !== null && <Legend line="2px dotted #D9534A">Projected</Legend>}
+            <Legend line="2px dashed #8A94A3">Budget</Legend>
+          </span>}>
+          {actuals.length ? (
+            <ResponsiveContainer width="100%" height={250}>
+              <ComposedChart data={burn} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
+                <defs>
+                  <linearGradient id="spentFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor={SPENT} stopOpacity={0.16} /><stop offset="1" stopColor={SPENT} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <XAxis dataKey="t" type="number" scale="time" domain={[t0, t1]} ticks={[t0, t0 + (t1 - t0) / 2, t1]}
+                       tickFormatter={(v: number) => { const d = new Date(v); return `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`; }}
+                       tick={{ fontSize: 11, fill: "#9AA3B2" }} axisLine={false} tickLine={false} />
+                <YAxis domain={[0, Math.max(c.budget, spent, projectedEnd ?? 0) * 1.08]} ticks={[0, c.budget]} tickFormatter={(v: number) => (v / 1e5).toFixed(0)}
+                       tick={{ fontSize: 11, fill: "#9AA3B2" }} axisLine={false} tickLine={false} width={34} />
+                <ReferenceLine y={0} stroke="#F0F3F7" />
+                <ReferenceLine y={c.budget} stroke="#344462" strokeDasharray="4 4" strokeOpacity={0.6} />
+                <Tooltip cursor={{ stroke: "#CFD7E2" }} content={({ active, payload }) => {
+                  if (!active || !payload?.length) return null;
+                  const pt = payload[0].payload as { t: number; spent?: number; projected?: number };
+                  const v = pt.spent ?? pt.projected ?? 0;
+                  return (
+                    <div style={{ background: "#fff", border: "1px solid #E3E8EF", borderRadius: 10, padding: "8px 10px", fontSize: 12, boxShadow: "0 4px 12px rgba(0,0,0,.08)" }}>
+                      <div style={{ fontWeight: 500 }}>{dmy(new Date(pt.t).toISOString().slice(0, 10))}</div>
+                      <div>{pt.spent !== undefined ? "Spent to date" : "Projected"}: <span style={{ fontWeight: 500 }}>BDT {Math.round(v).toLocaleString("en-US")}</span></div>
+                      <div style={{ color: "#5D6878" }}>{Math.round((v / c.budget) * 1000) / 10}% of budget</div>
+                    </div>
+                  );
+                }} />
+                <Area type="linear" dataKey="spent" stroke={SPENT} strokeWidth={2.4} fill="url(#spentFill)" dot={false} activeDot={{ r: 4, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} connectNulls={false} />
+                <Line type="linear" dataKey="projected" stroke="#D9534A" strokeWidth={2} strokeDasharray="2 5" strokeLinecap="round" dot={false} isAnimationActive={false} connectNulls />
+              </ComposedChart>
             </ResponsiveContainer>
           ) : <div style={{ padding: "40px 0", textAlign: "center", fontSize: 13, color: "#8A94A3" }}>Nothing spent yet.</div>}
-        </Card>
+        </Section>
 
-        <Card title="KPI: target and actual" style={{ marginBottom: 0 }}>
-          <div className="flex flex-col gap-3.5" data-testid="campaign-kpi">
+        <Section title="KPIs">
+          <div className="flex flex-col" style={{ gap: 18, paddingTop: 2 }} data-testid="campaign-kpi">
             {kpis.map((k) => {
-              const pct = k.target ? (k.actual / k.target) * 100 : 0;
+              const share = k.target ? (k.actual / k.target) * 100 : 0;
+              const cost = k.key === "total_cost";
+              const warnCost = cost && share >= 95;
               return (
-                <div key={k.key}>
-                  <div className="flex justify-between" style={{ fontSize: 12.5, marginBottom: 4 }}>
-                    <span style={{ color: "#344050" }}>{k.label}</span>
-                    <span style={{ color: "#5D6878", fontVariantNumeric: "tabular-nums" }}>
-                      <strong style={{ color: "#1B2230" }}>{k.unit ? `${k.unit} ` : ""}{money(Math.round(k.actual))}</strong> of {k.target ? money(k.target) : "—"}
-                      <span style={{ marginLeft: 6 }}>({Math.round(pct)}%)</span>
-                    </span>
+                <div key={k.key} className="flex flex-col" style={{ gap: 7 }}>
+                  <div className="flex items-baseline justify-between" style={{ gap: 8 }}>
+                    <span style={{ fontSize: 13, color: "#344050" }}>{k.label}</span>
+                    <span style={{ fontSize: 12.5, fontWeight: 500, color: warnCost ? "#B4372D" : "#1B2230", fontVariantNumeric: "tabular-nums" }}>{k.target ? `${Math.round(share)}%` : "—"}</span>
                   </div>
-                  <Bar pct={k.key === "total_cost" ? pct : Math.min(pct, 100)} height={6} budget={k.key === "total_cost"} />
+                  <span style={{ display: "block", height: 5, borderRadius: 3, background: "#EEF2F6", overflow: "hidden" }}>
+                    <span style={{ display: "block", height: "100%", width: `${Math.min(100, share)}%`, borderRadius: 3, background: warnCost ? (share >= 100 ? "#D9534A" : "#E08A3C") : SPENT }} />
+                  </span>
+                  <span style={{ fontSize: 12, color: "#8A94A3", fontVariantNumeric: "tabular-nums" }}>
+                    <span style={{ color: "#4A5668" }}>{k.fmt(k.actual)}</span> of {k.target ? k.fmt(k.target) : "no target set"}
+                  </span>
                 </div>
               );
             })}
           </div>
-        </Card>
+        </Section>
       </div>
 
-      <div className="grid gap-4 mb-4" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.6fr)" }}>
-        <Card title="Reporting section" style={{ marginBottom: 0 }}>
-          <dl className="grid gap-y-2" style={{ gridTemplateColumns: "120px 1fr", fontSize: 13, margin: 0 }}>
-            <dt style={{ color: "#5D6878" }}>Modality</dt><dd style={{ margin: 0 }}>{c.modality ?? "—"}</dd>
-            <dt style={{ color: "#5D6878" }}>Cost center</dt><dd style={{ margin: 0 }}>{c.cost_center ?? "—"}</dd>
-            <dt style={{ color: "#5D6878" }}>GL code</dt><dd style={{ margin: 0 }}>{c.gl_code ?? "—"}</dd>
-            <dt style={{ color: "#5D6878" }}>Product</dt><dd style={{ margin: 0 }}>{c.product ?? "—"}</dd>
-            <dt style={{ color: "#5D6878" }}>Beneficiary</dt><dd style={{ margin: 0 }}>{c.beneficiary ?? "—"}</dd>
-          </dl>
-          {c.wallets.length > 0 && <div style={{ fontSize: 12, color: "#5D6878", margin: "14px 0 6px" }}>Wallet-wise budget</div>}
-          {c.wallets.map((w) => (
-            <div key={w.wallet} className="flex justify-between" style={{ fontSize: 13, padding: "4px 0", borderTop: "1px solid #F0F3F7" }}>
-              <span>{w.wallet}</span><span style={{ fontVariantNumeric: "tabular-nums" }}>BDT {Number(w.budget).toLocaleString("en-US")}</span>
-            </div>
-          ))}
-        </Card>
+      {(c.partner || c.so_configured_at) && <GoLive c={c} ticket={ticket} nfaRef={nfaRef} names={names} />}
 
-        <Card title={`Actuals (${actuals.length})`} style={{ marginBottom: 0 }}>
-          <div style={{ maxHeight: 300, overflowY: "auto" }}>
-            <table className="w-full" style={{ fontSize: 12.5, borderCollapse: "collapse" }} data-testid="campaign-actuals">
-              <thead><tr style={{ color: "#5D6878", textAlign: "left" }}>
-                <th style={th}>Date</th><th style={{ ...th, textAlign: "right" }}>Cost</th><th style={{ ...th, textAlign: "right" }}>Beneficiaries</th>
+      <div className="flex flex-wrap items-start" style={{ gap: 16 }}>
+        <Section title="Actuals" pad={false} style={{ flex: "1.9 1 520px" }}
+          aside={actuals.length > 5 ? (
+            <button type="button" onClick={() => setAllActuals(!allActuals)} className="inline-flex items-center"
+                    style={{ gap: 4, fontSize: 12.5, color: "#3A4FC0", border: 0, background: "transparent", cursor: "pointer", padding: 0 }}>
+              {allActuals ? "Show the latest 5" : `View all ${actuals.length}`}<ChevronRight size={13} />
+            </button>) : undefined}>
+          <div style={{ overflowX: "auto", marginTop: 12, maxHeight: allActuals ? 420 : undefined, overflowY: allActuals ? "auto" : undefined }}>
+            <table style={{ width: "100%", minWidth: 560, borderCollapse: "collapse", fontSize: 13.5, color: "#1B2230" }} data-testid="campaign-actuals">
+              <thead><tr>
+                <th style={th}>Date</th><th style={{ ...th, textAlign: "right" }}>Cost (BDT)</th><th style={{ ...th, textAlign: "right" }}>Beneficiaries</th>
                 <th style={{ ...th, textAlign: "right" }}>Transactions</th><th style={th}>Recorded by</th>
               </tr></thead>
               <tbody>
-                {[...actuals].reverse().map((a) => (
-                  <tr key={a.id} style={{ borderTop: "1px solid #F0F3F7" }}>
-                    <td style={td}>{dmy(a.on_date)}</td>
-                    <td style={{ ...td, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{a.cost.toLocaleString("en-US")}</td>
-                    <td style={{ ...td, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{a.beneficiaries?.toLocaleString("en-US") ?? "—"}</td>
-                    <td style={{ ...td, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{a.transactions?.toLocaleString("en-US") ?? "—"}</td>
-                    <td style={{ ...td, color: "#5D6878" }}>{names[a.recorded_by ?? ""] ?? a.recorded_by ?? "—"}{a.note ? ` · ${a.note}` : ""}</td>
-                  </tr>
-                ))}
-                {!actuals.length && <tr><td colSpan={5} style={{ ...td, color: "#8A94A3" }}>Nothing recorded yet.</td></tr>}
+                {shownActuals.map((a, i) => {
+                  const last = i === shownActuals.length - 1;
+                  return (
+                    <tr key={a.id} className="row">
+                      <td style={{ ...td(last), fontWeight: 500 }}>{dmy(a.on_date)}</td>
+                      <td style={{ ...td(last), textAlign: "right" }}>{a.cost.toLocaleString("en-US")}</td>
+                      <td style={{ ...td(last), textAlign: "right" }}>{a.beneficiaries?.toLocaleString("en-US") ?? "—"}</td>
+                      <td style={{ ...td(last), textAlign: "right" }}>{a.transactions?.toLocaleString("en-US") ?? "—"}</td>
+                      <td style={td(last)}>
+                        <span className="inline-flex items-center" style={{ gap: 7, color: "#4A5668" }} title={a.note ?? undefined}>
+                          <Avatar name={nameOf(a.recorded_by)} size={22} />{nameOf(a.recorded_by)}{a.note ? <span style={{ color: "#8A94A3" }}> · {a.note}</span> : null}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {!actuals.length && <tr><td colSpan={5} style={{ ...td(true), color: "#8A94A3" }}>Nothing recorded yet.</td></tr>}
               </tbody>
             </table>
           </div>
-        </Card>
+        </Section>
+
+        <Section title="Reporting details" pad={false} style={{ flex: "1 1 300px" }}>
+          <div className="grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, padding: "14px 20px" }}>
+            {([["Modality", c.modality], ["Product", c.product], ["Beneficiary", c.beneficiary], ["Cost center", c.cost_center], ["GL code", c.gl_code]] as const).map(([k, v]) => (
+              <div key={k} className="flex flex-col" style={{ gap: 3, padding: "12px 14px", borderRadius: 12, background: "#F6F8FB" }}>
+                <span style={{ fontSize: 12, color: "#5D6878" }}>{k}</span>
+                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{v ?? "—"}</span>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-col" style={{ padding: "0 20px 20px", gap: 8 }}>
+            <span style={{ fontSize: 12.5, color: "#5D6878" }}>
+              {c.wallets.length ? "Wallet-wise budget" : "No wallet-wise budget"}{c.reviewer_id ? ` · reviewed by ${nameOf(c.reviewer_id)}` : ""}
+            </span>
+            {c.wallets.map((w) => (
+              <div key={w.wallet} className="flex items-center justify-between" style={{ gap: 12, padding: "12px 14px", borderRadius: 12, border: "1px solid #E3E8EF" }}>
+                <span style={{ fontSize: 13, color: "#1B2230" }}>{w.wallet}</span>
+                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230", fontVariantNumeric: "tabular-nums" }}>BDT {Number(w.budget).toLocaleString("en-US")}</span>
+              </div>
+            ))}
+          </div>
+        </Section>
       </div>
 
       {c.coupon && <Coupons coupons={coupons} />}
 
       {exts.length > 0 && (
-        <Card title="Extensions">
-          {exts.map((x) => (
-            <div key={x.id} className="flex items-center gap-3 flex-wrap" style={{ fontSize: 13, padding: "8px 0", borderTop: "1px solid #F0F3F7" }}>
-              <Pill tone={x.status === "approved" ? "green" : x.status === "rejected" ? "red" : "amber"}>{x.status}</Pill>
-              <span>To <strong>{dmy(x.new_ends_on)}</strong>{Number(x.added_budget) ? <>, BDT {money(Number(x.added_budget))} more</> : null}</span>
+        <Section title="Extensions">
+          {exts.map((x, i) => (
+            <div key={x.id} className="flex items-center flex-wrap" style={{ gap: 12, fontSize: 13, padding: "10px 0", borderTop: i ? "1px solid #F0F3F7" : undefined }}>
+              <Chip tone={x.status === "approved" ? "green" : x.status === "rejected" ? "red" : "amber"}>{x.status}</Chip>
+              <span>To <span style={{ fontWeight: 500 }}>{dmy(x.new_ends_on)}</span>{Number(x.added_budget) ? <>, BDT {money(Number(x.added_budget))} more</> : null}</span>
               <span style={{ color: "#5D6878", flex: 1, minWidth: 200 }} className="truncate">{x.business_case}</span>
               {x.submission_id && <Link to="/status/$submissionId" params={{ submissionId: x.submission_id }} style={{ color: "#3A4FC0", fontSize: 12.5 }}>Approvals</Link>}
             </div>
           ))}
-        </Card>
+        </Section>
       )}
+
+      <Modal open={panel === "actuals"} onClose={() => setPanel("none")} title="Record actuals" sub={c.name}><ActualsForm campaign={c} onDone={done} onCancel={() => setPanel("none")} /></Modal>
+      <Modal open={panel === "extend"} onClose={() => setPanel("none")} title="Extend this campaign" sub={c.name}><ExtendForm campaign={c} onDone={done} onCancel={() => setPanel("none")} /></Modal>
+      <Modal open={panel === "status"} onClose={() => setPanel("none")} title="Change its status" sub={c.name}><StatusForm campaign={c} onDone={done} onCancel={() => setPanel("none")} /></Modal>
+      <Modal open={panel === "coupons"} onClose={() => setPanel("none")} title="Import coupon records" sub={c.name}><CouponImport campaign={c} onDone={done} /></Modal>
     </div>
   );
 }
+
+const th: React.CSSProperties = { textAlign: "left", fontSize: 12.5, fontWeight: 400, color: "#5D6878", padding: "10px 18px", background: "#FBFCFD", borderBottom: "1px solid #EDF1F5", whiteSpace: "nowrap" };
+const td = (last: boolean): React.CSSProperties => ({ padding: "12px 18px", borderBottom: last ? 0 : "1px solid #F0F3F7", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" });
+
+function Legend({ line, children }: { line: string; children: React.ReactNode }) {
+  return <span className="inline-flex items-center" style={{ gap: 6, fontSize: 12, color: "#5D6878" }}><span style={{ width: 14, height: 0, borderTop: line }} />{children}</span>;
+}
+
+function Banner({ tone, children }: { tone: "amber" | "red" | "zinc"; children: React.ReactNode }) {
+  const t = { amber: ["#F1D9B0", "#FFFAF1", "#6B4A12", "#C27C1A"], red: ["#F3C9C4", "#FFF6F5", "#7A2A22", "#B4372D"], zinc: ["#E3E8EF", "#FBFCFD", "#4A5668", "#8A94A3"] }[tone];
+  return (
+    <div className="flex items-center" style={{ gap: 10, padding: "11px 16px", border: `1px solid ${t[0]}`, borderRadius: 12, background: t[1], fontSize: 13, color: t[2] }}>
+      <AlertTriangle size={15} style={{ color: t[3], flexShrink: 0 }} />
+      <span>{children}</span>
+    </div>
+  );
+}
+
+function Modal({ open, onClose, title, sub, children }: { open: boolean; onClose: () => void; title: string; sub: string; children: React.ReactNode }) {
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="p-0 gap-0 overflow-hidden" style={{ maxWidth: 520, borderRadius: 16, border: 0, boxShadow: "0 24px 60px -12px rgba(20,30,50,0.35)" }}>
+        <div className="flex flex-col" style={{ gap: 2, padding: "16px 20px", borderBottom: "1px solid #EDF1F5" }}>
+          <DialogTitle style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230" }}>{title}</DialogTitle>
+          <span style={{ fontSize: 12.5, color: "#5D6878" }}>{sub}</span>
+        </div>
+        {children}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const fieldInput: React.CSSProperties = { height: 38, boxSizing: "border-box", width: "100%", padding: "0 12px", border: "1px solid #E3E8EF", borderRadius: 9, background: "#FFFFFF", fontSize: 13.5, color: "#1B2230" };
+
+function F({ label, optional, wide, children }: { label: string; optional?: boolean; wide?: boolean; children: React.ReactNode }) {
+  return (
+    <label className="flex flex-col" style={{ gap: 6, gridColumn: wide ? "1 / -1" : undefined }}>
+      <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>{label}{optional && <span style={{ fontWeight: 400, color: "#8A94A3", marginLeft: 6, fontSize: 12 }}>Optional</span>}</span>
+      {children}
+    </label>
+  );
+}
+
+function Bdt({ children }: { children: React.ReactNode }) {
+  return (
+    <span style={{ position: "relative", display: "block" }}>
+      <span style={{ position: "absolute", left: 12, top: 10, fontSize: 13, color: "#8A94A3" }}>BDT</span>
+      {children}
+    </span>
+  );
+}
+
+function Foot({ children }: { children: React.ReactNode }) {
+  return <div className="flex justify-end" style={{ gap: 8, padding: "14px 20px", borderTop: "1px solid #EDF1F5", background: "#FBFCFD" }}>{children}</div>;
+}
+
+const ghostBtn: React.CSSProperties = { height: 36, padding: "0 14px", border: "1px solid #E3E8EF", background: "#FFFFFF", borderRadius: 9, fontSize: 13.5, color: "#344050", cursor: "pointer" };
+const darkBtn = (off: boolean): React.CSSProperties => ({ height: 36, padding: "0 16px", border: 0, background: PRIMARY, borderRadius: 9, fontSize: 13.5, fontWeight: 500, color: "#FFFFFF", cursor: off ? "not-allowed" : "pointer", opacity: off ? 0.55 : 1 });
 
 /**
  * From the operator's mail to live: "Email is converted to AMS ticket ...
@@ -288,73 +413,71 @@ function GoLive({ c, ticket, nfaRef, names }: { c: Campaign; ticket: { ref_numbe
     });
   }
   return (
-    <Card title={<span className="inline-flex items-center gap-2"><Handshake size={15} /> {c.partner ? "From the partner's mail to live" : "Go-live"}</span>}>
-      <ol className="grid gap-3" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))`, listStyle: "none", margin: 0, padding: 0 }} data-testid="campaign-golive">
+    <Section title={<span className="inline-flex items-center" style={{ gap: 8 }}><Handshake size={15} /> {c.partner ? "From the partner's mail to live" : "Go-live"}</span>}>
+      <ol className="grid" style={{ gap: 14, gridTemplateColumns: `repeat(auto-fit, minmax(200px, 1fr))`, listStyle: "none", margin: 0, padding: 0 }} data-testid="campaign-golive">
         {steps.map((s, i) => (
-          <li key={i} className="flex gap-2" style={{ fontSize: 12.5 }}>
-            {s.done === true ? <CheckCircle2 size={16} style={{ color: "#15803D", flexShrink: 0, marginTop: 1 }} />
-              : s.done === "failed" ? <XCircle size={16} style={{ color: "#B91C1C", flexShrink: 0, marginTop: 1 }} />
+          <li key={i} className="flex" style={{ gap: 8, fontSize: 13 }}>
+            {s.done === true ? <CheckCircle2 size={16} style={{ color: "#2F9E6B", flexShrink: 0, marginTop: 1 }} />
+              : s.done === "failed" ? <XCircle size={16} style={{ color: "#D9534A", flexShrink: 0, marginTop: 1 }} />
               : <Circle size={16} style={{ color: "#8A94A3", flexShrink: 0, marginTop: 1 }} />}
             <div className="min-w-0">
-              <div style={{ fontWeight: 500, color: s.done === "failed" ? "#B91C1C" : "#1B2230" }}>{s.title}</div>
-              {s.detail && <div style={{ color: "#5D6878", marginTop: 2 }}>{s.detail}</div>}
+              <div style={{ fontWeight: 500, color: s.done === "failed" ? "#B4372D" : "#1B2230" }}>{s.title}</div>
+              {s.detail && <div style={{ color: "#5D6878", marginTop: 2, fontSize: 12.5 }}>{s.detail}</div>}
             </div>
           </li>
         ))}
       </ol>
-    </Card>
+    </Section>
   );
 }
-
-const th: React.CSSProperties = { padding: "6px 8px", fontWeight: 500, fontSize: 11.5 };
-const td: React.CSSProperties = { padding: "7px 8px", color: "#222A38" };
 
 function Coupons({ coupons }: { coupons: Coupon[] }) {
   const redeemed = coupons.filter((k) => k.redeemed_at);
   const byService = ["App", "USSD", "Agent", "Merchant"].map((s) => ({ s, n: redeemed.filter((k) => k.redeemed_via === s).length })).filter((x) => x.n);
   const max = Math.max(1, ...byService.map((b) => b.n));
   return (
-    <Card title={<span className="inline-flex items-center gap-2"><Ticket size={15} /> Coupons</span>}>
-      <div className="grid gap-4" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.6fr)" }} data-testid="campaign-coupons">
+    <Section title={<span className="inline-flex items-center" style={{ gap: 8 }}><Ticket size={15} /> Coupons</span>}>
+      <div className="grid" style={{ gap: 20, gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }} data-testid="campaign-coupons">
         <div>
-          <div className="flex gap-6" style={{ marginBottom: 14 }}>
-            <div><div style={{ fontSize: 11.5, color: "#5D6878" }}>Issued</div><div style={{ fontSize: 22, fontWeight: 500 }}>{coupons.length.toLocaleString()}</div></div>
-            <div><div style={{ fontSize: 11.5, color: "#5D6878" }}>Redeemed</div><div style={{ fontSize: 22, fontWeight: 500 }}>{redeemed.length.toLocaleString()}</div></div>
-            <div><div style={{ fontSize: 11.5, color: "#5D6878" }}>Rate</div><div style={{ fontSize: 22, fontWeight: 500 }}>{coupons.length ? Math.round((redeemed.length / coupons.length) * 100) : 0}%</div></div>
+          <div className="flex" style={{ gap: 24, marginBottom: 14 }}>
+            {[["Issued", coupons.length.toLocaleString()], ["Redeemed", redeemed.length.toLocaleString()], ["Rate", `${coupons.length ? Math.round((redeemed.length / coupons.length) * 100) : 0}%`]].map(([k, v]) => (
+              <div key={k}><div style={{ fontSize: 12, color: "#5D6878" }}>{k}</div><div style={{ fontSize: 22, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{v}</div></div>
+            ))}
           </div>
-          <div style={{ fontSize: 12, color: "#5D6878", marginBottom: 6 }}>Redeemed through</div>
+          <div style={{ fontSize: 12.5, color: "#5D6878", marginBottom: 8 }}>Redeemed through</div>
           {byService.map((b) => (
-            <div key={b.s} className="flex items-center gap-2" style={{ fontSize: 12.5, marginBottom: 6 }}>
+            <div key={b.s} className="flex items-center" style={{ gap: 8, fontSize: 13, marginBottom: 8 }}>
               <span style={{ width: 70 }}>{b.s}</span>
-              <div style={{ flex: 1, height: 14, background: "#F0F3F7", borderRadius: 4 }}>
-                <div style={{ width: `${(b.n / max) * 100}%`, height: 14, background: SERIES, borderRadius: 4 }} />
+              <div style={{ flex: 1, height: 10, background: "#EEF2F6", borderRadius: 5 }}>
+                <div style={{ width: `${(b.n / max) * 100}%`, height: 10, background: SPENT, borderRadius: 5 }} />
               </div>
               <span style={{ width: 44, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{b.n}</span>
             </div>
           ))}
         </div>
-        <div style={{ maxHeight: 240, overflowY: "auto" }}>
-          <table className="w-full" style={{ fontSize: 12, borderCollapse: "collapse" }}>
-            <thead><tr style={{ color: "#5D6878", textAlign: "left" }}><th style={th}>Code</th><th style={th}>Wallet</th><th style={th}>Redeemed</th><th style={th}>Via</th></tr></thead>
+        <div style={{ maxHeight: 260, overflowY: "auto", border: "1px solid #EDF1F5", borderRadius: 12 }}>
+          <table className="w-full" style={{ fontSize: 12.5, borderCollapse: "collapse" }}>
+            <thead><tr><th style={{ ...th, padding: "8px 12px" }}>Code</th><th style={{ ...th, padding: "8px 12px" }}>Wallet</th><th style={{ ...th, padding: "8px 12px" }}>Redeemed</th><th style={{ ...th, padding: "8px 12px" }}>Via</th></tr></thead>
             <tbody>
               {coupons.slice(0, 200).map((k) => (
                 <tr key={k.code} style={{ borderTop: "1px solid #F0F3F7" }}>
-                  <td style={{ ...td, fontFamily: "JetBrains Mono, monospace" }}>{k.code}</td>
-                  <td style={td}>{k.wallet ? k.wallet.replace(/^(\d{3})\d+(\d{3})$/, "$1•••••$2") : "—"}</td>
-                  <td style={td}>{k.redeemed_at ? dmy(k.redeemed_at.slice(0, 10)) : <span style={{ color: "#8A94A3" }}>not yet</span>}</td>
-                  <td style={td}>{k.redeemed_via ?? "—"}</td>
+                  <td style={{ padding: "7px 12px", fontFamily: "JetBrains Mono, monospace" }}>{k.code}</td>
+                  <td style={{ padding: "7px 12px" }}>{k.wallet ? k.wallet.replace(/^(\d{3})\d+(\d{3})$/, "$1•••••$2") : "—"}</td>
+                  <td style={{ padding: "7px 12px" }}>{k.redeemed_at ? dmy(isoDay(k.redeemed_at)) : <span style={{ color: "#8A94A3" }}>not yet</span>}</td>
+                  <td style={{ padding: "7px 12px" }}>{k.redeemed_via ?? "—"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </div>
-    </Card>
+    </Section>
   );
 }
 
-function ActualsForm({ campaign, onDone }: { campaign: Campaign; onDone: () => Promise<void> }) {
-  const [on, setOn] = useState(new Date().toISOString().slice(0, 10));
+function ActualsForm({ campaign, onDone, onCancel }: { campaign: Campaign; onDone: () => Promise<void>; onCancel: () => void }) {
+  const today = new Date().toISOString().slice(0, 10);
+  const [on, setOn] = useState(today);
   const [cost, setCost] = useState("");
   const [ben, setBen] = useState("");
   const [tx, setTx] = useState("");
@@ -363,17 +486,18 @@ function ActualsForm({ campaign, onDone }: { campaign: Campaign; onDone: () => P
   const [busy, setBusy] = useState(false);
   const n = (v: string) => (v.trim() === "" ? null : Number(v.replace(/,/g, "")));
   return (
-    <Card title="Record actuals">
-      <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(5, minmax(0, 1fr))" }}>
-        <Field label="Day"><DateInput name="actual-date" style={inputStyle} value={on} max={new Date().toISOString().slice(0, 10)} onChange={(iso) => setOn(iso)} /></Field>
-        <Field label="Cost (BDT)"><input name="actual-cost" inputMode="decimal" style={inputStyle} value={cost} onChange={(e) => setCost(e.target.value)} /></Field>
-        <Field label="Beneficiaries"><input inputMode="numeric" style={inputStyle} value={ben} onChange={(e) => setBen(e.target.value)} /></Field>
-        <Field label="Transactions"><input inputMode="numeric" style={inputStyle} value={tx} onChange={(e) => setTx(e.target.value)} /></Field>
-        <Field label="Volume (BDT)"><input inputMode="decimal" style={inputStyle} value={vol} onChange={(e) => setVol(e.target.value)} /></Field>
+    <>
+      <div className="rec-grid grid" style={{ padding: "18px 20px", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 14 }}>
+        <F label="Day" wide><DateInput name="actual-date" style={fieldInput} value={on} max={today} onChange={(iso) => setOn(iso)} /></F>
+        <F label="Cost"><Bdt><input name="actual-cost" inputMode="decimal" placeholder="0" style={{ ...fieldInput, paddingLeft: 46 }} value={cost} onChange={(e) => setCost(e.target.value)} /></Bdt></F>
+        <F label="Volume"><Bdt><input name="actual-volume" inputMode="decimal" placeholder="0" style={{ ...fieldInput, paddingLeft: 46 }} value={vol} onChange={(e) => setVol(e.target.value)} /></Bdt></F>
+        <F label="Beneficiaries"><input name="actual-beneficiaries" inputMode="numeric" placeholder="0" style={fieldInput} value={ben} onChange={(e) => setBen(e.target.value)} /></F>
+        <F label="Transactions"><input name="actual-transactions" inputMode="numeric" placeholder="0" style={fieldInput} value={tx} onChange={(e) => setTx(e.target.value)} /></F>
+        <F label="Note" optional wide><input placeholder="Anything worth knowing about this day" style={fieldInput} value={note} onChange={(e) => setNote(e.target.value)} /></F>
       </div>
-      <div className="flex gap-3 items-end" style={{ marginTop: 10 }}>
-        <div style={{ flex: 1 }}><Field label="Note"><input style={inputStyle} value={note} onChange={(e) => setNote(e.target.value)} /></Field></div>
-        <Button tone="brand" busy={busy} disabled={!cost} name="save-actuals" onClick={async () => {
+      <Foot>
+        <button type="button" style={ghostBtn} onClick={onCancel}>Cancel</button>
+        <button type="button" name="save-actuals" disabled={busy || !cost} style={darkBtn(busy || !cost)} onClick={async () => {
           setBusy(true);
           const { error } = await db.rpc("record_campaign_actuals", {
             p_campaign: campaign.id, p_on_date: on, p_cost: n(cost), p_beneficiaries: n(ben), p_transactions: n(tx), p_volume: n(vol), p_note: note || null,
@@ -382,36 +506,38 @@ function ActualsForm({ campaign, onDone }: { campaign: Campaign; onDone: () => P
           if (error) return void toast.error(error.message);
           toast.success("Recorded");
           await onDone();
-        }}>Save</Button>
-      </div>
-    </Card>
+        }}>{busy ? "Saving…" : "Save actuals"}</button>
+      </Foot>
+    </>
   );
 }
 
-function ExtendForm({ campaign, onDone }: { campaign: Campaign; onDone: () => Promise<void> }) {
+function ExtendForm({ campaign, onDone, onCancel }: { campaign: Campaign; onDone: () => Promise<void>; onCancel: () => void }) {
   const [end, setEnd] = useState("");
   const [budget, setBudget] = useState("");
   const [caseText, setCaseText] = useState("");
   const [route, setRoute] = useState("Regular");
   const [busy, setBusy] = useState(false);
+  const off = busy || !end || !caseText.trim();
   return (
-    <Card title="Extend this campaign">
-      <p style={{ fontSize: 13, color: "#4A5668", margin: "0 0 12px" }}>
-        An extension keeps the modality it was approved with ({campaign.modality}). The updated business case goes to the finance review, and the
-        extension follows the regular or the exceptional approval route like the original.
-      </p>
-      <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
-        <Field label={`New end date (now ${dmy(campaign.ends_on)})`}><DateInput name="extend-end" style={inputStyle} min={campaign.ends_on} value={end} onChange={(iso) => setEnd(iso)} /></Field>
-        <Field label="Additional budget (BDT)"><input name="extend-budget" inputMode="decimal" style={inputStyle} value={budget} onChange={(e) => setBudget(e.target.value)} /></Field>
-        <Field label="Approval route">
-          <select style={inputStyle} value={route} onChange={(e) => setRoute(e.target.value)}><option>Regular</option><option>Exceptional</option></select>
-        </Field>
+    <>
+      <div className="rec-grid grid" style={{ padding: "18px 20px", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 14 }}>
+        <p style={{ gridColumn: "1 / -1", fontSize: 13, color: "#4A5668", margin: 0, lineHeight: 1.5 }}>
+          An extension keeps the modality it was approved with ({campaign.modality}). The updated business case goes to the finance review, and the
+          extension follows the regular or the exceptional approval route like the original.
+        </p>
+        <F label={`New end date (now ${dmy(campaign.ends_on)})`}><DateInput name="extend-end" style={fieldInput} min={campaign.ends_on} value={end} onChange={(iso) => setEnd(iso)} /></F>
+        <F label="Additional budget" optional><Bdt><input name="extend-budget" inputMode="decimal" placeholder="0" style={{ ...fieldInput, paddingLeft: 46 }} value={budget} onChange={(e) => setBudget(e.target.value)} /></Bdt></F>
+        <F label="Approval route" wide>
+          <select style={fieldInput} value={route} onChange={(e) => setRoute(e.target.value)}><option>Regular</option><option>Exceptional</option></select>
+        </F>
+        <F label="Updated business case" wide>
+          <textarea name="extend-case" rows={4} style={{ ...fieldInput, height: "auto", padding: "10px 12px", resize: "vertical" }} value={caseText} onChange={(e) => setCaseText(e.target.value)} />
+        </F>
       </div>
-      <div style={{ marginTop: 10 }}>
-        <Field label="Updated business case"><textarea name="extend-case" rows={3} style={{ ...inputStyle, resize: "vertical" }} value={caseText} onChange={(e) => setCaseText(e.target.value)} /></Field>
-      </div>
-      <div style={{ marginTop: 10 }}>
-        <Button tone="brand" busy={busy} disabled={!end || !caseText.trim()} name="send-extension" onClick={async () => {
+      <Foot>
+        <button type="button" style={ghostBtn} onClick={onCancel}>Cancel</button>
+        <button type="button" name="send-extension" disabled={off} style={darkBtn(off)} onClick={async () => {
           setBusy(true);
           const { error } = await db.rpc("request_campaign_extension", {
             p_campaign: campaign.id, p_new_ends_on: end, p_added_budget: Number(budget.replace(/,/g, "")) || 0, p_business_case: caseText, p_route: route,
@@ -420,37 +546,40 @@ function ExtendForm({ campaign, onDone }: { campaign: Campaign; onDone: () => Pr
           if (error) return void toast.error(error.message);
           toast.success("Extension sent for approval");
           await onDone();
-        }}>Send for approval</Button>
-      </div>
-    </Card>
+        }}>{busy ? "Sending…" : "Send for approval"}</button>
+      </Foot>
+    </>
   );
 }
 
-function StatusForm({ campaign, onDone }: { campaign: Campaign; onDone: () => Promise<void> }) {
+function StatusForm({ campaign, onDone, onCancel }: { campaign: Campaign; onDone: () => Promise<void>; onCancel: () => void }) {
   const [status, setStatus] = useState<Campaign["status"]>(campaign.status === "upcoming" ? "discarded" : "discontinued");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <Card title="Change its status">
-      <div className="flex gap-3 items-end flex-wrap">
-        <Field label="Status">
-          <select name="campaign-status" style={inputStyle} value={status} onChange={(e) => setStatus(e.target.value as Campaign["status"])}>
+    <>
+      <div className="grid" style={{ padding: "18px 20px", gap: 14 }}>
+        <F label="Status">
+          <select name="campaign-status" style={fieldInput} value={status} onChange={(e) => setStatus(e.target.value as Campaign["status"])}>
             {campaign.status === "upcoming" && <option value="discarded">Discarded — it will not run</option>}
             {campaign.status === "ongoing" && <option value="discontinued">Discontinued — stopped early</option>}
             {campaign.status === "ongoing" && <option value="completed">Completed</option>}
           </select>
-        </Field>
-        <div style={{ flex: 1, minWidth: 240 }}><Field label="Why"><input style={inputStyle} value={note} onChange={(e) => setNote(e.target.value)} /></Field></div>
-        <Button tone="danger" busy={busy} onClick={async () => {
+        </F>
+        <F label="Why" optional><input style={fieldInput} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Shown on the campaign" /></F>
+      </div>
+      <Foot>
+        <button type="button" style={ghostBtn} onClick={onCancel}>Cancel</button>
+        <button type="button" disabled={busy} style={{ ...darkBtn(busy), background: "#B4372D" }} onClick={async () => {
           setBusy(true);
           const { error } = await db.rpc("set_campaign_status", { p_campaign: campaign.id, p_status: status, p_note: note || null });
           setBusy(false);
           if (error) return void toast.error(error.message);
           toast.success("Status changed");
           await onDone();
-        }}>Change</Button>
-      </div>
-    </Card>
+        }}>{busy ? "Changing…" : "Change status"}</button>
+      </Foot>
+    </>
   );
 }
 
@@ -459,38 +588,38 @@ function CouponImport({ campaign, onDone }: { campaign: Campaign; onDone: () => 
   const [fileName, setFileName] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   return (
-    <Card title={<span className="inline-flex items-center gap-2"><FileSpreadsheet size={15} /> Import coupon records</span>}>
-      <p style={{ fontSize: 13, color: "#4A5668", margin: "0 0 10px" }}>
-        A CSV from the redemption services, with columns <code>code</code>, <code>wallet</code>, <code>amount</code>, <code>issued_on</code>,
-        <code> redeemed_on</code> and <code>redeemed_via</code> (App, USSD, Agent or Merchant). A code already recorded is updated.
-      </p>
-      <label className="inline-flex items-center gap-2 rounded-md font-medium" style={{ padding: "7px 12px", fontSize: 13, border: "1px solid #E3E8EF", background: "#fff", color: "#344050", cursor: "pointer" }}>
-      <FileSpreadsheet size={13} /> {fileName ?? "Choose a CSV"}
-      <input type="file" accept=".csv" aria-label="Coupon file" style={{ display: "none" }} onChange={async (e) => {
-        const f = e.target.files?.[0];
-        e.target.value = "";
-        if (!f) return;
-        setFileName(f.name);
-        const [head, ...body] = parseCsv(await f.text());
-        const keys = (head ?? []).map((h) => h.trim().toLowerCase().replace(/\s+/g, "_"));
-        setRows(body.map((r) => Object.fromEntries(keys.map((k, i) => [k, r[i] ?? ""]))));
-      }} />
-      </label>
-      {rows && (
-        <div className="flex items-center gap-3" style={{ marginTop: 10 }}>
-          <span style={{ fontSize: 13 }}>{rows.length} coupons in the file.</span>
-          <Button tone="brand" busy={busy} onClick={async () => {
-            setBusy(true);
-            const { data, error } = await db.rpc("import_coupons", { p_campaign: campaign.id, p_rows: JSON.stringify(rows) });
-            setBusy(false);
-            if (error) return void toast.error(error.message);
-            const r = data as { imported: number; skipped: number };
-            toast.success(`${r.imported} imported${r.skipped ? `, ${r.skipped} skipped` : ""}`);
-            await onDone();
-          }}>Import</Button>
-        </div>
-      )}
-    </Card>
+    <>
+      <div style={{ padding: "18px 20px", display: "flex", flexDirection: "column", gap: 12 }}>
+        <p style={{ fontSize: 13, color: "#4A5668", margin: 0, lineHeight: 1.5 }}>
+          A CSV from the redemption services, with columns <code>code</code>, <code>wallet</code>, <code>amount</code>, <code>issued_on</code>,
+          <code> redeemed_on</code> and <code>redeemed_via</code> (App, USSD, Agent or Merchant). A code already recorded is updated.
+        </p>
+        <label className="inline-flex items-center self-start" style={{ ...ghostBtn, gap: 8, display: "inline-flex" }}>
+          <FileSpreadsheet size={14} /> {fileName ?? "Choose a CSV"}
+          <input type="file" accept=".csv" aria-label="Coupon file" style={{ display: "none" }} onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (!f) return;
+            setFileName(f.name);
+            const [head, ...body] = parseCsv(await f.text());
+            const keys = (head ?? []).map((h) => h.trim().toLowerCase().replace(/\s+/g, "_"));
+            setRows(body.map((r) => Object.fromEntries(keys.map((k, i) => [k, r[i] ?? ""]))));
+          }} />
+        </label>
+        {rows && <span style={{ fontSize: 13 }}>{rows.length} coupons in the file.</span>}
+      </div>
+      <Foot>
+        <button type="button" disabled={busy || !rows} style={darkBtn(busy || !rows)} onClick={async () => {
+          if (!rows) return;
+          setBusy(true);
+          const { data, error } = await db.rpc("import_coupons", { p_campaign: campaign.id, p_rows: JSON.stringify(rows) });
+          setBusy(false);
+          if (error) return void toast.error(error.message);
+          const r = data as { imported: number; skipped: number };
+          toast.success(`${r.imported} imported${r.skipped ? `, ${r.skipped} skipped` : ""}`);
+          await onDone();
+        }}>{busy ? "Importing…" : "Import"}</button>
+      </Foot>
+    </>
   );
 }
-

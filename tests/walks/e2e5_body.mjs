@@ -19,10 +19,14 @@ const total = (await one(`select count(*)::int n from public.campaigns where ten
 const liveN = (await one(`select count(*)::int n from public.campaigns where tenant_id = $1 and status = 'ongoing'`, [tenant])).n;
 ok('the tracker lists every campaign', total >= 20 && (await page.locator('[data-testid="campaign-list"] > a').count()) === total, String(total));
 const kpiText = await page.locator('[data-testid="campaign-kpis"]').innerText();
-ok('...with what is live, its budget and spend, exceptional approvals and partners\' campaigns',
-  new RegExp(`Live campaigns\\s+${liveN}\\b`).test(kpiText) && /Exceptional approvals\s+\d/.test(kpiText) && /Partner campaigns\s+4/.test(kpiText), kpiText.replace(/\s+/g, ' '));
+ok('...with what is live, its budget and spend',
+  new RegExp(`Live campaigns\\s+${liveN}\\b`).test(kpiText) && /Budget, live\s+BDT/.test(kpiText) && /Spent, live\s+BDT[\s\S]*\d+%/.test(kpiText), kpiText.replace(/\s+/g, ' '));
 const attention = await page.locator('[data-testid="campaign-attention"]').innerText();
-ok('...what needs attention, and why', /Boishakhi Cashback 2026[\s\S]*% of budget spent/.test(attention) && /Behind on KPI/.test(attention), attention.replace(/\s+/g, ' ').slice(0, 300));
+ok('...the campaign that most needs attention, and why', /Needs attention[\s\S]+(spent|Behind on KPI|UAT|Ends|On pace)/.test(attention), attention.replace(/\s+/g, ' ').slice(0, 300));
+await page.locator('[data-testid="campaign-attention"] button').click(); await settle(400);
+const flaggedN = await page.locator('[data-testid="campaign-list"] > a').count();
+ok('...all of them a click away, each card saying why', flaggedN > 1 && flaggedN < total && /Behind on KPI/.test(await page.locator('[data-testid="campaign-list"]').innerText()), String(flaggedN));
+await page.locator('[data-testid="campaign-attention"] button').click(); await settle(400);
 const waiting = (await one(`select count(*)::int n from public.form_submissions s join public.form_templates f on f.id = s.form_template_id
   where s.tenant_id = $1 and f.name ~* 'campaign' and s.status in ('submitted', 'in_progress', 'on_hold')`, [tenant])).n;
 const pipe = page.locator('[data-testid="campaign-pipeline"] a');
@@ -38,6 +42,7 @@ ok('...exceptional ones marked, partners named with their UAT, requester and rev
 await page.locator('[data-testid="by-team"] button', { hasText: 'Telecom' }).click(); await settle(500);
 ok('a team picked on the chart filters the list to it', (await page.locator('[data-testid="campaign-list"] > a').count()) === 4);
 await page.locator('[data-testid="by-team"] button', { hasText: 'Telecom' }).click(); await settle(500);
+await page.getByRole('button', { name: 'More filters' }).click(); await settle(300);
 await page.getByLabel('Exceptional only').check(); await settle(400);
 ok('...and exceptional ones can be listed alone', (await page.locator('[data-testid="campaign-list"] > a').count())
   === (await one(`select count(*)::int n from public.campaigns where tenant_id = $1 and exceptional`, [tenant])).n);

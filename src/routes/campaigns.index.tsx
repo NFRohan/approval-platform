@@ -15,14 +15,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, Download, Handshake, Hourglass, Megaphone, Search, Sparkles } from "lucide-react";
+import { AlertTriangle, Download, Handshake, Hourglass, Megaphone, Search, SlidersHorizontal } from "lucide-react";
 import { db } from "@/lib/db";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
-import { NOTHING, STATUS_STYLE, TEAMS, attainment, dmy, isoDay, money, pace, type Achieved, type Campaign } from "@/lib/campaigns";
+import { NOTHING, STATUS_STYLE, TEAMS, attainment, dmy, isoDay, lakh, money, pace, type Achieved, type Campaign } from "@/lib/campaigns";
 import { downloadSheet } from "@/lib/sheet-fn";
-import { Bar, Tile, Uat } from "@/components/campaigns/Bits";
-import { Page } from "@/components/admin/kit";
-import { control } from "@/components/reports/ReportParts";
+import { useOutsideClose, Avatar, BarPct, CARD16, Chip, Ring, Section, Stat, StatusPill, Uat } from "@/components/campaigns/Bits";
+import { Page, PRIMARY } from "@/components/admin/kit";
 
 export const Route = createFileRoute("/campaigns/")({
   head: () => ({ meta: [{ title: "Campaigns · Admin Services Portal" }] }),
@@ -30,7 +29,6 @@ export const Route = createFileRoute("/campaigns/")({
 });
 
 const STATUSES = ["all", "ongoing", "upcoming", "completed", "discontinued", "discarded"] as const;
-const SERIES = "#2a78d6";
 const pct = (n: number) => `${Math.round(n)}%`;
 
 type Holder = { name: string; step: string | null; since: string; due: string | null; overdue: boolean; asked: boolean };
@@ -61,6 +59,9 @@ function CampaignsPage() {
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const [pipeline, setPipeline] = useState<InApproval[] | null>(null);
+  const [attentionOnly, setAttentionOnly] = useState(false);
+  const [filtOpen, setFiltOpen] = useState(false);
+  const filtRef = useOutsideClose(filtOpen, () => setFiltOpen(false));
 
   useEffect(() => {
     let alive = true;
@@ -173,236 +174,286 @@ function CampaignsPage() {
     } finally { setBusy(false); }
   };
 
-  return (
-    <Page wide title="Campaigns"
-      intro="Every campaign approved through an NFA, partners' included: what each team and audience has been given and spent, how the live ones are doing against their targets, and what needs attention. Requesters are told at 95% of budget.">
-      <div className="grid gap-3 mb-4 grid-cols-2 md:grid-cols-3 2xl:grid-cols-6" data-testid="campaign-kpis">
-        <Tile label="Live campaigns" value={String(live.length)} sub={`${rows.filter((r) => r.c.status === "upcoming").length} upcoming`} />
-        <Tile label="Budget, live" value={`BDT ${money(liveBudget)}`} />
-        <Tile label="Spent, live" value={`BDT ${money(liveSpent)}`} sub={liveBudget ? `${pct((liveSpent / liveBudget) * 100)} of budget` : undefined} />
-        <Tile label="Cost per beneficiary" value={liveBen ? `BDT ${Math.round(liveSpent / liveBen).toLocaleString("en-US")}` : "—"} sub="live campaigns" />
-        <Tile label="Exceptional approvals" value={String(exceptional.length)} sub={`${exceptional.filter((r) => r.c.status === "ongoing").length} live · CXO first`} />
-        <Tile label="Partner campaigns" value={String(partners.length)} sub={`${partners.filter((r) => r.c.uat_result === "passed").length} UAT passed`} />
-      </div>
+  // The worst first: anything red, then the most of its budget spent.
+  const worst = [...attention].sort((x, y) =>
+    y.why.filter((w) => w.tone === "red").length - x.why.filter((w) => w.tone === "red").length || y.r.p.pct - x.r.p.pct);
+  const top = worst[0];
+  const flagged = new Map(attention.map((x) => [x.r.c.id, x.why]));
+  const cards = attentionOnly ? shown.filter((r) => flagged.has(r.c.id)) : shown;
+  const nameOf = (id: string | null) => names[id ?? ""] ?? id ?? "—";
+  const filtersOn = !!team || !!modality || exceptionalOnly;
 
-      <div className="grid gap-4 mb-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
-        <Panel title="Budget and spend by raising team" testid="by-team">
-          <Spread rows={byTeam} onPick={(t) => { setTeam(t === team || t === "Not recorded" ? "" : t); }} picked={team} />
-        </Panel>
-        <Panel title="Budget and spend by audience" testid="by-audience">
-          <Spread rows={byAudience} onPick={(a) => setAudience(a === audience || a === "Not recorded" ? "" : a)} picked={audience} />
-        </Panel>
-        <Panel title="KPI against target, live campaigns" testid="kpi-live">
-          {live.length ? (
-            <div className="flex flex-col gap-3.5">
-              {kpiLive.map((k) => (
-                <div key={k.k}>
-                  <div className="flex justify-between" style={{ fontSize: 12.5, marginBottom: 4 }}>
-                    <span style={{ color: "#344050" }}>{k.k === "beneficiaries" ? "Beneficiaries" : k.k === "transactions" ? "Transactions" : "Transaction volume"}</span>
-                    <span style={{ color: "#5D6878", fontVariantNumeric: "tabular-nums" }}>
-                      <strong style={{ color: "#1B2230" }}>{k.k === "volume" ? "BDT " : ""}{money(Math.round(k.actual))}</strong> of {money(Math.round(k.target))}
-                      <span style={{ marginLeft: 6 }}>({pct(k.share)})</span>
+  return (
+    <Page full title="Campaigns"
+      intro="Every campaign approved through an NFA, partners' included. Requesters are told at 95% of budget.">
+      <div className="flex flex-col" style={{ gap: 20 }}>
+        <section className="c-top grid" style={{ gap: 12 }} aria-label="Summary" data-testid="campaign-kpis">
+          <Stat label="Live campaigns" value={String(live.length)}
+            sub={`of ${rows.length} in total · ${rows.filter((r) => r.c.status === "upcoming").length} upcoming`} />
+          <Stat label="Budget, live" pre="BDT" value={lakh(liveBudget)} post="lakh"
+            sub={`Across ${live.length} campaign${live.length === 1 ? "" : "s"}${liveBen ? ` · BDT ${Math.round(liveSpent / liveBen).toLocaleString("en-US")} a beneficiary` : ""}`} />
+          <Stat label="Spent, live" pre="BDT" value={lakh(liveSpent)} post="lakh">
+            <BarPct pct={liveBudget ? (liveSpent / liveBudget) * 100 : 0} />
+          </Stat>
+          {top ? (
+            <div data-testid="campaign-attention" className="flex flex-col"
+                 style={{ border: "1px solid #F1D9B0", borderRadius: 16, background: "#FFFAF1", padding: 18, gap: 10, minWidth: 0 }}>
+              <span className="flex items-center justify-between" style={{ gap: 8 }}>
+                <span className="inline-flex items-center" style={{ gap: 6, fontSize: 12.5, color: "#8A5300" }}>
+                  <AlertTriangle size={14} />Needs attention
+                </span>
+                {attention.length > 1 && (
+                  <button type="button" onClick={() => setAttentionOnly(!attentionOnly)} aria-pressed={attentionOnly}
+                          style={{ border: 0, background: "transparent", padding: 0, fontSize: 12.5, color: "#8A5300", cursor: "pointer", textDecoration: "underline" }}>
+                    {attentionOnly ? "Show all campaigns" : `All ${attention.length}`}
+                  </button>
+                )}
+              </span>
+              <Link to="/campaigns/$campaignId" params={{ campaignId: top.r.c.id }}
+                    style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", textDecoration: "none" }}>
+                {top.r.c.name}
+              </Link>
+              <span className="flex flex-wrap" style={{ gap: 6 }}>
+                {top.why.map((w) => <Chip key={w.text} tone={w.tone}>{w.text}</Chip>)}
+              </span>
+            </div>
+          ) : (
+            <div data-testid="campaign-attention" style={{ ...CARD16, padding: 18, fontSize: 13, color: "#5D6878" }}>
+              <span style={{ fontSize: 12.5 }}>Needs attention</span>
+              <div style={{ marginTop: 10 }}>Every live campaign is within budget, on pace and on target.</div>
+            </div>
+          )}
+        </section>
+
+        <div className="flex flex-col" style={{ gap: 14 }}>
+          <div className="flex flex-wrap items-center justify-between" style={{ gap: 10 }}>
+            <div role="tablist" aria-label="Status" className="flex"
+                 style={{ maxWidth: "100%", gap: 2, padding: 4, ...CARD16, borderRadius: 12, overflowX: "auto" }}>
+              {STATUSES.map((s) => {
+                const sel = status === s;
+                return (
+                  <button key={s} type="button" role="tab" aria-selected={sel} onClick={() => setStatus(s)}
+                          style={{ display: "inline-flex", alignItems: "center", gap: 7, height: 34, padding: "0 14px", border: 0, borderRadius: 9, fontSize: 14, whiteSpace: "nowrap", cursor: "pointer",
+                                   background: sel ? PRIMARY : "transparent", color: sel ? "#FFFFFF" : "#344050", fontWeight: sel ? 500 : 400 }}>
+                    {s === "all" ? "All" : STATUS_STYLE[s].label}
+                    <span style={{ fontWeight: 400, fontSize: 12.5, fontVariantNumeric: "tabular-nums", color: sel ? "#C9D1DE" : "#8A94A3" }}>
+                      {s === "all" ? campaigns?.length ?? 0 : (campaigns ?? []).filter((c) => c.status === s).length}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <div role="search" ref={filtRef as React.RefObject<HTMLDivElement>} className="flex items-center" style={{ gap: 6, flex: "0 1 560px", minWidth: 240, position: "relative" }}>
+              <select aria-label="Audience" style={{ ...ctl, flexShrink: 0, color: "#4A5668" }} value={audience} onChange={(e) => setAudience(e.target.value)}>
+                <option value="">Every audience</option>
+                {[...new Set((campaigns ?? []).map((c) => c.audience).filter(Boolean))].sort().map((a) => <option key={a!} value={a!}>{a}</option>)}
+              </select>
+              <label style={{ flex: 1, minWidth: 0, position: "relative", display: "block" }}>
+                <span className="sr-only">Find a campaign</span>
+                <Search size={14} style={{ position: "absolute", left: 10, top: 11, color: "#8A94A3" }} />
+                <input type="search" aria-label="Find a campaign" placeholder="Find a campaign or partner" value={q} onChange={(e) => setQ(e.target.value)}
+                       style={{ ...ctl, width: "100%", padding: "0 10px 0 31px" }} />
+              </label>
+              <button type="button" onClick={() => setFiltOpen(!filtOpen)} aria-expanded={filtOpen} aria-label="More filters"
+                      style={{ ...ctl, padding: "0 10px", display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", background: filtersOn ? "#F3F6FA" : "#FFFFFF", color: "#5D6878", flexShrink: 0 }}>
+                <SlidersHorizontal size={14} />Filters{filtersOn ? " ·" : ""}
+              </button>
+              <button type="button" onClick={exportIt} disabled={busy || !shown.length} name="export-campaigns" title="Export the campaigns shown to Excel"
+                      style={{ ...ctl, padding: "0 10px", display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", color: "#344050", flexShrink: 0 }}>
+                <Download size={14} />{busy ? "Exporting…" : "Excel"}
+              </button>
+              {filtOpen && (
+                <div style={{ position: "absolute", top: 44, right: 0, width: 280, padding: 14, ...CARD16, borderRadius: 12, boxShadow: "0 12px 32px -8px rgba(20,30,50,0.18), 0 2px 6px rgba(20,30,50,0.06)", display: "flex", flexDirection: "column", gap: 10, zIndex: 10 }}>
+                  <label className="flex flex-col" style={{ gap: 5 }}>
+                    <span style={{ fontSize: 12.5, color: "#5D6878" }}>Raising team</span>
+                    <select aria-label="Raising team" style={{ ...ctl, width: "100%" }} value={team} onChange={(e) => setTeam(e.target.value)}>
+                      <option value="">Every team</option>
+                      {TEAMS.map((t) => <option key={t} value={t}>{t}</option>)}
+                    </select>
+                  </label>
+                  <label className="flex flex-col" style={{ gap: 5 }}>
+                    <span style={{ fontSize: 12.5, color: "#5D6878" }}>Modality</span>
+                    <select aria-label="Modality" style={{ ...ctl, width: "100%" }} value={modality} onChange={(e) => setModality(e.target.value)}>
+                      <option value="">Every modality</option>
+                      {[...new Set((campaigns ?? []).map((c) => c.modality).filter(Boolean))].sort().map((m) => <option key={m!} value={m!}>{m}</option>)}
+                    </select>
+                  </label>
+                  <label className="inline-flex items-center" style={{ gap: 8, fontSize: 13, color: "#1B2230", cursor: "pointer" }}>
+                    <input type="checkbox" checked={exceptionalOnly} onChange={(e) => setExceptionalOnly(e.target.checked)} aria-label="Exceptional only" />
+                    Exceptional approvals only
+                  </label>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {(team || attentionOnly) && (
+            <div className="flex flex-wrap items-center" style={{ gap: 8, fontSize: 12.5, color: "#5D6878" }}>
+              {team && <Chip tone="indigo">Team: {team} <button type="button" aria-label="Clear team" onClick={() => setTeam("")} style={{ border: 0, background: "transparent", cursor: "pointer", color: "inherit", padding: 0 }}>×</button></Chip>}
+              {attentionOnly && <Chip tone="amber">Needing attention <button type="button" aria-label="Show all" onClick={() => setAttentionOnly(false)} style={{ border: 0, background: "transparent", cursor: "pointer", color: "inherit", padding: 0 }}>×</button></Chip>}
+            </div>
+          )}
+
+          <section aria-label="Campaigns" className="cgrid grid" style={{ gap: 14 }} data-testid="campaign-list">
+            {cards.map(({ c, got: g, p, a }) => {
+              const why = flagged.get(c.id);
+              const warn = !!why;
+              const ring = warn ? "#E08A3C" : c.status === "ongoing" ? "#6476F2" : c.status === "upcoming" ? "#9AA8F7" : "#B4BDC9";
+              const startsIn = Math.max(0, Math.round((new Date(c.starts_on + "T00:00:00Z").getTime() - Date.now()) / 86_400_000));
+              const paceLine: { text: string; sub: string; tone: "bad" | "ok" | "muted" } =
+                c.status === "ongoing" && p.projected !== null
+                  ? { text: `On pace for ${Math.round(p.projected)}%`, sub: `${p.daysLeft} day${p.daysLeft === 1 ? "" : "s"} left`, tone: p.projected > 100 ? "bad" : "ok" }
+                  : c.status === "upcoming" ? { text: `Starts ${dmy(c.starts_on)}`, sub: startsIn ? `In ${startsIn} day${startsIn === 1 ? "" : "s"}` : "Today", tone: "muted" }
+                  : c.status === "completed" ? { text: `Ended ${dmy(c.ends_on)}`, sub: "Completed", tone: "muted" }
+                  : c.status === "discontinued" ? { text: "Stopped early", sub: c.status_note ?? "", tone: "muted" }
+                  : { text: "Not launched", sub: c.status_note ?? "", tone: "muted" };
+              const time = c.status === "upcoming" || c.status === "discarded" ? 0 : c.status === "ongoing" ? a.timeShare : 100;
+              // What the pace line does not already say.
+              const extra = (why ?? []).filter((w) => !/spent|On pace|Ends/.test(w.text));
+              return (
+                <Link key={c.id} to="/campaigns/$campaignId" params={{ campaignId: c.id }} className="ccard flex flex-col"
+                      style={{ gap: 16, padding: 18, borderRadius: 16, background: "#FFFFFF", color: "#1B2230", textDecoration: "none",
+                               ...(warn ? { border: "1px solid #F1D3A6", boxShadow: "0 0 0 3px rgba(224,138,60,0.08)" } : { border: "1px solid #E3E8EF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)" }) }}>
+                  <div className="flex items-start justify-between" style={{ gap: 10 }}>
+                    <span className="flex flex-wrap" style={{ gap: 6 }}>
+                      <StatusPill status={c.status} />
+                      {c.exceptional && <Chip tone="pink" title="Approved on the exceptional route, CXO first">Exceptional</Chip>}
+                      {c.partner && <Chip tone="indigo" title="A mobile operator's campaign, from its mail"><Handshake size={11} />{c.partner}</Chip>}
+                    </span>
+                    <Avatar name={nameOf(c.requester_id)} />
+                  </div>
+                  <div className="flex flex-col" style={{ gap: 3 }}>
+                    <span style={{ fontSize: 15, fontWeight: 500, color: "#1B2230", letterSpacing: "-0.01em" }}>{c.name}</span>
+                    <span style={{ fontSize: 12.5, color: "#5D6878" }}>{[c.modality, c.audience, c.team].filter(Boolean).join(" · ")}</span>
+                  </div>
+                  <div className="flex items-center" style={{ gap: 16 }}>
+                    <Ring pct={p.pct} color={ring} warn={warn && p.pct >= 95} />
+                    <span className="flex flex-col min-w-0" style={{ gap: 2 }}>
+                      <span className="flex items-baseline" style={{ gap: 4, fontVariantNumeric: "tabular-nums" }}>
+                        <span style={{ fontSize: 12.5, color: "#5D6878" }}>BDT</span>
+                        <span style={{ fontSize: 20, fontWeight: 500, letterSpacing: "-0.02em", color: "#1B2230" }}>{lakh(g.cost)}</span>
+                        <span style={{ fontSize: 12.5, color: "#5D6878" }}>lakh</span>
+                      </span>
+                      <span style={{ fontSize: 12.5, color: "#8A94A3" }}>of {lakh(c.budget)} lakh budget</span>
                     </span>
                   </div>
-                  <Track pct={k.share} mark={runShare} label={`${pct(k.share)} of target; the live campaigns are ${pct(runShare)} through their runs`} />
-                </div>
-              ))}
-              <div className="flex items-center gap-2" style={{ fontSize: 11.5, color: "#5D6878" }}>
-                <span style={{ width: 2, height: 12, background: "#1B2230", display: "inline-block" }} />
-                How far through their runs they are ({pct(runShare)}, by budget): a bar short of it is behind.
-              </div>
-            </div>
-          ) : <Empty>No campaign is live.</Empty>}
-        </Panel>
-      </div>
-
-      <Panel title={<span className="inline-flex items-center gap-2"><AlertTriangle size={14} style={{ color: "#B45309" }} /> Needs attention <span style={{ color: "#8A94A3", fontWeight: 500 }}>{attention.length}</span></span>} testid="campaign-attention" style={{ marginBottom: 16 }}>
-        {attention.length ? attention.map(({ r, why }, i) => (
-          <Link key={r.c.id} to="/campaigns/$campaignId" params={{ campaignId: r.c.id }} className="flex items-center gap-3 flex-wrap hover:bg-zinc-50"
-            style={{ padding: "9px 4px", borderTop: i ? "1px solid #F0F3F7" : undefined, textDecoration: "none", color: "inherit" }}>
-            <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230", minWidth: 220, flex: "1 1 220px" }} className="truncate">{r.c.name}</span>
-            <span style={{ fontSize: 12, color: "#5D6878", minWidth: 150 }}>{r.c.team ?? "—"}{r.c.partner ? ` · ${r.c.partner}` : ""}</span>
-            <span className="flex gap-1.5 flex-wrap" style={{ flex: "2 1 300px" }}>
-              {why.map((w) => (
-                <span key={w.text} className="rounded-full" style={{ padding: "2px 9px", fontSize: 11.5, fontWeight: 500,
-                  background: w.tone === "red" ? "#FEF2F2" : "#FFFBEB", color: w.tone === "red" ? "#B91C1C" : "#92400E",
-                  border: `1px solid ${w.tone === "red" ? "#FECACA" : "#FDE68A"}` }}>{w.text}</span>
-              ))}
-            </span>
-          </Link>
-        )) : <Empty>Every live campaign is within budget, on pace and on target.</Empty>}
-      </Panel>
-
-      <Panel title={<span className="inline-flex items-center gap-2"><Hourglass size={14} style={{ color: "#3A4FC0" }} /> In approval <span style={{ color: "#8A94A3", fontWeight: 500 }}>{pipeline?.length ?? ""}</span>
-          {pipeline && pipeline.some((p) => p.exceptional) && <span style={{ fontSize: 12, fontWeight: 500, color: "#BE185D" }}>· {pipeline.filter((p) => p.exceptional).length} exceptional</span>}</span>}
-        testid="campaign-pipeline" style={{ marginBottom: 16 }}>
-        {pipeline === null ? <Empty>Loading…</Empty> : pipeline.length ? (
-          <div style={{ maxHeight: 360, overflowY: "auto" }}>
-            {pipeline.map((p, i) => {
-              const late = p.holders.some((h) => h.overdue);
-              return (
-                <Link key={p.id} to="/status/$submissionId" params={{ submissionId: p.id }}
-                  className="grid items-center gap-3 hover:bg-zinc-50"
-                  style={{ gridTemplateColumns: "minmax(0,2.2fr) 84px minmax(0,1fr) minmax(0,2fr)", padding: "10px 4px",
-                           borderTop: i ? "1px solid #F0F3F7" : undefined, textDecoration: "none", color: "inherit" }}>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }} className="truncate">{p.name}</span>
-                      {p.exceptional && (
-                        <span className="inline-flex items-center gap-1 rounded-full" title="On the exceptional route: the CXO approves first"
-                          style={{ padding: "1px 7px", fontSize: 10.5, fontWeight: 500, background: "#FDF2F8", color: "#BE185D", border: "1px solid #FBCFE8" }}>
-                          <Sparkles size={10} /> Exceptional
-                        </span>
-                      )}
-                      {p.partner && (
-                        <span className="inline-flex items-center gap-1 rounded-full"
-                          style={{ padding: "1px 7px", fontSize: 10.5, fontWeight: 500, background: "#EEF1FD", color: "#3A4FC0", border: "1px solid #D3DAF7" }}>
-                          <Handshake size={10} /> {p.partner}
-                        </span>
+                  <div className="flex flex-col" style={{ gap: 7, paddingTop: 12, borderTop: "1px solid #F0F3F7", marginTop: "auto" }}>
+                    <div className="flex items-baseline justify-between" style={{ gap: 8 }}>
+                      <span style={{ fontSize: 13, ...(paceLine.tone === "bad" ? { color: "#B4372D", fontWeight: 500 } : paceLine.tone === "ok" ? { color: "#1B2230", fontWeight: 500 } : { color: "#4A5668" }) }}>{paceLine.text}</span>
+                      <span style={{ fontSize: 12.5, color: "#8A94A3", textAlign: "right" }} className="truncate">{paceLine.sub}</span>
+                    </div>
+                    <span style={{ display: "block", height: 4, borderRadius: 2, background: "#EEF2F6", overflow: "hidden" }}>
+                      <span style={{ display: "block", height: "100%", borderRadius: 2, width: `${time}%`, background: c.status === "ongoing" ? "#B4BDC9" : "#D4DBE5" }} />
+                    </span>
+                    <div className="flex items-baseline justify-between" style={{ gap: 8, fontSize: 12, color: "#8A94A3", fontVariantNumeric: "tabular-nums" }}>
+                      <span>{dmy(c.starts_on)} – {dmy(c.ends_on)}</span>
+                      {a.headline !== null && c.status !== "upcoming" && c.status !== "discarded" && (
+                        <span title="The headline KPI (beneficiaries where set) against its target" style={{ color: a.behind ? "#8A5300" : "#4A5668" }}>KPI {pct(a.headline)} of target</span>
                       )}
                     </div>
-                    <div style={{ fontSize: 11.5, color: "#5D6878", marginTop: 2 }} className="truncate">
-                      {p.ref}{p.team ? ` · ${p.team}` : ""} · raised by {p.requester} {waited(p.submitted_at)} ago
+                    <div className="flex flex-wrap items-center" style={{ gap: "4px 8px", fontSize: 12, color: "#8A94A3" }}>
+                      <span className="truncate">{nameOf(c.requester_id)} · reviewed by {nameOf(c.reviewer_id)}</span>
+                      {c.partner && <Uat c={c} />}
                     </div>
-                  </div>
-                  <span className="rounded-full justify-self-start" style={{ padding: "2px 9px", fontSize: 11.5, fontWeight: 500, background: "#F0F3F7", color: "#344050", border: "1px solid #E3E8EF" }}>{p.stage}</span>
-                  <span style={{ fontSize: 12.5, color: "#344050", fontVariantNumeric: "tabular-nums" }}>{p.amount ? `BDT ${money(p.amount)}` : "—"}</span>
-                  <div style={{ fontSize: 12, color: late ? "#B91C1C" : "#4A5668" }}>
-                    {p.holders.length ? p.holders.map((h, k) => (
-                      <div key={k} className="truncate">
-                        {h.asked ? "Asked for more by " : "With "}<strong style={{ color: h.overdue ? "#B91C1C" : "#1B2230" }}>{h.name}</strong>
-                        {h.step ? ` · ${h.step}` : ""} · {waited(h.since)}{h.overdue ? " · overdue" : ""}
-                      </div>
-                    )) : <span style={{ color: "#8A94A3" }}>On hold</span>}
+                    {extra.length > 0 && (
+                      <div className="flex flex-wrap" style={{ gap: 6 }}>{extra.map((w) => <Chip key={w.text} tone={w.tone}>{w.text}</Chip>)}</div>
+                    )}
                   </div>
                 </Link>
               );
             })}
-          </div>
-        ) : <Empty>No campaign is waiting for approval.</Empty>}
-      </Panel>
-
-      <div className="flex items-center gap-2 flex-wrap mb-3">
-        <div className="inline-flex rounded-md flex-wrap" style={{ border: "1px solid #E3E8EF", background: "#fff", padding: 2 }} role="group" aria-label="Status">
-          {STATUSES.map((s) => (
-            <button key={s} type="button" onClick={() => setStatus(s)} aria-pressed={status === s}
-              style={{ padding: "5px 10px", fontSize: 12.5, borderRadius: 5, border: "none", cursor: "pointer",
-                background: status === s ? "#1B2230" : "transparent", color: status === s ? "#fff" : "#4A5668", fontWeight: 500 }}>
-              {s === "all" ? "All" : STATUS_STYLE[s].label}
-              <span style={{ opacity: 0.6, marginLeft: 5 }}>{s === "all" ? campaigns?.length ?? 0 : (campaigns ?? []).filter((c) => c.status === s).length}</span>
-            </button>
-          ))}
+          </section>
+          {campaigns && cards.length === 0 && (
+            <div style={{ ...CARD16, padding: "32px 20px", textAlign: "center", fontSize: 13.5, color: "#5D6878" }}>
+              <Megaphone size={20} style={{ margin: "0 auto 8px", color: "#8A94A3" }} />No campaigns here.
+            </div>
+          )}
+          {!campaigns && <div style={{ ...CARD16, padding: 20, color: "#8A94A3", fontSize: 13 }}>Loading…</div>}
         </div>
-        <select aria-label="Raising team" style={control} value={team} onChange={(e) => setTeam(e.target.value)}>
-          <option value="">Every team</option>
-          {TEAMS.map((t) => <option key={t} value={t}>{t}</option>)}
-        </select>
-        <select aria-label="Audience" style={control} value={audience} onChange={(e) => setAudience(e.target.value)}>
-          <option value="">Every audience</option>
-          {[...new Set((campaigns ?? []).map((c) => c.audience).filter(Boolean))].sort().map((a) => <option key={a!} value={a!}>{a}</option>)}
-        </select>
-        <select aria-label="Modality" style={control} value={modality} onChange={(e) => setModality(e.target.value)}>
-          <option value="">Every modality</option>
-          {[...new Set((campaigns ?? []).map((c) => c.modality).filter(Boolean))].sort().map((m) => <option key={m!} value={m!}>{m}</option>)}
-        </select>
-        <label className="inline-flex items-center gap-1.5" style={{ ...control, padding: "0 10px", cursor: "pointer" }}>
-          <input type="checkbox" checked={exceptionalOnly} onChange={(e) => setExceptionalOnly(e.target.checked)} aria-label="Exceptional only" />
-          Exceptional only
-        </label>
-        <span className="inline-flex items-center gap-1" style={{ ...control, padding: "0 8px", marginLeft: "auto" }}>
-          <Search size={13} style={{ color: "#8A94A3" }} />
-          <input aria-label="Find a campaign" placeholder="Find a campaign or partner" value={q} onChange={(e) => setQ(e.target.value)}
-            style={{ border: "none", outline: "none", padding: "6px 0", fontSize: 12.5, width: 190, background: "transparent" }} />
-        </span>
-        <button type="button" onClick={exportIt} disabled={busy || !shown.length} name="export-campaigns" className="inline-flex items-center gap-1.5"
-          style={{ ...control, padding: "0 10px", cursor: "pointer", fontWeight: 500 }}>
-          <Download size={13} /> {busy ? "Exporting…" : "Excel"}
-        </button>
-      </div>
 
-      <div className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF" }} data-testid="campaign-list">
-        {shown.map(({ c, got: g, p, a }, i) => {
-          const st = STATUS_STYLE[c.status];
-          const over95 = p.pct >= 95;
-          return (
-            <Link key={c.id} to="/campaigns/$campaignId" params={{ campaignId: c.id }}
-              className="grid items-center gap-4 hover:bg-zinc-50"
-              style={{ gridTemplateColumns: "minmax(0,2.4fr) 110px minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)", padding: "14px 16px",
-                       borderTop: i ? "1px solid #F0F3F7" : undefined, textDecoration: "none", color: "inherit" }}>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }} className="truncate">{c.name}</span>
-                  {c.exceptional && (
-                    <span className="inline-flex items-center gap-1 rounded-full" title="Approved on the exceptional route, CXO first"
-                      style={{ padding: "1px 7px", fontSize: 10.5, fontWeight: 500, background: "#FDF2F8", color: "#BE185D", border: "1px solid #FBCFE8" }}>
-                      <Sparkles size={10} /> Exceptional
-                    </span>
-                  )}
-                  {c.partner && (
-                    <span className="inline-flex items-center gap-1 rounded-full" title="A mobile operator's campaign, from its mail"
-                      style={{ padding: "1px 7px", fontSize: 10.5, fontWeight: 500, background: "#EEF1FD", color: "#3A4FC0", border: "1px solid #D3DAF7" }}>
-                      <Handshake size={10} /> {c.partner}
-                    </span>
-                  )}
-                </div>
-                <div style={{ fontSize: 12, color: "#5D6878", marginTop: 2 }} className="truncate">
-                  {c.team ?? "—"} · {c.modality} · {c.audience} · {dmy(c.starts_on)} – {dmy(c.ends_on)}
-                </div>
-                <div style={{ fontSize: 11.5, color: "#8A94A3", marginTop: 1 }} className="truncate">
-                  {names[c.requester_id ?? ""] ?? c.requester_id ?? "—"} · reviewed by {names[c.reviewer_id ?? ""] ?? "—"}
-                </div>
+        {/* Campaigns not yet decided, and who holds each. */}
+        <Section testid="campaign-pipeline" pad={false}
+          title={<span className="inline-flex items-center" style={{ gap: 8 }}><Hourglass size={14} style={{ color: "#3A4FC0" }} />In approval
+            <span style={{ color: "#8A94A3", fontWeight: 400 }}>{pipeline?.length ?? ""}</span>
+            {pipeline && pipeline.some((x) => x.exceptional) && <Chip tone="pink">{pipeline.filter((x) => x.exceptional).length} exceptional</Chip>}</span>}>
+          <div style={{ marginTop: 12 }}>
+            {pipeline === null ? <Empty>Loading…</Empty> : pipeline.length ? (
+              <div style={{ maxHeight: 380, overflowY: "auto" }}>
+                {pipeline.map((x) => {
+                  const late = x.holders.some((h) => h.overdue);
+                  return (
+                    <Link key={x.id} to="/status/$submissionId" params={{ submissionId: x.id }}
+                      className="grid items-center hover:bg-zinc-50"
+                      style={{ gridTemplateColumns: "minmax(0,2.2fr) 84px minmax(0,1fr) minmax(0,2fr)", gap: 12, padding: "12px 20px",
+                               borderTop: "1px solid #F0F3F7", textDecoration: "none", color: "inherit" }}>
+                      <div className="min-w-0">
+                        <div className="flex items-center flex-wrap" style={{ gap: 6 }}>
+                          <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }} className="truncate">{x.name}</span>
+                          {x.exceptional && <Chip tone="pink" title="On the exceptional route: the CXO approves first">Exceptional</Chip>}
+                          {x.partner && <Chip tone="indigo"><Handshake size={11} />{x.partner}</Chip>}
+                        </div>
+                        <div style={{ fontSize: 12, color: "#5D6878", marginTop: 2 }} className="truncate">
+                          <span style={{ color: "#3A4FC0" }}>{x.ref}</span>{x.team ? ` · ${x.team}` : ""} · raised by {x.requester} {waited(x.submitted_at)} ago
+                        </div>
+                      </div>
+                      <span className="justify-self-start"><Chip>{x.stage}</Chip></span>
+                      <span style={{ fontSize: 13, color: "#344050", fontVariantNumeric: "tabular-nums" }}>{x.amount ? `BDT ${money(x.amount)}` : "—"}</span>
+                      <div style={{ fontSize: 12.5, color: late ? "#B4372D" : "#4A5668" }}>
+                        {x.holders.length ? x.holders.map((h, k) => (
+                          <div key={k} className="truncate">
+                            {h.asked ? "Asked for more by " : "With "}<span style={{ fontWeight: 500, color: h.overdue ? "#B4372D" : "#1B2230" }}>{h.name}</span>
+                            {h.step ? ` · ${h.step}` : ""} · {waited(h.since)}{h.overdue ? " · overdue" : ""}
+                          </div>
+                        )) : <span style={{ color: "#8A94A3" }}>On hold</span>}
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
-              <span className="rounded-full justify-self-start" style={{ padding: "2px 9px", fontSize: 11.5, fontWeight: 500, background: st.bg, color: st.fg, border: `1px solid ${st.bd}` }}>{st.label}</span>
-              <div>
-                <div className="flex justify-between" style={{ fontSize: 11.5, color: "#4A5668", marginBottom: 4 }}>
-                  <span>BDT {money(g.cost)} of {money(c.budget)}</span>
-                  <span style={{ fontWeight: 500, color: over95 ? "#B45309" : "#344050" }} className="inline-flex items-center gap-1">
-                    {over95 && <AlertTriangle size={11} />}{Math.round(p.pct)}%
-                  </span>
-                </div>
-                <Bar pct={p.pct} />
-              </div>
-              <div style={{ fontSize: 12, color: "#4A5668" }}>
-                {a.headline !== null && c.status !== "upcoming" && c.status !== "discarded" ? (
-                  <span title="The headline KPI (beneficiaries where set) against its target">
-                    KPI <strong style={{ color: a.behind ? "#B45309" : "#1B2230" }}>{pct(a.headline)}</strong> of target
-                    {a.behind && <><br /><span style={{ color: "#B45309" }}>behind, {pct(a.timeShare)} through</span></>}
-                  </span>
-                ) : <span style={{ color: "#8A94A3" }}>—</span>}
-                {c.partner && <div style={{ marginTop: 3 }}><Uat c={c} /></div>}
-              </div>
-              <div style={{ fontSize: 12, color: "#5D6878", textAlign: "right" }}>
-                {c.status === "ongoing" && p.projected !== null ? (
-                  <span style={{ color: p.projected > 100 ? "#B91C1C" : "#4A5668" }}>
-                    On pace for <strong>{Math.round(p.projected)}%</strong><br />{p.daysLeft} days left
-                  </span>
-                ) : c.status === "upcoming" ? <>Starts {dmy(c.starts_on)}</> : c.status_note ?? <>Ended {dmy(c.ends_on)}</>}
-              </div>
-            </Link>
-          );
-        })}
-        {campaigns && shown.length === 0 && (
-          <div className="flex flex-col items-center" style={{ padding: "48px 20px", color: "#8A94A3", fontSize: 13 }}>
-            <Megaphone size={22} style={{ marginBottom: 8 }} /> No campaigns match.
+            ) : <Empty>No campaign is waiting for approval.</Empty>}
           </div>
-        )}
-        {!campaigns && <div style={{ padding: 20, color: "#8A94A3", fontSize: 13 }}>Loading…</div>}
+        </Section>
+
+        {/* The portfolio, read across campaigns. */}
+        <div className="grid" style={{ gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" }}>
+          <Section title="Budget and spend by raising team" testid="by-team">
+            <Spread rows={byTeam} onPick={(t) => { setTeam(t === team || t === "Not recorded" ? "" : t); }} picked={team} />
+          </Section>
+          <Section title="Budget and spend by audience" testid="by-audience">
+            <Spread rows={byAudience} onPick={(x) => setAudience(x === audience || x === "Not recorded" ? "" : x)} picked={audience} />
+          </Section>
+          <Section title="KPI against target, live campaigns" testid="kpi-live">
+            {live.length ? (
+              <div className="flex flex-col" style={{ gap: 16 }}>
+                {kpiLive.map((k) => (
+                  <div key={k.k} className="flex flex-col" style={{ gap: 7 }}>
+                    <div className="flex items-baseline justify-between" style={{ gap: 8 }}>
+                      <span style={{ fontSize: 13, color: "#344050" }}>{k.k === "beneficiaries" ? "Beneficiaries" : k.k === "transactions" ? "Transactions" : "Transaction volume"}</span>
+                      <span style={{ fontSize: 12.5, fontWeight: 500, color: "#1B2230", fontVariantNumeric: "tabular-nums" }}>{pct(k.share)}</span>
+                    </div>
+                    <Track pct={k.share} mark={runShare} label={`${pct(k.share)} of target; the live campaigns are ${pct(runShare)} through their runs`} />
+                    <span style={{ fontSize: 12, color: "#8A94A3", fontVariantNumeric: "tabular-nums" }}>
+                      <span style={{ color: "#4A5668" }}>{k.k === "volume" ? "BDT " : ""}{money(Math.round(k.actual))}</span> of {money(Math.round(k.target))}
+                    </span>
+                  </div>
+                ))}
+                <div className="flex items-center" style={{ gap: 8, fontSize: 12, color: "#5D6878" }}>
+                  <span style={{ width: 2, height: 12, background: "#344462", display: "inline-block" }} />
+                  How far through their runs they are ({pct(runShare)}, by budget): a bar short of it is behind.
+                </div>
+              </div>
+            ) : <Empty>No campaign is live.</Empty>}
+          </Section>
+        </div>
       </div>
     </Page>
   );
 }
 
-function Panel({ title, testid, children, style }: { title: React.ReactNode; testid?: string; children: React.ReactNode; style?: React.CSSProperties }) {
-  return (
-    <section className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", padding: "14px 16px", ...style }} data-testid={testid}>
-      <div style={{ fontSize: 13, fontWeight: 500, color: "#1B2230", marginBottom: 12 }}>{title}</div>
-      {children}
-    </section>
-  );
-}
+const ctl: React.CSSProperties = { height: 36, boxSizing: "border-box", border: "1px solid #E3E8EF", borderRadius: 9, background: "#FFFFFF", fontSize: 13, color: "#1B2230", padding: "0 8px" };
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <div style={{ padding: "18px 0", textAlign: "center", fontSize: 12.5, color: "#8A94A3" }}>{children}</div>;
+  return <div style={{ padding: "18px 20px", textAlign: "center", fontSize: 13, color: "#8A94A3" }}>{children}</div>;
 }
 
 /** Budget as the track, spending as the fill: one row per team or audience; a click filters the list. */
@@ -410,26 +461,26 @@ function Spread({ rows, onPick, picked }: { rows: { label: string; budget: numbe
   if (!rows.length) return <Empty>No campaigns yet.</Empty>;
   const max = Math.max(...rows.map((r) => r.budget), 1);
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col" style={{ gap: 10 }}>
       {rows.map((r) => (
         <button key={r.label} type="button" onClick={() => onPick(r.label)} aria-pressed={picked === r.label}
           title={`${r.label}: BDT ${r.spent.toLocaleString("en-US")} spent of ${r.budget.toLocaleString("en-US")} (${pct(r.budget ? (r.spent / r.budget) * 100 : 0)}), ${r.n} campaign${r.n === 1 ? "" : "s"}`}
-          className="text-left rounded-md hover:bg-zinc-50"
-          style={{ border: "none", background: picked === r.label ? "#F0F3F7" : "transparent", padding: "3px 4px", cursor: "pointer" }}>
-          <div className="flex justify-between gap-2" style={{ fontSize: 12.5, marginBottom: 4 }}>
-            <span style={{ color: "#1B2230", fontWeight: picked === r.label ? 600 : 500 }} className="truncate">{r.label}</span>
-            <span style={{ color: "#5D6878", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
-              <strong style={{ color: "#1B2230" }}>{money(r.spent)}</strong> of {money(r.budget)} · {r.n}
+          className="text-left hover:bg-zinc-50"
+          style={{ border: "none", borderRadius: 8, background: picked === r.label ? "#F3F6FA" : "transparent", padding: "4px 6px", cursor: "pointer" }}>
+          <div className="flex justify-between" style={{ gap: 8, fontSize: 13, marginBottom: 5 }}>
+            <span style={{ color: "#1B2230", fontWeight: picked === r.label ? 500 : 400 }} className="truncate">{r.label}</span>
+            <span style={{ color: "#5D6878", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", fontSize: 12.5 }}>
+              <span style={{ color: "#1B2230" }}>{money(r.spent)}</span> of {money(r.budget)} · {r.n}
             </span>
           </div>
-          <div style={{ height: 8, width: `${Math.max(4, (r.budget / max) * 100)}%`, background: "#E3E8EF", borderRadius: 4 }}>
-            <div style={{ height: 8, width: `${Math.min(100, r.budget ? (r.spent / r.budget) * 100 : 0)}%`, background: SERIES, borderRadius: 4 }} />
+          <div style={{ height: 6, width: `${Math.max(4, (r.budget / max) * 100)}%`, background: "#EEF2F6", borderRadius: 3 }}>
+            <div style={{ height: 6, width: `${Math.min(100, r.budget ? (r.spent / r.budget) * 100 : 0)}%`, background: "#6476F2", borderRadius: 3 }} />
           </div>
         </button>
       ))}
-      <div className="flex items-center gap-3" style={{ fontSize: 11.5, color: "#5D6878", marginTop: 2 }}>
-        <span className="inline-flex items-center gap-1.5"><span style={{ width: 10, height: 8, background: SERIES, borderRadius: 2, display: "inline-block" }} /> Spent</span>
-        <span className="inline-flex items-center gap-1.5"><span style={{ width: 10, height: 8, background: "#E3E8EF", borderRadius: 2, display: "inline-block" }} /> Budget</span>
+      <div className="flex items-center" style={{ gap: 12, fontSize: 12, color: "#5D6878", marginTop: 2 }}>
+        <span className="inline-flex items-center" style={{ gap: 6 }}><span style={{ width: 10, height: 6, background: "#6476F2", borderRadius: 2, display: "inline-block" }} /> Spent</span>
+        <span className="inline-flex items-center" style={{ gap: 6 }}><span style={{ width: 10, height: 6, background: "#EEF2F6", borderRadius: 2, display: "inline-block" }} /> Budget</span>
         <span style={{ marginLeft: "auto" }}>BDT · campaigns</span>
       </div>
     </div>
@@ -439,9 +490,9 @@ function Spread({ rows, onPick, picked }: { rows: { label: string; budget: numbe
 /** Progress to a target, with a mark for where it should be by now. */
 function Track({ pct: p, mark, label }: { pct: number; mark: number; label: string }) {
   return (
-    <div style={{ position: "relative", height: 8, background: "#F1F1F3", borderRadius: 4 }} title={label} aria-label={label} role="img">
-      <div style={{ width: `${Math.min(100, p)}%`, height: 8, background: SERIES, borderRadius: 4 }} />
-      <div style={{ position: "absolute", left: `${Math.min(100, mark)}%`, top: -3, bottom: -3, width: 2, background: "#1B2230" }} />
+    <div style={{ position: "relative", height: 5, background: "#EEF2F6", borderRadius: 3 }} title={label} aria-label={label} role="img">
+      <div style={{ width: `${Math.min(100, p)}%`, height: 5, background: "#6476F2", borderRadius: 3 }} />
+      <div style={{ position: "absolute", left: `${Math.min(100, mark)}%`, top: -3, bottom: -3, width: 2, background: "#344462" }} />
     </div>
   );
 }

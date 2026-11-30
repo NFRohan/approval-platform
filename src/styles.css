@@ -371,3 +371,16 @@ input[type="checkbox"], input[type="radio"] {
 .abc-stats, .abc-links { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 @media (max-width: 1240px) { .abc-stats, .abc-links { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .abc-stats, .abc-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Campaigns: four summary figures (the last, what needs attention, a little
+   wider), then cards; the campaign page's four figures and its chart beside
+   its KPIs (the design's breakpoints). */
+.c-top { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.25fr); }
+.cgrid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.ccard { transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease; }
+.ccard:hover { box-shadow: 0 6px 18px -8px rgba(30,45,70,0.18) !important; transform: translateY(-1px); }
+.d-top { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.d-mid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+@media (max-width: 1180px) { .c-top, .d-top { grid-template-columns: repeat(2, minmax(0, 1fr)); } .d-mid { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .c-top, .d-top { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .rec-grid { grid-template-columns: 1fr !important; } }
