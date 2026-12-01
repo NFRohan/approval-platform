@@ -3,10 +3,10 @@
 //
 //   npm run build && node scripts/vm-server.mjs        (PORT, default 3000)
 //
-// On Vercel, three things happen for us: static files are served from
-// dist/client, everything else goes to the handler in api/index.mjs, and
-// vercel.json adds the security headers. Here this one process does all
-// three, so it can stand alone (a container) or sit behind nginx (a VM,
+// This one process does three things: it serves static files from
+// dist/client, hands everything else to the handler in host/handler.mjs,
+// and adds the security headers from host/security-headers.json. So it
+// can stand alone (a container) or sit behind nginx (a VM,
 // which may serve dist/client itself and proxy the rest here).
 //
 // /api/health answers the readiness and liveness probes.
@@ -34,11 +34,11 @@ const CLIENT = join(ROOT, 'dist', 'client');
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 
-const app = (await import(new URL('../api/index.mjs', import.meta.url).href)).default;
-const health = (await import(new URL('../api/health.mjs', import.meta.url).href)).default;
+const app = (await import(new URL('../host/handler.mjs', import.meta.url).href)).default;
+const health = (await import(new URL('../host/health.mjs', import.meta.url).href)).default;
 
 // The production headers, from the one place they are written down.
-const HEADERS = JSON.parse(await readFile(join(ROOT, 'vercel.json'), 'utf8')).headers?.[0]?.headers ?? [];
+const HEADERS = JSON.parse(await readFile(join(ROOT, 'host', 'security-headers.json'), 'utf8'));
 
 const TYPES = {
   '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml',
