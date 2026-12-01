@@ -5,7 +5,7 @@ import { useRouterState } from "@tanstack/react-router";
 // defaultPendingMs: 0, which meant the root's beforeLoad (a session
 // round trip to the server) put the root match into "pending" on every
 // navigation — and a pending root renders its fallback in place of the
-// whole app. Locally that was a flicker; on Vercel, a blank screen for as
+// whole app. Locally that was a flicker; on a slow link, a blank screen for as
 // long as the request took.
 export function PendingBar() {
   const isLoading = useRouterState({ select: (s) => s.isLoading });

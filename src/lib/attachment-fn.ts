@@ -26,9 +26,8 @@ import { withContext, resolveContext } from '@/server/db';
 import { HttpError } from '@/server/tables';
 
 /**
- * Below what a serverless request body can carry: Vercel refuses
- * anything over 4.5 MB before the function sees it, and a refusal there
- * comes back as an opaque 413 rather than a sentence.
+ * The largest file accepted. It is checked here so a file that is
+ * too big comes back as a sentence, not as an opaque 413 from a proxy.
  */
 export const MAX_ATTACHMENT_BYTES = 4 * 1024 * 1024;
 

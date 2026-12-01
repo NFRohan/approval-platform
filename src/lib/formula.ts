@@ -102,7 +102,7 @@ function evaluate(
 
 // ---------------------------------------------------------------------
 // The arithmetic itself, parsed rather than handed to Function(): the
-// content security policy (vercel.json) forbids eval, which made every
+// content security policy (host/security-headers.json) forbids eval, which made every
 // calculated field read "Invalid formula". Numbers, + - * /, brackets,
 // unary minus and the Math functions the formula language maps to.
 // ---------------------------------------------------------------------
