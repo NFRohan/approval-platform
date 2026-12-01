@@ -147,7 +147,10 @@ function ApprovalsInbox() {
     const none = Promise.resolve({ data: [] as any[], error: null });
     const [{ data: appr, error }, { data: ahead }, { data: refs }, { data: delEmps }] = await Promise.all([
       db.from("approval_requests")
-        .select("*")
+        // Every column but the drawn signature: it is up to 300 KB of
+        // base64 a row and this screen only needs to know whether one is
+        // required.
+        .select("id, submission_id, notice_id, stationery_request_id, maintenance_request_id, subject_id, subject_type, approver_user_id, step_index, status, comment, acted_at, deadline_at, reassigned_from, created_at, lane, lane_step, lane_label, quorum, stage_label, require_signature, signed_at, remind_hours, warn_hours, escalate_days, escalate_levels")
         .in("approver_user_id", approverIds)
         // 'clarification' belongs here too. A step paused for clarification
         // is still assigned to you and still needs you to act — leaving it
