@@ -14,8 +14,7 @@
 //
 //   SMTP_URL    smtp://user:pass@mail.example.com:587 (smtps:// for 465)
 //   MAIL_FROM   "Approvals <approvals@example.com>"
-//   APP_URL     where links in emails point; defaults to the Vercel
-//               production URL
+//   APP_URL     where links in emails point; set it to the public URL
 //   MAIL_REDIRECT_TO  for a demonstration: deliver every email to this
 //               address (or comma-separated addresses) instead of the
 //               person's own. Each says at the top who it was for. The
@@ -39,7 +38,6 @@ import { kickPush } from './push';
 
 export function appUrl(): string {
   if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, '');
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
   return 'http://localhost:3000';
 }
 
@@ -240,16 +238,14 @@ export async function drainOutbox(opts: { tenantId?: string | null; limit?: numb
  */
 export async function kickMailer(tenantId: string | null | undefined): Promise<void> {
   if (!tenantId) return;
-  // Serverless (Vercel) freezes a function once it has answered, so there
-  // the request waits for its deliveries. A long-running server (the VM)
-  // answers at once and delivers behind it: an approval that tells five
-  // people waited on five SMTP handshakes, and on a ServiceDesk call,
-  // and a mail server or ServiceDesk that did not answer held the button
-  // for 20 seconds while people clicked it again. Each queue claims its
-  // rows (for update skip locked), so a delivery running already and one
-  // asked for now never send the same thing twice; one per organisation
-  // runs at a time, and a kick during it runs once more after.
-  if (process.env.VERCEL) return deliverQueued(tenantId);
+  // This server answers at once and delivers behind the response: an
+  // approval that tells five people waited on five SMTP handshakes, and on
+  // a ServiceDesk call, and a mail server or ServiceDesk that did not
+  // answer held the button for 20 seconds while people clicked it again.
+  // Each queue claims its rows (for update skip locked), so a delivery
+  // running already and one asked for now never send the same thing
+  // twice; one per organisation runs at a time, and a kick during it runs
+  // once more after.
   const state = running.get(tenantId);
   if (state) { state.again = true; return; }
   const s = { again: false };
