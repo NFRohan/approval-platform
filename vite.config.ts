@@ -4,7 +4,7 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
-  // This deploys to Vercel, not Workers. Leaving the Cloudflare plugin on
+  // This runs as a Node server, not on Workers. Leaving the Cloudflare plugin on
   // emits a wrangler.json and builds for the Workers runtime, which has
   // no TCP sockets — and the database driver needs them.
   cloudflare: false,
