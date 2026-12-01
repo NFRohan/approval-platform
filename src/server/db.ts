@@ -48,7 +48,9 @@ export function getPool(): pg.Pool {
     pool = new Pool({
       connectionString,
       ssl: dbSsl(connectionString),
-      max: Number(process.env.PGPOOL_MAX || 3),
+      // One long-running server serves everybody from this pool; three
+      // connections made a handful of slow calls queue all the rest.
+      max: Number(process.env.PGPOOL_MAX || 10),
       idleTimeoutMillis: 10_000,
       connectionTimeoutMillis: 8_000,
     });
@@ -101,12 +103,25 @@ function preamble(ctx: RequestContext): string {
   const mfa = ctx.mfa ? 'true' : 'false';
   const apiKey = id(ctx.apiKeyId ?? null, 'api key id');
 
+  // Limits on what one request may hold. Without them a stuck query or a
+  // lock nobody releases keeps one of the few pooled connections for as
+  // long as it likes. Generous by default (reports and imports are long);
+  // each can be set per deployment, in milliseconds.
+  const ms = (name: string, fallback: number) => {
+    const n = Number(process.env[name]);
+    return Number.isInteger(n) && n >= 0 && n <= 3_600_000 ? n : fallback;
+  };
+  const limits = `set local statement_timeout = ${ms('DB_STATEMENT_TIMEOUT_MS', 60_000)};
+          set local lock_timeout = ${ms('DB_LOCK_TIMEOUT_MS', 10_000)};
+          set local idle_in_transaction_session_timeout = ${ms('DB_IDLE_TX_TIMEOUT_MS', 60_000)};`;
+
   // The liveness checks ride along in the same batch, so enforcing them
   // on every request costs no extra round trip. They raise 28000 when
   // the evaluation has been withdrawn or has run out, or the account has
   // been disabled, deactivated or locked since the session was issued.
   return `begin;
           set local role app_api;
+          ${limits}
           select set_config('app.tenant_id', '${tenant}', true),
                  set_config('app.user_id',   '${user}',   true),
                  set_config('app.role',      '${role}',   true),
