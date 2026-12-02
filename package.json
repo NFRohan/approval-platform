@@ -28,7 +28,9 @@
     "test:journey": "node --env-file=.env scripts/journey-test.mjs",
     "test:perf": "node scripts/perf-test.mjs",
     "qa": "node tests/qa.mjs",
-    "qa:legacy": "node scripts/qa.mjs"
+    "qa:legacy": "node scripts/qa.mjs",
+    "mock": "node mock/build-db.mjs && vite build --config mock/vite.config.mjs && node mock/pack.mjs",
+    "mock:check": "node mock/smoke.mjs dist-mock/ams-mock.html"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "^1.25.5",
@@ -101,12 +103,14 @@
     "@electric-sql/pglite-socket": "^0.0.22",
     "@eslint/js": "^9.32.0",
     "@lovable.dev/vite-tanstack-config": "^1.4.0",
+    "@noble/hashes": "^1.8.0",
     "@types/node": "^22.16.5",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@types/web-push": "^3.6.4",
     "@vitejs/plugin-react": "^5.0.4",
+    "buffer": "^6.0.3",
     "embedded-postgres": "^17.5.0-beta.15",
     "eslint": "^9.32.0",
     "eslint-config-prettier": "^10.1.1",

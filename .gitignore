@@ -54,3 +54,5 @@ tests/walks/*.png
 tests/qa-report/
 tests/sweep/
 dist-mock
+mock/.out
+mock/.dist
