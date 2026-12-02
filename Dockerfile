@@ -21,10 +21,9 @@ ENV NODE_ENV=production PORT=3000
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
-COPY --from=build /app/api ./api
+COPY --from=build /app/host ./host
 COPY --from=build /app/scripts/vm-server.mjs /app/scripts/db-apply.mjs ./scripts/
 COPY --from=build /app/db ./db
-COPY --from=build /app/vercel.json ./
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD wget -qO- http://127.0.0.1:3000/api/health >/dev/null || exit 1

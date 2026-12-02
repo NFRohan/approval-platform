@@ -1,25 +1,19 @@
 // =====================================================================
-// The Vercel entry point.
+// The request handler.
 //
 // This version of TanStack Start has no deployment adapters: `vite build`
 // emits dist/client and a dist/server/server.js that exports a plain
 // web-standard { fetch } handler, and it is up to the host to call it.
-// Vercel's TanStack Start preset expects a .vercel/output tree that this
-// version never produces, which is why detection alone served a 404.
 //
-// So the wiring is explicit and small: one Node function that converts
-// Vercel's (req, res) into a Request, hands it to the built server, and
-// writes the Response back. vercel.json routes everything that is not a
-// static asset here.
-//
-// Importing the server statically matters — that is how Vercel's
-// dependency tracing finds it and the packages it needs (pg above all)
-// and includes them in the function.
+// So the wiring is explicit and small: one function that converts Node's
+// (req, res) into a Request, hands it to the built server, and writes the
+// Response back. scripts/vm-server.mjs calls it for everything that is
+// not a static file or the health probe.
 // =====================================================================
 
 import server from '../dist/server/server.js';
 
-/** Vercel gives a Node stream; Request wants bytes. */
+/** Node gives a stream; Request wants bytes. */
 async function readBody(req) {
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
@@ -66,7 +60,7 @@ export default async function handler(req, res) {
     for await (const chunk of response.body) res.write(chunk);
     res.end();
   } catch (err) {
-    console.error('[vercel] request failed', err);
+    console.error('[server] request failed', err);
     if (!res.headersSent) res.statusCode = 500;
     res.end('Internal error');
   }

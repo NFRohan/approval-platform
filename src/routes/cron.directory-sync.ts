@@ -3,8 +3,8 @@
 //
 // "Daily or on-demand sync from AD or HR sources, with monitoring." The
 // on-demand half is the People screen; this is the daily half. Any
-// scheduler can call it — Vercel Cron does, from vercel.json, and sends
-// the CRON_SECRET it is configured with — and every run, good or bad,
+// scheduler can call it — the droplet's cron does — with the
+// CRON_SECRET it is configured with, and every run, good or bad,
 // lands in directory_syncs where the People screen shows it.
 //
 // It runs with no session, as the tenant's administrator: the import and

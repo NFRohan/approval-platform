@@ -7,7 +7,7 @@
 // logs purged (app.run_retention). Then the scheduled reports that are
 // due, and everything queued — email and webhooks — is delivered. Each
 // organisation's round is recorded for its audit centre.
-// Vercel Cron calls it with CRON_SECRET; so can any scheduler.
+// A scheduler calls it with CRON_SECRET (the droplet's cron does).
 // =====================================================================
 
 import { createFileRoute } from "@tanstack/react-router";

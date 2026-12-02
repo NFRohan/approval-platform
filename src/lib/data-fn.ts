@@ -78,10 +78,29 @@ function fail(err: unknown, tenantId?: string | null): DataResponse {
   return { data: null, error: { message: 'internal error', status: 500 } };
 }
 
+const REMINDER_EVERY_MS = 10 * 60_000;
+const lastReminder = new Map<string, number>();
+
+/** True when this organisation's reminder sweep has not run in the last few minutes. */
+function reminderDue(tenantId: string | null): boolean {
+  const key = tenantId ?? '';
+  const now = Date.now();
+  if ((lastReminder.get(key) ?? 0) + REMINDER_EVERY_MS > now) return false;
+  lastReminder.set(key, now);
+  return true;
+}
+
 /** One request, for a context already resolved. Never throws: errors come back as values. */
 async function execute(ctx: Awaited<ReturnType<typeof resolveContext>>, body: DataRequest): Promise<DataResponse & { wrote?: boolean }> {
   try {
     if (body.kind === 'rpc') {
+      // The reminders sweep every overdue step in the organisation and
+      // writes, and the Approvals screen asks for it on each visit. It
+      // sends at most one reminder per person per day anyway, so once
+      // every few minutes an organisation is as good as every visit.
+      if (body.fn === 'remind_overdue' && !reminderDue(ctx.tenantId)) {
+        return { data: 0, error: null };
+      }
       const allowed = RPCS[body.fn];
       if (!allowed) throw new HttpError(400, `unknown function: ${body.fn}`);
 

@@ -5,7 +5,7 @@
 // daily round runs at 08:00 in Dhaka; this one at 20:00, so a step that
 // reminds every 12 hours is reminded on time. It sends only those
 // (app.interval_reminders), then delivers what it queued.
-// Vercel Cron calls it with CRON_SECRET; so can any scheduler.
+// A scheduler calls it with CRON_SECRET (the droplet's cron does).
 // =====================================================================
 
 import { createFileRoute } from "@tanstack/react-router";

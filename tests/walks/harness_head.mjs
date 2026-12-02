@@ -23,7 +23,7 @@ const { db, tenant } = local;
 const DIST = REPO + 'dist';
 const server = (await import(pathToFileURL(DIST + '/server/server.js').href)).default;
 const BASE = 'https://app.test';
-const SECURITY_HEADERS = JSON.parse(await readFile(REPO + 'vercel.json', 'utf8')).headers?.[0]?.headers ?? [];
+const SECURITY_HEADERS = JSON.parse(await readFile(REPO + 'host/security-headers.json', 'utf8'));
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 
 let failures = 0;
@@ -73,7 +73,7 @@ await page.route(BASE + '/**', async (route) => {
     body: ['GET', 'HEAD'].includes(r.method()) ? undefined : r.postDataBuffer(),
   }));
   const headers = {}; res.headers.forEach((v, k) => { headers[k] = v; });
-  // The production headers (vercel.json), so a content-policy violation shows up as a page error here.
+  // The production headers (host/security-headers.json), so a content-policy violation shows up as a page error here.
   for (const h of SECURITY_HEADERS) headers[h.key.toLowerCase()] = h.value;
   // Each Set-Cookie separately: joined with commas they are ambiguous.
   if (res.headers.getSetCookie?.().length) headers['set-cookie'] = res.headers.getSetCookie().join(String.fromCharCode(10));

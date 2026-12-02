@@ -43,7 +43,7 @@ export default async function handler(_req, res) {
     database: false,
     evaluations: 0,
     staffAccount: false,
-    region: process.env.VERCEL_REGION ?? null,
+    region: process.env.APP_REGION ?? null,
   };
 
   try {
