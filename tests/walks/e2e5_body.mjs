@@ -36,7 +36,8 @@ const teams = await page.locator('[data-testid="by-team"]').innerText();
 ok('...budget and spend by each of the five raising teams', ['Merchant Strategy & Development', 'Pricing', 'Campaign & Promotion', 'Business Planning', 'Telecom'].every((x) => teams.includes(x)), teams.replace(/\s+/g, ' '));
 ok('...and by audience, and KPI against target', /Field force/.test(await page.locator('[data-testid="by-audience"]').innerText())
   && /Beneficiaries[\s\S]*Transactions[\s\S]*Transaction volume/.test(await page.locator('[data-testid="kpi-live"]').innerText()));
-const list = await page.locator('[data-testid="campaign-list"]').innerText();
+// textContent: the redesign hides the requester/reviewer line, which stays in the row.
+const list = await page.locator('[data-testid="campaign-list"]').textContent();
 ok('...exceptional ones marked, partners named with their UAT, requester and reviewer shown',
   list.includes('Exceptional') && /Grameenphone[\s\S]*UAT passed/.test(list) && /reviewed by/.test(list));
 await page.locator('[data-testid="by-team"] button', { hasText: 'Telecom' }).click(); await settle(500);

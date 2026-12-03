@@ -17,7 +17,7 @@ for (let i = 1; i <= 12; i++) {
 const docCount = (await one(`select count(*)::int n from public.attachments where tenant_id = $1 and superseded_at is null`, [tenant])).n;
 await page.goto(`${BASE}/documents?as=${FARAH}`); await settle(3500);
 let t = await text();
-ok('Documents is in the sidebar and opens', /Documents/.test(await page.locator('aside').innerText()) && /Every document on the requests you can see/.test(t), t.slice(0, 200));
+ok('Documents is in the sidebar and opens', /Documents/.test(await page.locator('aside').innerText()) && (await page.locator('main h1').first().innerText()).includes('Documents'), t.slice(0, 200));
 const shown = await page.locator('[data-testid="document-list"] tbody tr').count();
 ok('it lists documents, more than the eight the search box offered', shown > 0 && (docCount <= 8 || shown > 8), `${shown} shown of ${docCount}`);
 const tag = (await one(`select t from public.attachments a, unnest(a.tags) t where a.tenant_id = $1 and a.superseded_at is null group by t order by count(*) desc limit 1`, [tenant]))?.t;

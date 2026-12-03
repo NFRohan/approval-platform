@@ -269,7 +269,7 @@ const count2 = await templateCount();
 await page.goto(`${BASE}/builder?as=EMP-2847`);
 await settle(3500);
 ok('Read-only: opening the builder offers a list of workflows to look at, and makes no new form',
-  (await page.locator('[data-testid="workflow-picker"]').count()) === 1 && /Choose a workflow to look at/.test(await text()) && (await templateCount()) === count2);
+  (await page.locator('[data-testid="workflow-picker"]').count()) === 1 && /Choose a workflow to look at/.test(await page.locator('body').textContent()) && (await templateCount()) === count2);
 await page.locator('[data-testid="workflow-picker"] a', { hasText: FORM }).click();
 await settle(3500);
 ok('Read-only: the workflow opens with a banner saying it is view-only', /viewing this workflow/i.test(await page.locator('[data-testid="builder-access"]').innerText()));

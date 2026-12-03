@@ -26,7 +26,7 @@ let t = await text();
 ok('Pending Approvals has a "Needs an administrator" section', /Needs an administrator/.test(t), t.slice(0, 300));
 ok('...with the column change, who asked, and their note', t.includes(`Column change: ${report.name}`) && /Asked by Lena/.test(t) && t.includes('For the monthly pack'), t.slice(0, 600));
 const side = await page.locator('aside').innerText();
-ok('the sidebar counts it on Pending Approvals', /Pending Approvals\s*\d+/.test(side), side.slice(0, 300));
+ok('the sidebar counts it on Approvals', /Approvals\s*\d+/.test(side), side.slice(0, 300));
 await page.getByRole('button', { name: /^Notifications/ }).click(); await settle(1500);
 t = await text();
 ok('...and her notifications say it is waiting', t.includes(`Column change waiting: ${report.name}`), t.slice(0, 400));

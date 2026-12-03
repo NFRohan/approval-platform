@@ -34,7 +34,7 @@ const raised12 = Number((/Requests raised\s+([\d,]+)/.exec(await page.locator('[
 ok('a longer window counts more', raised12 > raised, `${raised} → ${raised12}`);
 await page.getByRole('button', { name: 'Show Requests per week as a table' }).click();
 await settle(500);
-ok('every chart can be read as a table', /Week of/.test(await text()));
+ok('every chart can be read as a table', /Week of/i.test(await text()));
 await page.locator('select[aria-label="Department"]').selectOption('Finance');
 await settle(3000);
 const raisedFin = Number((/Requests raised\s+([\d,]+)/.exec(await page.locator('[data-testid="kpis"]').innerText())?.[1] ?? '0').replace(/,/g, ''));
