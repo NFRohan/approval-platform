@@ -20,7 +20,7 @@
 
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { AlertCircle, ArrowRight, Check, ChevronRight, ClipboardList, Clock, FileSearch, FileSpreadsheet, FolderSearch, ScrollText, Search, SlidersHorizontal } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, ClipboardList, Clock, FileSearch, FileSpreadsheet, FolderSearch, MoreHorizontal, ScrollText, Search, Settings2, SlidersHorizontal } from "lucide-react";
 import { db } from "@/lib/db";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
 import { listDocuments, type DocumentRow } from "@/lib/attachment-fn";
@@ -351,7 +351,7 @@ function AbcPortal() {
 
   return (
     <Page full title="ABC Portal"
-      intro="Anti-bribery and corruption: declare gifts, hospitality, entertainment and donations, settle advances against them, and follow every declaration from accessor clearance to approval.">
+      intro="Gift, hospitality and donation declarations, from clearance to approval.">
       <div data-testid="abc-portal" className="flex flex-col" style={{ gap: 16 }}>
         <section className="abc-stats grid" style={{ gap: 12 }} aria-label="Summary" data-testid="abc-stats">
           {stat("Waiting on you", mine.length, mine.length ? "#D99A2B" : undefined, mine.length ? "#8A5300" : undefined)}
@@ -382,7 +382,7 @@ function AbcPortal() {
                 reference number" — by reference, counterparty or any answer,
                 raised or decided between two dates. Results open in the tracker. */}
             <form role="search" ref={filtRef as React.RefObject<HTMLFormElement>} onSubmit={findGo} data-testid="abc-find" className="flex items-center"
-                  style={{ gap: 6, position: "relative", flex: "0 1 340px", minWidth: 220 }}>
+                  style={{ gap: 6, position: "relative", flex: "0 1 380px", minWidth: 260 }}>
               <label style={{ flex: 1, minWidth: 0, position: "relative", display: "block" }}>
                 <span className="sr-only">Find a declaration</span>
                 <Search size={14} style={{ position: "absolute", left: 10, top: 10, color: "#9A9AA3" }} />
@@ -395,8 +395,10 @@ function AbcPortal() {
                       style={{ height: 34, padding: "0 10px", border: "1px solid #EAEAEC", background: filt || find.from || find.to ? "#F3F5F8" : "#FFFFFF", borderRadius: 8, fontSize: 13, color: "#6B6B76", display: "inline-flex", alignItems: "center", gap: 6 }}>
                 <SlidersHorizontal size={14} />Filters
               </button>
+              <Tools tracker={trackerSearch()} />
+              {/* right: 40 keeps the dates under Filters, past the tools menu button (34 + 6). */}
               {filt && (
-                <div style={{ position: "absolute", top: 42, right: 0, width: 280, padding: 14, ...CARD, borderRadius: 12, boxShadow: "0 12px 32px -8px rgba(16,16,24,0.18), 0 2px 6px rgba(16,16,24,0.06)", display: "flex", flexDirection: "column", gap: 10, zIndex: 10 }}>
+                <div style={{ position: "absolute", top: 42, right: 40, width: 280, padding: 14, ...CARD, borderRadius: 12, boxShadow: "0 12px 32px -8px rgba(16,16,24,0.18), 0 2px 6px rgba(16,16,24,0.06)", display: "flex", flexDirection: "column", gap: 10, zIndex: 10 }}>
                   <label className="flex flex-col" style={{ gap: 5 }}>
                     <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Dated by</span>
                     <select aria-label="Dated by" value={find.on} onChange={(e) => setFind({ ...find, on: e.target.value as "raised" | "decided" })} style={ctl}>
@@ -496,7 +498,6 @@ function AbcPortal() {
               <span style={{ fontSize: 12.5, color: "#6B6B76" }}>
                 {subs.length > 12 ? `Latest 12 of ${subs.length} declarations; the tracker has all of them, with filters, reminders and Excel export` : `${subs.length} declarations`}
               </span>
-              <More to="/trackers" search={trackerSearch()}>Open tracker</More>
             </>}>
               {subs.length === 0 ? <Empty>None you can see yet.</Empty> : (
                 <Table min={900} head={["Reference", "Form", "Raised by", "Raised", "Status", "Stage", "With"]} testid="abc-declarations">
@@ -527,7 +528,6 @@ function AbcPortal() {
           {tab === "docs" && (
             <Panel foot={<>
               <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{docs.length} most recent files</span>
-              <More to="/documents">Search all documents</More>
             </>}>
               {docs.length === 0 ? <Empty>No documents on ABC declarations you can see.</Empty> : (
                 <Table min={900} head={["File", "Size", "Form", "Reference", "Tags"]} testid="abc-documents">
@@ -601,7 +601,6 @@ function AbcPortal() {
               <span style={{ fontSize: 12.5, color: "#6B6B76" }}>
                 {groups.map((g) => `${g.name}: ${g.need === g.of ? "all" : `any ${g.need}`} of ${g.who!.join(", ")}`).join(" · ")}
               </span>
-              <More to="/builder">Open Form Builder</More>
             </>}>
               <Table min={760} head={["Form", "Team", "Route", ["On record", "right"]]} testid="abc-forms">
                 {(forms ?? []).map((f, i, arr) => {
@@ -632,27 +631,6 @@ function AbcPortal() {
           )}
         </div>
 
-        {/* Everything else the SOW asks of the portal, one click away */}
-        <nav aria-label="ABC tools" className="abc-links grid" style={{ gap: 12 }} data-testid="abc-links">
-          {[
-            { to: "/trackers", search: trackerSearch(), Icon: ClipboardList, title: "Tracker", text: "Every declaration, with filters, reminders and export" },
-            { to: "/documents", Icon: FolderSearch, title: "Documents", text: "Find files by tag, form, reference or uploader" },
-            { to: "/reports", Icon: FileSpreadsheet, title: "Reports", text: "ABC data by period, division, person or status" },
-            { to: "/admin/audit", Icon: ScrollText, title: "Access logs", text: "Who opened, downloaded or changed each document" },
-            { to: "/submissions", Icon: FileSearch, title: "My declarations", text: "What you have declared and where each one is" },
-          ].map((l) => (
-            <Link key={l.title} to={l.to as never} search={("search" in l ? l.search : undefined) as never}
-                  style={{ ...CARD, display: "flex", alignItems: "flex-start", gap: 11, padding: "13px 14px", textDecoration: "none" }}>
-              <span style={{ width: 32, height: 32, borderRadius: 9, background: "#F3F5F8", border: "1px solid #ECEEF2", color: "#3F3F46", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                <l.Icon size={16} />
-              </span>
-              <span className="flex flex-col min-w-0" style={{ gap: 2 }}>
-                <span style={{ color: "#0F0F12", fontWeight: 500, fontSize: 13.5 }}>{l.title}</span>
-                <span style={{ fontSize: 12.5, color: "#6B6B76", lineHeight: 1.4 }}>{l.text}</span>
-              </span>
-            </Link>
-          ))}
-        </nav>
       </div>
     </Page>
   );
@@ -715,11 +693,41 @@ function Ref({ id, ref_number }: { id: string; ref_number: string | null }) {
   );
 }
 
-function More({ to, search, children }: { to: string; search?: object; children: React.ReactNode }) {
+/**
+ * Everything else the SOW asks of the portal (tracker, documents, reports,
+ * access logs, one's own declarations, the forms' routes), one click away.
+ * The design drops the row of link tiles and the tabs' "Open tracker" style
+ * footer links, so they live under this menu beside Filters.
+ */
+function Tools({ tracker }: { tracker: object }) {
+  const [open, setOpen] = useState(false);
+  const ref = useOutsideClose(open, () => setOpen(false));
+  const links: { to: string; search?: object; Icon: typeof ClipboardList; title: string }[] = [
+    { to: "/trackers", search: tracker, Icon: ClipboardList, title: "Open tracker" },
+    { to: "/documents", Icon: FolderSearch, title: "Search all documents" },
+    { to: "/reports", Icon: FileSpreadsheet, title: "Reports" },
+    { to: "/admin/audit", Icon: ScrollText, title: "Access logs" },
+    { to: "/submissions", Icon: FileSearch, title: "My declarations" },
+    { to: "/builder", Icon: Settings2, title: "Open Form Builder" },
+  ];
   return (
-    <Link to={to as never} search={search as never} className="inline-flex items-center" style={{ gap: 4, fontSize: 12.5, color: "#3F6399", textDecoration: "none" }}>
-      {children}<ChevronRight size={13} />
-    </Link>
+    <span ref={ref as React.RefObject<HTMLSpanElement>} style={{ position: "relative", flexShrink: 0 }}>
+      <button type="button" aria-label="ABC tools" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}
+              style={{ width: 34, height: 34, border: "1px solid #EAEAEC", background: open ? "#F3F5F8" : "#FFFFFF", borderRadius: 8, color: "#6B6B76", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+        <MoreHorizontal size={16} />
+      </button>
+      {open && (
+        <nav role="menu" aria-label="ABC tools" data-testid="abc-links"
+             style={{ position: "absolute", left: 0, top: 40, minWidth: 210, padding: 5, background: "#FFFFFF", border: "1px solid #EAEAEC", borderRadius: 11, boxShadow: "0 12px 32px -8px rgba(16,16,24,0.18)", display: "flex", flexDirection: "column", gap: 1, zIndex: 10 }}>
+          {links.map((l) => (
+            <Link key={l.title} to={l.to as never} search={l.search as never} className="hover:bg-zinc-50"
+                  style={{ display: "flex", alignItems: "center", gap: 9, height: 34, padding: "0 12px", borderRadius: 7, fontSize: 13, color: "#27272A", textDecoration: "none", whiteSpace: "nowrap" }}>
+              <l.Icon size={14} color="#6B6B76" />{l.title}
+            </Link>
+          ))}
+        </nav>
+      )}
+    </span>
   );
 }
 

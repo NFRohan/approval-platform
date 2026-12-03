@@ -21,7 +21,7 @@ type Actual = { id: string; on_date: string; cost: number; beneficiaries: number
 type Coupon = { code: string; wallet: string | null; amount: number | null; issued_at: string | null; redeemed_at: string | null; redeemed_via: string | null };
 type Extension = { id: string; submission_id: string | null; new_ends_on: string; added_budget: number; business_case: string | null; status: string; requested_by: string | null; created_at: string };
 
-const SPENT = "#6476F2";
+const SPENT = "#7A9AC8";
 
 function CampaignPage() {
   const { campaignId } = Route.useParams();
@@ -294,7 +294,7 @@ function Banner({ tone, children }: { tone: "blue" | "red" | "zinc"; children: R
   );
 }
 
-const CARD18: React.CSSProperties = { border: "1px solid #E8ECF2", borderRadius: 18, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)" };
+const CARD18: React.CSSProperties = { border: "1px solid #ECEEF2", borderRadius: 18, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)" };
 
 function Card18({ title, aside, pad = "26px 22px 22px", children }: { title: React.ReactNode; aside?: React.ReactNode; pad?: string; children: React.ReactNode }) {
   return (

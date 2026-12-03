@@ -365,9 +365,9 @@ function CampaignsPage() {
               const s = STATUS_STYLE[c.status];
               return (
                 <Link key={c.id} data-campaign={c.name} to="/campaigns/$campaignId" params={{ campaignId: c.id }} className="pcard flex flex-col"
-                      style={{ position: "relative", overflow: "hidden", gap: 20, padding: "18px 20px 20px", borderRadius: 16, textDecoration: "none", color: "#1B2230",
-                               background: live || up ? "#FFFFFF" : "#FCFDFE", border: "1px solid #E8ECF2", boxShadow: "0 1px 2px rgba(16,16,24,0.04)",
-                               ...(warn ? { borderLeft: "3px solid #1B2230", paddingLeft: 18 } : {}) }}>
+                      style={{ position: "relative", overflow: "hidden", gap: 20, padding: "18px 20px 20px", borderRadius: 16, textDecoration: "none", color: "#0F0F12",
+                               background: live || up ? "#FFFFFF" : "#FCFDFE", border: "1px solid #ECEEF2", boxShadow: "0 1px 2px rgba(16,16,24,0.04)",
+                               ...(warn ? { borderLeft: "3px solid #0F0F12", paddingLeft: 18 } : {}) }}>
                   <span className="flex items-center" style={{ gap: 12 }}>
                     <span style={{ fontSize: 12, fontWeight: 500, borderRadius: 7, padding: "0 9px", lineHeight: "26px", whiteSpace: "nowrap", background: "#F3F5F8", color: s.fg }}>{live ? "Live" : s.label}</span>
                     <span className="truncate" style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 500, letterSpacing: "-0.01em" }}>{c.name}</span>
@@ -481,10 +481,8 @@ function CampaignsPage() {
                     </span>
                   </div>
                 ))}
-                <div className="flex items-center" style={{ gap: 8, fontSize: 12, color: "#5D6878" }}>
-                  <span style={{ width: 2, height: 12, background: "#344462", display: "inline-block" }} />
-                  How far through their runs they are ({pct(runShare)}, by budget): a bar short of it is behind.
-                </div>
+                {/* The run-share mark on each bar is explained by its title; the
+                    design drops the legend line under the bars. */}
               </div>
             ) : <Empty>No campaign is live.</Empty>}
           </Section>
@@ -568,7 +566,7 @@ function RowActions({ c }: { c: Campaign }) {
         <MoreHorizontal size={16} />
       </button>
       {open && (
-        <span role="menu" style={{ position: "absolute", right: 0, top: 40, minWidth: 190, padding: 5, background: "#FFFFFF", border: "1px solid #E3E8EF", borderRadius: 11, boxShadow: "0 12px 32px -8px rgba(16,16,24,0.18)", display: "flex", flexDirection: "column", gap: 1, zIndex: 10 }}>
+        <span role="menu" style={{ position: "absolute", right: 0, top: 40, minWidth: 190, padding: 5, background: "#FFFFFF", border: "1px solid #EAEAEC", borderRadius: 11, boxShadow: "0 12px 32px -8px rgba(16,16,24,0.18)", display: "flex", flexDirection: "column", gap: 1, zIndex: 10 }}>
           <Link role="menuitem" to="/campaigns/$campaignId" params={{ campaignId: c.id }} className="hover:bg-zinc-50" style={menuItem}>Open the campaign</Link>
           {c.submission_id && <Link role="menuitem" to="/status/$submissionId" params={{ submissionId: c.submission_id }} className="hover:bg-zinc-50" style={menuItem}>Open its NFA</Link>}
           {c.request_id && <Link role="menuitem" to="/status/$submissionId" params={{ submissionId: c.request_id }} className="hover:bg-zinc-50" style={menuItem}>{c.partner ? "Open the partner's ticket" : "Open its request"}</Link>}

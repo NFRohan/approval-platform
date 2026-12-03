@@ -104,6 +104,9 @@ ok('...or by the dates it was raised', /from=/.test(page.url()) && /to=/.test(pa
 // The tracker link opens the ABC tracker itself, not the main one.
 await page.goto(`${BASE}/abc?as=${LUBNA}`); await settle(4500);
 await tab('Declarations');
+// The redesign keeps the portal's links in the "ABC tools" menu.
+await page.getByRole('button', { name: 'ABC tools' }).click();
+await settle(400);
 await page.getByRole('link', { name: 'Open tracker' }).click();
 await settle(3500);
 ok('the tracker link opens the ABC declarations tracker', /open=/.test(page.url()) && /ABC declarations/.test(await text()), page.url());

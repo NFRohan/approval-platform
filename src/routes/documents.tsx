@@ -11,7 +11,7 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { FolderSearch } from "lucide-react";
+import { FolderSearch, SlidersHorizontal } from "lucide-react";
 import { db } from "@/lib/db";
 import { listDocuments, type DocumentRow, type DocumentFilters } from "@/lib/attachment-fn";
 import { AttachmentLink } from "@/components/AttachmentLink";
@@ -24,7 +24,26 @@ export const Route = createFileRoute("/documents")({
   component: DocumentsPage,
 });
 
-const ctl: React.CSSProperties = { padding: "7px 10px", fontSize: 13, border: "1px solid #E3E8EF", borderRadius: 6, background: "#fff" };
+const ctl: React.CSSProperties = { padding: "7px 10px", fontSize: 13, border: "1px solid #EAEAEC", borderRadius: 6, background: "#fff" };
+
+/**
+ * The rarer filters (reference, uploader, upload dates, versions) fold
+ * under "More filters", as the design has it; open from the start when
+ * one of them is set, with a dot on the button when folded but in use.
+ * Its look is in redesign.css (doc-more-*).
+ */
+function DocMoreFilters({ active, children }: { active: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(active);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="doc-more-btn">
+        <SlidersHorizontal size={14} />{open ? "Fewer filters" : "More filters"}
+        {active && !open && <span className="doc-more-dot" />}
+      </button>
+      {open && <div className="doc-more-row">{children}</div>}
+    </>
+  );
+}
 
 function DocumentsPage() {
   const [f, setF] = useState<DocumentFilters>({ versions: "current", page: 0 });
@@ -60,7 +79,7 @@ function DocumentsPage() {
 
   return (
     <Page full title="Documents"
-      intro="Every document on the requests you can see: find one by its name, description or tag, by form or reference, by who uploaded it and when. Earlier versions are kept; show them to see a document's history.">
+      intro="Every file attached to the requests you can see, with earlier versions kept.">
       <div className="flex flex-wrap items-center gap-2 mb-4" data-testid="document-filters">
         <input aria-label="Search documents" placeholder="Name, description or tag" value={q} onChange={(e) => setQ(e.target.value)}
                style={{ ...ctl, flex: "1 1 220px", minWidth: 200 }} />
@@ -72,6 +91,7 @@ function DocumentsPage() {
           <option value="">Any form</option>
           {data?.forms.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
+        <DocMoreFilters active={Boolean(ref || f.uploader || f.from || f.to || f.versions === "all")}>
         <input aria-label="Reference" placeholder="Reference, e.g. 00201" value={ref} onChange={(e) => setRef(e.target.value)}
                style={{ ...ctl, width: 170 }} />
         <select aria-label="Uploaded by" style={ctl} value={f.uploader ?? ""} onChange={(e) => set({ uploader: e.target.value || undefined })}>
@@ -86,6 +106,7 @@ function DocumentsPage() {
           <option value="current">Current versions</option>
           <option value="all">Every version</option>
         </select>
+        </DocMoreFilters>
         {filtered && (
           <button type="button" onClick={() => { setQ(""); setRef(""); setF({ versions: f.versions, page: 0 }); }}
                   style={{ ...ctl, cursor: "pointer", color: "#3F3F46" }}>Clear</button>

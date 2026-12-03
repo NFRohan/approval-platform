@@ -3,15 +3,15 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { STATUS_STYLE, dmy, isoDay, type Campaign } from "@/lib/campaigns";
 
-export const CARD16: CSSProperties = { border: "1px solid #E3E8EF", borderRadius: 16, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)" };
+export const CARD16: CSSProperties = { border: "1px solid #EAEAEC", borderRadius: 16, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)" };
 
 /** Spent against budget: one hue to 95%, amber past it, red past 100%. */
 export function Bar({ pct, height = 5, budget = true, color }: { pct: number; height?: number; budget?: boolean; color?: string }) {
   // Spending turns amber at 95% and red past 100%; progress towards a
   // target is good news and stays one colour.
-  const fill = color ?? (!budget ? "#6476F2" : pct >= 100 ? "#D9534A" : pct >= 95 ? "#E08A3C" : "#6476F2");
+  const fill = color ?? (!budget ? "#7A9AC8" : pct >= 100 ? "#D9534A" : pct >= 95 ? "#E08A3C" : "#7A9AC8");
   return (
-    <span style={{ display: "block", flex: 1, height, borderRadius: height, background: "#EEF2F6", overflow: "hidden" }}>
+    <span style={{ display: "block", flex: 1, height, borderRadius: height, background: "#F1F3F6", overflow: "hidden" }}>
       <span style={{ display: "block", width: `${Math.max(0, Math.min(100, pct))}%`, height: "100%", borderRadius: height, background: fill }} />
     </span>
   );
@@ -74,7 +74,7 @@ export function Ring({ pct, color, warn }: { pct: number; color: string; warn?: 
         <circle cx="32" cy="32" r="26" fill="none" stroke="#F1F3F6" strokeWidth="7" />
         <circle cx="32" cy="32" r="26" fill="none" stroke={color} strokeWidth="7" strokeLinecap={p > 0 ? "round" : "butt"} strokeDasharray={`${((C * p) / 100).toFixed(1)} ${C}`} />
       </svg>
-      <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 500, fontVariantNumeric: "tabular-nums", color: warn ? "#B4372D" : "#1B2230" }}>
+      <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 500, fontVariantNumeric: "tabular-nums", color: warn ? "#B4372D" : "#0F0F12" }}>
         {Math.round(pct)}%
       </span>
     </span>
@@ -84,7 +84,7 @@ export function Ring({ pct, color, warn }: { pct: number; color: string; warn?: 
 export function Avatar({ name, size = 28 }: { name: string; size?: number }) {
   const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
   return (
-    <span title={name} style={{ width: size, height: size, borderRadius: "50%", background: "#EEF2F6", color: "#27272A", fontSize: size < 24 ? 9.5 : 10.5, fontWeight: 500, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{ini || "?"}</span>
+    <span title={name} style={{ width: size, height: size, borderRadius: "50%", background: "#F1F3F6", color: "#27272A", fontSize: size < 24 ? 9.5 : 10.5, fontWeight: 500, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{ini || "?"}</span>
   );
 }
 
