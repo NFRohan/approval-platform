@@ -114,7 +114,7 @@ body = await text();
 ok('notices: nobody is offered Approve on a rejected notice, and it takes no comments', !(await page.getByRole('button', { name: /^Approve$/ }).count()) && !/Ask a question/.test(body));
 
 // ---------------------------------------------------------------- approval history (Sam decided notices above)
-const histCount = async () => page.locator('.space-y-3 > div').count();
+const histCount = async () => page.locator('.hist-row').count();
 await quiet();
 const samDecided = (await one(`select count(*)::int n from public.approval_requests where tenant_id = $1 and approver_user_id = $2 and status in ('approved','rejected','clarification')`, [tenant, SAM])).n;
 await go('/approvals/history', SAM, 3500);
@@ -128,7 +128,7 @@ await go('/approvals/history', noticeApprover, 3500);
 body = await text();
 ok(`history: ${noticeApprover}'s history lists every step decided, the two notices included`, (await histCount()) === naDecided, `${await histCount()} vs ${naDecided}`);
 ok('history: ...a notice decided there is named by its title, not as an anonymous "Submission"',
-  body.includes('QA canteen reopening') && body.includes('QA parking changes'), body.slice(body.indexOf('Approval History'), body.indexOf('Approval History') + 500));
+  body.includes('QA canteen reopening') && body.includes('QA parking changes'), body.slice(0, 600));
 await quiet();
 const tomDecided = (await one(`select count(*)::int n from public.approval_requests where tenant_id = $1 and approver_user_id = $2 and status in ('approved','rejected','clarification')`, [tenant, TOM])).n;
 await go('/approvals/history', TOM, 3500);

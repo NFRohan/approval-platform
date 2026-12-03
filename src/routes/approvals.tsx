@@ -24,6 +24,7 @@ import { AdminQueue } from "@/components/AdminQueue";
 import { CARD as PANEL, PRIMARY } from "@/components/admin/kit";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { StepMenuItems, useStepActions, type StepRef } from "@/components/StepActions";
+import { ApprovalsTabs } from "@/components/ApprovalsTabs";
 
 export const Route = createFileRoute("/approvals")({
   // A notification that says your approval is needed can name which
@@ -442,13 +443,11 @@ function ApprovalsInbox() {
         <div className="flex flex-col" style={{ gap: 3 }}>
           <div className="flex items-center" style={{ gap: 8 }}>
             <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#0F0F12", letterSpacing: "-0.01em" }}>Approvals</h1>
-            {!loading && (
-              <span style={{ fontSize: 12.5, color: "#4A5668", border: "1px solid #E3E8EF", background: "#FFFFFF", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>
-                {rows.length} pending
-              </span>
-            )}
           </div>
-          <p style={{ margin: 0, fontSize: 13.5, color: "#5D6878" }}>Pending requests assigned to you ({currentUser.name}).</p>
+          <p style={{ margin: 0, fontSize: 13.5, color: "#6B6B76" }}>Decide what is waiting on you, and look back at what you have decided.</p>
+          {/* The pending count rides on the "Waiting on you" tab; History is
+              the other tab, since the sidebar has one Approvals entry. */}
+          <ApprovalsTabs active="inbox" count={loading ? null : rows.length} />
         </div>
         {!loading && (overdueN > 0 || soonN > 0) && (
           <span className="flex items-center" style={{ gap: 12, fontSize: 12.5 }}>
@@ -637,7 +636,6 @@ function ApprovalsInbox() {
         <section style={{ ...PANEL, overflow: "hidden" }} data-testid="coming-your-way">
           <div className="flex items-center justify-between" style={{ gap: 12, padding: "14px 20px", borderBottom: "1px solid #EEF0F4" }}>
             <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>Coming your way</h2>
-            <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Once the approvers before you have acted</span>
           </div>
           {upcoming.map((u, ui) => {
             const [kind, ...rest] = u.label.split(" · ");
@@ -688,7 +686,7 @@ function EmptyState() {
       <div style={{ fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>
         No pending approvals
       </div>
-      <div style={{ fontSize: 13.5, color: "#5D6878", marginTop: 4 }}>
+      <div style={{ fontSize: 13.5, color: "#6B6B76", marginTop: 4 }}>
         You're all caught up.
       </div>
     </div>

@@ -178,6 +178,9 @@ ok('an exceptional request says so in the CXO\'s queue', (await page.locator(`#a
 const samOpen = (await rows(`select count(*)::int n from public.approval_requests where approver_user_id = 'EMP-1134' and status in ('pending','waiting','clarification') and tenant_id = $1`, [tenant]))[0].n;
 await page.goto(`${BASE}/approvals/delegate?as=EMP-0650`);
 await settle(2500);
+// The redesign keeps the hand-over in its own dialog.
+await page.getByRole('button', { name: /Hand over a leaver/ }).click();
+await settle(600);
 await page.locator('select[aria-label="Who is leaving"]').selectOption('EMP-1134');
 await page.locator('select[aria-label="Who takes over"]').selectOption('EMP-0201');
 await page.getByRole('button', { name: /^Hand over$/ }).click();

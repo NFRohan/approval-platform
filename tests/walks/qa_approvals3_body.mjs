@@ -87,7 +87,7 @@ await settle(3000);
 // ---------------------------------------------------------------- delegation
 await page.goto(`${BASE}/approvals/delegate?as=${SAM}`);
 await settle(3000);
-await page.getByRole('button', { name: /New Delegation/ }).click();
+await page.getByRole('button', { name: /New delegation/i }).click();
 await settle(600);
 await page.getByLabel('Delegate', { exact: true }).selectOption(KOFI);
 await settle(800);
@@ -95,10 +95,10 @@ ok('the delegate is chosen by name', (await text()).includes('Kofi Mensah'));
 await page.locator('input[data-date]').nth(0).fill(dhaka(0));
 await page.locator('input[data-date]').nth(1).fill(dhaka(3));
 await page.getByPlaceholder('e.g. Annual leave').fill('QA: away at a conference');
-await page.getByRole('button', { name: /Save Delegation/ }).click();
+await page.getByRole('button', { name: /Save delegation/i }).click();
 await settle(2500);
 let t = await text();
-ok('saved, Sam sees his approvals are being handled by Kofi', /Active delegation/.test(t) && /handled by\s+Kofi Mensah/.test(t), t.slice(0, 400));
+ok('saved, Sam sees his approvals are being handled by Kofi', /Kofi Mensah is approving for you/.test(t), t.slice(0, 400));
 const del = await one(`select id, delegate_id, form_template_ids from public.delegation_rules where tenant_id = $1 and delegator_id = $2 and reason like 'QA:%'`, [tenant, SAM]);
 ok('...and the delegation is stored, for every form', del?.delegate_id === KOFI && del?.form_template_ids == null, JSON.stringify(del));
 
