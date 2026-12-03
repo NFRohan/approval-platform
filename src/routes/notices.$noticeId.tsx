@@ -126,7 +126,7 @@ function NoticeDetailPage() {
 
   return (
     <div className="max-w-2xl mx-auto" style={{ padding: "18px 28px 48px" }}>
-      <div className="bg-white" style={{ border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", padding: 22 }}>
+      <div className="bg-white" style={{ border: "1px solid #EAEAEC", borderRadius: 16, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", padding: 22 }}>
         <div className="flex items-center gap-2 mb-2">
           {notice.category && (
             <span style={{ fontSize: 12, fontWeight: 500, color: "#3F6399", background: "#EFF3F9", borderRadius: 6, padding: "0 8px", lineHeight: "22px" }}>

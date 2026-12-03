@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Megaphone, Plus } from "lucide-react";
+import { Megaphone } from "lucide-react";
+import { NoticeCreateButton } from "./notices.new";
 import { db } from "@/lib/db";
 import { TabBar } from "@/components/admin/design";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
@@ -60,15 +61,7 @@ function NoticeBoardPage() {
           <h1 style={{ fontSize: 15, fontWeight: 500, letterSpacing: "-0.01em", color: "#0F0F12", margin: 0 }}>Notice Board</h1>
           <p style={{ marginTop: 4, fontSize: 13.5, color: "#6B6B76" }}>Company-wide announcements and updates.</p>
         </div>
-        {mayPost && (
-          <Link
-            to="/notices/new"
-            className="inline-flex items-center gap-1.5"
-            style={{ height: 36, padding: "0 16px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "linear-gradient(180deg, #45577A 0%, #344462 100%)", color: "#fff", border: "none", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)", textDecoration: "none" }}
-          >
-            <Plus size={14} /> New Notice
-          </Link>
-        )}
+        {mayPost && <NoticeCreateButton />}
       </div>
 
       {loading ? (
@@ -124,7 +117,7 @@ function NoticeBoardPage() {
                   to="/notices/$noticeId"
                   params={{ noticeId: n.id }}
                   className="flex items-start gap-3 bg-white"
-                  style={{ padding: "16px 18px", border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", textDecoration: "none" }}
+                  style={{ padding: "16px 18px", border: "1px solid #EAEAEC", borderRadius: 16, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", textDecoration: "none" }}
                 >
                   <span className="inline-flex items-center justify-center" style={{ width: 34, height: 34, borderRadius: 10, background: "#EFF3F9", color: "#3F6399", flexShrink: 0 }}>
                     <Megaphone size={15} />

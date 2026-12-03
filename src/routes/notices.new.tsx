@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { db } from "@/lib/db";
 import { startChain } from "@/lib/chain";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
+import { Plus } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/notices/new")({
   head: () => ({ meta: [{ title: "New Notice · Admin Services Portal" }] }),
@@ -14,9 +16,37 @@ export const Route = createFileRoute("/notices/new")({
 const CATEGORIES = ["General", "Policy", "Event", "IT", "HR"];
 
 const inputStyle: React.CSSProperties = {
-  width: "100%", height: 36, padding: "0 11px", fontSize: 13, border: "1px solid #E3E8EF",
+  width: "100%", height: 36, padding: "0 11px", fontSize: 13, border: "1px solid #EAEAEC",
   borderRadius: 9, background: "#fff", color: "#0F0F12", boxSizing: "border-box", fontFamily: "inherit",
 };
+
+// The notice board's "New notice" button: the form opens in a dialog
+// (.notice-modal in redesign.css hides the page heading and card chrome).
+// The /notices/new route still renders the same form as a page.
+export function NoticeCreateButton() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="primary-action inline-flex items-center"
+        style={{ gap: 7, height: 38, padding: "0 16px", borderRadius: 10, fontSize: 13.5, fontWeight: 500, background: "#4A6FA5", color: "#fff", border: "none", cursor: "pointer" }}
+      >
+        <Plus size={15} /> New notice
+      </button>
+      <Dialog open={open} onOpenChange={(o) => setOpen(!!o)}>
+        <DialogContent className="deleg-modal notice-modal" style={{ maxWidth: 640, borderRadius: 20, border: 0, maxHeight: "calc(100vh - 48px)", overflowY: "auto" }}>
+          <DialogHeader>
+            <DialogTitle>New notice</DialogTitle>
+            <DialogDescription>{null}</DialogDescription>
+          </DialogHeader>
+          <NewNoticePage />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
 
 function NewNoticePage() {
   const { currentUser } = useCurrentUser();
@@ -83,7 +113,7 @@ function NewNoticePage() {
         <h1 style={{ fontSize: 15, fontWeight: 500, letterSpacing: "-0.01em", color: "#0F0F12", margin: 0 }}>New Notice</h1>
         <p style={{ marginTop: 4, fontSize: 13.5, color: "#6B6B76" }}>Each notice is approved before it is published on the board.</p>
       </div>
-      <div className="flex flex-col gap-4 bg-white" style={{ padding: 20, border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(16,16,24,0.04)" }}>
+      <div className="flex flex-col gap-4 bg-white" style={{ padding: 20, border: "1px solid #EAEAEC", borderRadius: 16, boxShadow: "0 1px 2px rgba(16,16,24,0.04)" }}>
         <label className="flex flex-col gap-1.5">
           <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>Title</span>
           <input style={inputStyle} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Office closed for public holiday" />
@@ -95,7 +125,7 @@ function NewNoticePage() {
           </select>
         </label>
         <label className="flex flex-col gap-1.5">
-          <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>Content</span>
+          <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>Content</span>
           <textarea style={{ ...inputStyle, height: "auto", padding: "9px 11px", resize: "vertical" }} rows={6} value={content} onChange={(e) => setContent(e.target.value)} />
         </label>
         <button

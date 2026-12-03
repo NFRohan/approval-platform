@@ -236,7 +236,7 @@ function ActivityPage() {
           return (
             <button key={t.id} type="button" role="tab" aria-selected={sel} onClick={() => setTab(t.id)} className="utab"
                     style={{ display: "inline-flex", alignItems: "center", height: 34, padding: "0 12px", border: 0, borderRadius: 9, fontSize: 14, whiteSpace: "nowrap", cursor: "pointer",
-                             ...(sel ? { background: "#FFFFFF", color: "#1B2230", fontWeight: 500, boxShadow: "0 1px 2px rgba(16,16,24,0.10), 0 0 0 1px rgba(16,16,24,0.04)" } : { background: "transparent", color: "#6B6B76" }) }}>
+                             ...(sel ? { background: "#FFFFFF", color: "#0F0F12", fontWeight: 500, boxShadow: "0 1px 2px rgba(16,16,24,0.10), 0 0 0 1px rgba(16,16,24,0.04)" } : { background: "transparent", color: "#6B6B76" }) }}>
               {t.label}
               <span style={{ marginLeft: 7, fontSize: 11.5, fontWeight: 500, borderRadius: 9, padding: "0 6px", lineHeight: "18px", fontVariantNumeric: "tabular-nums",
                              ...(sel ? { background: "#EEF2FF", color: "#3F6399" } : { background: "rgba(255,255,255,0.7)", color: "#9A9AA3" }) }}>{count(t.id)}</span>
@@ -297,7 +297,7 @@ function ActivityPage() {
 }
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <div style={{ border: "1px solid #E3E8EF", borderRadius: 16, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)", padding: "40px 0", textAlign: "center", fontSize: 13.5, color: "#8A94A3" }}>{children}</div>;
+  return <div style={{ border: "1px solid #EAEAEC", borderRadius: 16, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)", padding: "40px 0", textAlign: "center", fontSize: 13.5, color: "#9A9AA3" }}>{children}</div>;
 }
 
 function Entry({ it, open, onToggle }: { it: Item; open: boolean; onToggle: () => void }) {
@@ -329,7 +329,7 @@ function Entry({ it, open, onToggle }: { it: Item; open: boolean; onToggle: () =
         <span style={{ position: "absolute", top: -10, bottom: -10, width: 1, background: "#EAEAEC" }} />
         <span style={{ position: "relative", marginTop: 20, width: 9, height: 9, borderRadius: "50%", boxShadow: "0 0 0 4px #F2F4F7", background: tone.dot }} />
       </span>
-      <div className="flex flex-col min-w-0" style={{ border: "1px solid #E8ECF2", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)", padding: "14px 16px", gap: 8 }}>
+      <div className="flex flex-col min-w-0" style={{ border: "1px solid #ECEEF2", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)", padding: "14px 16px", gap: 8 }}>
         <div className="flex items-center" style={{ gap: 10 }}>
           <span style={{ width: 28, height: 28, flexShrink: 0, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: tone.bg, color: tone.fg }}>
             <Icon size={14} />

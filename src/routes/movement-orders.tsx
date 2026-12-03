@@ -171,7 +171,7 @@ function ItemsView({ onBack }: { onBack: () => void }) {
       </div>
 
       {(adding || editingId) && (
-        <div className="rounded-xl bg-white mb-4" style={{ padding: 16, border: "1px solid #4F46E555" }}>
+        <div className="rounded-xl bg-white mb-4" style={{ padding: 16, border: "1px solid #4A6FA533" }}>
           <div className="flex gap-3 flex-wrap">
             <label className="flex flex-col gap-1 flex-1" style={{ minWidth: 140 }}>
               <span style={{ fontSize: 11.5, color: "#27272A", fontWeight: 500 }}>Name *</span>
@@ -292,7 +292,7 @@ function VenuesView({ onBack }: { onBack: () => void }) {
       </div>
 
       {(adding || editingId) && (
-        <div className="rounded-xl bg-white mb-4" style={{ padding: 16, border: "1px solid #4F46E555" }}>
+        <div className="rounded-xl bg-white mb-4" style={{ padding: 16, border: "1px solid #4A6FA533" }}>
           <div className="flex gap-3 flex-wrap">
             <label className="flex flex-col gap-1 flex-1" style={{ minWidth: 140 }}>
               <span style={{ fontSize: 11.5, color: "#27272A", fontWeight: 500 }}>Name *</span>

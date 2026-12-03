@@ -9,7 +9,7 @@ await go('/notices', TOM);
 body = await text();
 ok('notices: Tom sees the published notice on the board', body.includes('Quarterly all-hands'), body.slice(0, 300));
 ok('notices: ...but not a notice still waiting for approval', !body.includes('Updated expense policy'));
-ok('notices: ...and is not offered "New Notice"', (await page.getByRole('link', { name: /New Notice/ }).count()) === 0);
+ok('notices: ...and is not offered "New Notice"', (await page.getByRole('button', { name: /New notice/i }).count()) === 0);
 
 // Somebody who may not post notices opens the page by its address.
 // Notices are posted by leadership (decided 26 Nov): the page says so and
@@ -38,7 +38,7 @@ async function raiseNotice(title, category, content) {
   await settle(2500);
 }
 await go('/notices', NADIA);
-ok('notices: an allowed author is offered "New Notice"', (await page.getByRole('link', { name: /New Notice/ }).count()) === 1);
+ok('notices: an allowed author is offered "New Notice"', (await page.getByRole('button', { name: /New notice/i }).count()) === 1);
 await raiseNotice('QA canteen reopening', 'Event', 'The canteen reopens on Monday with a new menu.');
 body = await text();
 ok('notices: the author lands on the new notice, with no comments box yet', body.includes('QA canteen reopening') && body.includes('Posted by Nadia Okonjo') && !/Comments/.test(body), body.slice(0, 300));
