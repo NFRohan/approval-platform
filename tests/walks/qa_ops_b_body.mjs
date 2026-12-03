@@ -206,34 +206,20 @@ ok('trackers: Excel export is a workbook named after the tracker', dl.suggestedF
 ok('trackers: ...holding every request on screen and none Tom may not see', onScreen.every((r) => xml.includes(r)) && !xml.includes(priv.ref_number),
   `${onScreen.filter((r) => !xml.includes(r)).length} of ${onScreen.length} missing`);
 
-// ---------------------------------------------------------------- dashboard: the four cards, for three people
-const card = (label) => page.evaluate((l) => {
-  // The stat card itself, by its own mark: not a panel further down with the same heading.
-  const v = document.querySelector(`[data-stat="${l}"] [data-stat-value]`)?.textContent.trim();
+// ---------------------------------------------------------------- dashboard: the queue and the tiles, for three people
+// The redesign (Dec 2026): "Your queue" counts what waits on you, and the
+// "In progress" tile counts your open requests.
+const tile = (l) => page.evaluate((l) => {
+  const v = (l === 'queue' ? document.querySelector('[data-queue-total]') : document.querySelector(`[data-mini="${l}"] [data-mini-value]`))?.textContent.trim();
   return v && /^\d+$/.test(v) ? Number(v) : NaN;
-}, label);
+}, l);
 for (const who of [TOM, SAM, KOFI]) {
   await quiet();
-  const e = await one(`select department from public.employees where tenant_id = $1 and employee_id = $2`, [tenant, who]);
   const pending = (await one(`select count(*)::int n from public.approval_requests where tenant_id = $1 and approver_user_id = $2 and status = 'pending'`, [tenant, who])).n;
   const active = (await one(`select count(*)::int n from public.form_submissions where tenant_id = $1 and submitted_by = $2 and status in ('submitted','in_progress','on_hold')`, [tenant, who])).n;
-  // Completed this month: decided (its last step, or closed) since the 1st, Dhaka time.
-  const done = await one(
-    `select count(*) filter (where coalesce(st.last_acted_at, s.closed_at) >= (date_trunc('month', now() at time zone 'Asia/Dhaka') at time zone 'Asia/Dhaka'))::int decided,
-            count(*) filter (where s.submitted_at >= (date_trunc('month', now() at time zone 'Asia/Dhaka') at time zone 'Asia/Dhaka'))::int raised
-       from public.form_submissions s left join public.submission_stats st on st.submission_id = s.id
-      where s.tenant_id = $1 and s.submitted_by = $2 and s.status = 'completed'`, [tenant, who]);
-  // Forms offered to them: published, and open to everyone or to their department.
-  const forms = (await one(`select count(*)::int n from public.form_templates where tenant_id = $1 and status = 'published'
-                              and (coalesce(cardinality(audience_departments), 0) = 0 and coalesce(cardinality(audience_roles), 0) = 0
-                                   or $2 = any (coalesce(audience_departments, '{}')))`, [tenant, e.department])).n;
   await go('/', who, 4000);
-  ok(`dashboard ${who}: Pending Approvals = ${pending}`, (await card('Pending Approvals')) === pending, String(await card('Pending Approvals')));
-  ok(`dashboard ${who}: My Active Submissions = ${active}`, (await card('My Active Submissions')) === active, String(await card('My Active Submissions')));
-  ok(`dashboard ${who}: Completed This Month = ${done.decided} (requests decided this month)`, (await card('Completed This Month')) === done.decided,
-    `card ${await card('Completed This Month')}; decided this month ${done.decided}, raised this month and since completed ${done.raised}`);
-  ok(`dashboard ${who}: Forms I Can Submit = ${forms} (forms offered to ${e.department})`, (await card('Forms I Can Submit')) === forms,
-    `card ${await card('Forms I Can Submit')} — every published form is counted, including ones only another department may raise`);
+  if (pending) ok(`dashboard ${who}: Your queue = ${pending}`, (await tile('queue')) === pending, String(await tile('queue')));
+  ok(`dashboard ${who}: In progress = ${active}`, (await tile('In progress')) === active, String(await tile('In progress')));
 }
 
 // ---------------------------------------------------------------- My Submissions

@@ -73,9 +73,6 @@ export function AdminQueue({ employeeId, onCount }: { employeeId: string; onCoun
         <span className="rounded-full" style={{ fontSize: 11.5, fontWeight: 500, padding: "1px 8px", background: "#EFF3F9", color: "#3F6399" }}>
           {items.length}
         </span>
-        <span style={{ fontSize: 12.5, color: "#5D6878", marginLeft: 4 }}>
-          Changes that need a second person. You did not ask for these.
-        </span>
       </div>
       <div>
         {items.map((item) => {
@@ -83,20 +80,17 @@ export function AdminQueue({ employeeId, onCount }: { employeeId: string; onCoun
           const open = rejecting === key;
           return (
             <div key={key} style={{ padding: "14px 18px", borderTop: "1px solid #F2F4F7" }} data-admin-item={item.kind}>
-              <div className="flex items-start gap-3">
-                <span className="rounded-md shrink-0" style={{ fontSize: 11, fontWeight: 500, padding: "2px 7px", background: "#F0F3F7", color: "#4A5668", marginTop: 2 }}>
+              <div className="flex items-center gap-3">
+                <span className="rounded-md shrink-0" style={{ fontSize: 11, fontWeight: 500, padding: "2px 8px", background: "#F2F4F7", color: "#3F3F46" }}>
                   {KIND[item.kind]}
                 </span>
                 <div className="flex-1 min-w-0">
                   <div style={{ fontSize: 14, fontWeight: 500, color: "#0F0F12" }}>{item.title}</div>
-                  {item.detail && <div style={{ fontSize: 13, color: "#344050", marginTop: 3 }}>{item.detail}</div>}
-                  {item.note && (
-                    <div style={{ fontSize: 13, color: "#4A5668", marginTop: 6, paddingLeft: 10, borderLeft: "2px solid #E3E8EF" }}>
-                      “{item.note}”
-                    </div>
-                  )}
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1" style={{ fontSize: 12.5, color: "#5D6878", marginTop: 6 }}>
-                    <span>Asked by {item.requested_by_name ?? item.requested_by ?? "somebody"}{item.requested_at ? `, ${fmtDate(item.requested_at)}` : ""}</span>
+                  {/* Detail, note and who asked share one quiet line. */}
+                  <div className="flex flex-wrap items-center" style={{ fontSize: 12.5, color: "#7A7F8C", marginTop: 3, columnGap: 6, rowGap: 2 }}>
+                    {item.detail && <span style={{ color: "#3F3F46" }}>{item.detail}</span>}
+                    {item.note && <span>· “{item.note}”</span>}
+                    <span>{item.detail || item.note ? "· " : ""}Asked by {item.requested_by_name ?? item.requested_by ?? "somebody"}{item.requested_at ? `, ${fmtDate(item.requested_at)}` : ""}</span>
                     <OpenLink item={item} />
                   </div>
                 </div>
@@ -104,20 +98,20 @@ export function AdminQueue({ employeeId, onCount }: { employeeId: string; onCoun
                   <div className="flex gap-2 shrink-0">
                     <button
                       type="button"
-                      disabled={busy === item.id + item.kind}
-                      onClick={() => decide(item, true)}
-                      className="rounded-md text-white font-medium"
-                      style={{ padding: "6px 12px", fontSize: 13, background: "#3A4FC0" }}
-                    >
-                      Approve
-                    </button>
-                    <button
-                      type="button"
                       onClick={() => { setRejecting(key); setReason(""); }}
                       className="rounded-md font-medium"
                       style={{ padding: "6px 12px", fontSize: 13, border: "1px solid #FECACA", color: "#B91C1C", background: "#fff" }}
                     >
                       Reject
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy === item.id + item.kind}
+                      onClick={() => decide(item, true)}
+                      className="rounded-md text-white font-medium"
+                      style={{ padding: "6px 12px", fontSize: 13, background: "#4A6FA5" }}
+                    >
+                      Approve
                     </button>
                   </div>
                 )}

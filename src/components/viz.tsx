@@ -11,24 +11,25 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { BarChart3, Table2 } from "lucide-react";
 
-export const SERIES_1 = "#2a78d6";
-export const SERIES_2 = "#eb6834";
+export const SERIES_1 = "#5b80b6";
+export const SERIES_2 = "#e39572";
 export const SERIES_3 = "#1baf7a";
 export const SERIES_4 = "#eda100";
 export const GRID = "#F1F1F3";
-export const AXIS = "#8A94A3";
-export const INK = "#1B2230";
-export const MUTED = "#5D6878";
+export const AXIS = "#9A9AA3";
+export const INK = "#0F0F12";
+export const MUTED = "#6B6B76";
 const th: React.CSSProperties = { padding: "6px 8px", fontWeight: 500, fontSize: 11.5 };
-const td: React.CSSProperties = { padding: "8px 8px", color: "#222A38" };
+const td: React.CSSProperties = { padding: "8px 8px", color: "#18181B" };
 
-export function Panel({ title, note, aside, children }: { title: string; note?: string; aside?: ReactNode; children: ReactNode }) {
+// The redesign drops the explanatory line under a panel's title ("less
+// text"); callers still pass a note, so it stays in the signature.
+export function Panel({ title, aside, children }: { title: string; note?: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-xl bg-white print-keep" style={{ border: "1px solid #E3E8EF", padding: "16px 18px" }}>
+    <section className="rounded-xl bg-white print-keep" style={{ border: "1px solid #EAEAEC", padding: "16px 18px" }}>
       <div className="flex items-start justify-between gap-3 mb-3">
         <div>
           <h2 style={{ fontSize: 14, fontWeight: 500, color: INK, margin: 0 }}>{title}</h2>
-          {note && <div style={{ fontSize: 12, color: MUTED, marginTop: 2 }}>{note}</div>}
         </div>
         {aside}
       </div>

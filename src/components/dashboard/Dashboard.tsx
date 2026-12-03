@@ -1,19 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { actOnStep, labelSubjects, type ChainAction } from "@/lib/chain";
-import {
-  ArrowLeftRight,
-  Building2,
-  Calendar,
-  CheckCircle2,
-  ChevronRight,
-  Clock,
-  DoorOpen,
-  FileText,
-  Layers,
-  TrendingUp,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { PRIMARY } from "@/components/admin/kit";
 import { useCallback, useEffect, useState } from "react";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
@@ -23,14 +11,14 @@ import { fmtDate } from "@/lib/dates";
 type StatusKey = "draft" | "submitted" | "in_progress" | "on_hold" | "completed" | "rejected" | "cancelled";
 
 const STATUS_MAP: Record<StatusKey, { l: string; bg: string; fg: string; dot: string }> = {
-  submitted: { l: "Submitted", bg: "#EEF1FD", fg: "#3A4FC0", dot: "#4F6BED" },
-  in_progress: { l: "In Progress", bg: "#EEF1FD", fg: "#3A4FC0", dot: "#4F6BED" },
+  submitted: { l: "Submitted", bg: "#EFF3F9", fg: "#3F6399", dot: "#5B80B6" },
+  in_progress: { l: "In Progress", bg: "#EFF3F9", fg: "#3F6399", dot: "#5B80B6" },
   on_hold: { l: "On Hold", bg: "#FDF4E3", fg: "#8A5300", dot: "#D99A2B" },
   completed: { l: "Completed", bg: "#EAF6EF", fg: "#1F6B47", dot: "#2F9E6B" },
-  cancelled: { l: "Cancelled", bg: "#F0F3F7", fg: "#4A5668", dot: "#8A94A3" },
+  cancelled: { l: "Cancelled", bg: "#F2F4F7", fg: "#3F3F46", dot: "#9A9AA3" },
   // Both are statuses a request can have — a follow-up starts as a draft —
   // and a dashboard that met one used to crash on it.
-  draft: { l: "Draft", bg: "#F0F3F7", fg: "#4A5668", dot: "#8A94A3" },
+  draft: { l: "Draft", bg: "#F2F4F7", fg: "#3F3F46", dot: "#9A9AA3" },
   rejected: { l: "Rejected", bg: "#FCEDEB", fg: "#B4372D", dot: "#D2553F" },
 };
 
@@ -46,7 +34,7 @@ function StatusBadge({ status }: { status: StatusKey }) {
 }
 
 // The design's frame for a panel: hairline, rounded, a breath of shadow.
-const PANEL: React.CSSProperties = { border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)" };
+const PANEL: React.CSSProperties = { border: "1px solid #EAEAEC", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)" };
 const HEAD: React.CSSProperties = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "14px 18px", borderBottom: "1px solid #EEF0F4" };
 const H2: React.CSSProperties = { margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" };
 const MORE: React.CSSProperties = { display: "flex", alignItems: "center", gap: 4, fontSize: 12.5, color: "#6B6B76", textDecoration: "none" };
@@ -99,27 +87,18 @@ function useLiveStats(employeeId: string, department: string | null, seesAllForm
   return stats;
 }
 
-type Stat = { label: string; value: number; sub: string; dot?: string; tone?: string; Icon: LucideIcon; trend?: boolean };
-
-function StatCard({ s, loading }: { s: Stat; loading?: boolean }) {
+// One of the four figures across the top: a label, the number, and what
+// it counts.
+function DashMini({ label, value, sub, loading }: { label: string; value: number; sub: string; loading?: boolean }) {
   return (
-    <div data-stat={s.label} style={{ ...PANEL, padding: "16px 18px", display: "flex", flexDirection: "column", gap: 10 }}>
-      <span className="flex items-start justify-between" style={{ gap: 8, fontSize: 12.5, lineHeight: 1.35, color: "#6B6B76" }}>
-        {s.label}
-        <span style={{ width: 26, height: 26, flexShrink: 0, borderRadius: 7, background: "#F3F5F8", border: "1px solid #ECEEF2", display: "flex", alignItems: "center", justifyContent: "center", color: "#6B6B76" }}>
-          <s.Icon size={13} strokeWidth={1.6} />
+    <div data-mini={label} style={{ ...PANEL, padding: "18px 20px", display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
+      <span style={{ fontSize: 13, color: "#6B6B76" }}>{label}</span>
+      <span className="flex items-end justify-between" style={{ gap: 10 }}>
+        <span data-mini-value style={{ fontSize: 32, lineHeight: 1, fontWeight: 500, letterSpacing: "-0.035em", color: "#0F0F12", fontVariantNumeric: "tabular-nums" }}>
+          {loading ? "–" : value}
         </span>
       </span>
-      <span className="flex flex-col items-start" style={{ gap: 4 }}>
-        <span data-stat-value style={{ fontSize: 26, lineHeight: 1.1, fontWeight: 500, letterSpacing: "-0.02em", color: "#0F0F12", fontVariantNumeric: "tabular-nums" }}>
-          {loading ? <span className="inline-block rounded-md animate-pulse" style={{ width: 36, height: 26, background: "#F2F4F7" }} /> : s.value}
-        </span>
-        <span className="flex items-center" style={{ gap: s.trend ? 5 : 6, fontSize: 12.5, color: s.tone ?? "#6B6B76" }}>
-          {s.dot && <span style={{ width: 6, height: 6, borderRadius: "50%", background: s.dot }} />}
-          {s.trend && <TrendingUp size={12} strokeWidth={1.8} />}
-          {s.sub}
-        </span>
-      </span>
+      <span style={{ fontSize: 12, color: "#9A9AA3" }}>{sub}</span>
     </div>
   );
 }
@@ -309,85 +288,6 @@ function RecentTable({ rows }: { rows: Recent[] | null }) {
   );
 }
 
-// Every tile now goes somewhere that exists. Two of the originals did
-// not: "Weekend Office Access" is not a form anybody seeded, and "Event
-// Venue Booking" belongs to event coordination — a module the plan
-// deliberately excludes. Advertising them was the same class of thing as
-// the invented names this codebase already swept out once.
-type QuickTile =
-  | { label: string; Icon: LucideIcon; kind: "form"; formName: string }
-  | { label: string; Icon: LucideIcon; kind: "route"; to: "/movement-orders" };
-
-const QUICK: QuickTile[] = [
-  { label: "Gate Pass", Icon: DoorOpen, kind: "form", formName: "Gate Pass" },
-  { label: "Leave Application", Icon: Calendar, kind: "form", formName: "Leave Application" },
-  { label: "Movement Order", Icon: ArrowLeftRight, kind: "route", to: "/movement-orders" },
-  {
-    label: "Travel & Expense",
-    Icon: Building2,
-    kind: "form",
-    formName: "Travel & Expense Reimbursement",
-  },
-];
-
-const TILE_CLASS = "flex items-center transition-colors hover:bg-[#F7F8FA] hover:border-[#DCDCE0]";
-const TILE_STYLE: React.CSSProperties = { gap: 12, padding: "12px 14px", border: "1px solid #EAEAEC", borderRadius: 11, background: "#FFFFFF", textDecoration: "none" };
-
-function QuickSubmit() {
-  // Template ids are remapped when a tenant is cloned, so the id has to
-  // be looked up by name rather than written down.
-  const [formIds, setFormIds] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    (async () => {
-      const { data } = await db
-        .from("form_templates")
-        .select("id, name")
-        .eq("status", "published");
-      const map: Record<string, string> = {};
-      (data ?? []).forEach((f: { id: string; name: string }) => { map[f.name] = f.id; });
-      setFormIds(map);
-    })();
-  }, []);
-
-  return (
-    <section aria-labelledby="quick-h" style={{ ...PANEL, overflow: "hidden" }}>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 8, padding: "14px 18px", borderBottom: "1px solid #EEF0F4" }}>
-        <h2 id="quick-h" style={H2}>Quick Submit</h2>
-        <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Frequently used forms</span>
-      </div>
-      <div style={{ padding: "14px 18px 18px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
-        {QUICK.map((q) => {
-          const face = (sub: string) => (
-            <>
-              <span style={{ width: 32, height: 32, borderRadius: 9, background: "#F3F5F8", border: "1px solid #ECEEF2", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "#3F3F46" }}>
-                <q.Icon size={15} strokeWidth={1.5} />
-              </span>
-              <span className="flex flex-col min-w-0" style={{ flex: 1 }}>
-                <span style={{ fontSize: 13.5, color: "#0F0F12" }}>{q.label}</span>
-                <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{sub}</span>
-              </span>
-              <ChevronRight size={13} strokeWidth={1.6} style={{ color: "#9A9AA3" }} />
-            </>
-          );
-          if (q.kind === "route") {
-            return <Link key={q.label} to={q.to} className={TILE_CLASS} style={TILE_STYLE}>{face("Open")}</Link>;
-          }
-          const id = formIds[q.formName];
-          if (!id) {
-            return <div key={q.label} className="flex items-center" style={{ ...TILE_STYLE, opacity: 0.55 }}>{face("Not published")}</div>;
-          }
-          return (
-            <Link key={q.label} to="/forms/$formId" params={{ formId: id }} className={TILE_CLASS} style={TILE_STYLE}>
-              {face("Submit")}
-            </Link>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
 function PendingRow({ p, onDone }: { p: PendingItem; onDone: () => void }) {
   const { currentUser } = useCurrentUser();
   const [busy, setBusy] = useState(false);
@@ -413,8 +313,8 @@ function PendingRow({ p, onDone }: { p: PendingItem; onDone: () => void }) {
     onDone();
   }
 
-  const btn: React.CSSProperties = { height: 26, padding: "0 10px", borderRadius: 7, fontSize: 12.5, display: "inline-flex", alignItems: "center" };
-  const plain: React.CSSProperties = { ...btn, border: "1px solid #E3E8EF", background: "#FFFFFF" };
+  const btn: React.CSSProperties = { height: 32, padding: "0 14px", borderRadius: 10, fontSize: 13, display: "inline-flex", alignItems: "center" };
+  const plain: React.CSSProperties = { ...btn, border: "1px solid transparent", background: "#F2F4F7" };
 
   if (mode) {
     return (
@@ -469,45 +369,274 @@ function PendingApprovals({
   pendingCount,
   rows,
   onRefresh,
+  ins,
 }: {
   pendingCount: number;
   rows: PendingItem[] | null;
   onRefresh: () => void;
+  ins: DashInsights | null;
 }) {
   return (
-    <section aria-labelledby="pending-h" style={{ ...PANEL, flex: "1 1 300px", minWidth: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+    <section aria-labelledby="pending-h" style={{ ...PANEL, flex: "2 1 540px", minWidth: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
       <div style={HEAD}>
         <div className="flex items-center" style={{ gap: 8 }}>
-          <h2 id="pending-h" style={H2}>Pending Your Approval</h2>
-          {pendingCount > 0 && (
+          <h2 id="pending-h" style={H2}>Your queue</h2>
+          {/* Once the queue summary below has loaded it carries the count. */}
+          {!ins && pendingCount > 0 && (
             <span style={{ fontSize: 12.5, color: "#3F3F46", background: "#F2F4F7", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>{pendingCount}</span>
           )}
         </div>
-        <Link to="/approvals" className="hover:underline" style={MORE}>View queue <ChevronRight size={12} strokeWidth={1.6} /></Link>
+        <Link to="/approvals" className="hover:underline" style={MORE}>Open all <ChevronRight size={12} strokeWidth={1.6} /></Link>
       </div>
+      <DashQueue q={ins} />
       {rows === null && <div style={{ padding: 18, fontSize: 12.5, color: "#9A9AA3" }}>Loading…</div>}
       {rows !== null && rows.length === 0 && <div style={{ padding: 18, fontSize: 12.5, color: "#9A9AA3" }}>Nothing is waiting on you.</div>}
       {(rows ?? []).map((p, i) => {
         const hot = p.overdue || p.due === "Today";
         return (
-          <div key={p.id} className="flex flex-col" style={{ gap: 8, padding: "14px 18px", borderBottom: i < (rows ?? []).length - 1 ? "1px solid #F0F3F7" : "none" }}>
-            <div className="flex items-center" style={{ gap: 12 }}>
-              <span style={{ width: 32, height: 32, borderRadius: "50%", background: "#E2E8F0", fontSize: 11.5, fontWeight: 500, color: "#344050", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{p.initials}</span>
+          <div key={p.id} className="flex items-center flex-wrap" style={{ gap: "10px 16px", padding: "14px 20px", borderTop: "1px solid #EEF0F4" }}>
+            <div className="flex items-center" style={{ gap: 12, flex: "1 1 260px", minWidth: 0 }}>
+              <span style={{ width: 36, height: 36, borderRadius: "50%", background: "#E8EEF7", fontSize: 11.5, fontWeight: 500, color: "#27272A", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{p.initials}</span>
               <span className="flex flex-col min-w-0" style={{ flex: 1 }}>
                 <span className="truncate" style={{ color: "#0F0F12", fontWeight: 500 }}>{p.who}</span>
                 <span className="truncate" style={{ fontSize: 12.5, color: "#6B6B76" }}>{p.what}</span>
               </span>
-              <span style={{ fontSize: 12.5, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", color: p.overdue ? "#B4372D" : hot ? "#8A5300" : "#5D6878" }}>
-                {p.overdue ? "Overdue " : p.due === "Today" ? "Due " : "Due "}{p.due === "Today" ? "today" : p.due}
+              <span style={{ fontSize: 12, fontWeight: 500, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", padding: "4px 10px", borderRadius: 999,
+                background: p.overdue ? "#FCEDEB" : hot ? "#E8EEF7" : "#F2F4F7", color: p.overdue ? "#B4372D" : hot ? "#34557F" : "#6B6B76" }}>
+                {p.overdue ? "Late · " : "Due "}{p.due === "Today" ? "today" : p.due}
               </span>
             </div>
-            <div style={{ paddingLeft: 44 }}>
+            <div style={{ marginLeft: "auto" }}>
               <PendingRow p={p} onDone={onRefresh} />
             </div>
           </div>
         );
       })}
+      <DashUpNext q={ins} />
     </section>
+  );
+}
+
+// ---------------------------------------------------------------------
+// The redesign's figures: what is coming, how the queue splits by
+// deadline, and how promptly this person answers. Read live, like the
+// rest of the dashboard.
+// ---------------------------------------------------------------------
+type DashInsights = {
+  upNext: { id: string; what: string; who: string | null }[];
+  total: number;
+  buckets: { late: number; today: number; week: number; later: number };
+  nextDl: number | null;
+  esc: number;
+  onTime: number | null;
+  decided: number;
+  mine: number | null;
+  team: number | null;
+  coming: { value: number; pts: number[] };
+  progress: { value: number; pts: number[] };
+  missed: { value: number; pts: number[] };
+  approved: { value: number; pts: number[] };
+};
+
+type StepRow = {
+  id?: string; status?: string; deadline_at?: string | null; created_at?: string | null; acted_at?: string | null;
+  escalate_days?: number | null; subject_id: string | null; subject_type: string | null; submission_id: string | null;
+};
+
+function useDashInsights(employeeId: string) {
+  const [ins, setIns] = useState<DashInsights | null>(null);
+
+  useEffect(() => {
+    if (!employeeId) return;
+    let cancel = false;
+    (async () => {
+      const now = Date.now(), D = 864e5, W = 7 * D, since = now - 90 * D;
+      const [a, b, c, d, f] = await Promise.all([
+        // On me now.
+        db.from("approval_requests").select("id, deadline_at, created_at, escalate_days")
+          .eq("approver_user_id", employeeId).in("status", ["pending", "clarification"]),
+        // Coming my way: a later step of mine, behind earlier approvers.
+        db.from("approval_requests").select("id, created_at, subject_id, subject_type, submission_id, deadline_at")
+          .eq("approver_user_id", employeeId).eq("status", "waiting").order("created_at", { ascending: false }),
+        // What I have decided.
+        db.from("approval_requests").select("status, acted_at, deadline_at, created_at")
+          .eq("approver_user_id", employeeId).in("status", ["approved", "rejected", "clarification"]),
+        // Everyone's decisions, for the team average.
+        db.from("approval_requests").select("approver_user_id, acted_at, created_at").in("status", ["approved", "rejected"]),
+        db.from("form_submissions").select("status, submitted_at").eq("submitted_by", employeeId),
+      ]);
+      if (cancel) return;
+      const pend = (a.data ?? []) as StepRow[], wait = (b.data ?? []) as StepRow[], mine = (c.data ?? []) as StepRow[],
+        team = (d.data ?? []) as StepRow[], subs = (f.data ?? []) as { status?: string; submitted_at?: string | null }[];
+      const ts = (v?: string | null) => (v ? new Date(v).getTime() : NaN);
+      // Counts per week for the last eight weeks, oldest first.
+      const weeks = <T,>(rows: T[], at: (q: T) => string | null | undefined, pred?: (q: T) => boolean) => {
+        const o = [0, 0, 0, 0, 0, 0, 0, 0];
+        rows.forEach((q) => {
+          const t0 = ts(at(q));
+          if (isNaN(t0) || (pred && !pred(q))) return;
+          const i = Math.floor((now - t0) / W);
+          if (i >= 0 && i < 8) o[7 - i]++;
+        });
+        return o;
+      };
+      const today = new Date().toDateString();
+      const buckets = { late: 0, today: 0, week: 0, later: 0 };
+      let nextDl: number | null = null, esc = 0;
+      pend.forEach((p) => {
+        const dl = ts(p.deadline_at);
+        if (isNaN(dl)) { buckets.later++; return; }
+        if (dl < now) {
+          buckets.late++;
+          if (now > dl + (p.escalate_days ?? 2) * D) esc++;
+        } else if (new Date(dl).toDateString() === today) buckets.today++;
+        else if (dl < now + W) buckets.week++;
+        else buckets.later++;
+        if (dl > now && (nextDl === null || dl < nextDl)) nextDl = dl;
+      });
+      const dec = mine.filter((q) => q.status !== "clarification" && ts(q.acted_at) >= since);
+      const late = (q: StepRow) => !isNaN(ts(q.deadline_at)) && ts(q.acted_at) > ts(q.deadline_at);
+      const withDl = dec.filter((q) => !isNaN(ts(q.deadline_at)));
+      const onTime = withDl.length ? Math.round((100 * withDl.filter((q) => !late(q)).length) / withDl.length) : null;
+      const avg = (rows: StepRow[]) => {
+        const v = rows.map((q) => ts(q.acted_at) - ts(q.created_at)).filter((n) => !isNaN(n) && n >= 0);
+        return v.length ? v.reduce((s, n) => s + n, 0) / v.length / D : null;
+      };
+      const teamDec = team.filter((q) => ts(q.acted_at) >= since);
+
+      // The next three coming my way, named the way the queue names them.
+      let upNext: DashInsights["upNext"] = [];
+      try {
+        const top = wait.slice(0, 3);
+        const lab = top.length ? await labelSubjects(top) : {};
+        const ids = Array.from(new Set(Object.values(lab).map((v) => v.requester).filter(Boolean) as string[]));
+        const nm: Record<string, string> = {};
+        if (ids.length) {
+          const { data: em } = await db.from("employees").select("employee_id, name").in("employee_id", ids);
+          (em ?? []).forEach((v) => { nm[v.employee_id] = v.name; });
+        }
+        upNext = top.map((q) => {
+          const v = q.subject_id ? lab[q.subject_id] : undefined;
+          return { id: q.id ?? "", what: v?.label ?? "A request", who: v?.requester ? (nm[v.requester] ?? v.requester) : null };
+        });
+      } catch { /* the list is a nicety; the figures stand without it */ }
+      if (cancel) return;
+
+      const open = subs.filter((q) => ["submitted", "in_progress", "on_hold"].includes(q.status ?? ""));
+      setIns({
+        upNext, total: pend.length, buckets, nextDl, esc, onTime, decided: withDl.length,
+        mine: avg(dec), team: avg(teamDec),
+        coming: { value: wait.length, pts: weeks(wait, (q) => q.created_at) },
+        progress: { value: open.length, pts: weeks(subs, (q) => q.submitted_at) },
+        missed: { value: dec.filter(late).length + buckets.late, pts: weeks(dec, (q) => q.acted_at, late) },
+        approved: { value: dec.filter((q) => q.status === "approved").length, pts: weeks(dec, (q) => q.acted_at, (q) => q.status === "approved") },
+      });
+    })();
+    return () => { cancel = true; };
+  }, [employeeId]);
+
+  return ins;
+}
+
+function dashDays(d: number | null | undefined): string {
+  if (d == null) return "—";
+  if (d < 1) { const h = Math.max(1, Math.round(d * 24)); return `${h} hour${h !== 1 ? "s" : ""}`; }
+  return `${d.toFixed(1)} days`;
+}
+
+function dashUntil(t: number | null): string {
+  if (t == null) return "None due";
+  const h = Math.round((t - Date.now()) / 36e5);
+  if (h < 1) return "Within the hour";
+  if (h < 24) return `In ${h} hour${h !== 1 ? "s" : ""}`;
+  const d = Math.round(h / 24);
+  return `In ${d} day${d !== 1 ? "s" : ""}`;
+}
+
+/** How often this person answers before the deadline, with the facts around it. */
+function DashOnTime({ q }: { q: DashInsights | null }) {
+  const p = q?.onTime ?? null;
+  const R = 36, C = 2 * Math.PI * R;
+  const fact = (k: string, v: string, tone?: string) => (
+    <div className="flex flex-col" style={{ gap: 4, minWidth: 0 }}>
+      <span style={{ fontSize: 12.5, color: "#7A7F8C" }}>{k}</span>
+      <span style={{ fontSize: 15.5, fontWeight: 500, color: tone ?? "#0F0F12", letterSpacing: "-0.01em" }}>{v}</span>
+    </div>
+  );
+  return (
+    <section aria-labelledby="ontime-h" style={{ ...PANEL, display: "flex", flexDirection: "column", minWidth: 0, flex: "1 1 auto" }}>
+      <div style={HEAD}>
+        <h2 id="ontime-h" style={H2}>On time</h2>
+      </div>
+      <div className="flex items-center flex-wrap" style={{ gap: 24, padding: "18px 20px 20px", flex: 1 }}>
+        <div style={{ position: "relative", width: 92, height: 92, flexShrink: 0 }}>
+          <svg width={92} height={92} viewBox="0 0 92 92" aria-hidden="true">
+            <circle cx={46} cy={46} r={R} fill="none" stroke="#E8EEF7" strokeWidth={8} />
+            {p !== null && (
+              <circle cx={46} cy={46} r={R} fill="none" stroke={p >= 80 ? "#4A6FA5" : p >= 60 ? "#C99A3E" : "#C2554A"} strokeWidth={8} strokeLinecap="round"
+                strokeDasharray={`${(C * p) / 100} ${C}`} transform="rotate(-90 46 46)" style={{ transition: "stroke-dasharray .6s ease" }} />
+            )}
+          </svg>
+          <span className="flex flex-col items-center justify-center" style={{ position: "absolute", inset: 0 }}>
+            <span style={{ fontSize: 20, fontWeight: 600, letterSpacing: "-0.03em", color: "#0F0F12", fontVariantNumeric: "tabular-nums" }}>{p === null ? "—" : `${p}%`}</span>
+            <span style={{ fontSize: 10.5, color: "#9A9AA3" }}>on time</span>
+          </span>
+        </div>
+        <div className="grid" style={{ flex: "1 1 220px", gridTemplateColumns: "1fr 1fr", gap: "16px 20px", minWidth: 0 }}>
+          {fact("You reply in", dashDays(q?.mine))}
+          {fact("Team average", dashDays(q?.team))}
+          {fact("Next deadline", dashUntil(q?.nextDl ?? null))}
+          {fact("Escalations", q ? (q.esc ? `${q.esc} item${q.esc !== 1 ? "s" : ""}` : "None") : "—", q?.esc ? "#B4372D" : undefined)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The queue in one line: how many, and how they fall by deadline. */
+function DashQueue({ q }: { q: DashInsights | null }) {
+  if (!q) return null;
+  const b = q.buckets;
+  const chips = ([
+    [b.late, "late", "#FCEDEB", "#B4372D"],
+    [b.today, "due today", "#E8EEF7", "#34557F"],
+    [b.week, "this week", "#F2F4F7", "#3F3F46"],
+    [b.later, "later", "#F2F4F7", "#6B6B76"],
+  ] as const).filter((c) => c[0] > 0);
+  return (
+    <div className="flex items-center justify-between flex-wrap" style={{ gap: 12, padding: "4px 20px 16px" }}>
+      <span className="flex items-baseline" style={{ gap: 8 }}>
+        <span data-queue-total style={{ fontSize: 28, lineHeight: 1, fontWeight: 500, letterSpacing: "-0.035em", color: "#0F0F12", fontVariantNumeric: "tabular-nums" }}>{q.total}</span>
+        <span style={{ fontSize: 13.5, color: "#6B6B76" }}>{q.total ? "waiting on you" : "Nothing waiting on you"}</span>
+      </span>
+      <span className="flex items-center flex-wrap" style={{ gap: 6 }}>
+        {chips.map((c) => (
+          <span key={c[1]} style={{ fontSize: 12.5, fontWeight: 500, padding: "4px 10px", borderRadius: 999, background: c[2], color: c[3], fontVariantNumeric: "tabular-nums" }}>
+            {c[0]} {c[1]}
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+}
+
+/** What reaches me once the approvers before me have acted. */
+function DashUpNext({ q }: { q: DashInsights | null }) {
+  if (!q || !q.coming.value) return null;
+  return (
+    <div style={{ marginTop: "auto", padding: "14px 20px 8px", borderTop: "1px solid #EEF0F4" }}>
+      <div className="flex items-center justify-between" style={{ marginBottom: 4 }}>
+        <span style={{ fontSize: 12.5, color: "#7A7F8C" }}>Up next · {q.coming.value} after earlier approvers</span>
+        <Link to="/approvals" className="hover:underline" style={MORE}>See all <ChevronRight size={12} strokeWidth={1.6} /></Link>
+      </div>
+      {q.upNext.map((u) => (
+        <div key={u.id} className="flex items-center" style={{ gap: 10, padding: "9px 0" }}>
+          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#A9BEDD", flexShrink: 0 }} />
+          <span className="truncate" style={{ fontSize: 13.5, color: "#0F0F12", flex: "0 1 auto" }}>{u.what}</span>
+          {u.who && <span className="truncate" style={{ fontSize: 12.5, color: "#9A9AA3" }}>· {u.who}</span>}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -518,17 +647,10 @@ export function Dashboard() {
   const recents = useRecentSubmissions(currentUser.employee_id);
   const { rows: pendingForMe, reload: reloadPending } = usePendingForMe(currentUser.employee_id);
   const loading = liveStats === null;
+  const ins = useDashInsights(currentUser.employee_id);
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-
-  const stats: Stat[] = [
-    { label: "Pending Approvals", value: liveStats?.pending ?? 0, sub: liveStats?.overdue ? `${liveStats.overdue} overdue` : "Up to date",
-      dot: liveStats?.overdue ? "#D2553F" : "#D99A2B", tone: liveStats?.overdue ? "#B4372D" : undefined, Icon: Clock },
-    { label: "My Active Submissions", value: liveStats?.active ?? 0, sub: liveStats?.onHold ? `${liveStats.onHold} on hold` : "All in progress", dot: "#5B80B6", Icon: FileText },
-    { label: "Completed This Month", value: liveStats?.completedMonth ?? 0, sub: "This month", tone: "#23784F", Icon: CheckCircle2, trend: true },
-    { label: "Forms I Can Submit", value: liveStats?.availableForms ?? 0, sub: "Published forms", Icon: Layers },
-  ];
 
   return (
     <div className="flex flex-col" style={{ padding: "18px 28px 40px", gap: 16, maxWidth: 1480, margin: "0 auto" }}>
@@ -549,20 +671,28 @@ export function Dashboard() {
         </p>
       </div>
 
-      <section aria-label="Summary" className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
-        {stats.map((st) => <StatCard key={st.label} s={st} loading={loading} />)}
+      <section aria-label="Summary" className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
+        <DashMini label="Coming your way" value={ins?.coming.value ?? 0} sub="After earlier approvers" loading={ins === null} />
+        <DashMini label="In progress" value={ins?.progress.value ?? 0} sub="Your open requests" loading={ins === null} />
+        <DashMini label="Missed deadline" value={ins?.missed.value ?? 0} sub="Last 90 days" loading={ins === null} />
+        <DashMini label="Approved" value={ins?.approved.value ?? 0} sub="By you · last 90 days" loading={ins === null} />
       </section>
 
       <div className="flex flex-wrap items-stretch" style={{ gap: 16 }}>
-        <RecentTable rows={recents} />
         <PendingApprovals
           pendingCount={liveStats?.pending ?? 0}
           rows={pendingForMe}
           onRefresh={reloadPending}
+          ins={ins}
         />
+        <div className="flex flex-col" style={{ flex: "1 1 340px", minWidth: 0 }}>
+          <DashOnTime q={ins} />
+        </div>
       </div>
 
-      <QuickSubmit />
+      <div className="flex">
+        <RecentTable rows={recents} />
+      </div>
     </div>
   );
 }

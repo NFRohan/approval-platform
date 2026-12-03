@@ -102,7 +102,7 @@ export function RoleSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="cursor-pointer transition-colors hover:bg-[#F3F6FA]"
+          className="cursor-pointer transition-colors hover:bg-[#F3F5F8]"
           style={trigger}
           aria-label="Switch persona"
         >
