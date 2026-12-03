@@ -283,10 +283,10 @@ function FormCard({
   }
 
   const Icon = iconFor(form);
-  const item: React.CSSProperties = { display: "flex", alignItems: "center", gap: 9, width: "100%", height: 34, padding: "0 12px", border: 0, background: "transparent", borderRadius: 7, fontSize: 13, textAlign: "left", cursor: "pointer", color: "#344050", whiteSpace: "nowrap" };
-  const square: React.CSSProperties = { width: 34, height: 34, border: "1px solid #E3E8EF", background: "#FFFFFF", borderRadius: 8, color: "#3F3F46", display: "inline-flex", alignItems: "center", justifyContent: "center" };
+  const item: React.CSSProperties = { display: "flex", alignItems: "center", gap: 9, width: "100%", height: 34, padding: "0 12px", border: 0, background: "transparent", borderRadius: 7, fontSize: 13, textAlign: "left", cursor: "pointer", color: "#27272A", whiteSpace: "nowrap" };
+  const square: React.CSSProperties = { width: 34, height: 34, border: "1px solid #EAEAEC", background: "#FFFFFF", borderRadius: 8, color: "#3F3F46", display: "inline-flex", alignItems: "center", justifyContent: "center" };
   return (
-    <article style={{ border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+    <article className="form-row" style={{ border: "1px solid #EAEAEC", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)", display: "flex", flexDirection: "column", overflow: "hidden" }}>
       <div className="flex flex-col" style={{ padding: "16px 18px", gap: 14, flex: 1 }}>
         <div className="flex items-start" style={{ gap: 12 }}>
           <span style={{ width: 38, height: 38, borderRadius: 10, background: "#F3F5F8", border: "1px solid #ECEEF2", color: "#3F3F46", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
@@ -358,7 +358,7 @@ function FormCard({
                   <MoreHorizontal size={16} strokeWidth={1.6} />
                 </button>
                 {menu && (
-                  <span role="menu" style={{ position: "absolute", right: 0, bottom: 40, minWidth: 200, padding: 5, background: "#FFFFFF", border: "1px solid #E3E8EF", borderRadius: 11,
+                  <span role="menu" style={{ position: "absolute", right: 0, bottom: 40, minWidth: 200, padding: 5, background: "#FFFFFF", border: "1px solid #EAEAEC", borderRadius: 11,
                                              boxShadow: "0 12px 32px -8px rgba(16,16,24,0.18)", display: "flex", flexDirection: "column", gap: 1, zIndex: 20 }}>
                     <button role="menuitem" onClick={() => { setMenu(false); onEdit(); }} className="hover:bg-[#F2F4F7]" style={item}>
                       <Pencil size={14} strokeWidth={1.6} />Edit form
@@ -399,7 +399,7 @@ function DraftForms({ drafts, creators, onEdit, onChanged }: {
     await onChanged();
   };
   return (
-    <section className="bg-white" style={{ border: "1px solid #E3E8EF", borderRadius: 14, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", overflow: "hidden" }} data-testid="draft-forms">
+    <section className="bg-white" style={{ border: "1px solid #EAEAEC", borderRadius: 14, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", overflow: "hidden" }} data-testid="draft-forms">
       <button type="button" onClick={() => setOpen(!open)} className="w-full flex items-center gap-2 text-left"
         style={{ padding: "12px 16px", background: "none", border: "none", cursor: "pointer" }} aria-expanded={open}>
         <FilePen size={15} style={{ color: "#6B6B76" }} />

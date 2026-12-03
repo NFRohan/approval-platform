@@ -679,7 +679,7 @@ function FillFormPage() {
             </button>
           ))}
           <button onClick={handleSaveDraft} disabled={savingDraft || submitting}
-            style={{ ...btn, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#27272A", cursor: savingDraft ? "not-allowed" : "pointer" }}>
+            style={{ ...btn, border: "1px solid #EAEAEC", background: "#FFFFFF", color: "#27272A", cursor: savingDraft ? "not-allowed" : "pointer" }}>
             {savingDraft ? "Saving…" : openDraft ? "Update draft" : "Save draft"}
           </button>
           <button onClick={handleSubmit} disabled={submitting}
@@ -864,7 +864,7 @@ function ApproversRail({ plan, notifRules, empMap, requester, lineManager, formC
             const clears = together ? (ph.quorum ? `${ph.quorum} of ${ph.lanes}` : `all ${ph.lanes}`) : null;
             return (
               <div key={pi} style={{ position: "relative", paddingLeft: 32, paddingBottom: last ? 0 : 14 }}>
-                {!last && <span style={{ position: "absolute", left: 10, top: 26, bottom: -2, width: 1.5, background: "#E3E8EF" }} />}
+                {!last && <span style={{ position: "absolute", left: 10, top: 26, bottom: -2, width: 1.5, background: "#EAEAEC" }} />}
                 <span style={{ position: "absolute", left: 0, top: 2, width: 22, height: 22, borderRadius: "50%", background: "#FFFFFF", border: "1.5px solid #D9D9DE", color: "#3F3F46", fontSize: 11, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center" }}>
                   {pi + 1}
                 </span>

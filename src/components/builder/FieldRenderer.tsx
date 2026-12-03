@@ -21,7 +21,7 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "9px 12px",
   fontSize: 13.5,
-  border: "1px solid #E3E8EF",
+  border: "1px solid #EAEAEC",
   borderRadius: 9,
   background: "#fff",
   color: "#0F0F12",
@@ -237,7 +237,7 @@ function FieldInput({
         <div style={{ flex: 1, minWidth: 0 }}>
           <div
             className="font-medium tabular-nums"
-            style={{ fontSize: 15, color: result !== null ? "#1B2230" : "#9A9AA3" }}
+            style={{ fontSize: 15, color: result !== null ? "#0F0F12" : "#9A9AA3" }}
           >
             {display}
           </div>
@@ -408,7 +408,7 @@ function FieldInput({
             </option>
           ))}
         </select>
-        <ChevronDown size={13} style={{ position: "absolute", right: 10, top: 11, color: "#8A94A3", pointerEvents: "none" }} />
+        <ChevronDown size={13} style={{ position: "absolute", right: 10, top: 11, color: "#9A9AA3", pointerEvents: "none" }} />
       </div>
     );
   }
@@ -587,7 +587,7 @@ function EmployeeInput({
       {emp && (
         <div
           className="rounded-md flex items-center gap-2.5"
-          style={{ padding: "10px 12px", border: "1px solid #EAEAEC", background: "#FBFCFD" }}
+          style={{ padding: "10px 12px", border: "1px solid #EAEAEC", background: "#F7F8FA" }}
         >
           <span
             className="inline-flex items-center justify-center rounded-full font-medium"
@@ -597,7 +597,7 @@ function EmployeeInput({
           </span>
           <div style={{ minWidth: 0, flex: 1 }}>
             <div style={{ fontSize: 13, color: "#0F0F12", fontWeight: 500 }}>{emp.name}</div>
-            <div style={{ fontSize: 11.5, color: "#5D6878" }}>
+            <div style={{ fontSize: 11.5, color: "#6B6B76" }}>
               {emp.designation ?? "—"} · {emp.department ?? "—"} · {emp.employee_id}
             </div>
           </div>
@@ -628,7 +628,7 @@ function AddOther({ onAdd }: { onAdd: (v: string) => void }) {
         onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
       />
       <button type="button" onClick={add}
-        style={{ padding: "5px 10px", fontSize: 12.5, border: "1px solid #E3E8EF", borderRadius: 6, background: "#fff", cursor: "pointer" }}>
+        style={{ padding: "5px 10px", fontSize: 12.5, border: "1px solid #EAEAEC", borderRadius: 6, background: "#fff", cursor: "pointer" }}>
         Add
       </button>
     </div>

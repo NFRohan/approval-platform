@@ -30,7 +30,7 @@ export function SignaturePad({ onChange, height = 140 }: { onChange: (dataUrl: s
     ctx.lineWidth = 2;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "#1B2230";
+    ctx.strokeStyle = "#0F0F12";
   }, [height]);
 
   const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
