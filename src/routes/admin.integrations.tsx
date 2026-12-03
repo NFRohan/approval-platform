@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
 import {
   createApiKey, deleteWebhook, getDeliveryPayload, importLegacyTickets, legacySummary, listDeliveries, loadIntegrations,
@@ -61,8 +62,7 @@ function IntegrationsPage() {
         <div>
           <h1 style={{ fontSize: 26, fontWeight: 500, letterSpacing: "-0.02em", color: INK, margin: 0 }}>Integrations</h1>
           <p style={{ marginTop: 6, fontSize: 14, color: MUTED, marginBottom: 18, maxWidth: 760 }}>
-            Connect the ERP, Tableau and anything else: API keys to raise and follow requests, decide approvals and pull reports;
-            webhooks that tell those systems the moment something happens; and tickets brought over from ManageEngine.
+            API keys, webhooks and imports that connect other systems.
           </p>
         </div>
         <Link to="/developers" className="inline-flex items-center gap-1.5 rounded-md" style={{ padding: "8px 14px", fontSize: 13, fontWeight: 500, border: "1px solid #EAEAEC", background: "#fff", color: "#27272A" }}>
@@ -130,35 +130,42 @@ function Keys({ data, reload }: { data: Data; reload: () => Promise<void> }) {
       )}
 
       <Card title="Keys" aside={data.canManage && !adding ? <Button tone="brand" small onClick={() => setAdding(true)}><Plus size={12} /> New key</Button> : undefined}>
-        {adding && (
-          <div className="rounded-lg mb-4" style={{ border: "1px solid #EAEAEC", padding: 16, background: "#FBFCFD" }}>
-            <div className="grid gap-4" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.6fr)" }}>
-              <Field label="Which system is it for?" hint="Name it after the system, so the audit trail says who called.">
-                <input aria-label="Key name" style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} placeholder="SAP S/4HANA — purchase requests" />
-              </Field>
-              <div>
-                <div style={{ fontSize: 12, fontWeight: 500, color: "#27272A", marginBottom: 6 }}>What may it do?</div>
-                <div className="grid gap-1.5" style={{ gridTemplateColumns: "1fr 1fr" }}>
-                  {API_SCOPES.map((s) => (
-                    <label key={s.key} className="flex items-start gap-2 rounded-md" style={{ padding: "6px 8px", border: "1px solid #E3E8EF", background: "#fff", cursor: "pointer" }}>
-                      <input type="checkbox" aria-label={s.key} checked={scopes.includes(s.key)} style={{ marginTop: 3 }}
-                        onChange={(e) => setScopes(e.target.checked ? [...scopes, s.key] : scopes.filter((x) => x !== s.key))} />
-                      <span>
-                        <span style={{ fontSize: 12.5, fontWeight: 500, color: INK }}>{s.label}</span>{" "}
-                        <code style={{ ...mono, fontSize: 11, color: MUTED }}>{s.key}</code>
-                        <div style={{ fontSize: 11.5, color: MUTED }}>{s.detail}</div>
-                      </span>
-                    </label>
-                  ))}
+        {/* A new key is made in a dialog (inputs restyled by .deleg-modal); the keys table stays put behind it. */}
+        <Dialog open={adding} onOpenChange={(v) => setAdding(!!v)}>
+          <DialogContent className="deleg-modal" style={{ maxWidth: 820, borderRadius: 20, border: 0, maxHeight: "calc(100vh - 48px)", overflowY: "auto" }}>
+            <DialogHeader>
+              <DialogTitle>New API key</DialogTitle>
+              <DialogDescription>{null}</DialogDescription>
+            </DialogHeader>
+            <div style={{ padding: 0 }}>
+              <div className="grid gap-4" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.6fr)" }}>
+                <Field label="Which system is it for?" hint="Name it after the system, so the audit trail says who called.">
+                  <input aria-label="Key name" style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} placeholder="SAP S/4HANA — purchase requests" />
+                </Field>
+                <div>
+                  <div style={{ fontSize: 12, fontWeight: 500, color: "#27272A", marginBottom: 6 }}>What may it do?</div>
+                  <div className="grid gap-1.5" style={{ gridTemplateColumns: "1fr 1fr" }}>
+                    {API_SCOPES.map((s) => (
+                      <label key={s.key} className="flex items-start gap-2 rounded-md" style={{ padding: "6px 8px", border: "1px solid #EAEAEC", background: "#fff", cursor: "pointer" }}>
+                        <input type="checkbox" aria-label={s.key} checked={scopes.includes(s.key)} style={{ marginTop: 3 }}
+                          onChange={(e) => setScopes(e.target.checked ? [...scopes, s.key] : scopes.filter((x) => x !== s.key))} />
+                        <span>
+                          <span style={{ fontSize: 12.5, fontWeight: 500, color: INK }}>{s.label}</span>{" "}
+                          <code style={{ ...mono, fontSize: 11, color: MUTED }}>{s.key}</code>
+                          <div style={{ fontSize: 11.5, color: MUTED }}>{s.detail}</div>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
               </div>
+              <div className="flex gap-2 mt-4">
+                <Button tone="brand" busy={busy} disabled={!name.trim() || scopes.length === 0} onClick={() => void create()}><KeyRound size={13} /> Create key</Button>
+                <Button onClick={() => setAdding(false)}>Cancel</Button>
+              </div>
             </div>
-            <div className="flex gap-2 mt-4">
-              <Button tone="brand" busy={busy} disabled={!name.trim() || scopes.length === 0} onClick={() => void create()}><KeyRound size={13} /> Create key</Button>
-              <Button onClick={() => setAdding(false)}>Cancel</Button>
-            </div>
-          </div>
-        )}
+          </DialogContent>
+        </Dialog>
         <table className="w-full" style={{ fontSize: 13, borderCollapse: "collapse" }} data-testid="keys">
           <thead>
             <tr style={{ color: MUTED, fontSize: 11.5, textAlign: "left" }}>

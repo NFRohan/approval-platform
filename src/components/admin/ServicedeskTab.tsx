@@ -10,8 +10,8 @@ import {
 } from "@/lib/servicedesk-fn";
 import { Button, Card, Field, Notice, Pill, fmtWhen, inputStyle } from "@/components/admin/kit";
 
-const INK = "#1B2230";
-const MUTED = "#5D6878";
+const INK = "#0F0F12";
+const MUTED = "#6B6B76";
 const mono: React.CSSProperties = { fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 12 };
 
 const STATUS: Record<string, { tone: "green" | "red" | "amber" | "zinc" | "brand"; word: string }> = {
@@ -169,7 +169,8 @@ export function ServicedeskTab() {
                   <input aria-label="ServiceDesk address" style={inputStyle} value={draft.base_url ?? ""} disabled={!canManage}
                     onChange={(e) => setDraft({ ...draft, base_url: e.target.value })} placeholder="https://servicedesk.example.com:8080" />
                 </Field>
-                <Field label="Technician API key" hint={<>In ServiceDesk: your profile → <em>Generate API Key</em>, for a technician who may add notes and close requests. {settings.has_token ? "One is stored; type a new one to replace it." : ""}</>}>
+                {/* The design drops the where-to-find-it hint; the placeholder still says when a key is stored. */}
+                <Field label="Technician API key">
                   <input aria-label="Technician API key" type="password" autoComplete="off" style={inputStyle} value={draft.token} disabled={!canManage}
                     onChange={(e) => setDraft({ ...draft, token: e.target.value })} placeholder={settings.has_token ? "•••••••• stored, sealed" : "6F2A…"} />
                 </Field>

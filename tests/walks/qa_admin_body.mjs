@@ -165,10 +165,15 @@ await page.getByRole('button', { name: /^Cancel$/ }).click();
 await settle(500);
 ok('...and left off when cancelled', (await acct('ivan.petrov')).mfa_enabled === false);
 async function change(current, next, again = next) {
+  // The redesign keeps the form in a dialog, opened from the Password row.
+  if (!(await page.locator('input[name="current"]').count())) {
+    await page.getByRole('button', { name: /^Change password$/ }).first().click();
+    await settle(600);
+  }
   await page.locator('input[name="current"]').fill(current);
   await page.locator('input[name="next"]').fill(next);
   await page.locator('input[name="again"]').fill(again);
-  await page.getByRole('button', { name: /^Change password$/ }).click();
+  await page.getByRole('button', { name: /^Change password$/ }).last().click();
   await settle(1800);
   return text();
 }

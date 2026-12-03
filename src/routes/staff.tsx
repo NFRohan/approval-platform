@@ -21,8 +21,8 @@ const STATE: Record<string, { label: string; color: string; bg: string; border: 
 };
 
 const input: React.CSSProperties = {
-  padding: "8px 10px", fontSize: 13, border: "1px solid #E3E8EF",
-  borderRadius: 7, background: "#fff", color: "#1B2230", fontFamily: "inherit",
+  padding: "8px 10px", fontSize: 13, border: "1px solid #EAEAEC",
+  borderRadius: 7, background: "#fff", color: "#0F0F12", fontFamily: "inherit",
 };
 
 function StaffPage() {

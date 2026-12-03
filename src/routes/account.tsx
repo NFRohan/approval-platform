@@ -11,6 +11,7 @@ import {
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
 import { PasswordRules } from "@/components/PasswordRules";
 import { passwordProblem, PASSWORD_MAX_AGE_DAYS } from "@/lib/password-policy";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button, Card, Field, Notice, Page, Pill, PERMISSION_LABELS, inputStyle } from "@/components/admin/kit";
 
 export const Route = createFileRoute("/account")({
@@ -75,7 +76,8 @@ function AccountPage() {
             You sign in with your directory password. Change it the way your organisation changes it.
           </p>
         </Card>
-      ) : (
+      ) : must ? (
+        // A password that must change before going on stays open on the page.
         <PasswordCard
           username={session?.username ?? ""}
           onChanged={async () => {
@@ -83,6 +85,9 @@ function AccountPage() {
             if (must) navigate({ to: session?.isStaff ? "/staff" : "/" });
           }}
         />
+      ) : (
+        // Otherwise it is a row with a button; the form opens in a dialog.
+        <PasswordLauncher username={session?.username ?? ""} onChanged={async () => { await router.invalidate(); }} />
       )}
 
       {!must && mfa && (
@@ -92,6 +97,34 @@ function AccountPage() {
         }} />
       )}
     </Page>
+  );
+}
+
+function PasswordLauncher({ username, onChanged }: { username: string; onChanged: () => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="rd-row-card" style={{ background: "#FFFFFF", borderRadius: 20, padding: "18px 20px", display: "flex", alignItems: "center", gap: 14, boxShadow: "0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.08)" }}>
+      <span style={{ width: 40, height: 40, borderRadius: 12, background: "#EFF3F9", color: "#4A6FA5", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <KeyRound size={18} />
+      </span>
+      <span className="flex flex-col" style={{ flex: 1, gap: 2 }}>
+        <span style={{ fontSize: 15, fontWeight: 600, color: "#0F0F12" }}>Password</span>
+      </span>
+      <button type="button" onClick={() => setOpen(true)} className="rd-btn-secondary"
+        style={{ height: 38, padding: "0 16px", borderRadius: 10, fontSize: 13.5, fontWeight: 500, cursor: "pointer" }}>
+        Change password
+      </button>
+      {/* .pw-modal strips the card chrome from the PasswordCard inside. */}
+      <Dialog open={open} onOpenChange={(v) => setOpen(!!v)}>
+        <DialogContent className="deleg-modal pw-modal" style={{ maxWidth: 520, borderRadius: 20, border: 0, maxHeight: "calc(100vh - 48px)", overflowY: "auto" }}>
+          <DialogHeader>
+            <DialogTitle>Change password</DialogTitle>
+            <DialogDescription>{null}</DialogDescription>
+          </DialogHeader>
+          <PasswordCard username={username} onChanged={async () => { setOpen(false); await onChanged(); }} />
+        </DialogContent>
+      </Dialog>
+    </section>
   );
 }
 
@@ -130,9 +163,6 @@ function PasswordCard({ username, onChanged }: { username: string; onChanged: ()
           <input name="again" type="password" autoComplete="new-password" style={inputStyle} value={again} onChange={(e) => setAgain(e.target.value)} />
         </Field>
         <PasswordRules password={next} username={username} />
-        <p style={{ fontSize: 11.5, color: "#5D6878", margin: 0 }}>
-          Not one of your last five. Passwords last {PASSWORD_MAX_AGE_DAYS} days.
-        </p>
         {error && <Notice tone="red">{error}</Notice>}
         <div><Button type="submit" tone="brand" busy={busy}>Change password</Button></div>
       </form>
@@ -226,8 +256,7 @@ function MfaCard({ status, username, onChange }: { status: MfaStatus; username: 
         </form>
       ) : (
         <div className="flex flex-col gap-3">
-          <p style={{ fontSize: 13, color: "#4A5668", margin: 0 }}>
-            Ask for a code from your phone as well as your password when signing in.
+          <p style={{ fontSize: 13, color: "#3F3F46", margin: 0 }}>
             {status.required && " Your organisation requires it for your administrative roles."}
           </p>
           {error && <Notice tone="red">{error}</Notice>}
@@ -258,8 +287,7 @@ function DeviceCard() {
     >
       <div className="flex flex-col gap-3" style={{ fontSize: 13, color: "#3F3F46" }} data-testid="device-card">
         <p style={{ margin: 0 }}>
-          Approvals, decisions, notes and reminders arrive here as notifications, even with the app closed — for whoever you
-          are acting as. {isStandalone() ? "This is the installed app." : "Installing the app puts it on the home screen, full screen."}
+          {isStandalone() ? "This is the installed app." : null}
         </p>
         {state === "blocked" && <Notice tone="zinc">Notifications are blocked for this site. Allow them in the browser's settings, then turn them on here.</Notice>}
         {state === "unsupported" && (

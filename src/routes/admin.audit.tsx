@@ -137,6 +137,7 @@ function Trail() {
       <div className="grid gap-3 mb-3" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>
         {CATEGORIES.map((c) => {
           const on = cats.includes(c.key);
+          // The design drops the line under each count; what a category covers stays as the tooltip.
           return (
             <button key={c.key} type="button" data-testid={`cat-${c.key}`} title={c.detail}
               onClick={() => setCats(on ? cats.filter((x) => x !== c.key) : [...cats, c.key])}
@@ -145,7 +146,6 @@ function Trail() {
                 <span style={{ width: 10, height: 10, borderRadius: 3, background: c.color }} /> <c.Icon size={13} /> {c.label}
               </div>
               <div style={{ fontSize: 20, fontWeight: 500, color: INK, fontVariantNumeric: "tabular-nums", marginTop: 2 }}>{(counts[c.key] ?? 0).toLocaleString("en-US")}{limited ? "+" : ""}</div>
-              <div style={{ fontSize: 11, color: MUTED, lineHeight: 1.35 }}>{c.detail}</div>
             </button>
           );
         })}

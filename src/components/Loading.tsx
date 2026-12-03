@@ -21,7 +21,7 @@ export function LoadingRows({ rows = 3, height = 64 }: { rows?: number; height?:
           className="rounded-xl"
           style={{
             height,
-            background: "var(--color-zinc-100, #F0F3F7)",
+            background: "var(--color-zinc-100, #F2F4F7)",
             border: "1px solid var(--color-zinc-200, #EAEAEC)",
             // Fades rather than pulses: a row that moves competes with
             // the content that is about to replace it.
@@ -38,7 +38,7 @@ export function LoadingLine({ label = "Loading…" }: { label?: string }) {
     <div
       aria-busy="true"
       aria-live="polite"
-      style={{ padding: "18px 2px", fontSize: 13, color: "var(--color-zinc-400, #8A94A3)" }}
+      style={{ padding: "18px 2px", fontSize: 13, color: "var(--color-zinc-400, #9A9AA3)" }}
     >
       {label}
     </div>

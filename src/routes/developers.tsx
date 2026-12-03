@@ -10,7 +10,7 @@ export const Route = createFileRoute("/developers")({
 });
 
 const INK = "#0F0F12";
-const MUTED = "#5D6878";
+const MUTED = "#6B6B76";
 const mono: React.CSSProperties = { fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" };
 const METHOD: Record<string, { bg: string; fg: string }> = {
   GET: { bg: "#EFF6FF", fg: "#1D4ED8" },
@@ -30,7 +30,7 @@ function useBase() {
 function Code({ children, label }: { children: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="rounded-lg" style={{ background: "#1B2230", position: "relative", margin: "8px 0 14px" }}>
+    <div className="rounded-lg" style={{ background: "#0F0F12", position: "relative", margin: "8px 0 14px" }}>
       {label && <div style={{ ...mono, fontSize: 11, color: "#9A9AA3", padding: "8px 14px 0" }}>{label}</div>}
       <button type="button" aria-label="Copy" onClick={() => { void navigator.clipboard?.writeText(children); setCopied(true); setTimeout(() => setCopied(false), 1200); }}
         style={{ position: "absolute", top: 8, right: 8, background: "#18181B", border: "1px solid #27272A", borderRadius: 6, color: "#DCDCE0", padding: 4, cursor: "pointer", display: "inline-flex" }}>

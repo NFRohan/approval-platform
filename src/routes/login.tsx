@@ -24,10 +24,10 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
   fontSize: 14,
-  border: "1px solid #E3E8EF",
+  border: "1px solid #EAEAEC",
   borderRadius: 8,
   background: "#fff",
-  color: "#1B2230",
+  color: "#0F0F12",
   fontFamily: "inherit",
   boxSizing: "border-box",
 };
@@ -149,7 +149,7 @@ function LoginPage() {
   return (
     <div
       className="flex items-center justify-center"
-      style={{ minHeight: "100dvh", background: "#FBFCFD", padding: 24 }}
+      style={{ minHeight: "100dvh", background: "#F7F8FA", padding: 24 }}
     >
       <div style={{ width: "100%", maxWidth: 380 }}>
         <div className="flex items-center gap-2.5" style={{ marginBottom: 22 }}>

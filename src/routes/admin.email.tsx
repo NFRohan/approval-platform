@@ -35,10 +35,9 @@ function EmailPage() {
   if (!allowed) return <Page title="Email"><NoPermission need="notifications.manage or audit.view" /></Page>;
   return (
     <div className="mx-auto" style={{ maxWidth: 1280, padding: "28px 28px 56px" }}>
-      <h1 style={{ fontSize: 26, fontWeight: 500, letterSpacing: "-0.02em", color: "#1B2230", margin: 0 }}>Email</h1>
-      <p style={{ marginTop: 6, fontSize: 14, color: "#5D6878", marginBottom: 18 }}>
-        Every notification is also an email. Here is each one that was written, what it said and what became of it, the wording each kind uses —
-        and the mail that comes in, from partners and as replies to tickets.
+      <h1 style={{ fontSize: 26, fontWeight: 500, letterSpacing: "-0.02em", color: "#0F0F12", margin: 0 }}>Email</h1>
+      <p style={{ marginTop: 6, fontSize: 14, color: "#6B6B76", marginBottom: 18 }}>
+        Every email the system writes, the templates it uses, and the mail that comes in.
       </p>
       <Tabs defaultValue="log">
         <TabsList>
@@ -86,8 +85,7 @@ function Log() {
     <div style={{ marginTop: 14 }}>
       {mode === "capture" ? (
         <Notice tone="zinc">
-          <strong>No mail server is connected.</strong> Every email is written in full and kept here, marked captured, exactly as it would be sent —
-          attachments and all. Once the organisation's mail server is connected, they are delivered.
+          <strong>No mail server is connected.</strong>
         </Notice>
       ) : (
         <Notice tone="green">Delivering through the configured mail server.</Notice>
@@ -198,7 +196,7 @@ function Templates({ canEdit }: { canEdit: boolean }) {
 
   return (
     <div className="grid gap-4" style={{ gridTemplateColumns: "280px minmax(0, 1fr)", marginTop: 14 }}>
-      <div className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", padding: 8, alignSelf: "start" }} data-testid="template-list">
+      <div className="rounded-xl bg-white" style={{ border: "1px solid #EAEAEC", padding: 8, alignSelf: "start" }} data-testid="template-list">
         {groups.map(([g, ts]) => (
           <div key={g} style={{ marginBottom: 6 }}>
             <div style={{ fontSize: 10.5, fontWeight: 500, color: "#9A9AA3", textTransform: "uppercase", letterSpacing: "0.05em", padding: "8px 8px 4px" }}>{g}</div>
