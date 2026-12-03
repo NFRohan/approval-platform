@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { type Step } from "./StepProgress";
 import { AccessBanner, useBuilderAccess } from "./access";
 
-const PRIMARY = "linear-gradient(180deg, #45577A 0%, #344462 100%)";
+const PRIMARY = "linear-gradient(180deg, #5B80B6 0%, #4A6FA5 100%)";
 const STEPS: { n: Step; label: string }[] = [
   { n: 1, label: "Fields" },
   { n: 2, label: "Approvers" },
@@ -69,7 +69,7 @@ export function BuilderChrome({
               return (
                 <span key={s.n} aria-current={on ? "step" : undefined}
                       style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 32, padding: "0 12px 0 6px", borderRadius: 8, fontSize: 13,
-                               ...(on ? { background: "#FFFFFF", color: "#1B2230", fontWeight: 500, boxShadow: "0 1px 2px rgba(30,45,70,0.08)" } : { color: "#6B6B76" }) }}>
+                               ...(on ? { background: "#FFFFFF", color: "#0F0F12", fontWeight: 500, boxShadow: "0 1px 2px rgba(16,16,24,0.08)" } : { color: "#6B6B76" }) }}>
                   <span style={{ width: 20, height: 20, borderRadius: 6, fontSize: 11.5, display: "inline-flex", alignItems: "center", justifyContent: "center",
                                  ...(on ? { background: PRIMARY, color: "#FFFFFF" } : done ? { background: "#EAF6EF", color: "#1F6B47" } : { background: "#FFFFFF", color: "#9A9AA3", border: "1px solid #EAEAEC" }) }}>
                     {done ? "✓" : s.n}
@@ -114,7 +114,7 @@ export function SecondaryButton({ children, onClick }: { children: ReactNode; on
     <button
       type="button"
       onClick={onClick}
-      style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 12px", border: "1px solid #E3E8EF", background: "#FFFFFF",
+      style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 12px", border: "1px solid #EAEAEC", background: "#FFFFFF",
                borderRadius: 9, fontSize: 13, color: "#27272A", cursor: "pointer", whiteSpace: "nowrap" }}
     >
       {children}
@@ -126,7 +126,7 @@ export function SecondaryButton({ children, onClick }: { children: ReactNode; on
 export function BuilderColumn({ children, width, label, style }: { children: ReactNode; width?: number; label: string; style?: React.CSSProperties }) {
   return (
     <aside aria-label={label} className="flex flex-col min-h-0 overflow-hidden"
-           style={{ ...(width ? { flex: `0 0 ${width}px`, width } : { flex: "1 1 auto", minWidth: 0 }), border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)", ...style }}>
+           style={{ ...(width ? { flex: `0 0 ${width}px`, width } : { flex: "1 1 auto", minWidth: 0 }), border: "1px solid #EAEAEC", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)", ...style }}>
       {children}
     </aside>
   );

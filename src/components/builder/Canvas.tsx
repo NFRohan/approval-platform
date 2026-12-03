@@ -48,10 +48,10 @@ function Chip({
   icon?: React.ComponentType<{ size?: number }>;
 }) {
   const palettes: Record<string, { bg: string; fg: string; bd: string }> = {
-    brand: { bg: "#EEF1FD", fg: "#3A4FC0", bd: "#9EACEF" },
+    brand: { bg: "#EFF3F9", fg: "#3F6399", bd: "#A9BEDD" },
     blue: { bg: "#EFF6FF", fg: "#1D4ED8", bd: "#BFDBFE" },
     amber: { bg: "#FFFBEB", fg: "#B45309", bd: "#FDE68A" },
-    zinc: { bg: "#F0F3F7", fg: "#4A5668", bd: "#E3E8EF" },
+    zinc: { bg: "#F2F4F7", fg: "#3F3F46", bd: "#EAEAEC" },
   };
   const p = palettes[color];
   return (
@@ -113,16 +113,16 @@ function SectionHeaderCard({
         className="flex items-center gap-3 rounded-lg"
         style={{
           padding: "10px 14px",
-          border: `1px solid ${selected ? "var(--color-brand-500)" : "#E3E8EF"}`,
-          background: selected ? "#F5F7FF" : "#FBFCFD",
-          boxShadow: selected ? "0 0 0 3px rgba(79,70,229,0.08)" : undefined,
+          border: `1px solid ${selected ? "var(--color-brand-500)" : "#EAEAEC"}`,
+          background: selected ? "#F4F7FB" : "#F7F8FA",
+          boxShadow: selected ? "0 0 0 3px rgba(74,111,165,0.08)" : undefined,
         }}
       >
         <div style={{ flex: 1, height: 1, background: "#DCDCE0" }} />
         <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46", letterSpacing: "0.08em", textTransform: "uppercase", whiteSpace: "nowrap" }}>
           {field.label}
         </span>
-        <div style={{ flex: 1, height: 1, background: "#CFD7E2" }} />
+        <div style={{ flex: 1, height: 1, background: "#DCDCE0" }} />
         <button
           onClick={(e) => { e.stopPropagation(); onDuplicate(); }}
           title="Duplicate"
@@ -184,10 +184,10 @@ function PlacedCard({
     transition,
     opacity: isDragging ? 0.5 : 1,
     background: "#FFFFFF",
-    border: selected ? "1.5px solid #6476F2" : `1px solid ${accent ? "#D3DAF7" : "#E3E8EF"}`,
+    border: selected ? "1.5px solid #7A9AC8" : `1px solid ${accent ? "#DCE5F2" : "#EAEAEC"}`,
     borderRadius: 12,
     padding: "14px 14px 16px",
-    boxShadow: selected ? "0 0 0 3px rgba(100,118,242,0.12)" : "0 1px 2px rgba(30,45,70,0.04)",
+    boxShadow: selected ? "0 0 0 3px rgba(74,111,165,0.12)" : "0 1px 2px rgba(16,16,24,0.04)",
     cursor: "pointer",
     position: "relative",
   };
@@ -548,7 +548,7 @@ export function Canvas({
               )}
             </>
           )}
-          <span style={{ marginLeft: "auto", fontSize: 12, color: "#9A9AA3" }}>Click a field in the library to add it, or drag it into place</span>
+          <span style={{ marginLeft: "auto", fontSize: 12, color: "#9A9AA3" }} />
         </div>
 
         <div ref={setNodeRef} className="flex flex-col" style={{ gap: 10 }}>
@@ -573,7 +573,7 @@ export function Canvas({
               borderRadius: 12,
               border: `1.5px dashed ${isOver ? "#7A9AC8" : "#D9D9DE"}`,
               background: isOver ? "#F4F7FB" : "#F7F8FA",
-              color: isOver ? "#3F6399" : "#8A94A3",
+              color: isOver ? "#3F6399" : "#9A9AA3",
               fontSize: 13,
               transition: "all 120ms",
             }}

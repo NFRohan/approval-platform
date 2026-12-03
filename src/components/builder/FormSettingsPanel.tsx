@@ -17,10 +17,10 @@ type Settings = {
   classification: string; keywords: string; withinLine: boolean;
 };
 
-const card: React.CSSProperties = { borderTop: "1px solid #F0F3F7", padding: "14px 16px" };
-const head: React.CSSProperties = { fontSize: 12.5, fontWeight: 500, color: "#1B2230" };
-const note: React.CSSProperties = { fontSize: 11.5, color: "#5D6878", margin: "2px 0 8px", lineHeight: 1.45 };
-const ctl: React.CSSProperties = { padding: "6px 9px", fontSize: 12.5, border: "1px solid #E3E8EF", borderRadius: 6, background: "#fff", width: "100%" };
+const card: React.CSSProperties = { borderTop: "1px solid #F2F4F7", padding: "14px 16px" };
+const head: React.CSSProperties = { fontSize: 12.5, fontWeight: 500, color: "#0F0F12" };
+const note: React.CSSProperties = { fontSize: 11.5, color: "#6B6B76", margin: "2px 0 8px", lineHeight: 1.45 };
+const ctl: React.CSSProperties = { padding: "6px 9px", fontSize: 12.5, border: "1px solid #EAEAEC", borderRadius: 6, background: "#fff", width: "100%" };
 
 export function FormSettingsPanel({ templateId, readOnly }: { templateId: string | null; readOnly: boolean }) {
   const [s, setS] = useState<Settings | null>(null);
@@ -88,9 +88,7 @@ export function FormSettingsPanel({ templateId, readOnly }: { templateId: string
 
   if (!templateId) {
     return (
-      <div style={{ padding: 16, fontSize: 13, color: "#5D6878", lineHeight: 1.5 }}>
-        Save the draft first (Save draft at the top), and who can raise it, what follows its approval, its classification and forwarding are set here.
-      </div>
+      <div style={{ padding: 16, fontSize: 13, color: "#6B6B76", lineHeight: 1.5 }} />
     );
   }
   if (!s) return <div style={{ padding: 16, fontSize: 13, color: "#9A9AA3" }}>Loading form settings…</div>;

@@ -13,7 +13,7 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
       role="switch"
       aria-checked={on}
       className="cursor-pointer relative shrink-0 rounded-full"
-      style={{ width: 32, height: 18, background: on ? "#344462" : "#CFD7E2", transition: "background 120ms", border: "none" }}
+      style={{ width: 32, height: 18, background: on ? "#4A6FA5" : "#DCDCE0", transition: "background 120ms", border: "none" }}
     >
       <span
         className="absolute rounded-full bg-white"
@@ -27,10 +27,10 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "8px 10px",
   fontSize: 13,
-  border: "1px solid #E3E8EF",
+  border: "1px solid #EAEAEC",
   borderRadius: 6,
   background: "#fff",
-  color: "#1B2230",
+  color: "#0F0F12",
   boxSizing: "border-box",
   fontFamily: "inherit",
 };
@@ -38,10 +38,10 @@ const inputStyle: React.CSSProperties = {
 const numInputStyle: React.CSSProperties = {
   padding: "6px 8px",
   fontSize: 13,
-  border: "1px solid #E3E8EF",
+  border: "1px solid #EAEAEC",
   borderRadius: 6,
   background: "#fff",
-  color: "#1B2230",
+  color: "#0F0F12",
   width: 80,
   boxSizing: "border-box",
   fontFamily: "inherit",
@@ -509,11 +509,11 @@ export function ConfigPanel({
       key={field?.id ?? "none"}
       aria-label="Configuration"
       className="flex flex-col min-h-0 overflow-hidden"
-      style={{ flex: "0 0 340px", width: 340, border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)" }}
+      style={{ flex: "0 0 340px", width: 340, border: "1px solid #EAEAEC", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)" }}
     >
       {/* What it configures: the field picked on the canvas, or the form itself */}
       <div style={{ padding: "12px 12px 0" }}>
-        <div className="flex" style={{ gap: 2, padding: 3, background: "#F3F6FA", borderRadius: 10 }}>
+        <div className="flex" style={{ gap: 2, padding: 3, background: "#F3F5F8", borderRadius: 10 }}>
           {([["field", "Field"], ["form", "Form settings"]] as const).map(([k, label]) => {
             const on = k === "field" ? !!field : !field;
             const off = k === "field" ? !field : !(field && onDeselect && emptyState);
@@ -522,7 +522,7 @@ export function ConfigPanel({
                       onClick={() => { if (k === "form" && field) onDeselect?.(); }}
                       title={k === "form" ? "The form's own settings: who can raise it, after approval, classification" : field ? field.label : "Pick a field on the form"}
                       style={{ flex: 1, height: 30, border: 0, borderRadius: 8, fontSize: 13, cursor: on || off ? "default" : "pointer",
-                               ...(on ? { background: "#FFFFFF", color: "#0F0F12", fontWeight: 500, boxShadow: "0 1px 2px rgba(30,45,70,0.08)" } : { background: "transparent", color: "#6B6B76" }) }}>
+                               ...(on ? { background: "#FFFFFF", color: "#0F0F12", fontWeight: 500, boxShadow: "0 1px 2px rgba(16,16,24,0.08)" } : { background: "transparent", color: "#6B6B76" }) }}>
                 {label}
               </button>
             );
@@ -552,7 +552,7 @@ export function ConfigPanel({
                   height: 34,
                   fontSize: 13,
                   fontWeight: tab === t.id ? 500 : 400,
-                  color: tab === t.id ? "#1B2230" : "#6B6B76",
+                  color: tab === t.id ? "#0F0F12" : "#6B6B76",
                   background: "transparent",
                   border: "none",
                   borderBottom: `2px solid ${tab === t.id ? "#4A6FA5" : "transparent"}`,

@@ -413,7 +413,7 @@ function ApproversStep({ templateId }: { templateId: string }) {
       <PeopleStep
         formTemplateId={templateId}
         title="Who needs to approve this form?"
-        subtitle="Automatic approvers come first, from the form's fields; then the stages below, one after another."
+        subtitle={null}
         autoEntries={autoApprovers}
         showDeadline
         manual={[]}
@@ -465,7 +465,7 @@ function ApproversStep({ templateId }: { templateId: string }) {
                         aria-label={`Band ${i + 1} approver`}
                         value={s.approver_user_id}
                         onChange={(e) => updateSlab(i, { approver_user_id: e.target.value })}
-                        style={{ flex: 1, padding: "6px 8px", fontSize: 12.5, border: "1px solid #E3E8EF", borderRadius: 6 }}
+                        style={{ flex: 1, padding: "6px 8px", fontSize: 12.5, border: "1px solid #EAEAEC", borderRadius: 6 }}
                       >
                         {employees.map((e) => (
                           <option key={e.employee_id} value={e.employee_id}>{e.name} ({e.employee_id})</option>
@@ -483,10 +483,7 @@ function ApproversStep({ templateId }: { templateId: string }) {
                 </div>
               </div>
             )}
-            <div style={{ fontSize: 12, color: "#8A94A3", margin: "18px 2px 0" }}>
-              Who can raise this form, what follows its approval, its classification and keywords, and
-              forwarding are form settings now: step 1, with no field selected.
-            </div>
+            <div style={{ fontSize: 12, color: "#9A9AA3", margin: "18px 2px 0" }} />
           </>
         }
       />

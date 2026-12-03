@@ -33,7 +33,8 @@ type Props = {
   /** Roles that may be added by hand as well as people, as "role:<role>". */
   manualRoles?: { value: string; label: string }[];
   title: string;
-  subtitle: string;
+  /** Null since the redesign: the steps carry no explanatory line. */
+  subtitle: string | null;
   autoEntries: AutoEntry[];
   showDeadline: boolean;
   manual: ManualEntry[];
@@ -107,16 +108,14 @@ export function PeopleStep({
         </div>
 
         {/* Auto-added section */}
-        <section className="mb-4 bg-white" style={{ border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", overflow: "hidden" }}>
+        <section className="mb-4 bg-white" style={{ border: "1px solid #EAEAEC", borderRadius: 16, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", overflow: "hidden" }}>
           <div
             className="flex items-center gap-2"
             style={{ padding: "13px 18px", borderBottom: "1px solid #EEF0F4" }}
           >
             <Lock size={13} style={{ color: "#9A9AA3" }} />
             <span style={{ fontSize: 14, fontWeight: 500, color: "#0F0F12" }}>Auto-added</span>
-            <span style={{ fontSize: 12.5, color: "#8A94A3" }}>
-              From form fields &amp; defaults · cannot be removed
-            </span>
+            <span style={{ fontSize: 12.5, color: "#9A9AA3" }} />
           </div>
 
           <div>
@@ -132,7 +131,7 @@ export function PeopleStep({
                       <span className="font-medium truncate" style={{ fontSize: 13.5, color: "#0F0F12" }}>
                         {e.name}
                       </span>
-                      <span style={{ fontSize: 12, color: "#6B6B76" }}>· {e.designation}</span>
+                      {e.designation && <span style={{ fontSize: 12, color: "#6B6B76" }}>· {e.designation}</span>}
                     </div>
                     <div className="flex items-center gap-2 mt-1.5">
                       <span
@@ -171,16 +170,6 @@ export function PeopleStep({
               </div>
             ))}
           </div>
-          {showDeadline && (
-            <div
-              style={{ padding: "8px 16px 12px", fontSize: 11, color: "#9A9AA3", lineHeight: 1.5 }}
-            >
-              Targets count working days. The approver is warned a day before; past the
-              target the request is marked overdue, goes to the top of their queue, and two
-              working days later goes to their line manager. Nothing is reassigned or
-              approved automatically.
-            </div>
-          )}
         </section>
 
         {/* Manual section — or whatever the page puts in its place */}
@@ -203,7 +192,7 @@ export function PeopleStep({
           </div>
 
           {manual.length === 0 ? (
-            <div className="text-center" style={{ padding: "28px 16px", fontSize: 12.5, color: "#8A94A3" }}>
+            <div className="text-center" style={{ padding: "28px 16px", fontSize: 12.5, color: "#9A9AA3" }}>
               No additional {showDeadline ? "approvers" : "people"} added yet.
             </div>
           ) : (
@@ -299,7 +288,7 @@ function Avatar({ name, slab }: { name: string; slab?: boolean }) {
         fontSize: slab ? 14 : 11.5,
         background: slab ? "#FFFBEB" : "#F2F4F7",
         color: slab ? "#B45309" : "#3F3F46",
-        border: `1px solid ${slab ? "#FDE68A" : "#E3E8EF"}`,
+        border: `1px solid ${slab ? "#FDE68A" : "#EAEAEC"}`,
       }}
     >
       {initials}

@@ -26,7 +26,7 @@ function LibraryItem({ item, accent, onAdd }: { item: PaletteItem; accent?: bool
       onClick={() => onAdd?.(item.kind as FieldKind)}
       onKeyDown={(e) => { if (e.key === "Enter") onAdd?.(item.kind as FieldKind); }}
       className="lib-i field-card flex items-center"
-      style={{ gap: 10, width: "100%", height: 36, padding: "0 8px", borderRadius: 8, cursor: "pointer", fontSize: 13.5, color: "#1B2230",
+      style={{ gap: 10, width: "100%", height: 36, padding: "0 8px", borderRadius: 8, cursor: "pointer", fontSize: 13.5, color: "#0F0F12",
                opacity: isDragging ? 0.4 : 1, touchAction: "none", boxSizing: "border-box" }}
     >
       <span style={{ width: 26, height: 26, borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,

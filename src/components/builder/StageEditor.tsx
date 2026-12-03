@@ -26,7 +26,7 @@ const input: React.CSSProperties = {
   border: "1px solid #EAEAEC",
   borderRadius: 6,
   background: "#fff",
-  color: "#1B2230",
+  color: "#0F0F12",
 };
 
 export function StageEditor({
@@ -66,14 +66,11 @@ export function StageEditor({
   const num = (v: string, lo: number, hi: number) => (v === "" ? null : Math.min(hi, Math.max(lo, Math.round(Number(v) || 0))));
 
   return (
-    <section className="bg-white" style={{ border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", overflow: "hidden" }}>
+    <section className="bg-white" style={{ border: "1px solid #EAEAEC", borderRadius: 16, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", overflow: "hidden" }}>
       <fieldset disabled={lock === "all"} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
-      <div style={{ padding: "12px 16px", background: "#F7F8FA", borderBottom: "1px solid #E3E8EF" }}>
+      <div style={{ padding: "12px 16px", background: "#F7F8FA", borderBottom: "1px solid #EAEAEC" }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>Further approval stages</div>
-        <div style={{ fontSize: 12, color: "#5D6878", marginTop: 2 }}>
-          Stages run one after another, after the ones above. Everybody in a stage is asked at the
-          same time; give people the same track to have them go in order along it.
-        </div>
+        <div style={{ fontSize: 12, color: "#6B6B76", marginTop: 2 }} />
       </div>
 
       {stages.length === 0 && (

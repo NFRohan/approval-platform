@@ -76,7 +76,7 @@ const BASE_AUTO_NOTIFY: AutoEntryWithRequires[] = [
     user_id: null,
     label: "creator",
     name: "Form creator",
-    designation: "Whoever built this form",
+    designation: "",
     reason: "Added: Form creator",
   },
   {
@@ -101,7 +101,7 @@ const BASE_AUTO_NOTIFY: AutoEntryWithRequires[] = [
     user_id: null,
     label: "submitter",
     name: "The requester",
-    designation: "Whoever submits it",
+    designation: "",
     reason: "Added: Submitter",
   },
 ];
@@ -324,7 +324,7 @@ function NotificationsStep({ templateId }: { templateId: string }) {
       <PeopleStep
         formTemplateId={templateId}
         title="Who should be notified?"
-        subtitle="These people receive a notification each time the form is submitted or progresses."
+        subtitle={null}
         autoEntries={autoNotify}
         showDeadline={false}
         manual={manual}
@@ -339,7 +339,7 @@ function NotificationsStep({ templateId }: { templateId: string }) {
             {manual.map((m) => {
               const w = when[m.user_id] ?? DEFAULT_WHEN;
               const put = (patch: Partial<When>) => setWhen((all) => ({ ...all, [m.user_id]: { ...w, ...patch } }));
-              const ctl = { padding: "5px 8px", fontSize: 12.5, border: "1px solid #E3E8EF", borderRadius: 6, background: "#fff" } as const;
+              const ctl = { padding: "5px 8px", fontSize: 12.5, border: "1px solid #EAEAEC", borderRadius: 6, background: "#fff" } as const;
               return (
                 <div key={m.user_id} className="flex items-center gap-3 flex-wrap" data-watcher={m.user_id}>
                   <span style={{ fontSize: 13, color: "#0F0F12", minWidth: 160 }}>{m.name}</span>
@@ -405,7 +405,7 @@ function NotifySummary({ auto, manual }: { auto: string[]; manual: { name: strin
   const total = auto.length + manual.length;
   return (
     <aside aria-label="Notification summary" data-testid="notify-summary" className="hidden lg:flex flex-col self-start"
-           style={{ flex: "0 0 280px", width: 280, border: "1px solid #E3E8EF", borderRadius: 16, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)", overflow: "hidden" }}>
+           style={{ flex: "0 0 280px", width: 280, border: "1px solid #EAEAEC", borderRadius: 16, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)", overflow: "hidden" }}>
       <div className="flex items-baseline justify-between" style={{ gap: 8, padding: "14px 16px", borderBottom: "1px solid #EEF0F4" }}>
         <span style={{ fontSize: 14, fontWeight: 500, color: "#0F0F12" }}>Summary</span>
         <span style={{ fontSize: 12.5, color: "#9A9AA3" }}>{total} {total === 1 ? "person" : "people"}</span>
@@ -427,7 +427,7 @@ function NotifySummary({ auto, manual }: { auto: string[]; manual: { name: strin
           );
         })}
       </div>
-      <div style={{ padding: "10px 16px 14px", fontSize: 12, color: "#8A94A3" }}>Auto-added people hear about every step.</div>
+      <div style={{ padding: "10px 16px 14px", fontSize: 12, color: "#9A9AA3" }} />
     </aside>
   );
 }

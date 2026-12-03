@@ -26,10 +26,10 @@ export function StepProgress({ current }: { current: Step }) {
                   background: isCurrent
                     ? "var(--color-brand-500)"
                     : isDone
-                      ? "#EEF1FD"
+                      ? "#EFF3F9"
                       : "#fff",
-                  color: isCurrent ? "#fff" : isDone ? "#3A4FC0" : "#5D6878",
-                  border: `1.5px solid ${isCurrent || isDone ? "var(--color-brand-500)" : "#CFD7E2"}`,
+                  color: isCurrent ? "#fff" : isDone ? "#3F6399" : "#6B6B76",
+                  border: `1.5px solid ${isCurrent || isDone ? "var(--color-brand-500)" : "#DCDCE0"}`,
                 }}
               >
                 {isDone ? <Check size={12} /> : s.n}
@@ -38,14 +38,14 @@ export function StepProgress({ current }: { current: Step }) {
                 className="font-medium"
                 style={{
                   fontSize: 12.5,
-                  color: isCurrent ? "#1B2230" : isDone ? "#344050" : "#8A94A3",
+                  color: isCurrent ? "#0F0F12" : isDone ? "#27272A" : "#9A9AA3",
                 }}
               >
                 {s.label}
               </span>
             </div>
             {i < STEPS.length - 1 && (
-              <span style={{ width: 32, height: 1, background: "#E3E8EF" }} />
+              <span style={{ width: 32, height: 1, background: "#EAEAEC" }} />
             )}
           </div>
         );
