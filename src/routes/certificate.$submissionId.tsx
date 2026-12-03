@@ -177,7 +177,7 @@ function CertificatePage() {
     return (
       <div className="flex items-center justify-center min-h-screen" style={{ padding: 24 }}>
         <div className="text-center" style={{ maxWidth: 420 }}>
-          <div style={{ fontSize: 16, fontWeight: 500, color: "#1B2230" }}>No clearance certificate for this request</div>
+          <div style={{ fontSize: 16, fontWeight: 500, color: "#0F0F12" }}>No clearance certificate for this request</div>
           <p style={{ fontSize: 13.5, color: "#6B6B76", lineHeight: 1.55 }}>
             A certificate is issued when every department has cleared a leaver. {formName || "This request"} ends in its approval record instead.
           </p>
@@ -194,7 +194,7 @@ function CertificatePage() {
     <>
       {/* Controls — hidden when printing */}
       <div className="no-print flex items-center gap-3" style={{ padding: "16px 24px", borderBottom: "1px solid #EAEAEC", background: "#fff" }}>
-        <Link to="/status/$submissionId" params={{ submissionId }} className="inline-flex items-center gap-1.5 text-sm" style={{ color: "#5D6878" }}>
+        <Link to="/status/$submissionId" params={{ submissionId }} className="inline-flex items-center gap-1.5 text-sm" style={{ color: "#6B6B76" }}>
           <ArrowLeft size={14} /> Back to status
         </Link>
         <button
@@ -383,11 +383,11 @@ function Seal({ org, date }: { org: string; date: string }) {
       </defs>
       <circle cx="60" cy="60" r="57" fill="none" stroke="#3F6399" strokeWidth="2.5" />
       <circle cx="60" cy="60" r="35" fill="none" stroke="#3F6399" strokeWidth="1.2" />
-      <text fontSize="9.5" fontWeight="700" letterSpacing="1.4" fill="#3A4FC0">
+      <text fontSize="9.5" fontWeight="700" letterSpacing="1.4" fill="#3F6399">
         <textPath href="#seal-ring" textLength="272" lengthAdjust="spacingAndGlyphs">{ring.repeat(Math.max(1, Math.ceil(28 / ring.length)))}</textPath>
       </text>
-      <text x="60" y="57" textAnchor="middle" fontSize="11" fontWeight="800" fill="#3A4FC0" letterSpacing="1">CLEARED</text>
-      <text x="60" y="71" textAnchor="middle" fontSize="8.5" fill="#3A4FC0">{date}</text>
+      <text x="60" y="57" textAnchor="middle" fontSize="11" fontWeight="800" fill="#3F6399" letterSpacing="1">CLEARED</text>
+      <text x="60" y="71" textAnchor="middle" fontSize="8.5" fill="#3F6399">{date}</text>
     </svg>
   );
 }

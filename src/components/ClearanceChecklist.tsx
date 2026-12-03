@@ -22,7 +22,7 @@ export type ChecklistTrack = {
 
 const STATE: Record<ChecklistTrack["state"], { word: string; color: string; bg: string }> = {
   open: { word: "With them now", color: "#92400E", bg: "#FEF3C7" },
-  waiting: { word: "Not yet", color: "#4A5668", bg: "#F0F3F7" },
+  waiting: { word: "Not yet", color: "#3F3F46", bg: "#F2F4F7" },
   cleared: { word: "Cleared", color: "#166534", bg: "#DCFCE7" },
 };
 
@@ -102,7 +102,7 @@ export function ClearanceChecklist({
                     {i.done
                       ? <CheckSquare size={16} style={{ color: "#16A34A", flexShrink: 0, marginTop: 1 }} />
                       : <Square size={16} style={{ color: t.can_tick ? "#3F6399" : "#9A9AA3", flexShrink: 0, marginTop: 1 }} />}
-                    <span style={{ fontSize: 13, color: i.done ? "#27272A" : "#1B2230" }}>
+                    <span style={{ fontSize: 13, color: i.done ? "#27272A" : "#0F0F12" }}>
                       {i.item}
                       {i.done && (
                         <span style={{ display: "block", fontSize: 11.5, color: "#6B6B76" }}>

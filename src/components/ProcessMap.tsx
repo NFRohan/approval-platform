@@ -24,8 +24,8 @@ const COLOURS: Record<string, { fill: string; stroke: string; text: string; labe
   pending:       { fill: "#FFFBEB", stroke: "#D97706", text: "#B45309", label: "With them now" },
   clarification: { fill: "#FFF7ED", stroke: "#EA580C", text: "#C2410C", label: "On hold" },
   rejected:      { fill: "#FEF2F2", stroke: "#DC2626", text: "#B91C1C", label: "Rejected" },
-  skipped:       { fill: "#FBFCFD", stroke: "#CFD7E2", text: "#8A94A3", label: "Not needed" },
-  waiting:       { fill: "#FFFFFF", stroke: "#CFD7E2", text: "#3F3F46", label: "Waiting" },
+  skipped:       { fill: "#F7F8FA", stroke: "#DCDCE0", text: "#9A9AA3", label: "Not needed" },
+  waiting:       { fill: "#FFFFFF", stroke: "#DCDCE0", text: "#3F3F46", label: "Waiting" },
 };
 
 function clip(s: string, n: number) {
@@ -34,7 +34,7 @@ function clip(s: string, n: number) {
 
 export function ProcessMap({ rows, people }: { rows: ChainRow[]; people: Record<string, Person> }) {
   if (rows.length === 0) {
-    return <div className="text-sm" style={{ color: "#5D6878" }}>No route yet.</div>;
+    return <div className="text-sm" style={{ color: "#6B6B76" }}>No route yet.</div>;
   }
 
   // phase -> lane -> steps
@@ -86,7 +86,7 @@ export function ProcessMap({ rows, people }: { rows: ChainRow[]; people: Record<
       ?? (p.lanes.length > 1 ? "At the same time" : "");
     if (title || p.lanes.length > 1) {
       labels.push(
-        <text key={`t${pi}`} x={p.x} y={p.top - 6} fontSize={11} fontWeight={600} fill="#4A5668">
+        <text key={`t${pi}`} x={p.x} y={p.top - 6} fontSize={11} fontWeight={600} fill="#3F3F46">
           {clip(title, 38)}{p.lanes.length > 1 ? (quorum ? ` · any ${quorum} of ${p.lanes.length}` : ` · all ${p.lanes.length}`) : ""}
         </text>,
       );

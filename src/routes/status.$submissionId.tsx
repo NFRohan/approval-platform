@@ -847,7 +847,7 @@ function StatusPage() {
                     <div style={{ fontSize: 12.5, color: "#6B6B76" }}>
                       {nameOf(q.asked_by)} asked {nameOf(q.asked_to)} · {fmtDateTime(q.created_at)}
                     </div>
-                    <div style={{ fontSize: 13.5, marginTop: 2, color: "#1B2230" }}>{q.question}</div>
+                    <div style={{ fontSize: 13.5, marginTop: 2, color: "#0F0F12" }}>{q.question}</div>
                     {q.answer ? (
                       <div style={{ fontSize: 13.5, marginTop: 8, color: "#27272A", paddingLeft: 10, borderLeft: "2px solid #DCE5F2" }}>
                         {q.answer}
@@ -941,7 +941,7 @@ function StatusPage() {
                   </span>
                   <span className="flex flex-col min-w-0" style={{ flex: 1 }}>
                     <span style={{ fontSize: 13.5, color: "#0F0F12" }}>{title}</span>
-                    <span style={{ fontSize: 12.5, color: "#5D6878" }}>{sub}</span>
+                    <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{sub}</span>
                   </span>
                   <Download size={14} strokeWidth={1.6} style={{ color: "#9A9AA3" }} />
                 </>

@@ -55,7 +55,7 @@ export function SubmissionDetails({ submissionId, formTemplateId }: { submission
 
   if (!rows || rows.length === 0) return null;
   return (
-    <section className="bg-white mb-4" style={{ border: "1px solid #E3E8EF", borderRadius: 14, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", overflow: "hidden" }} data-testid="submission-details">
+    <section className="bg-white mb-4" style={{ border: "1px solid #EAEAEC", borderRadius: 14, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", overflow: "hidden" }} data-testid="submission-details">
       <div className="flex items-center gap-2" style={{ padding: "14px 18px", borderBottom: "1px solid #EEF0F4", fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>
         <FileText size={15} strokeWidth={1.6} style={{ color: "#6B6B76" }} /> Details
       </div>

@@ -12,7 +12,8 @@
 // A path is a route ("/approvals", "/status/<id>") or "menu:<label>" for
 // an entry of the All screens menu, which resolves to the same record in
 // both (they share the data). Add "@full" to a path for the full page,
-// "@phone" for a phone-width view. CLICK=<text> clicks a button or link
+// "@phone" for a phone-width view. UNCLIP=1 lets inner scrolling panes grow, so
+// @full captures the whole page rather than the first 900px. CLICK=<text> clicks a button or link
 // with that text first, to compare a dialog or a second tab.
 // =====================================================================
 import { chromium } from 'playwright';
@@ -62,6 +63,7 @@ async function go(page, path) {
     await page.getByRole('button', { name: process.env.CLICK }).or(page.getByRole('link', { name: process.env.CLICK })).or(page.getByRole('tab', { name: process.env.CLICK })).first().click().catch(() => {});
     await page.waitForTimeout(1200);
   }
+  if (process.env.UNCLIP) await page.evaluate(() => { for (const el of document.querySelectorAll('*')) { const cs = getComputedStyle(el); if (/(auto|scroll|hidden)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 4 && el.clientHeight > 300) { el.style.overflow = 'visible'; el.style.height = 'auto'; el.style.maxHeight = 'none'; } } document.documentElement.style.height = 'auto'; document.body.style.height = 'auto'; for (const el of document.querySelectorAll('.h-screen,[class*=h-dvh],[class*=min-h-screen]')) { el.style.height = 'auto'; } }), await page.waitForTimeout(300);
   // The mock's own menu button is not part of the design.
   await page.evaluate(() => { const b = document.getElementById('mock-bar'); if (b) b.style.display = 'none'; });
 }

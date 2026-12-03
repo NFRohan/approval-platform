@@ -96,21 +96,21 @@ const STATE: Record<StepState, StateConfig> = {
     label: "Locked",
     Icon: Lock,
     nodeBg: "#F2F4F7",
-    nodeFg: "#5D6878",
+    nodeFg: "#6B6B76",
     nodeBorder: "#EAEAEC",
-    chipBg: "#F0F3F7",
-    chipFg: "#4A5668",
-    chipBorder: "#E3E8EF",
+    chipBg: "#F2F4F7",
+    chipFg: "#3F3F46",
+    chipBorder: "#EAEAEC",
   },
   idle: {
     label: "Not started",
     Icon: Clock,
-    nodeBg: "#FBFCFD",
-    nodeFg: "#8A94A3",
-    nodeBorder: "#E3E8EF",
-    chipBg: "#FBFCFD",
-    chipFg: "#5D6878",
-    chipBorder: "#E3E8EF",
+    nodeBg: "#F7F8FA",
+    nodeFg: "#9A9AA3",
+    nodeBorder: "#EAEAEC",
+    chipBg: "#F7F8FA",
+    chipFg: "#6B6B76",
+    chipBorder: "#EAEAEC",
   },
 };
 
@@ -163,11 +163,11 @@ function Avatar({ initials, size = 32 }: { initials: string; size?: number }) {
       style={{
         width: size,
         height: size,
-        background: "#F0F3F7",
-        color: "#344050",
+        background: "#F2F4F7",
+        color: "#27272A",
         fontSize: size <= 28 ? 10 : 11,
         letterSpacing: "0.02em",
-        border: "1px solid #E3E8EF",
+        border: "1px solid #EAEAEC",
       }}
     >
       {initials}
@@ -297,7 +297,7 @@ function ApproverCard({ approver }: { approver: Approver }) {
         <StateChip state={approver.state} />
         {approver.actionAt && (
           <div style={{ fontSize: 11, color: "#6B6B76", display: "flex", alignItems: "center", gap: 4 }}>
-            <Clock size={11} stroke="#8A94A3" /> {approver.actionAt}
+            <Clock size={11} stroke="#9A9AA3" /> {approver.actionAt}
           </div>
         )}
         {approver.took && (
@@ -432,7 +432,7 @@ function SingleBody({ step }: { step: SingleStep }) {
       {step.lockedReason && (
         <div
           className="flex items-center gap-2"
-          style={{ marginTop: 12, fontSize: 12.5, color: "#5D6878", fontStyle: "italic" }}
+          style={{ marginTop: 12, fontSize: 12.5, color: "#6B6B76", fontStyle: "italic" }}
         >
           <Lock size={13} stroke="#9A9AA3" />
           {step.lockedReason}

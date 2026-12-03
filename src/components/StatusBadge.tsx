@@ -39,9 +39,9 @@ const STATUS: Record<StatusKey, StatusConfig> = {
   draft: {
     label: "Draft",
     bg: "#F2F4F7",
-    text: "#4A5668",
+    text: "#3F3F46",
     border: "#EAEAEC",
-    dot: "#4A5668",
+    dot: "#3F3F46",
     Icon: FileEdit,
   },
   submitted: {
@@ -56,7 +56,7 @@ const STATUS: Record<StatusKey, StatusConfig> = {
     label: "In Progress",
     bg: "#EFF3F9",
     text: "#3F6399",
-    border: "#D3DAF7",
+    border: "#DCE5F2",
     dot: "#3F6399",
     // A still arrow, not a spinner: a spinning icon reads as "loading".
     Icon: ArrowRightCircle,
@@ -88,18 +88,18 @@ const STATUS: Record<StatusKey, StatusConfig> = {
   },
   cancelled: {
     label: "Cancelled",
-    bg: "#F0F3F7",
-    text: "#5D6878",
-    border: "#E3E8EF",
-    dot: "#5D6878",
+    bg: "#F2F4F7",
+    text: "#6B6B76",
+    border: "#EAEAEC",
+    dot: "#6B6B76",
     Icon: MinusCircle,
   },
   awaiting_action: {
     label: "Awaiting Your Action",
-    bg: "#EEF1FD",
-    text: "#3A4FC0",
-    border: "#9EACEF",
-    dot: "#3A4FC0",
+    bg: "#EFF3F9",
+    text: "#3F6399",
+    border: "#A9BEDD",
+    dot: "#3F6399",
     Icon: Bell,
   },
 };
