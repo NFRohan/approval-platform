@@ -13,7 +13,7 @@ ok('reports: ...and opening /reports directly is refused', /needs the reports\.v
 await go('/analytics', KOFI);
 ok('analytics: ...as is /analytics', /needs the reports\.view permission/.test(await text()));
 await go('/reports', LENA);
-ok('reports: the auditor sees the seven standard reports', (await page.locator('[data-testid="report-cards"] a').count()) >= 7 && /Standard reports/i.test(await text()));
+ok('reports: the auditor sees the seven standard reports', (await page.locator('[data-testid="report-cards"] a').count()) >= 7 && (await page.locator('nav[aria-label="Report groups"]').innerText()).includes('Standard'));
 ok('reports: ...but may not build one (no New report)', (await page.getByRole('button', { name: /New report/i }).count()) === 0);
 await go('/reports/new', LENA);
 ok('reports: ...and /reports/new refuses her', /needs the reports\.manage permission/.test(await text()));
@@ -114,6 +114,8 @@ await quiet();
 const sch = await one(`select schedule, format, recipients from public.report_templates where id = $1`, [qa.id]);
 ok('reports: it is scheduled monthly, as CSV, to the auditor', sch.schedule === 'monthly' && sch.format === 'csv' && JSON.stringify(sch.recipients) === JSON.stringify([LENA]), JSON.stringify(sch));
 await go('/reports', LENA, 3000);
+await page.getByRole('link', { name: /Your organisation/ }).or(page.getByRole('tab', { name: /Your organisation/ })).or(page.getByRole('button', { name: /Your organisation/ })).first().click();
+await settle(800);
 const qaCard = page.locator('[data-testid="report-cards"] a', { hasText: 'QA every rejection' });
 ok('reports: the auditor sees it among the organisation\'s reports, marked monthly to one person', (await qaCard.count()) === 1 && /monthly on the 1st to 1 person/i.test(await qaCard.innerText()));
 // The daily round queues a scheduled report that is due.

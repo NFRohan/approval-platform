@@ -15,7 +15,7 @@ import type { FilterOptions } from "@/lib/report-fn";
 // app draws them (36 high, rounded 9).
 export const control: React.CSSProperties = {
   height: 36, boxSizing: "border-box", padding: "0 10px", fontSize: 13, border: "1px solid #EAEAEC", borderRadius: 9,
-  background: "#FFFFFF", color: "#1B2230", fontFamily: "inherit",
+  background: "#FFFFFF", color: "#0F0F12", fontFamily: "inherit",
 };
 
 const titleCase = (s: string) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
@@ -32,7 +32,7 @@ export function MultiSelect({ label, options, value, onChange, format = (s) => s
           type="button"
           aria-label={`Filter by ${label.toLowerCase()}`}
           className="inline-flex items-center gap-1.5"
-          style={{ ...control, cursor: "pointer", background: chosen.length ? "#EFF3F9" : "#fff", borderColor: chosen.length ? "#DCE5F2" : "#E3E8EF" }}
+          style={{ ...control, cursor: "pointer", background: chosen.length ? "#EFF3F9" : "#fff", borderColor: chosen.length ? "#DCE5F2" : "#EAEAEC" }}
         >
           <span style={{ color: "#6B6B76" }}>{label}</span>
           {chosen.length > 0 && (

@@ -24,12 +24,12 @@ export const Route = createFileRoute("/analytics")({
 
 // Two categorical slots, in the fixed order, checked for colour-vision
 // separation and contrast on white (dataviz validate_palette: all pass).
-const SERIES_1 = "#2a78d6";   // raised; and every single-series chart
-const SERIES_2 = "#eb6834";   // completed
+const SERIES_1 = "#5b80b6";   // raised; and every single-series chart
+const SERIES_2 = "#e39572";   // completed
 const GRID = "#F1F1F3";
-const AXIS = "#8A94A3";
-const INK = "#1B2230";
-const MUTED = "#5D6878";
+const AXIS = "#9A9AA3";
+const INK = "#0F0F12";
+const MUTED = "#6B6B76";
 
 const DAYS = [30, 90, 180, 365] as const;
 const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
@@ -123,32 +123,18 @@ function AnalyticsPage() {
           {" · "}<strong>Form:</strong> {form || "all"}
         </div>
       </div>
-      <div className="flex items-start justify-between gap-4 flex-wrap mb-5 print:hidden">
+      {/* The design splits the header: title and exports on one line, then
+          the period and filters in their own toolbar (.an-toolbar). */}
+      <div className="flex items-start justify-between gap-4 flex-wrap print:hidden" style={{ marginBottom: 16 }}>
         <div>
-          <h1 style={{ fontSize: 15, fontWeight: 500, letterSpacing: "-0.01em", color: INK, margin: 0 }}>Analytics</h1>
+          <h1 style={{ margin: 0 }}>Analytics</h1>
           <p style={{ marginTop: 4, fontSize: 13.5, color: MUTED }}>
-            Volume, turnaround and SLA across the organisation — where work is moving and where it is stuck.
+            Volume, turnaround and deadlines across the organisation.
           </p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap print:hidden" data-testid="analytics-filters">
-          <div className="inline-flex" style={{ gap: 2, padding: 4, background: "#FFFFFF", border: "1px solid #E3E8EF", borderRadius: 12, boxShadow: "0 1px 2px rgba(30,45,70,0.04)" }} role="group" aria-label="Period">
-            {DAYS.map((d) => (
-              <button key={d} type="button" onClick={() => setDays(d)} aria-pressed={days === d}
-                style={{ height: 34, padding: "0 14px", fontSize: 14, borderRadius: 9, border: "none", cursor: "pointer", whiteSpace: "nowrap",
-                  background: days === d ? PRIMARY : "transparent", color: days === d ? "#FFFFFF" : "#344050", fontWeight: days === d ? 500 : 400 }}>
-                {d === 365 ? "12 months" : `${d} days`}
-              </button>
-            ))}
-          </div>
-          <select aria-label="Department" style={control} value={department} onChange={(e) => setDepartment(e.target.value)}>
-            <option value="">All departments</option>
-            {options?.departments.map((d) => <option key={d} value={d}>{d}</option>)}
-          </select>
-          <select aria-label="Form" style={control} value={form} onChange={(e) => setForm(e.target.value)}>
-            <option value="">All forms</option>
-            {options?.forms.map((f) => <option key={f} value={f}>{f}</option>)}
-          </select>
-          <Link to="/reports" style={{ ...control, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 5, color: "#344050" }}>
+        <div className="flex items-center gap-2 an-exports">
+          {/* The design drops the link to Reports; kept, dressed as the export buttons beside it. */}
+          <Link to="/reports" style={{ ...control, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 5, height: 38, borderRadius: 10, border: "1px solid #DCE3EC", background: "#FFFFFF", padding: "0 14px", fontSize: 13.5, fontWeight: 500, color: "#27272A" }}>
             <FileSpreadsheet size={13} /> Reports
           </Link>
           <button type="button" onClick={() => void exportExcel()} disabled={!data} style={{ ...control, display: "inline-flex", alignItems: "center", gap: 5, cursor: data ? "pointer" : "default" }}>
@@ -157,6 +143,27 @@ function AnalyticsPage() {
           <button type="button" onClick={() => window.print()} style={{ ...control, display: "inline-flex", alignItems: "center", gap: 5, cursor: "pointer" }}>
             <Printer size={13} /> Print / PDF
           </button>
+        </div>
+      </div>
+      <div className="an-toolbar print:hidden" data-testid="analytics-filters">
+        <div className="inline-flex" style={{ gap: 2, padding: 4, background: "#FFFFFF", border: "1px solid #EAEAEC", borderRadius: 12, boxShadow: "0 1px 2px rgba(16,16,24,0.04)" }} role="group" aria-label="Period">
+          {DAYS.map((d) => (
+            <button key={d} type="button" onClick={() => setDays(d)} aria-pressed={days === d}
+              style={{ height: 34, padding: "0 14px", fontSize: 14, borderRadius: 9, border: "none", cursor: "pointer", whiteSpace: "nowrap",
+                background: days === d ? PRIMARY : "transparent", color: days === d ? "#FFFFFF" : "#27272A", fontWeight: days === d ? 500 : 400 }}>
+              {d === 365 ? "12 months" : `${d} days`}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-2 an-selects">
+          <select aria-label="Department" style={control} value={department} onChange={(e) => setDepartment(e.target.value)}>
+            <option value="">All departments</option>
+            {options?.departments.map((d) => <option key={d} value={d}>{d}</option>)}
+          </select>
+          <select aria-label="Form" style={control} value={form} onChange={(e) => setForm(e.target.value)}>
+            <option value="">All forms</option>
+            {options?.forms.map((f) => <option key={f} value={f}>{f}</option>)}
+          </select>
         </div>
       </div>
 
@@ -279,8 +286,9 @@ function AnalyticsPage() {
             </Panel>
           </div>
 
-          <Panel title="Where work is waiting" note="Approvers with steps open now, overdue first"
-            aside={<Link to="/reports" className="print:hidden" style={{ fontSize: 12.5, color: "#3F6399", textDecoration: "none" }}>Open approvals report →</Link>}>
+          {/* The design drops the "Open approvals report" link here; the same
+              place (/reports) is the Reports button in the header. */}
+          <Panel title="Where work is waiting" note="Approvers with steps open now, overdue first">
             <table className="w-full" style={{ fontSize: 12.5, borderCollapse: "collapse" }} data-testid="bottlenecks">
               <thead>
                 <tr style={{ color: MUTED, textAlign: "left" }}>
@@ -348,7 +356,7 @@ function Kpi({ label, value, sub, delta: d, span, lowerIsBetter, warn }: {
   const good = d && d.dir !== "flat" ? (d.dir === "down") === !!lowerIsBetter : null;
   const Icon = !d || d.dir === "flat" ? Minus : d.dir === "up" ? ArrowUpRight : ArrowDownRight;
   return (
-    <div className="bg-white print-keep" style={{ border: "1px solid #E3E8EF", borderRadius: 14, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", padding: "14px 16px" }}>
+    <div className="bg-white print-keep" style={{ border: "1px solid #EAEAEC", borderRadius: 14, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", padding: "14px 16px" }}>
       <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: MUTED }}>
         {warn && <AlertTriangle size={13} style={{ color: "#B45309" }} aria-label="Needs attention" />}
         {label}
