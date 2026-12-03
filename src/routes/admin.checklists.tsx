@@ -30,6 +30,8 @@ function ChecklistsPage() {
   const [tracks, setTracks] = useState<Track[] | null>(null);
   const [saved, setSaved] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  // Which track the list on the left has open (design: one track at a time).
+  const [sel, setSel] = useState(0);
 
   useEffect(() => {
     void (async () => {
@@ -68,9 +70,7 @@ function ChecklistsPage() {
     <Page
       title="Clearance Checklists"
       wide
-      intro={<>What each department checks before its track of a request clears: handover, property recovery, official portals.
-        Whoever holds the track ticks each item, and the step cannot be approved while one is open. Items taken off stay on the
-        requests that ticked them.</>}
+      intro={<>What each department must tick before its part of a request can be approved.</>}
     >
       {!canManage && <div className="mb-4"><NoPermission need="forms.settings or org.manage" /></div>}
       <Card>
@@ -86,8 +86,17 @@ function ChecklistsPage() {
       ) : tracks.length === 0 ? (
         <Card><div style={{ fontSize: 13, color: "#6B6B76" }}>This form's chain has no named tracks or stages. Name a stage in the form builder to give it a checklist.</div></Card>
       ) : (
-        <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))" }} data-testid="checklist-tracks">
-          {tracks.map((t) => {
+        <div className="cl-layout" data-testid="checklist-tracks">
+          <nav className="cl-nav" aria-label="Tracks">
+            {tracks.map((t, i) => (
+              <button key={t.track} type="button" onClick={() => setSel(i)} data-active={i === Math.min(sel, tracks.length - 1) ? "true" : undefined}>
+                <span className="cl-nav-name">{t.track}</span>
+                {saved[t.track] !== JSON.stringify(t.items) && <span className="cl-unsaved" title="Unsaved changes" />}
+                <span className="cl-count">{t.items.length}</span>
+              </button>
+            ))}
+          </nav>
+          {tracks.filter((_, i) => i === Math.min(sel, tracks.length - 1)).map((t) => {
             const dirty = saved[t.track] !== JSON.stringify(t.items);
             return (
               <Card

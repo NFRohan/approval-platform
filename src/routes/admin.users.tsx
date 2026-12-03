@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Lock, MoreHorizontal, Search, UserCheck, UserPlus, X } from "lucide-react";
+import { Lock, MoreHorizontal, Search, ShieldCheck, UserCheck, UserPlus, X } from "lucide-react";
 import { db } from "@/lib/db";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
 import {
@@ -11,6 +11,7 @@ import {
 } from "@/lib/admin-fn";
 import { NoPermission, Notice, OneTimeSecret, fmtWhen } from "@/components/admin/kit";
 import { Avatar, CARD16, useOutsideClose } from "@/components/campaigns/Bits";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Modal, TabBar, Tag, btn, btnDark, dashed, field } from "@/components/admin/design";
 
 export const Route = createFileRoute("/admin/users")({
@@ -84,7 +85,13 @@ function UsersPage() {
   }
 
   return (
-    <Shell action={manage ? <button type="button" style={btnDark} onClick={() => setRegistering(true)}><UserPlus size={15} />Register an account</button> : undefined}>
+    <Shell action={manage ? (
+      // The two-step sign-in policy moved off the page into a dialog beside the register button (design).
+      <div className="flex items-center" style={{ gap: 8 }}>
+        <MfaLauncher />
+        <button type="button" style={btnDark} onClick={() => setRegistering(true)}><UserPlus size={15} />Register an account</button>
+      </div>
+    ) : undefined}>
       {error && <Notice tone="red">{error}</Notice>}
       {secret && <OneTimeSecret label={secret.label} value={secret.value} onDone={() => setSecret(null)} />}
 
@@ -176,8 +183,6 @@ function UsersPage() {
         </section>
       </div>
 
-      {manage && <MfaPolicyCard />}
-
       {manage && (
         <Register
           open={registering}
@@ -209,6 +214,29 @@ function Shell({ action, children }: { action?: React.ReactNode; children: React
       </div>
       {children}
     </div>
+  );
+}
+
+/** The button that opens the two-step sign-in policy in a dialog; the dialog's
+ *  CSS (.mfa-modal) hides the card's own heading and frame. */
+function MfaLauncher() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="rd-btn-secondary inline-flex items-center"
+              style={{ gap: 7, height: 38, padding: "0 16px", borderRadius: 10, fontSize: 13.5, fontWeight: 500, cursor: "pointer" }}>
+        <ShieldCheck size={15} /> Two-step sign-in
+      </button>
+      <Dialog open={open} onOpenChange={(v) => setOpen(!!v)}>
+        <DialogContent className="deleg-modal mfa-modal" style={{ maxWidth: 560, borderRadius: 20, border: 0, maxHeight: "calc(100vh - 48px)", overflowY: "auto" }}>
+          <DialogHeader>
+            <DialogTitle>Two-step sign-in</DialogTitle>
+            <DialogDescription>{null}</DialogDescription>
+          </DialogHeader>
+          <MfaPolicyCard />
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
@@ -412,7 +440,7 @@ function AccountRow({ account: a, self, manage, roles, held, act, showSecret }: 
             </button>
           )}
           {menu && (
-            <div role="menu" style={{ position: "absolute", right: 16, top: 50, minWidth: 180, padding: 5, background: "#FFFFFF", border: "1px solid #E3E8EF", borderRadius: 11, boxShadow: "0 12px 32px -8px rgba(16,16,24,0.18)", display: "flex", flexDirection: "column", gap: 1, zIndex: 10, textAlign: "left" }}>
+            <div role="menu" style={{ position: "absolute", right: 16, top: 50, minWidth: 180, padding: 5, background: "#FFFFFF", border: "1px solid #EAEAEC", borderRadius: 11, boxShadow: "0 12px 32px -8px rgba(16,16,24,0.18)", display: "flex", flexDirection: "column", gap: 1, zIndex: 10, textAlign: "left" }}>
               {items.map((it) => (
                 <button key={it.label} type="button" role="menuitem" className="hover:bg-zinc-50" onClick={() => { setMenu(false); it.run(); }}
                         style={{ display: "flex", alignItems: "center", width: "100%", height: 34, padding: "0 12px", border: 0, background: "transparent", borderRadius: 7, fontSize: 13, textAlign: "left", cursor: "pointer", color: it.danger ? "#B4372D" : "#27272A" }}>

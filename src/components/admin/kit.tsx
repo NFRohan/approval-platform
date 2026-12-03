@@ -10,7 +10,7 @@ export const inputStyle: CSSProperties = {
   width: "100%",
   padding: "8px 11px",
   fontSize: 13.5,
-  border: "1px solid #E3E8EF",
+  border: "1px solid #EAEAEC",
   borderRadius: 8,
   background: "#fff",
   color: "#0F0F12",
@@ -22,7 +22,7 @@ export function Page({ title, intro, children, wide, full }: { title: string; in
   return (
     <div className={full || wide ? "mx-auto max-w-[1480px]" : "max-w-3xl mx-auto"} style={{ padding: "18px 28px 40px" }}>
       <div style={{ padding: "4px 2px 6px", marginBottom: 14 }}>
-        <h1 style={{ fontSize: 15, fontWeight: 500, letterSpacing: "-0.01em", color: "#1B2230", margin: 0 }}>{title}</h1>
+        <h1 style={{ fontSize: 15, fontWeight: 500, letterSpacing: "-0.01em", color: "#0F0F12", margin: 0 }}>{title}</h1>
         {intro && <p style={{ marginTop: 3, fontSize: 13.5, color: "#6B6B76", lineHeight: 1.55, maxWidth: 760 }}>{intro}</p>}
       </div>
       {children}
@@ -136,7 +136,7 @@ export function Notice({ children, tone = "amber" }: { children: ReactNode; tone
 /** Shown in place of a screen the acting person has no permission for. The database refuses regardless. */
 export function NoPermission({ need }: { need: string }) {
   return (
-    <div className="rounded-xl text-center" style={{ padding: "48px 24px", border: "1px dashed #E3E8EF", color: "#6B6B76", fontSize: 13.5 }}>
+    <div className="rounded-xl text-center" style={{ padding: "48px 24px", border: "1px dashed #EAEAEC", color: "#6B6B76", fontSize: 13.5 }}>
       <ShieldAlert size={22} style={{ margin: "0 auto 10px", color: "#9A9AA3" }} />
       This needs the <strong>{need}</strong> permission, which your roles do not grant.
     </div>

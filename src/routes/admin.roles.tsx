@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { KeyRound, Plus, ShieldCheck, X } from "lucide-react";
+import { ChevronDown, KeyRound, Plus, ShieldCheck, X } from "lucide-react";
 import { db } from "@/lib/db";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
 import { assignRole, createRole, decideRole, proposeRoleChange, assignRoleGroup } from "@/lib/admin-fn";
@@ -79,7 +79,7 @@ function RolesPage() {
     <div className="flex flex-wrap items-end justify-between" style={{ gap: 12, padding: "4px 2px 0" }}>
       <div className="flex flex-col" style={{ gap: 4, maxWidth: 680 }}>
         <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#0F0F12", letterSpacing: "-0.01em" }}>Roles</h1>
-        <p style={{ margin: 0, fontSize: 13.5, color: "#5D6878" }}>A role is a set of permissions. New roles and changes take effect once someone other than the author approves them.</p>
+        <p style={{ margin: 0, fontSize: 13.5, color: "#6B6B76" }}>Sets of permissions. Changes apply once a second person approves them.</p>
       </div>
       {manage && <button type="button" style={btnDark} onClick={() => setCreating(true)}><Plus size={15} />New role</button>}
     </div>
@@ -281,6 +281,8 @@ function RoleCard({ role: r, manage, assign, me, holders, employees, nameOf, act
   nameOf: Map<string, string>; act: Act;
 }) {
   const [editing, setEditing] = useState(false);
+  // Cards start folded to a one-line summary (design); the chevron opens the details.
+  const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState("");
   const [addingGroup, setAddingGroup] = useState("");
   const [addingForm, setAddingForm] = useState("");
@@ -292,8 +294,8 @@ function RoleCard({ role: r, manage, assign, me, holders, employees, nameOf, act
   const live = r.status === "active";
 
   return (
-    <section style={{ ...CARD16, overflow: "hidden" }}>
-      <div className="flex items-start justify-between" style={{ gap: 12, padding: "16px 20px" }}>
+    <section className="role-card" data-open={open ? "true" : undefined} style={{ ...CARD16, overflow: "hidden" }}>
+      <div className="flex items-start justify-between role-head" style={{ gap: 12, padding: "16px 20px" }}>
         <span className="flex items-start min-w-0" style={{ gap: 12 }}>
           <span style={{ ...iconBox, width: 34, height: 34, borderRadius: 10 }}><ShieldCheck size={16} /></span>
           <span className="flex flex-col" style={{ gap: 3 }}>
@@ -305,9 +307,23 @@ function RoleCard({ role: r, manage, assign, me, holders, employees, nameOf, act
             {r.description && <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{r.description}</span>}
           </span>
         </span>
-        {manage && live && !r.pending_permissions && <button type="button" style={btn} onClick={() => setEditing(true)}>Change</button>}
+        <span className="role-sum">
+          <span className="role-pill">{r.scope_department ? `${r.scope_department} only` : "Whole organisation"}</span>
+          <span className="role-pill">{`${r.permissions.length} permission${r.permissions.length === 1 ? "" : "s"}`}</span>
+          <span className="role-holders">
+            {holders.slice(0, 3).map((id) => <Avatar key={id} name={nameOf.get(id) ?? id} size={24} />)}
+            <span className="role-holders-text">{holders.length === 0 ? "Nobody" : holders.length === 1 ? nameOf.get(holders[0]) ?? holders[0] : `${holders.length} people`}</span>
+          </span>
+        </span>
+        <span className="role-actions">
+          {manage && live && !r.pending_permissions && <button type="button" style={btn} onClick={() => setEditing(true)}>Change</button>}
+          <button type="button" className="role-toggle" data-role-toggle={r.name} aria-expanded={open} aria-label={open ? "Hide details" : "Show details"} onClick={() => setOpen(!open)}>
+            <ChevronDown size={16} />
+          </button>
+        </span>
       </div>
 
+      {open && <>
       <Line label="Scope & permissions">
         <span style={chip}>{r.scope_department ? `${r.scope_department} only` : "Whole organisation"}</span>
         {r.permissions.map((p) => <span key={p} style={{ ...chip, background: "#EFF3F9", borderColor: "#E5ECF6", color: "#3F6399" }}>{PERMISSION_LABELS[p] ?? p}</span>)}
@@ -383,6 +399,7 @@ function RoleCard({ role: r, manage, assign, me, holders, employees, nameOf, act
           {" · "}created by <span style={{ color: "#0F0F12" }}>{nameOf.get(r.created_by ?? "") ?? r.created_by ?? "—"}</span>
         </div>
       )}
+      </>}
 
       {editing && (
         <RoleEditor

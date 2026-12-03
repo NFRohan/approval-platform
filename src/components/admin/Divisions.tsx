@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { GitMerge, Pencil, Plus } from "lucide-react";
 import { db } from "@/lib/db";
 import { Button, Card, Pill, inputStyle } from "@/components/admin/kit";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 type Dept = { id: string; name: string; head_employee_id: string | null; hrbp_employee_id: string | null; cxo_employee_id: string | null };
 type Person = { employee_id: string; name: string; department: string | null; active: boolean };
@@ -33,12 +34,15 @@ export function Divisions({ canManage }: { canManage: boolean }) {
 
   return (
     <Card title="Divisions" aside={canManage && !adding ? <Button small onClick={() => setAdding(true)}><Plus size={12} /> New division</Button> : undefined}>
-      <p style={{ fontSize: 13, color: "#4A5668", margin: "0 0 12px" }}>
-        Approval routes find a requester's head of department, HR business partner and CXO here. Renaming or merging a division
-        carries its people, the forms offered to it and the reports filtered by it. A division the HR file names for the first time
-        is added on its own.
-      </p>
-      {adding && <NewDivision people={people} onDone={async () => { setAdding(false); await load(); }} />}
+      {/* The design keeps the paragraph's spacing but drops its explanation. */}
+      <p style={{ fontSize: 13, color: "#3F3F46", margin: "0 0 12px" }} />
+      {/* New, change and merge open in dialogs rather than inline (design). */}
+      <Dialog open={adding} onOpenChange={(v) => setAdding(!!v)}>
+        <DialogContent className="deleg-modal division-modal" style={MODAL(520)}>
+          <DialogHeader><DialogTitle>New division</DialogTitle><DialogDescription>{null}</DialogDescription></DialogHeader>
+          <NewDivision people={people} onDone={async () => { setAdding(false); await load(); }} />
+        </DialogContent>
+      </Dialog>
       <div data-testid="divisions">
         {depts.map((d) => (
           <div key={d.id} style={{ padding: "10px 2px", borderTop: "1px solid #F2F4F7" }} data-division={d.name}>
@@ -56,14 +60,26 @@ export function Divisions({ canManage }: { canManage: boolean }) {
                 </div>
               )}
             </div>
-            {editing === d.id && <EditDivision dept={d} people={people} onDone={async () => { setEditing(null); await load(); }} />}
-            {merging === d.id && <MergeDivision dept={d} others={depts.filter((x) => x.id !== d.id)} count={count(d.name)} onDone={async () => { setMerging(null); await load(); }} />}
+            <Dialog open={editing === d.id} onOpenChange={(v) => { if (!v) setEditing(null); }}>
+              <DialogContent className="deleg-modal division-modal" style={MODAL(560)}>
+                <DialogHeader><DialogTitle>{"Change " + d.name}</DialogTitle><DialogDescription>{null}</DialogDescription></DialogHeader>
+                <EditDivision dept={d} people={people} onDone={async () => { setEditing(null); await load(); }} />
+              </DialogContent>
+            </Dialog>
+            <Dialog open={merging === d.id} onOpenChange={(v) => { if (!v) setMerging(null); }}>
+              <DialogContent className="deleg-modal division-modal" style={MODAL(520)}>
+                <DialogHeader><DialogTitle>{"Merge " + d.name}</DialogTitle><DialogDescription>{null}</DialogDescription></DialogHeader>
+                <MergeDivision dept={d} others={depts.filter((x) => x.id !== d.id)} count={count(d.name)} onDone={async () => { setMerging(null); await load(); }} />
+              </DialogContent>
+            </Dialog>
           </div>
         ))}
       </div>
     </Card>
   );
 }
+
+const MODAL = (maxWidth: number): React.CSSProperties => ({ maxWidth, borderRadius: 20, border: 0, maxHeight: "calc(100vh - 48px)", overflowY: "auto" });
 
 function PersonSelect({ label, value, onChange, people }: { label: string; value: string; onChange: (v: string) => void; people: Person[] }) {
   return (

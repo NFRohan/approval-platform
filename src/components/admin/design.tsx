@@ -4,10 +4,10 @@ import { CARD16 } from "@/components/campaigns/Bits";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 // The design's controls.
-export const btn: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 7, height: 36, padding: "0 14px", border: "1px solid #E3E8EF", background: "#FFFFFF", borderRadius: 9, fontSize: 13.5, color: "#344050", cursor: "pointer" };
+export const btn: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 7, height: 36, padding: "0 14px", border: "1px solid #EAEAEC", background: "#FFFFFF", borderRadius: 9, fontSize: 13.5, color: "#27272A", cursor: "pointer" };
 export const btnDark: React.CSSProperties = { ...btn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500, padding: "0 16px", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)" };
-export const field: React.CSSProperties = { height: 38, boxSizing: "border-box", width: "100%", padding: "0 12px", border: "1px solid #E3E8EF", borderRadius: 9, background: "#FFFFFF", fontSize: 13.5, color: "#0F0F12" };
-export const dashed: React.CSSProperties = { height: 24, padding: "0 8px", border: "1px dashed #CBD3DE", background: "transparent", borderRadius: 6, fontSize: 12, color: "#5D6878", cursor: "pointer" };
+export const field: React.CSSProperties = { height: 38, boxSizing: "border-box", width: "100%", padding: "0 12px", border: "1px solid #EAEAEC", borderRadius: 9, background: "#FFFFFF", fontSize: 13.5, color: "#0F0F12" };
+export const dashed: React.CSSProperties = { height: 24, padding: "0 8px", border: "1px dashed #D9D9DE", background: "transparent", borderRadius: 6, fontSize: 12, color: "#6B6B76", cursor: "pointer" };
 
 const TONES = {
   green: ["#EAF6EF", "#1F6B47"], blue: ["#EEF5FD", "#2C4F7C"], indigo: ["#EFF3F9", "#3F6399"], zinc: ["#F1F3F6", "#3F3F46"],
@@ -25,7 +25,7 @@ export function Modal({ open, onClose, title, sub, children, foot, width = 520 }
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="p-0 gap-0 overflow-hidden" style={{ maxWidth: width, borderRadius: 16, border: 0, boxShadow: "0 24px 60px -12px rgba(16,16,24,0.35)", maxHeight: "calc(100vh - 32px)", overflowY: "auto" }}>
         <div className="flex flex-col" style={{ gap: 2, padding: "16px 20px", borderBottom: "1px solid #EEF0F4" }}>
-          <DialogTitle style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230" }}>{title}</DialogTitle>
+          <DialogTitle style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#0F0F12" }}>{title}</DialogTitle>
           {sub && <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{sub}</span>}
         </div>
         <div className="flex flex-col" style={{ padding: "18px 20px", gap: 14 }}>{children}</div>
