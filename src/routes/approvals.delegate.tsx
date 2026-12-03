@@ -157,7 +157,7 @@ function DelegationPage() {
     height: 36,
     padding: "0 11px",
     fontSize: 13,
-    border: "1px solid #E3E8EF",
+    border: "1px solid #EAEAEC",
     borderRadius: 9,
     background: "#fff",
     color: "#1B2230",
@@ -349,7 +349,7 @@ function DelegationPage() {
                 </div>
                 <button
                   onClick={() => handleDelete(d.id)}
-                  style={{ width: 32, height: 32, display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: 8, background: "#FFFFFF", border: "1px solid #E3E8EF", color: "#B4372D", cursor: "pointer" }}
+                  style={{ width: 32, height: 32, display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: 8, background: "#FFFFFF", border: "1px solid #EAEAEC", color: "#B4372D", cursor: "pointer" }}
                   title="Remove delegation"
                   aria-label="Remove delegation"
                 >
@@ -403,12 +403,12 @@ function LeaverHandOver({ actor }: { actor: string }) {
 
   const active = people.filter((p) => p.active !== false);
   const left = people.filter((p) => p.active === false);
-  const sel: React.CSSProperties = { height: 36, padding: "0 10px", fontSize: 13, border: "1px solid #E3E8EF", borderRadius: 9, background: "#fff", color: "#1B2230", minWidth: 200 };
+  const sel: React.CSSProperties = { height: 36, padding: "0 10px", fontSize: 13, border: "1px solid #E3E8EF", borderRadius: 9, background: "#fff", color: "#0F0F12", minWidth: 200 };
 
   return (
-    <div className="bg-white mt-8" style={{ border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", padding: "16px 20px" }}>
-      <div style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>Somebody is leaving</div>
-      <p style={{ fontSize: 13, color: "#5D6878", margin: "4px 0 12px" }}>
+    <div className="bg-white mt-8" style={{ border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", padding: "16px 20px" }}>
+      <div style={{ fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>Somebody is leaving</div>
+      <p style={{ fontSize: 13, color: "#6B6B76", margin: "4px 0 12px" }}>
         Hand everything of theirs to a successor for good: the approvals waiting on them now and later,
         every rule and department role that names them, and the people who report to them.
       </p>
@@ -425,13 +425,13 @@ function LeaverHandOver({ actor }: { actor: string }) {
         <button
           onClick={go}
           disabled={!leaver || !successor || busy}
-          style={{ height: 36, padding: "0 16px", fontSize: 13.5, fontWeight: 500, borderRadius: 9, border: "none", background: !leaver || !successor || busy ? "#F0F3F7" : "#B4372D", color: !leaver || !successor || busy ? "#8A94A3" : "#fff", cursor: !leaver || !successor || busy ? "default" : "pointer" }}
+          style={{ height: 36, padding: "0 16px", fontSize: 13.5, fontWeight: 500, borderRadius: 9, border: "none", background: !leaver || !successor || busy ? "#F2F4F7" : "#B4372D", color: !leaver || !successor || busy ? "#9A9AA3" : "#fff", cursor: !leaver || !successor || busy ? "default" : "pointer" }}
         >
           Hand over
         </button>
       </div>
       {left.length > 0 && (
-        <div style={{ fontSize: 12, color: "#8A94A3", marginTop: 10 }}>
+        <div style={{ fontSize: 12, color: "#9A9AA3", marginTop: 10 }}>
           Left: {left.map((p) => p.name).join(", ")}
         </div>
       )}

@@ -26,7 +26,7 @@ const KIND: Record<AdminItem["kind"], string> = {
 };
 
 function OpenLink({ item }: { item: AdminItem }) {
-  const style = { fontSize: 12.5, color: "#3A4FC0", textDecoration: "underline" } as const;
+  const style = { fontSize: 12.5, color: "#3F6399", textDecoration: "underline" } as const;
   if (item.kind === "report") return <Link to="/reports/$reportId" params={{ reportId: item.id }} style={style}>Open the report</Link>;
   if (item.kind === "role") return <Link to="/admin/roles" style={style}>Open Roles</Link>;
   return <Link to="/admin/users" style={style}>Open Users</Link>;
@@ -66,11 +66,11 @@ export function AdminQueue({ employeeId, onCount }: { employeeId: string; onCoun
   if (items.length === 0) return null;
 
   return (
-    <section className="rounded-xl bg-white mb-5" style={{ border: "1px solid #E3E8EF" }} aria-label="Needs an administrator">
-      <div className="flex items-center gap-2" style={{ padding: "14px 18px", borderBottom: "1px solid #F0F3F7" }}>
-        <ShieldCheck size={16} style={{ color: "#3A4FC0" }} />
-        <span style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }}>Needs an administrator</span>
-        <span className="rounded-full" style={{ fontSize: 11.5, fontWeight: 500, padding: "1px 8px", background: "#EEF1FD", color: "#3A4FC0" }}>
+    <section className="rounded-xl bg-white mb-5" style={{ border: "1px solid #EAEAEC" }} aria-label="Needs an administrator">
+      <div className="flex items-center gap-2" style={{ padding: "14px 18px", borderBottom: "1px solid #F2F4F7" }}>
+        <ShieldCheck size={16} style={{ color: "#3F6399" }} />
+        <span style={{ fontSize: 14, fontWeight: 500, color: "#0F0F12" }}>Needs an administrator</span>
+        <span className="rounded-full" style={{ fontSize: 11.5, fontWeight: 500, padding: "1px 8px", background: "#EFF3F9", color: "#3F6399" }}>
           {items.length}
         </span>
         <span style={{ fontSize: 12.5, color: "#5D6878", marginLeft: 4 }}>
@@ -82,13 +82,13 @@ export function AdminQueue({ employeeId, onCount }: { employeeId: string; onCoun
           const key = item.kind + item.id;
           const open = rejecting === key;
           return (
-            <div key={key} style={{ padding: "14px 18px", borderTop: "1px solid #F0F3F7" }} data-admin-item={item.kind}>
+            <div key={key} style={{ padding: "14px 18px", borderTop: "1px solid #F2F4F7" }} data-admin-item={item.kind}>
               <div className="flex items-start gap-3">
                 <span className="rounded-md shrink-0" style={{ fontSize: 11, fontWeight: 500, padding: "2px 7px", background: "#F0F3F7", color: "#4A5668", marginTop: 2 }}>
                   {KIND[item.kind]}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <div style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }}>{item.title}</div>
+                  <div style={{ fontSize: 14, fontWeight: 500, color: "#0F0F12" }}>{item.title}</div>
                   {item.detail && <div style={{ fontSize: 13, color: "#344050", marginTop: 3 }}>{item.detail}</div>}
                   {item.note && (
                     <div style={{ fontSize: 13, color: "#4A5668", marginTop: 6, paddingLeft: 10, borderLeft: "2px solid #E3E8EF" }}>
@@ -132,11 +132,11 @@ export function AdminQueue({ employeeId, onCount }: { employeeId: string; onCoun
                     placeholder={`Why not? ${item.requested_by_name ?? "Whoever asked"} will see this.`}
                     rows={2}
                     className="rounded-md"
-                    style={{ padding: "8px 10px", fontSize: 13, border: "1px solid #E3E8EF", resize: "vertical" }}
+                    style={{ padding: "8px 10px", fontSize: 13, border: "1px solid #EAEAEC", resize: "vertical" }}
                   />
                   <div className="flex gap-2 justify-end">
                     <button type="button" onClick={() => setRejecting(null)} className="rounded-md"
-                            style={{ padding: "6px 12px", fontSize: 13, border: "1px solid #E3E8EF", background: "#fff", color: "#344050" }}>
+                            style={{ padding: "6px 12px", fontSize: 13, border: "1px solid #EAEAEC", background: "#fff", color: "#27272A" }}>
                       Cancel
                     </button>
                     <button type="button" disabled={busy === item.id + item.kind} onClick={() => decide(item, false)}

@@ -130,12 +130,12 @@ function FormulaEditor({
           onChange({ formula: e.target.value });
         }}
       />
-      <p style={{ fontSize: 11, color: "#5D6878", lineHeight: 1.5, margin: 0 }}>
-        Reference fields with <code style={{ background: "#F0F3F7", padding: "1px 4px", borderRadius: 3 }}>{"{Field Label}"}</code>. Supports arithmetic and math functions.
+      <p style={{ fontSize: 11, color: "#6B6B76", lineHeight: 1.5, margin: 0 }}>
+        Reference fields with <code style={{ background: "#F2F4F7", padding: "1px 4px", borderRadius: 3 }}>{"{Field Label}"}</code>. Supports arithmetic and math functions.
       </p>
 
       <div>
-        <p style={{ fontSize: 11, color: "#8A94A3", marginBottom: 5 }}>Functions:</p>
+        <p style={{ fontSize: 11, color: "#9A9AA3", marginBottom: 5 }}>Functions:</p>
         <div className="flex flex-wrap gap-1.5">
           {FUNC_CHIPS.map((fn) => (
             <button
@@ -150,7 +150,7 @@ function FormulaEditor({
       </div>
 
       <div>
-        <p style={{ fontSize: 11, color: "#8A94A3", marginBottom: 5 }}>System variables:</p>
+        <p style={{ fontSize: 11, color: "#9A9AA3", marginBottom: 5 }}>System variables:</p>
         <div className="flex flex-wrap gap-1.5">
           {SYS_VARS.map((v) => (
             <button
@@ -166,13 +166,13 @@ function FormulaEditor({
 
       {numericFields.length > 0 && (
         <div>
-          <p style={{ fontSize: 11, color: "#8A94A3", marginBottom: 5 }}>Fields:</p>
+          <p style={{ fontSize: 11, color: "#9A9AA3", marginBottom: 5 }}>Fields:</p>
           <div className="flex flex-wrap gap-1.5">
             {numericFields.map((f) => (
               <button
                 key={f.id}
                 onClick={() => insertToken(f.label)}
-                style={{ padding: "3px 9px", fontSize: 11, borderRadius: 9999, border: "1px solid #E3E8EF", background: "#FBFCFD", color: "#344050", cursor: "pointer", fontFamily: "var(--font-mono, monospace)" }}
+                style={{ padding: "3px 9px", fontSize: 11, borderRadius: 9999, border: "1px solid #EAEAEC", background: "#F7F8FA", color: "#27272A", cursor: "pointer", fontFamily: "var(--font-mono, monospace)" }}
               >
                 {"{" + f.label + "}"}
               </button>
@@ -192,22 +192,22 @@ function FieldTab({ field, allFields, onChange, onDelete }: { field: PlacedField
   return (
     <div className="flex flex-col gap-3.5" style={{ padding: 16 }}>
       <label className="flex flex-col gap-1.5">
-        <span style={{ fontSize: 11.5, fontWeight: 500, color: "#344050" }}>Field Label</span>
+        <span style={{ fontSize: 11.5, fontWeight: 500, color: "#27272A" }}>Field Label</span>
         <input value={field.label} onChange={(e) => onChange({ label: e.target.value })} style={inputStyle} />
       </label>
 
       {field.kind !== "calculation" && (
-        <div className="flex items-center justify-between rounded-md" style={{ padding: "10px 12px", border: "1px solid #E3E8EF" }}>
+        <div className="flex items-center justify-between rounded-md" style={{ padding: "10px 12px", border: "1px solid #EAEAEC" }}>
           <div>
-            <div className="font-medium" style={{ fontSize: 12.5, color: "#1B2230" }}>Required</div>
-            <div style={{ fontSize: 11, color: "#8A94A3" }}>Cannot submit without value</div>
+            <div className="font-medium" style={{ fontSize: 12.5, color: "#0F0F12" }}>Required</div>
+            <div style={{ fontSize: 11, color: "#9A9AA3" }}>Cannot submit without value</div>
           </div>
           <Toggle on={field.required} onChange={(v) => onChange({ required: v })} />
         </div>
       )}
 
       <label className="flex flex-col gap-1.5">
-        <span style={{ fontSize: 11.5, fontWeight: 500, color: "#344050" }}>Helper text</span>
+        <span style={{ fontSize: 11.5, fontWeight: 500, color: "#27272A" }}>Helper text</span>
         <input
           value={field.helper}
           placeholder="Optional guidance shown below the field"
@@ -218,7 +218,7 @@ function FieldTab({ field, allFields, onChange, onDelete }: { field: PlacedField
 
       {(field.kind === "text" || field.kind === "textarea") && (
         <label className="flex flex-col gap-1.5">
-          <span style={{ fontSize: 11.5, fontWeight: 500, color: "#344050" }}>Starts filled with</span>
+          <span style={{ fontSize: 11.5, fontWeight: 500, color: "#27272A" }}>Starts filled with</span>
           <textarea
             aria-label="Starts filled with"
             value={field.prefill ?? ""}
@@ -232,7 +232,7 @@ function FieldTab({ field, allFields, onChange, onDelete }: { field: PlacedField
 
       {showPlaceholder && (
         <label className="flex flex-col gap-1.5">
-          <span style={{ fontSize: 11.5, fontWeight: 500, color: "#344050" }}>Placeholder</span>
+          <span style={{ fontSize: 11.5, fontWeight: 500, color: "#27272A" }}>Placeholder</span>
           <input
             value={field.placeholder ?? ""}
             placeholder="Shown inside the empty input"
@@ -244,7 +244,7 @@ function FieldTab({ field, allFields, onChange, onDelete }: { field: PlacedField
 
       {showOptions && (
         <label className="flex flex-col gap-1.5">
-          <span style={{ fontSize: 11.5, fontWeight: 500, color: "#344050" }}>Options (one per line)</span>
+          <span style={{ fontSize: 11.5, fontWeight: 500, color: "#27272A" }}>Options (one per line)</span>
           <OptionsEditor options={field.options ?? []} onChange={(opts) => onChange({ options: opts })} />
         </label>
       )}
@@ -252,10 +252,10 @@ function FieldTab({ field, allFields, onChange, onDelete }: { field: PlacedField
       {field.kind === "reviewer" && <ReviewerSettings field={field} onChange={onChange} />}
 
       {field.kind === "multi_select" && (
-        <div className="flex items-center justify-between rounded-md" style={{ padding: "10px 12px", border: "1px solid #E3E8EF" }}>
+        <div className="flex items-center justify-between rounded-md" style={{ padding: "10px 12px", border: "1px solid #EAEAEC" }}>
           <div>
-            <div className="font-medium" style={{ fontSize: 12.5, color: "#1B2230" }}>Allow adding more</div>
-            <div style={{ fontSize: 11, color: "#8A94A3" }}>The requester can add an option of their own</div>
+            <div className="font-medium" style={{ fontSize: 12.5, color: "#0F0F12" }}>Allow adding more</div>
+            <div style={{ fontSize: 11, color: "#9A9AA3" }}>The requester can add an option of their own</div>
           </div>
           <Toggle on={!!field.allowOther} onChange={(v) => onChange({ allowOther: v })} />
         </div>
@@ -263,14 +263,14 @@ function FieldTab({ field, allFields, onChange, onDelete }: { field: PlacedField
 
       {field.kind === "calculation" && (
         <label className="flex flex-col gap-1.5">
-          <span style={{ fontSize: 11.5, fontWeight: 500, color: "#344050" }}>Formula</span>
+          <span style={{ fontSize: 11.5, fontWeight: 500, color: "#27272A" }}>Formula</span>
           <FormulaEditor field={field} allFields={allFields} onChange={onChange} />
         </label>
       )}
 
       {showMaxStars && (
         <label className="flex flex-col gap-1.5">
-          <span style={{ fontSize: 11.5, fontWeight: 500, color: "#344050" }}>Max stars</span>
+          <span style={{ fontSize: 11.5, fontWeight: 500, color: "#27272A" }}>Max stars</span>
           <div className="flex items-center gap-3">
             {[3, 5, 7, 10].map((n) => {
               const active = (field.validation?.maxStars ?? 5) === n;
@@ -283,9 +283,9 @@ function FieldTab({ field, allFields, onChange, onDelete }: { field: PlacedField
                     fontSize: 12,
                     fontWeight: active ? 600 : 400,
                     borderRadius: 6,
-                    border: `1px solid ${active ? "var(--color-brand-500)" : "#E3E8EF"}`,
-                    background: active ? "#EEF1FD" : "#fff",
-                    color: active ? "var(--color-brand-500)" : "#4A5668",
+                    border: `1px solid ${active ? "var(--color-brand-500)" : "#EAEAEC"}`,
+                    background: active ? "#EFF3F9" : "#fff",
+                    color: active ? "var(--color-brand-500)" : "#3F3F46",
                     cursor: "pointer",
                   }}
                 >
@@ -297,11 +297,11 @@ function FieldTab({ field, allFields, onChange, onDelete }: { field: PlacedField
         </label>
       )}
 
-      <div style={{ borderTop: "1px solid #F0F3F7", paddingTop: 12, marginTop: 4 }}>
+      <div style={{ borderTop: "1px solid #F2F4F7", paddingTop: 12, marginTop: 4 }}>
         <button
           onClick={onDelete}
           className="inline-flex items-center gap-1.5 cursor-pointer"
-          style={{ fontSize: 12, color: "#5D6878", background: "transparent", border: "none" }}
+          style={{ fontSize: 12, color: "#6B6B76", background: "transparent", border: "none" }}
         >
           <Trash size={12} /> Delete field
         </button>
@@ -320,7 +320,7 @@ function ValidationTab({ field, onChange }: { field: PlacedField; onChange: (p: 
   if (!isText && !isNumeric && !isSelect) {
     return (
       <div style={{ padding: "40px 20px", textAlign: "center" }}>
-        <p style={{ fontSize: 12.5, color: "#8A94A3", lineHeight: 1.6 }}>
+        <p style={{ fontSize: 12.5, color: "#9A9AA3", lineHeight: 1.6 }}>
           No validation options available for <strong>{field.kind}</strong> fields.
         </p>
       </div>
@@ -336,10 +336,10 @@ function ValidationTab({ field, onChange }: { field: PlacedField; onChange: (p: 
       {isText && (
         <>
           <div className="flex flex-col gap-1.5">
-            <span style={{ fontSize: 11.5, fontWeight: 500, color: "#344050" }}>Character limits</span>
+            <span style={{ fontSize: 11.5, fontWeight: 500, color: "#27272A" }}>Character limits</span>
             <div className="flex items-center gap-3">
               <div className="flex flex-col gap-1">
-                <span style={{ fontSize: 10.5, color: "#5D6878" }}>Min</span>
+                <span style={{ fontSize: 10.5, color: "#6B6B76" }}>Min</span>
                 <input
                   type="number"
                   min={0}
@@ -349,9 +349,9 @@ function ValidationTab({ field, onChange }: { field: PlacedField; onChange: (p: 
                   onChange={(e) => patch({ minLength: e.target.value ? Number(e.target.value) : undefined })}
                 />
               </div>
-              <span style={{ marginTop: 18, color: "#CFD7E2" }}>—</span>
+              <span style={{ marginTop: 18, color: "#DCDCE0" }}>—</span>
               <div className="flex flex-col gap-1">
-                <span style={{ fontSize: 10.5, color: "#5D6878" }}>Max</span>
+                <span style={{ fontSize: 10.5, color: "#6B6B76" }}>Max</span>
                 <input
                   type="number"
                   min={0}
@@ -364,26 +364,26 @@ function ValidationTab({ field, onChange }: { field: PlacedField; onChange: (p: 
             </div>
           </div>
           <label className="flex flex-col gap-1.5">
-            <span style={{ fontSize: 11.5, fontWeight: 500, color: "#344050" }}>Pattern (regex)</span>
+            <span style={{ fontSize: 11.5, fontWeight: 500, color: "#27272A" }}>Pattern (regex)</span>
             <input
               style={{ ...inputStyle, fontFamily: "var(--font-mono, monospace)", fontSize: 12 }}
               value={val.pattern ?? ""}
               placeholder="e.g. ^[A-Z]{3}-\d{4}$"
               onChange={(e) => patch({ pattern: e.target.value || undefined })}
             />
-            <span style={{ fontSize: 11, color: "#8A94A3" }}>Leave blank for no pattern constraint</span>
+            <span style={{ fontSize: 11, color: "#9A9AA3" }}>Leave blank for no pattern constraint</span>
           </label>
         </>
       )}
 
       {isNumeric && (
         <div className="flex flex-col gap-1.5">
-          <span style={{ fontSize: 11.5, fontWeight: 500, color: "#344050" }}>
+          <span style={{ fontSize: 11.5, fontWeight: 500, color: "#27272A" }}>
             Value range
           </span>
           <div className="flex items-center gap-3">
             <div className="flex flex-col gap-1">
-              <span style={{ fontSize: 10.5, color: "#5D6878" }}>Min</span>
+              <span style={{ fontSize: 10.5, color: "#6B6B76" }}>Min</span>
               <input
                 type="number"
                 style={numInputStyle}
@@ -392,9 +392,9 @@ function ValidationTab({ field, onChange }: { field: PlacedField; onChange: (p: 
                 onChange={(e) => patch({ min: e.target.value ? Number(e.target.value) : undefined })}
               />
             </div>
-            <span style={{ marginTop: 18, color: "#CFD7E2" }}>—</span>
+            <span style={{ marginTop: 18, color: "#DCDCE0" }}>—</span>
             <div className="flex flex-col gap-1">
-              <span style={{ fontSize: 10.5, color: "#5D6878" }}>Max</span>
+              <span style={{ fontSize: 10.5, color: "#6B6B76" }}>Max</span>
               <input
                 type="number"
                 style={numInputStyle}
@@ -405,7 +405,7 @@ function ValidationTab({ field, onChange }: { field: PlacedField; onChange: (p: 
             </div>
           </div>
           {field.kind === "money" && (
-            <p style={{ fontSize: 11, color: "#8A94A3", marginTop: 4 }}>
+            <p style={{ fontSize: 11, color: "#9A9AA3", marginTop: 4 }}>
               The slab routing (Finance Routing tab) uses separate thresholds.
             </p>
           )}
@@ -414,10 +414,10 @@ function ValidationTab({ field, onChange }: { field: PlacedField; onChange: (p: 
 
       {isSelect && (
         <div className="flex flex-col gap-1.5">
-          <span style={{ fontSize: 11.5, fontWeight: 500, color: "#344050" }}>Selection limits</span>
+          <span style={{ fontSize: 11.5, fontWeight: 500, color: "#27272A" }}>Selection limits</span>
           <div className="flex items-center gap-3">
             <div className="flex flex-col gap-1">
-              <span style={{ fontSize: 10.5, color: "#5D6878" }}>Min choices</span>
+              <span style={{ fontSize: 10.5, color: "#6B6B76" }}>Min choices</span>
               <input
                 type="number"
                 min={0}
@@ -427,9 +427,9 @@ function ValidationTab({ field, onChange }: { field: PlacedField; onChange: (p: 
                 onChange={(e) => patch({ min: e.target.value ? Number(e.target.value) : undefined })}
               />
             </div>
-            <span style={{ marginTop: 18, color: "#CFD7E2" }}>—</span>
+            <span style={{ marginTop: 18, color: "#DCDCE0" }}>—</span>
             <div className="flex flex-col gap-1">
-              <span style={{ fontSize: 10.5, color: "#5D6878" }}>Max choices</span>
+              <span style={{ fontSize: 10.5, color: "#6B6B76" }}>Max choices</span>
               <input
                 type="number"
                 min={0}
@@ -464,7 +464,7 @@ function RoutingTab({ field, formTemplateId }: { field: PlacedField; formTemplat
 
   return (
     <div style={{ padding: "40px 20px", textAlign: "center" }}>
-      <p style={{ fontSize: 12.5, color: "#8A94A3", lineHeight: 1.6, margin: 0 }}>
+      <p style={{ fontSize: 12.5, color: "#9A9AA3", lineHeight: 1.6, margin: 0 }}>
         No routing rules apply to this field type.
       </p>
       <p style={{ fontSize: 11.5, color: "#C4C4C4", lineHeight: 1.5, margin: "8px 0 0" }}>
@@ -509,7 +509,7 @@ export function ConfigPanel({
       key={field?.id ?? "none"}
       aria-label="Configuration"
       className="flex flex-col min-h-0 overflow-hidden"
-      style={{ flex: "0 0 340px", width: 340, border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)" }}
+      style={{ flex: "0 0 340px", width: 340, border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)" }}
     >
       {/* What it configures: the field picked on the canvas, or the form itself */}
       <div style={{ padding: "12px 12px 0" }}>
@@ -522,7 +522,7 @@ export function ConfigPanel({
                       onClick={() => { if (k === "form" && field) onDeselect?.(); }}
                       title={k === "form" ? "The form's own settings: who can raise it, after approval, classification" : field ? field.label : "Pick a field on the form"}
                       style={{ flex: 1, height: 30, border: 0, borderRadius: 8, fontSize: 13, cursor: on || off ? "default" : "pointer",
-                               ...(on ? { background: "#FFFFFF", color: "#1B2230", fontWeight: 500, boxShadow: "0 1px 2px rgba(30,45,70,0.08)" } : { background: "transparent", color: "#5D6878" }) }}>
+                               ...(on ? { background: "#FFFFFF", color: "#0F0F12", fontWeight: 500, boxShadow: "0 1px 2px rgba(30,45,70,0.08)" } : { background: "transparent", color: "#6B6B76" }) }}>
                 {label}
               </button>
             );
@@ -532,14 +532,14 @@ export function ConfigPanel({
 
       {!field ? (
         emptyState ? <div className="scroll-thin flex-1 overflow-auto">{emptyState}</div> : (
-        <div className="text-center" style={{ padding: "48px 24px", fontSize: 12.5, color: "#8A94A3" }}>
+        <div className="text-center" style={{ padding: "48px 24px", fontSize: 12.5, color: "#9A9AA3" }}>
           Select a field on the canvas to configure it.
         </div>
         )
       ) : (
         <>
           {/* Tab bar */}
-          <div role="tablist" aria-label="Field settings" className="flex" style={{ gap: 2, margin: "10px 12px 2px", borderBottom: "1px solid #EDF1F5" }}>
+          <div role="tablist" aria-label="Field settings" className="flex" style={{ gap: 2, margin: "10px 12px 2px", borderBottom: "1px solid #EEF0F4" }}>
             {tabs.map((t) => (
               <button
                 key={t.id}
@@ -552,10 +552,10 @@ export function ConfigPanel({
                   height: 34,
                   fontSize: 13,
                   fontWeight: tab === t.id ? 500 : 400,
-                  color: tab === t.id ? "#1B2230" : "#5D6878",
+                  color: tab === t.id ? "#1B2230" : "#6B6B76",
                   background: "transparent",
                   border: "none",
-                  borderBottom: `2px solid ${tab === t.id ? "#344462" : "transparent"}`,
+                  borderBottom: `2px solid ${tab === t.id ? "#4A6FA5" : "transparent"}`,
                   marginBottom: -1,
                 }}
               >
@@ -588,20 +588,20 @@ function ReviewerSettings({ field, onChange }: { field: PlacedField; onChange: (
   return (
     <>
       <label className="flex flex-col gap-1.5">
-        <span style={{ fontSize: 11.5, fontWeight: 500, color: "#344050" }}>Chosen from</span>
+        <span style={{ fontSize: 11.5, fontWeight: 500, color: "#27272A" }}>Chosen from</span>
         <select value={field.team ?? ""} onChange={(e) => onChange({ team: e.target.value || undefined })} style={inputStyle}>
           <option value="">Choose a department…</option>
           {teams.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
       </label>
-      <div className="flex items-center justify-between rounded-md" style={{ padding: "10px 12px", border: "1px solid #E3E8EF" }}>
+      <div className="flex items-center justify-between rounded-md" style={{ padding: "10px 12px", border: "1px solid #EAEAEC" }}>
         <div>
-          <div className="font-medium" style={{ fontSize: 12.5, color: "#1B2230" }}>Copy the whole team</div>
-          <div style={{ fontSize: 11, color: "#8A94A3" }}>Everyone in it is CC'd on the request</div>
+          <div className="font-medium" style={{ fontSize: 12.5, color: "#0F0F12" }}>Copy the whole team</div>
+          <div style={{ fontSize: 11, color: "#9A9AA3" }}>Everyone in it is CC'd on the request</div>
         </div>
         <Toggle on={!!field.ccTeam} onChange={(v) => onChange({ ccTeam: v })} />
       </div>
-      <div style={{ fontSize: 11, color: "#5D6878", lineHeight: 1.45 }}>
+      <div style={{ fontSize: 11, color: "#6B6B76", lineHeight: 1.45 }}>
         To route an approval step to the chosen person, give the step the role
         <code style={{ marginLeft: 4 }}>answer:{field.label}</code>.
       </div>

@@ -221,8 +221,8 @@ const DOT: Record<string, string> = {
   "request.completed": "var(--color-success)",
   "request.followup": "var(--color-success)",
   "approval.returned": "#D97706",
-  "question.asked": "#4F6BED",
-  "question.answered": "#4F6BED",
+  "question.asked": "#5B80B6",
+  "question.answered": "#5B80B6",
 };
 
 function ago(iso: string): string {
@@ -392,7 +392,7 @@ function AccountMenu() {
           className="hidden md:inline-flex items-center gap-1.5"
           style={{
             height: 34, padding: "0 11px", borderRadius: 9, fontSize: 12.5, fontWeight: 500,
-            color: "#3A4FC0", border: "1px solid #E3E8EF",
+            color: "#3F6399", border: "1px solid #EAEAEC",
             background: "#fff", textDecoration: "none",
           }}
         >
@@ -411,8 +411,8 @@ function AccountMenu() {
         disabled={leaving}
         title="Sign out"
         aria-label="Sign out"
-        className="inline-flex items-center justify-center cursor-pointer hover:bg-[#F3F6FA]"
-        style={{ width: 34, height: 34, borderRadius: 9, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#5D6878" }}
+        className="inline-flex items-center justify-center cursor-pointer hover:bg-[#F3F5F8]"
+        style={{ width: 34, height: 34, borderRadius: 9, border: "1px solid #EAEAEC", background: "#FFFFFF", color: "#6B6B76" }}
       >
         <LogOut size={15} strokeWidth={1.5} />
       </button>
@@ -455,26 +455,26 @@ export function TopBar() {
   return (
     <div
       className="app-topbar shrink-0 flex items-center gap-3 md:gap-3.5 relative"
-      style={{ background: "#F6F8FB" }}
+      style={{ background: "#F2F4F7" }}
     >
       {/* On a phone: the app's mark and the page's name, nothing else. */}
       <div className="flex md:hidden items-center gap-2 min-w-0">
         <BrandMark size={28} style={{ borderRadius: 8, flexShrink: 0 }} />
-        <span className="text-[15px] font-medium truncate" style={{ color: "#1B2230" }}>{crumbs.length ? crumbs[crumbs.length - 1].label : "Home"}</span>
+        <span className="text-[15px] font-medium truncate" style={{ color: "#0F0F12" }}>{crumbs.length ? crumbs[crumbs.length - 1].label : "Home"}</span>
       </div>
       <nav aria-label="Breadcrumb" className="hidden md:flex items-center gap-2 shrink-0" style={{ fontSize: 13.5 }}>
-        <Link to="/" className="hover:underline" style={{ color: "#5D6878" }}>
+        <Link to="/" className="hover:underline" style={{ color: "#6B6B76" }}>
           Home
         </Link>
         {crumbs.map((crumb, i) => (
           <span key={crumb.label + i} className="flex items-center gap-2">
-            <span aria-hidden="true" style={{ color: "#B4BDC9" }}>/</span>
+            <span aria-hidden="true" style={{ color: "#B9B9C0" }}>/</span>
             {crumb.to ? (
-              <Link to={crumb.to} className="hover:underline" style={{ color: "#5D6878" }}>
+              <Link to={crumb.to} className="hover:underline" style={{ color: "#6B6B76" }}>
                 {crumb.label}
               </Link>
             ) : (
-              <span aria-current="page" style={{ color: "#1B2230", fontWeight: 500 }}>{crumb.label}</span>
+              <span aria-current="page" style={{ color: "#0F0F12", fontWeight: 500 }}>{crumb.label}</span>
             )}
           </span>
         ))}
@@ -490,8 +490,8 @@ export function TopBar() {
           onClick={() => setNotifOpen((v) => !v)}
           aria-expanded={notifOpen}
           aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
-          className="inline-flex items-center justify-center cursor-pointer relative hover:bg-[#F3F6FA]"
-          style={{ width: 34, height: 34, borderRadius: 9, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#5D6878" }}
+          className="inline-flex items-center justify-center cursor-pointer relative hover:bg-[#F3F5F8]"
+          style={{ width: 34, height: 34, borderRadius: 9, border: "1px solid #EAEAEC", background: "#FFFFFF", color: "#6B6B76" }}
         >
           <Bell size={15} strokeWidth={1.5} />
           {/* The count, not only the design's dot: how many is worth knowing. */}
@@ -503,8 +503,8 @@ export function TopBar() {
               minWidth: 17,
               height: 17,
               padding: unread > 9 ? "0 4px" : 0,
-              background: "#4F6BED",
-              boxShadow: "0 0 0 2px #F6F8FB",
+              background: "#5B80B6",
+              boxShadow: "0 0 0 2px #F2F4F7",
               fontSize: 10,
               fontWeight: 500,
             }}
@@ -514,8 +514,8 @@ export function TopBar() {
         </button>
         <button
           aria-label="Help"
-          className="hidden md:inline-flex items-center justify-center cursor-pointer hover:bg-[#F3F6FA]"
-          style={{ width: 34, height: 34, borderRadius: 9, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#5D6878" }}
+          className="hidden md:inline-flex items-center justify-center cursor-pointer hover:bg-[#F3F5F8]"
+          style={{ width: 34, height: 34, borderRadius: 9, border: "1px solid #EAEAEC", background: "#FFFFFF", color: "#6B6B76" }}
         >
           <HelpCircle size={15} strokeWidth={1.5} />
         </button>

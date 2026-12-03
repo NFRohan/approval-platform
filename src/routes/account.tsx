@@ -50,17 +50,17 @@ function AccountPage() {
 
       {!must && (
         <Card title="Who you are">
-          <div className="flex flex-col gap-2" style={{ fontSize: 13.5, color: "#344050" }}>
-            <div><span style={{ color: "#5D6878" }}>Signed in as</span> <strong>{session?.username}</strong></div>
+          <div className="flex flex-col gap-2" style={{ fontSize: 13.5, color: "#27272A" }}>
+            <div><span style={{ color: "#6B6B76" }}>Signed in as</span> <strong>{session?.username}</strong></div>
             {currentUser.employee_id && (
               <div>
-                <span style={{ color: "#5D6878" }}>{session?.canSwitch ? "Acting as" : "Employee"}</span>{" "}
+                <span style={{ color: "#6B6B76" }}>{session?.canSwitch ? "Acting as" : "Employee"}</span>{" "}
                 <strong>{currentUser.name}</strong> · {currentUser.designation} · {currentUser.employee_id}
               </div>
             )}
             <div className="flex flex-wrap gap-1.5" style={{ marginTop: 4 }} data-testid="my-permissions">
               {currentUser.permissions.length === 0
-                ? <span style={{ color: "#5D6878" }}>No administrative permissions — raise and approve requests.</span>
+                ? <span style={{ color: "#6B6B76" }}>No administrative permissions — raise and approve requests.</span>
                 : currentUser.permissions.map((p) => <Pill key={p} tone="brand">{PERMISSION_LABELS[p] ?? p}</Pill>)}
             </div>
           </div>
@@ -71,7 +71,7 @@ function AccountPage() {
 
       {mfa?.directory ? (
         <Card title="Password">
-          <p style={{ fontSize: 13, color: "#4A5668", margin: 0 }}>
+          <p style={{ fontSize: 13, color: "#3F3F46", margin: 0 }}>
             You sign in with your directory password. Change it the way your organisation changes it.
           </p>
         </Card>
@@ -186,7 +186,7 @@ function MfaCard({ status, username, onChange }: { status: MfaStatus; username: 
     >
       {status.enabled ? (
         <form onSubmit={turnOff} className="flex flex-col gap-3" style={{ maxWidth: 420 }}>
-          <p style={{ fontSize: 13, color: "#4A5668", margin: 0 }}>
+          <p style={{ fontSize: 13, color: "#3F3F46", margin: 0 }}>
             Signing in as {username} asks for a code from your authenticator app. To turn it off, or to move it to
             another phone, enter a current code.
           </p>
@@ -198,17 +198,17 @@ function MfaCard({ status, username, onChange }: { status: MfaStatus; username: 
         </form>
       ) : setup ? (
         <form onSubmit={confirm} className="flex flex-col gap-3">
-          <p style={{ fontSize: 13, color: "#4A5668", margin: 0 }}>
+          <p style={{ fontSize: 13, color: "#3F3F46", margin: 0 }}>
             Scan this with an authenticator app (Microsoft Authenticator, Google Authenticator, 1Password…),
             then enter the six-digit code it shows.
           </p>
           <div className="flex items-start gap-5 flex-wrap">
-            <div style={{ padding: 10, background: "#fff", border: "1px solid #E3E8EF", borderRadius: 8 }}>
+            <div style={{ padding: 10, background: "#fff", border: "1px solid #EAEAEC", borderRadius: 8 }}>
               <QRCodeSVG value={setup.url} size={164} />
             </div>
-            <div style={{ fontSize: 12, color: "#5D6878", maxWidth: 260 }}>
+            <div style={{ fontSize: 12, color: "#6B6B76", maxWidth: 260 }}>
               Can't scan? Enter this key by hand:
-              <code data-testid="mfa-secret" style={{ display: "block", marginTop: 6, fontSize: 13, color: "#1B2230", wordBreak: "break-all", letterSpacing: "0.05em" }}>
+              <code data-testid="mfa-secret" style={{ display: "block", marginTop: 6, fontSize: 13, color: "#0F0F12", wordBreak: "break-all", letterSpacing: "0.05em" }}>
                 {setup.secret}
               </code>
             </div>
@@ -256,7 +256,7 @@ function DeviceCard() {
       title={<span className="inline-flex items-center gap-2"><Smartphone size={15} /> This phone or computer</span>}
       aside={state ? <Pill tone={WORD[state].tone}>Notifications {WORD[state].text.toLowerCase()}</Pill> : undefined}
     >
-      <div className="flex flex-col gap-3" style={{ fontSize: 13, color: "#4A5668" }} data-testid="device-card">
+      <div className="flex flex-col gap-3" style={{ fontSize: 13, color: "#3F3F46" }} data-testid="device-card">
         <p style={{ margin: 0 }}>
           Approvals, decisions, notes and reminders arrive here as notifications, even with the app closed — for whoever you
           are acting as. {isStandalone() ? "This is the installed app." : "Installing the app puts it on the home screen, full screen."}

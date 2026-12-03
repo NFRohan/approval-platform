@@ -46,12 +46,12 @@ export function ChartCard({ title, note, legend, table, children }: {
     <Panel title={title} note={note} aside={
       <div className="flex items-center gap-3">
         {legend && !asTable && legend.map((l) => (
-          <span key={l.label} className="inline-flex items-center gap-1.5" style={{ fontSize: 12, color: "#344050" }}>
+          <span key={l.label} className="inline-flex items-center gap-1.5" style={{ fontSize: 12, color: "#27272A" }}>
             <span style={{ width: 14, height: 2, background: l.color, borderRadius: 1 }} /> {l.label}
           </span>
         ))}
         <button type="button" className="print:hidden" onClick={() => setAsTable(!asTable)} aria-label={asTable ? `Show ${title} as a chart` : `Show ${title} as a table`}
-          title={asTable ? "Chart" : "Table"} style={{ border: "1px solid #E3E8EF", borderRadius: 6, background: "#fff", padding: 4, cursor: "pointer", display: "inline-flex", color: MUTED }}>
+          title={asTable ? "Chart" : "Table"} style={{ border: "1px solid #EAEAEC", borderRadius: 6, background: "#fff", padding: 4, cursor: "pointer", display: "inline-flex", color: MUTED }}>
           {asTable ? <BarChart3 size={14} /> : <Table2 size={14} />}
         </button>
       </div>
@@ -66,7 +66,7 @@ export function SimpleTable({ head, rows }: { head: string[]; rows: (string | nu
     <table className="w-full" style={{ fontSize: 12.5, borderCollapse: "collapse" }}>
       <thead><tr>{head.map((h, i) => <th key={h} style={{ ...th, color: MUTED, textAlign: i ? "right" : "left" }}>{h}</th>)}</tr></thead>
       <tbody>{rows.map((r, i) => (
-        <tr key={i} style={{ borderTop: "1px solid #F0F3F7" }}>
+        <tr key={i} style={{ borderTop: "1px solid #F2F4F7" }}>
           {r.map((v, j) => <td key={j} style={{ ...td, textAlign: j ? "right" : "left", fontVariantNumeric: "tabular-nums" }}>{v}</td>)}
         </tr>
       ))}</tbody>
@@ -81,11 +81,11 @@ export function RankedBars({ rows, height, unit = "Requests" }: { rows: { name: 
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} layout="vertical" margin={{ top: 0, right: 36, bottom: 0, left: 0 }} barCategoryGap={6}>
         <XAxis type="number" hide domain={[0, "dataMax"]} />
-        <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 11.5, fill: "#344050" }} axisLine={false} tickLine={false}
+        <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 11.5, fill: "#27272A" }} axisLine={false} tickLine={false}
           tickFormatter={(v: string) => (v.length > 22 ? v.slice(0, 21) + "…" : v)} />
-        <Tooltip cursor={{ fill: "#F0F3F7" }} content={<Tip rows={(p) => [[unit, p.value, SERIES_1], ...(p.extra ? [["", p.extra] as [string, string]] : [])]} title={(p) => p.name} />} />
+        <Tooltip cursor={{ fill: "#F2F4F7" }} content={<Tip rows={(p) => [[unit, p.value, SERIES_1], ...(p.extra ? [["", p.extra] as [string, string]] : [])]} title={(p) => p.name} />} />
         <Bar dataKey="value" fill={SERIES_1} barSize={18} radius={[0, 4, 4, 0]} isAnimationActive={false}>
-          <LabelList dataKey="value" position="right" style={{ fontSize: 11.5, fill: "#344050" }} />
+          <LabelList dataKey="value" position="right" style={{ fontSize: 11.5, fill: "#27272A" }} />
         </Bar>
       </BarChart>
     </ResponsiveContainer>
@@ -101,10 +101,10 @@ export function Tip({ active, payload, rows, title }: {
   if (!active || !payload?.length) return null;
   const p = payload[0].payload;
   return (
-    <div className="rounded-lg" style={{ background: "#fff", border: "1px solid #E3E8EF", boxShadow: "0 4px 12px rgba(0,0,0,0.08)", padding: "8px 10px", fontSize: 12 }}>
+    <div className="rounded-lg" style={{ background: "#fff", border: "1px solid #EAEAEC", boxShadow: "0 4px 12px rgba(0,0,0,0.08)", padding: "8px 10px", fontSize: 12 }}>
       <div style={{ fontWeight: 500, color: INK, marginBottom: 4 }}>{title(p)}</div>
       {rows(p).map(([k, v, color], i) => (
-        <div key={i} className="flex items-center gap-2" style={{ color: "#344050" }}>
+        <div key={i} className="flex items-center gap-2" style={{ color: "#27272A" }}>
           {color ? <span style={{ width: 10, height: 2, background: color }} /> : <span style={{ width: 10 }} />}
           {k && <span style={{ color: MUTED }}>{k}</span>}
           <span style={{ marginLeft: "auto", fontWeight: 500, fontVariantNumeric: "tabular-nums", paddingLeft: 12 }}>{v ?? "—"}</span>

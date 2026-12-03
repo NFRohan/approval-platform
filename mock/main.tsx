@@ -3,6 +3,7 @@
 // leaves the page; reloading starts again from the staged demo.
 import './polyfills';
 import '../src/styles.css';
+import '../src/redesign.css';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createRouter, createHashHistory, RouterProvider } from '@tanstack/react-router';

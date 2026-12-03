@@ -82,9 +82,9 @@ function ChecklistsPage() {
       </Card>
 
       {tracks === null ? (
-        <div style={{ fontSize: 13, color: "#5D6878" }}>Loading…</div>
+        <div style={{ fontSize: 13, color: "#6B6B76" }}>Loading…</div>
       ) : tracks.length === 0 ? (
-        <Card><div style={{ fontSize: 13, color: "#5D6878" }}>This form's chain has no named tracks or stages. Name a stage in the form builder to give it a checklist.</div></Card>
+        <Card><div style={{ fontSize: 13, color: "#6B6B76" }}>This form's chain has no named tracks or stages. Name a stage in the form builder to give it a checklist.</div></Card>
       ) : (
         <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))" }} data-testid="checklist-tracks">
           {tracks.map((t) => {
@@ -92,7 +92,7 @@ function ChecklistsPage() {
             return (
               <Card
                 key={t.track}
-                title={<span className="flex items-center gap-2"><ListChecks size={14} style={{ color: "#3A4FC0" }} /> {t.track}</span>}
+                title={<span className="flex items-center gap-2"><ListChecks size={14} style={{ color: "#3F6399" }} /> {t.track}</span>}
                 aside={<Pill tone={t.items.length ? "brand" : "zinc"}>{t.items.length ? `${t.items.length} item${t.items.length === 1 ? "" : "s"}` : "None"}</Pill>}
                 style={{ marginBottom: 0 }}
               >
@@ -120,7 +120,7 @@ function ChecklistsPage() {
                       )}
                     </div>
                   ))}
-                  {!t.items.length && <div style={{ fontSize: 12.5, color: "#8A94A3" }}>No checklist: this track clears on approval alone.</div>}
+                  {!t.items.length && <div style={{ fontSize: 12.5, color: "#9A9AA3" }}>No checklist: this track clears on approval alone.</div>}
                   {canManage && (
                     <div className="flex items-center gap-2 mt-1">
                       <Button small onClick={() => setItems(t.track, [...t.items, ""])}><Plus size={12} /> Add an item</Button>
@@ -152,7 +152,7 @@ function IconButton({ label, disabled, onClick, children }: { label: string; dis
       title={label}
       disabled={disabled}
       onClick={onClick}
-      style={{ border: 0, background: "none", padding: 4, color: disabled ? "#CFD7E2" : "#5D6878", cursor: disabled ? "default" : "pointer" }}
+      style={{ border: 0, background: "none", padding: 4, color: disabled ? "#DCDCE0" : "#6B6B76", cursor: disabled ? "default" : "pointer" }}
     >
       {children}
     </button>

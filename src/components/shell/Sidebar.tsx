@@ -69,13 +69,12 @@ function approvalItems(ctx: NavCtx): Item[] {
   return [
     {
       id: "pending",
-      label: "Pending Approvals",
+      label: "Approvals",
       Icon: Clock,
       to: "/approvals",
       liveBadgeKey: "pendingApprovals",
       badge: ctx.pendingCount > 0 ? String(ctx.pendingCount) : undefined,
     },
-    { id: "history", label: "Approval History", Icon: CheckCircle2, to: "/approvals/history" },
     { id: "delegate", label: "Delegation", Icon: UserCog, to: "/approvals/delegate" },
   ];
 }
@@ -236,17 +235,11 @@ function buildNavFor(user: CurrentUser, ctx: NavCtx): Section[] {
         items: [
           {
             id: "pending",
-            label: "Pending Approvals",
+            label: "Approvals",
             Icon: Clock,
             to: "/approvals",
             liveBadgeKey: "pendingApprovals",
             badge: ctx.pendingCount > 0 ? String(ctx.pendingCount) : undefined,
-          },
-          {
-            id: "history",
-            label: "Approval History",
-            Icon: CheckCircle2,
-            to: "/approvals/history",
           },
           {
             id: "delegate",
@@ -277,17 +270,11 @@ function buildNavFor(user: CurrentUser, ctx: NavCtx): Section[] {
         items: [
           {
             id: "pending",
-            label: "Pending Approvals",
+            label: "Approvals",
             Icon: Clock,
             to: "/approvals",
             liveBadgeKey: "pendingApprovals",
             badge: ctx.pendingCount > 0 ? String(ctx.pendingCount) : undefined,
-          },
-          {
-            id: "history",
-            label: "Approval History",
-            Icon: CheckCircle2,
-            to: "/approvals/history",
           },
           {
             id: "delegate",
@@ -440,7 +427,7 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
     // A request's own page belongs to the list it was opened from: an
     // approver who opened it from the queue is still in Approvals.
     const onStatus = pathname.startsWith("/status/") || pathname.startsWith("/certificate/");
-    if (to === "/approvals") return pathname === "/approvals" || (onStatus && cameFrom === "/approvals");
+    if (to === "/approvals") return pathname === "/approvals" || pathname.startsWith("/approvals/history") || (onStatus && cameFrom === "/approvals");
     if (to === "/submissions") return pathname.startsWith("/submissions") || (onStatus && cameFrom !== "/approvals");
     if (to.includes("$")) {
       const base = to.split("/$")[0];
@@ -455,11 +442,11 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
   const W = mobile ? "100%" : collapsed ? 64 : 272;
   return (
     <aside
-      className="shrink-0 flex flex-col h-full text-white transition-all"
+      className="shrink-0 flex flex-col h-full transition-all glass-sidebar"
       style={{
         width: W,
-        background: "radial-gradient(120% 45% at 0% 0%, rgba(120,150,220,0.13) 0%, rgba(120,150,220,0) 60%), linear-gradient(180deg, #151B26 0%, #0F141D 55%, #0B0F16 100%)",
-        padding: collapsed ? "18px 10px 16px" : "18px 14px 16px 16px",
+        color: "#0F0F12",
+        padding: collapsed ? "18px 10px 14px" : "18px 14px 14px 14px",
         gap: 18,
         boxSizing: "border-box",
         paddingTop: mobile ? "calc(18px + env(safe-area-inset-top))" : undefined,
@@ -469,13 +456,13 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
       {/* the portal, and the way to fold the menu away */}
       <div className="flex items-center" style={{ gap: 4, justifyContent: collapsed ? "center" : "space-between", flexDirection: collapsed ? "column" : "row" }}>
         <div className="flex items-center min-w-0" style={{ gap: 10, height: 44, padding: collapsed ? 0 : "0 8px", flex: collapsed ? undefined : 1 }}>
-          <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 8, background: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0F141D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+          <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 8, background: "linear-gradient(180deg,#6A8EC2,#4A6FA5)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
           </span>
           {!collapsed && (
             <span className="flex flex-col min-w-0" style={{ lineHeight: 1.3 }}>
-              <span className="truncate" style={{ fontSize: 14, fontWeight: 500, color: "#FFFFFF" }}>Admin Portal</span>
-              <span className="truncate" style={{ fontSize: 12.5, color: "#8E9AAF" }}>Internal Services</span>
+              <span className="truncate" style={{ fontSize: 15, fontWeight: 600, letterSpacing: "-0.01em", color: "#0F0F12" }}>Admin Portal</span>
+              <span className="truncate" style={{ fontSize: 12.5, color: "#8A8A94" }}>Internal Services</span>
             </span>
           )}
         </div>
@@ -484,8 +471,8 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
             onClick={() => setCollapsed(!collapsed)}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="inline-flex items-center justify-center cursor-pointer shrink-0 hover:bg-white/5"
-            style={{ width: 32, height: 32, borderRadius: 8, color: "#8E9AAF", border: "none", background: "transparent" }}
+            className="inline-flex items-center justify-center cursor-pointer shrink-0 glass-btn"
+            style={{ width: 32, height: 32, borderRadius: 8, color: "#8A8A94", border: "none", background: "transparent" }}
           >
             {collapsed ? <PanelLeftOpen size={15} strokeWidth={1.5} /> : <PanelLeftClose size={15} strokeWidth={1.5} />}
           </button>
@@ -493,11 +480,11 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
       </div>
 
       {/* nav */}
-      <nav className="scroll-thin scroll-dark flex-1 overflow-auto flex flex-col" style={{ gap: 18, margin: "0 -4px", padding: "0 4px" }} aria-label="Main">
+      <nav className="scroll-thin flex-1 overflow-auto flex flex-col" style={{ gap: 18, margin: "0 -4px", padding: "0 4px" }} aria-label="Main">
         {nav.map((sec) => (
           <div key={sec.section} className="flex flex-col" style={{ gap: 1 }}>
             {!collapsed && (
-              <div style={{ fontSize: 12.5, color: "#8E9AAF", padding: "0 10px 6px" }}>{sec.section}</div>
+              <div style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.06em", textTransform: "uppercase", color: "#8A8A94", padding: "0 10px 6px" }}>{sec.section}</div>
             )}
             {sec.items.map((it) => {
               const active = isActive(it.to);
@@ -520,29 +507,29 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
                   className="w-full box-border flex items-center cursor-pointer transition-colors"
                   style={{
                     gap: 10,
-                    height: 34,
+                    height: 36,
                     flexShrink: 0,
                     padding: collapsed ? 0 : "0 10px",
                     justifyContent: collapsed ? "center" : "flex-start",
-                    borderRadius: 8,
+                    borderRadius: 10,
                     border: "none",
                     fontSize: 14,
                     fontWeight: active ? 500 : 400,
-                    color: active || isHover ? "#FFFFFF" : "#CDD5E1",
-                    background: active ? "rgba(255,255,255,0.10)" : isHover ? "rgba(255,255,255,0.05)" : "transparent",
-                    boxShadow: active ? "inset 0 0 0 1px rgba(255,255,255,0.07)" : "none",
+                    color: active || isHover ? "#0F0F12" : "#3F3F46",
+                    background: active ? "#FFFFFF" : isHover ? "rgba(255,255,255,0.55)" : "transparent",
+                    boxShadow: active ? "0 1px 2px rgba(16,16,24,0.06), 0 0 0 1px rgba(16,16,24,0.06)" : "none",
                     position: "relative",
                   }}
                 >
-                  <span className="inline-flex shrink-0" style={{ color: active ? "#FFFFFF" : "#8794AB" }}>
+                  <span className="inline-flex shrink-0" style={{ color: active ? "#0F0F12" : "#71717A" }}>
                     <it.Icon size={15} strokeWidth={1.5} />
                   </span>
                   {!collapsed && <span className="truncate" style={{ flex: 1, textAlign: "left" }}>{it.label}</span>}
                   {it.badge && (
                     <span
                       style={collapsed
-                        ? { position: "absolute", top: 4, right: 10, width: 7, height: 7, borderRadius: "50%", background: "#6476F2" }
-                        : { minWidth: 20, height: 20, boxSizing: "border-box", padding: "0 6px", borderRadius: 10, background: "#6476F2", color: "#FFFFFF", fontSize: 11.5, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center" }}
+                        ? { position: "absolute", top: 4, right: 10, width: 7, height: 7, borderRadius: "50%", background: "#5B80B6" }
+                        : { minWidth: 20, height: 20, boxSizing: "border-box", padding: "0 6px", borderRadius: 10, background: "#5B80B6", color: "#FFFFFF", fontSize: 11.5, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center" }}
                     >
                       {collapsed ? null : it.badge}
                     </span>
@@ -561,19 +548,19 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
           gap: 10,
           padding: collapsed ? "8px 0" : 8,
           borderRadius: 12,
-          background: collapsed ? "transparent" : "rgba(255,255,255,0.06)",
-          boxShadow: collapsed ? "none" : "inset 0 0 0 1px rgba(255,255,255,0.08)",
+          background: collapsed ? "transparent" : "rgba(255,255,255,0.7)",
+          boxShadow: collapsed ? "none" : "0 1px 2px rgba(16,16,24,0.05), 0 0 0 1px rgba(16,16,24,0.06)",
           justifyContent: collapsed ? "center" : "flex-start",
         }}
       >
-        <span style={{ width: 30, height: 30, borderRadius: "50%", background: "rgba(255,255,255,0.12)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11.5, fontWeight: 500, color: "#E6EAF0", flexShrink: 0 }}>
+        <span style={{ width: 30, height: 30, borderRadius: "50%", background: "#E5ECF6", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11.5, fontWeight: 600, color: "#34557F", flexShrink: 0 }}>
           {currentUser.initials}
         </span>
         {!collapsed && (
           <>
             <div className="min-w-0 flex-1" style={{ lineHeight: 1.35 }}>
-              <div className="truncate" style={{ fontSize: 14, fontWeight: 500, color: "#FFFFFF" }}>{currentUser.name}</div>
-              <div className="truncate" style={{ fontSize: 12.5, color: "#8E9AAF" }}>{currentUser.designation}</div>
+              <div className="truncate" style={{ fontSize: 14, fontWeight: 600, color: "#0F0F12" }}>{currentUser.name}</div>
+              <div className="truncate" style={{ fontSize: 12.5, color: "#8A8A94" }}>{currentUser.designation}</div>
             </div>
             <button
               title="Logout"
@@ -583,8 +570,8 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
                 try { await signOut(); } finally { window.location.replace("/login"); }
               }}
               disabled={leaving}
-              className="inline-flex items-center justify-center cursor-pointer hover:bg-white/5"
-              style={{ width: 30, height: 30, borderRadius: 8, border: "none", background: "transparent", opacity: leaving ? 0.5 : 1, color: "#8E9AAF" }}
+              className="inline-flex items-center justify-center cursor-pointer glass-btn"
+              style={{ width: 30, height: 30, borderRadius: 8, border: "none", background: "transparent", opacity: leaving ? 0.5 : 1, color: "#8A8A94" }}
             >
               <LogOut size={15} strokeWidth={1.5} />
             </button>

@@ -424,11 +424,11 @@ function ApproversStep({ templateId }: { templateId: string }) {
               lock={access === "full" ? "none" : access === "settings" ? "structure" : "all"} />
             {/* The amount bands, in the column with the stages: beside it they took the width and squeezed the approvers to a sliver. */}
             {fieldTypes.has("money") && (
-              <div className="bg-white" style={{ border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", padding: 18, margin: "16px 0 0" }}>
+              <div className="bg-white" style={{ border: "1px solid #EAEAEC", borderRadius: 16, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", padding: 18, margin: "16px 0 0" }}>
                 <div className="flex items-center justify-between mb-3">
                   <div>
-                    <div style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }}>Finance Approval Slabs</div>
-                    <div style={{ fontSize: 12, color: "#5D6878", marginTop: 2 }}>
+                    <div style={{ fontSize: 14, fontWeight: 500, color: "#0F0F12" }}>Finance Approval Slabs</div>
+                    <div style={{ fontSize: 12, color: "#6B6B76", marginTop: 2 }}>
                       Thresholds are cumulative: a claim is asked of every approver whose threshold it
                       reaches, lowest first. A claim of 620,000 climbs all three — it does not go
                       straight to the top one.
@@ -437,30 +437,30 @@ function ApproversStep({ templateId }: { templateId: string }) {
                   <button
                     onClick={addSlab}
                     className="inline-flex items-center gap-1.5 rounded-md"
-                    style={{ padding: "6px 12px", fontSize: 12.5, background: "#fff", border: "1px solid #E3E8EF", color: "#344050", cursor: "pointer" }}
+                    style={{ padding: "6px 12px", fontSize: 12.5, background: "#fff", border: "1px solid #EAEAEC", color: "#27272A", cursor: "pointer" }}
                   >
                     <Plus size={13} /> Add Slab
                   </button>
                 </div>
                 {slabs.length === 0 && (
-                  <div data-testid="no-bands" style={{ fontSize: 12.5, color: "#5D6878", padding: "6px 0 2px" }}>
+                  <div data-testid="no-bands" style={{ fontSize: 12.5, color: "#6B6B76", padding: "6px 0 2px" }}>
                     No bands: the amount does not change who approves this form. Add a band to send
                     larger amounts to finance approvers.
                   </div>
                 )}
                 <div className="flex flex-col gap-2">
                   {slabs.map((s, i) => (
-                    <div key={i} className="flex items-center gap-2" style={{ padding: "8px 0", borderTop: i > 0 ? "1px solid #F0F3F7" : "none" }}>
-                      <span style={{ color: "#8A94A3", fontSize: 12 }}>from</span>
+                    <div key={i} className="flex items-center gap-2" style={{ padding: "8px 0", borderTop: i > 0 ? "1px solid #F2F4F7" : "none" }}>
+                      <span style={{ color: "#9A9AA3", fontSize: 12 }}>from</span>
                       <input
                         type="number"
                         placeholder="Amount"
                         aria-label={`Band ${i + 1} from amount`}
                         value={s.min_amount}
                         onChange={(e) => updateSlab(i, { min_amount: e.target.value })}
-                        style={{ width: 110, padding: "6px 8px", fontSize: 12.5, border: "1px solid #E3E8EF", borderRadius: 6 }}
+                        style={{ width: 110, padding: "6px 8px", fontSize: 12.5, border: "1px solid #EAEAEC", borderRadius: 6 }}
                       />
-                      <span style={{ color: "#8A94A3", fontSize: 12 }}>and above</span>
+                      <span style={{ color: "#9A9AA3", fontSize: 12 }}>and above</span>
                       <select
                         aria-label={`Band ${i + 1} approver`}
                         value={s.approver_user_id}

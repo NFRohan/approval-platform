@@ -623,7 +623,7 @@ function FillFormPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="flex items-center gap-2 text-sm" style={{ color: "#5D6878" }}>
+        <div className="flex items-center gap-2 text-sm" style={{ color: "#6B6B76" }}>
           <Loader2 size={14} className="animate-spin" /> Loading form…
         </div>
       </div>
@@ -631,47 +631,47 @@ function FillFormPage() {
   }
 
   if (sections.length === 0) {
-    return <div className="flex items-center justify-center min-h-screen text-sm" style={{ color: "#5D6878" }}>This form has no fields.</div>;
+    return <div className="flex items-center justify-center min-h-screen text-sm" style={{ color: "#6B6B76" }}>This form has no fields.</div>;
   }
 
-  const cardStyle: React.CSSProperties = { border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)", overflow: "hidden" };
+  const cardStyle: React.CSSProperties = { border: "1px solid #EAEAEC", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)", overflow: "hidden" };
   const cardHead = (title: React.ReactNode, Icon: typeof FileText, aside?: React.ReactNode) => (
-    <div className="flex items-center" style={{ gap: 12, padding: "12px 20px", borderBottom: "1px solid #EDF1F5" }}>
-      <span style={{ width: 30, height: 30, borderRadius: 8, background: "#F3F6FA", border: "1px solid #E7ECF2", color: "#3B4553", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+    <div className="flex items-center" style={{ gap: 12, padding: "12px 20px", borderBottom: "1px solid #EEF0F4" }}>
+      <span style={{ width: 30, height: 30, borderRadius: 8, background: "#F3F5F8", border: "1px solid #ECEEF2", color: "#3F3F46", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
         <Icon size={14} strokeWidth={1.6} />
       </span>
-      <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>{title}</h2>
+      <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>{title}</h2>
       {aside && <span style={{ marginLeft: "auto" }}>{aside}</span>}
     </div>
   );
   const grid: React.CSSProperties = { padding: "18px 20px 20px", display: "grid", gap: "16px 18px" };
-  const control: React.CSSProperties = { height: 38, boxSizing: "border-box", width: "100%", padding: "0 12px", border: "1px solid #E3E8EF", borderRadius: 9, background: "#FFFFFF", fontSize: 13.5, color: "#1B2230" };
+  const control: React.CSSProperties = { height: 38, boxSizing: "border-box", width: "100%", padding: "0 12px", border: "1px solid #EAEAEC", borderRadius: 9, background: "#FFFFFF", fontSize: 13.5, color: "#0F0F12" };
   const btn: React.CSSProperties = { height: 40, borderRadius: 10, fontSize: 14, padding: "0 16px", display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" };
 
   return (
     <div className="mx-auto flex flex-col" style={{ maxWidth: 1180, padding: "14px 28px 48px", gap: 16 }}>
-      <Link to="/forms" className="inline-flex items-center hover:underline" style={{ gap: 6, alignSelf: "flex-start", fontSize: 13, color: "#5D6878", padding: "4px 2px" }}>
+      <Link to="/forms" className="inline-flex items-center hover:underline" style={{ gap: 6, alignSelf: "flex-start", fontSize: 13, color: "#6B6B76", padding: "4px 2px" }}>
         <ChevronLeft size={14} strokeWidth={1.6} /> Available Forms
       </Link>
 
       {/* What it is, who is raising it, and the two ways out — kept in view. */}
       <div className="flex flex-wrap items-center justify-between" data-testid="form-head"
-        style={{ gap: 12, position: "sticky", top: 0, zIndex: 5, margin: "-8px -4px 0", padding: "10px 4px", background: "#F6F8FB" }}>
+        style={{ gap: 12, position: "sticky", top: 0, zIndex: 5, margin: "-8px -4px 0", padding: "10px 4px", background: "#F2F4F7" }}>
         <div className="flex items-center" style={{ gap: 14 }}>
-          <span style={{ width: 42, height: 42, borderRadius: 11, background: "#FFFFFF", border: "1px solid #E3E8EF", color: "#3B4553", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <span style={{ width: 42, height: 42, borderRadius: 11, background: "#FFFFFF", border: "1px solid #EAEAEC", color: "#3F3F46", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <FileText size={17} strokeWidth={1.5} />
           </span>
           <div className="flex flex-col" style={{ gap: 3 }}>
-            <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230" }}>{formName}</h1>
-            <span style={{ fontSize: 12.5, color: "#5D6878" }}>Submitting as <span style={{ color: "#1B2230" }}>{currentUser.name}</span></span>
+            <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#0F0F12" }}>{formName}</h1>
+            <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Submitting as <span style={{ color: "#0F0F12" }}>{currentUser.name}</span></span>
           </div>
         </div>
         <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
           {openDraft && (confirmDiscard ? (
             <span className="inline-flex items-center gap-1.5" style={{ fontSize: 12.5 }}>
-              <span style={{ color: "#4A5668" }}>Delete this draft?</span>
+              <span style={{ color: "#3F3F46" }}>Delete this draft?</span>
               <button onClick={discardDraft} style={{ ...btn, height: 32, fontSize: 12.5, padding: "0 12px", border: 0, background: "#B4372D", color: "#fff" }}>Delete</button>
-              <button onClick={() => setConfirmDiscard(false)} style={{ ...btn, height: 32, fontSize: 12.5, padding: "0 12px", border: "1px solid #E3E8EF", background: "#fff", color: "#4A5668" }}>Keep</button>
+              <button onClick={() => setConfirmDiscard(false)} style={{ ...btn, height: 32, fontSize: 12.5, padding: "0 12px", border: "1px solid #EAEAEC", background: "#fff", color: "#3F3F46" }}>Keep</button>
             </span>
           ) : (
             <button onClick={() => setConfirmDiscard(true)} style={{ ...btn, border: "1px solid transparent", background: "transparent", color: "#B4372D" }}>
@@ -679,7 +679,7 @@ function FillFormPage() {
             </button>
           ))}
           <button onClick={handleSaveDraft} disabled={savingDraft || submitting}
-            style={{ ...btn, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#344050", cursor: savingDraft ? "not-allowed" : "pointer" }}>
+            style={{ ...btn, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#27272A", cursor: savingDraft ? "not-allowed" : "pointer" }}>
             {savingDraft ? "Saving…" : openDraft ? "Update draft" : "Save draft"}
           </button>
           <button onClick={handleSubmit} disabled={submitting}
@@ -692,10 +692,10 @@ function FillFormPage() {
 
       {draftOrigin && (
         <div data-testid="draft-origin" className="flex items-center gap-2 flex-wrap"
-             style={{ padding: "12px 16px", borderRadius: 12, background: "#EEF1FD", border: "1px solid #D3DAF7", fontSize: 13.5, color: "#33449F" }}>
+             style={{ padding: "12px 16px", borderRadius: 12, background: "#EFF3F9", border: "1px solid #DCE5F2", fontSize: 13.5, color: "#34557F" }}>
           <span>
             Started for you when{" "}
-            <Link to="/status/$submissionId" params={{ submissionId: draftOrigin.id }} style={{ fontWeight: 500, color: "#33449F", textDecoration: "underline" }}>
+            <Link to="/status/$submissionId" params={{ submissionId: draftOrigin.id }} style={{ fontWeight: 500, color: "#34557F", textDecoration: "underline" }}>
               {draftOrigin.ref ?? "the earlier request"}
             </Link>{" "}
             was approved, with its details filled in. It is already saved as a draft: if you leave, it waits in My Submissions.
@@ -735,7 +735,7 @@ function FillFormPage() {
             {cardHead("Sharing", Share2)}
             <div className="grid-cols-1 md:grid-cols-2" style={grid}>
               <label className="flex flex-col" style={{ gap: 7 }}>
-                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>Priority</span>
+                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#0F0F12" }}>Priority</span>
                 <select value={priority} onChange={(e) => setPriority(e.target.value as typeof priority)} aria-label="Priority" style={control}>
                   <option value="normal">Normal</option>
                   <option value="high">High — a day less at each step</option>
@@ -743,8 +743,8 @@ function FillFormPage() {
                 </select>
               </label>
               <div className="flex flex-col" style={{ gap: 7, minWidth: 0 }}>
-                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>
-                  Copy people on it <span style={{ fontSize: 12, fontWeight: 400, color: "#8A94A3", marginLeft: 6 }}>Optional</span>
+                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#0F0F12" }}>
+                  Copy people on it <span style={{ fontSize: 12, fontWeight: 400, color: "#9A9AA3", marginLeft: 6 }}>Optional</span>
                 </span>
                 <select
                   value=""
@@ -760,15 +760,15 @@ function FillFormPage() {
                 {cc.length > 0 && (
                   <div className="flex flex-wrap" style={{ gap: 6 }}>
                     {cc.map((id) => (
-                      <span key={id} className="inline-flex items-center" style={{ gap: 4, height: 26, padding: "0 4px 0 9px", borderRadius: 7, background: "#F3F6FA", border: "1px solid #E7ECF2", fontSize: 12.5, color: "#1B2230" }}>
+                      <span key={id} className="inline-flex items-center" style={{ gap: 4, height: 26, padding: "0 4px 0 9px", borderRadius: 7, background: "#F3F5F8", border: "1px solid #ECEEF2", fontSize: 12.5, color: "#0F0F12" }}>
                         {people.find((p) => p.employee_id === id)?.name ?? id}
                         <button onClick={() => setCcList((l) => l.filter((x) => x !== id))} aria-label="Remove"
-                          style={{ width: 20, height: 20, border: 0, background: "transparent", color: "#5D6878", borderRadius: 5 }}>×</button>
+                          style={{ width: 20, height: 20, border: 0, background: "transparent", color: "#6B6B76", borderRadius: 5 }}>×</button>
                       </span>
                     ))}
                   </div>
                 )}
-                <span style={{ fontSize: 12.5, color: "#5D6878" }}>They are told when it is raised and when it is decided, and can open it and its documents.</span>
+                <span style={{ fontSize: 12.5, color: "#6B6B76" }}>They are told when it is raised and when it is decided, and can open it and its documents.</span>
               </div>
             </div>
           </section>
@@ -787,12 +787,12 @@ function GenFieldDisplay({ field, value }: { field: PlacedField; value: string }
   return (
     <div className="placed-field flex flex-col" style={{ gap: 7, minWidth: 0 }}>
       <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
-        <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{field.label}</span>
-        <span className="inline-flex items-center" style={{ gap: 4, height: 20, padding: "0 7px", borderRadius: 6, background: "#EEF1FD", color: "#3A4FC0", fontSize: 11.5 }}>
+        <span style={{ fontSize: 13.5, fontWeight: 500, color: "#0F0F12" }}>{field.label}</span>
+        <span className="inline-flex items-center" style={{ gap: 4, height: 20, padding: "0 7px", borderRadius: 6, background: "#EFF3F9", color: "#3F6399", fontSize: 11.5 }}>
           <Sparkles size={11} /> Auto-filled
         </span>
       </div>
-      <div style={{ minHeight: 38, boxSizing: "border-box", padding: "9px 12px", borderRadius: 9, background: "#FBFCFD", border: "1px solid #E3E8EF", fontSize: 13.5, color: value ? "#1B2230" : "#8A94A3", fontStyle: value ? "normal" : "italic" }}>
+      <div style={{ minHeight: 38, boxSizing: "border-box", padding: "9px 12px", borderRadius: 9, background: "#F7F8FA", border: "1px solid #EAEAEC", fontSize: 13.5, color: value ? "#0F0F12" : "#9A9AA3", fontStyle: value ? "normal" : "italic" }}>
         {value || "Will auto-populate from Employee ID"}
       </div>
     </div>
@@ -839,19 +839,19 @@ function ApproversRail({ plan, notifRules, empMap, requester, lineManager, formC
   const initials = (n: string) => n.split(/\s+/).map((x) => x[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
   // Working days, as the database will count them when the step opens.
   const due = (days: number | null) => fmtDate(addWorkingDays(new Date(), days ?? 7)).slice(0, 5);
-  const card: React.CSSProperties = { border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)", overflow: "hidden" };
+  const card: React.CSSProperties = { border: "1px solid #EAEAEC", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)", overflow: "hidden" };
 
   return (
     <>
       <section style={card} data-testid="who-will-approve">
-        <div style={{ padding: "14px 18px", borderBottom: "1px solid #EDF1F5" }}>
-          <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>Who will approve</h2>
+        <div style={{ padding: "14px 18px", borderBottom: "1px solid #EEF0F4" }}>
+          <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>Who will approve</h2>
         </div>
         <div style={{ padding: "16px 18px 14px" }}>
           {plan === null ? (
-            <div style={{ fontSize: 13, color: "#8A94A3" }}>Working out who will be asked…</div>
+            <div style={{ fontSize: 13, color: "#9A9AA3" }}>Working out who will be asked…</div>
           ) : phases.length === 0 ? (
-            <div style={{ fontSize: 13, color: "#8A94A3" }}>Nobody — this form has no approvers set up.</div>
+            <div style={{ fontSize: 13, color: "#9A9AA3" }}>Nobody — this form has no approvers set up.</div>
           ) : phases.map((ph, pi) => {
             const last = pi === phases.length - 1;
             const laneSizes: Record<number, number> = {};
@@ -865,11 +865,11 @@ function ApproversRail({ plan, notifRules, empMap, requester, lineManager, formC
             return (
               <div key={pi} style={{ position: "relative", paddingLeft: 32, paddingBottom: last ? 0 : 14 }}>
                 {!last && <span style={{ position: "absolute", left: 10, top: 26, bottom: -2, width: 1.5, background: "#E3E8EF" }} />}
-                <span style={{ position: "absolute", left: 0, top: 2, width: 22, height: 22, borderRadius: "50%", background: "#FFFFFF", border: "1.5px solid #CBD3DE", color: "#4A5668", fontSize: 11, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <span style={{ position: "absolute", left: 0, top: 2, width: 22, height: 22, borderRadius: "50%", background: "#FFFFFF", border: "1.5px solid #D9D9DE", color: "#3F3F46", fontSize: 11, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center" }}>
                   {pi + 1}
                 </span>
                 <div className="flex flex-wrap items-center" style={{ gap: 6, minHeight: 26 }}>
-                  <span style={{ fontSize: 13, color: "#1B2230", fontWeight: 500 }}>{title}</span>
+                  <span style={{ fontSize: 13, color: "#0F0F12", fontWeight: 500 }}>{title}</span>
                   {clears && (
                     <span title={`At the same time: ${ph.quorum ? `any ${ph.quorum} of ${ph.lanes} must clear` : `all ${ph.lanes} must clear`}`}
                       style={{ fontSize: 12, color: "#8A5300", background: "#FFF5E5", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>{clears}</span>
@@ -877,11 +877,11 @@ function ApproversRail({ plan, notifRules, empMap, requester, lineManager, formC
                   {!together && ph.quorum && ph.rows.length > 1 && (
                     <span style={{ fontSize: 12, color: "#8A5300", background: "#FFF5E5", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>{ph.quorum} of {ph.rows.length}</span>
                   )}
-                  <span style={{ marginLeft: "auto", fontSize: 12, color: "#5D6878", fontVariantNumeric: "tabular-nums" }}>
+                  <span style={{ marginLeft: "auto", fontSize: 12, color: "#6B6B76", fontVariantNumeric: "tabular-nums" }}>
                     {due(Math.max(...ph.rows.map((r) => r.days ?? 7)))}
                   </span>
                 </div>
-                {together && <div style={{ fontSize: 12, color: "#5D6878" }}>At the same time</div>}
+                {together && <div style={{ fontSize: 12, color: "#6B6B76" }}>At the same time</div>}
                 <ul style={{ listStyle: "none", margin: "2px 0 0", padding: 0 }}>
                   {ph.rows.map((st, ri) => {
                     const name = empMap[st.approver]?.name ?? st.approver;
@@ -890,12 +890,12 @@ function ApproversRail({ plan, notifRules, empMap, requester, lineManager, formC
                       : together ? empMap[st.approver]?.designation ?? null : null;
                     return (
                       <li key={ri} className="flex items-center" style={{ gap: 10, padding: "5px 0" }}>
-                        <span style={{ width: 28, height: 28, borderRadius: "50%", background: "#EEF2F6", color: "#344050", fontSize: 10.5, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                        <span style={{ width: 28, height: 28, borderRadius: "50%", background: "#F1F3F6", color: "#27272A", fontSize: 10.5, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                           {initials(name)}
                         </span>
                         <span className="flex flex-col min-w-0" style={{ flex: 1 }}>
-                          <span title={empMap[st.approver]?.designation ?? undefined} style={{ fontSize: 13, color: "#1B2230" }}>{name}</span>
-                          {sub && <span style={{ fontSize: 12, color: "#5D6878" }}>{sub}</span>}
+                          <span title={empMap[st.approver]?.designation ?? undefined} style={{ fontSize: 13, color: "#0F0F12" }}>{name}</span>
+                          {sub && <span style={{ fontSize: 12, color: "#6B6B76" }}>{sub}</span>}
                         </span>
                       </li>
                     );
@@ -909,12 +909,12 @@ function ApproversRail({ plan, notifRules, empMap, requester, lineManager, formC
 
       {notified.length > 0 && (
         <section style={card}>
-          <div style={{ padding: "14px 18px", borderBottom: "1px solid #EDF1F5" }}>
-            <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>Who will be notified</h2>
+          <div style={{ padding: "14px 18px", borderBottom: "1px solid #EEF0F4" }}>
+            <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>Who will be notified</h2>
           </div>
           <div className="flex flex-wrap" style={{ gap: 6, padding: "14px 18px" }}>
             {notified.map((n) => (
-              <span key={n.id} className="inline-flex items-center" style={{ gap: 6, height: 26, padding: "0 9px", borderRadius: 7, background: "#F3F6FA", border: "1px solid #E7ECF2", fontSize: 12.5, color: "#1B2230" }}>
+              <span key={n.id} className="inline-flex items-center" style={{ gap: 6, height: 26, padding: "0 9px", borderRadius: 7, background: "#F3F5F8", border: "1px solid #ECEEF2", fontSize: 12.5, color: "#0F0F12" }}>
                 <User size={11} /> {n.name}
               </span>
             ))}

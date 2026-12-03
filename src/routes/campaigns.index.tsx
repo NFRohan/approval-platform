@@ -211,7 +211,7 @@ function CampaignsPage() {
                 )}
               </span>
               <Link to="/campaigns/$campaignId" params={{ campaignId: top.r.c.id }}
-                    style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", textDecoration: "none" }}>
+                    style={{ fontSize: 14.5, fontWeight: 500, color: "#0F0F12", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", textDecoration: "none" }}>
                 {top.r.c.name}
               </Link>
               <span className="flex flex-wrap" style={{ gap: 6 }}>
@@ -219,7 +219,7 @@ function CampaignsPage() {
               </span>
             </div>
           ) : (
-            <div data-testid="campaign-attention" style={{ ...CARD16, padding: 18, fontSize: 13, color: "#5D6878" }}>
+            <div data-testid="campaign-attention" style={{ ...CARD16, padding: 18, fontSize: 13, color: "#6B6B76" }}>
               <span style={{ fontSize: 12.5 }}>Needs attention</span>
               <div style={{ marginTop: 10 }}>Every live campaign is within budget, on pace and on target.</div>
             </div>
@@ -235,9 +235,9 @@ function CampaignsPage() {
                 return (
                   <button key={s} type="button" role="tab" aria-selected={sel} onClick={() => setStatus(s)}
                           style={{ display: "inline-flex", alignItems: "center", gap: 7, height: 34, padding: "0 14px", border: 0, borderRadius: 9, fontSize: 14, whiteSpace: "nowrap", cursor: "pointer",
-                                   background: sel ? PRIMARY : "transparent", color: sel ? "#FFFFFF" : "#344050", fontWeight: sel ? 500 : 400 }}>
+                                   background: sel ? PRIMARY : "transparent", color: sel ? "#FFFFFF" : "#27272A", fontWeight: sel ? 500 : 400 }}>
                     {s === "all" ? "All" : STATUS_STYLE[s].label}
-                    <span style={{ fontWeight: 400, fontSize: 12.5, fontVariantNumeric: "tabular-nums", color: sel ? "#C9D1DE" : "#8A94A3" }}>
+                    <span style={{ fontWeight: 400, fontSize: 12.5, fontVariantNumeric: "tabular-nums", color: sel ? "#D9D9DE" : "#9A9AA3" }}>
                       {s === "all" ? campaigns?.length ?? 0 : (campaigns ?? []).filter((c) => c.status === s).length}
                     </span>
                   </button>
@@ -245,50 +245,50 @@ function CampaignsPage() {
               })}
             </div>
             <div role="search" ref={filtRef as React.RefObject<HTMLDivElement>} className="flex items-center" style={{ gap: 6, flex: "0 1 560px", minWidth: 240, position: "relative" }}>
-              <select aria-label="Audience" style={{ ...ctl, flexShrink: 0, color: "#4A5668" }} value={audience} onChange={(e) => setAudience(e.target.value)}>
+              <select aria-label="Audience" style={{ ...ctl, flexShrink: 0, color: "#3F3F46" }} value={audience} onChange={(e) => setAudience(e.target.value)}>
                 <option value="">Every audience</option>
                 {[...new Set((campaigns ?? []).map((c) => c.audience).filter(Boolean))].sort().map((a) => <option key={a!} value={a!}>{a}</option>)}
               </select>
               <label style={{ flex: 1, minWidth: 0, position: "relative", display: "block" }}>
                 <span className="sr-only">Find a campaign</span>
-                <Search size={14} style={{ position: "absolute", left: 10, top: 11, color: "#8A94A3" }} />
+                <Search size={14} style={{ position: "absolute", left: 10, top: 11, color: "#9A9AA3" }} />
                 <input type="search" aria-label="Find a campaign" placeholder="Find a campaign or partner" value={q} onChange={(e) => setQ(e.target.value)}
                        style={{ ...ctl, width: "100%", padding: "0 10px 0 31px" }} />
               </label>
-              <div role="group" aria-label="View" className="flex" style={{ gap: 2, padding: 3, background: "#FFFFFF", border: "1px solid #E3E8EF", borderRadius: 9, flexShrink: 0 }}>
+              <div role="group" aria-label="View" className="flex" style={{ gap: 2, padding: 3, background: "#FFFFFF", border: "1px solid #EAEAEC", borderRadius: 9, flexShrink: 0 }}>
                 {(["list", "grid"] as const).map((v) => (
                   <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v} aria-label={v === "list" ? "List view" : "Card view"}
                           style={{ width: 30, height: 28, border: 0, borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
-                                   background: view === v ? "#EEF2F7" : "transparent", color: view === v ? "#1B2230" : "#8A94A3" }}>
+                                   background: view === v ? "#F1F3F6" : "transparent", color: view === v ? "#0F0F12" : "#9A9AA3" }}>
                     {v === "list" ? <List size={15} /> : <LayoutGrid size={15} />}
                   </button>
                 ))}
               </div>
               <button type="button" onClick={() => setFiltOpen(!filtOpen)} aria-expanded={filtOpen} aria-label="More filters"
-                      style={{ ...ctl, padding: "0 10px", display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", background: filtersOn ? "#F3F6FA" : "#FFFFFF", color: "#5D6878", flexShrink: 0 }}>
+                      style={{ ...ctl, padding: "0 10px", display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", background: filtersOn ? "#F3F5F8" : "#FFFFFF", color: "#6B6B76", flexShrink: 0 }}>
                 <SlidersHorizontal size={14} />Filters{filtersOn ? " ·" : ""}
               </button>
               <button type="button" onClick={exportIt} disabled={busy || !shown.length} name="export-campaigns" title="Export the campaigns shown to Excel"
-                      style={{ ...ctl, padding: "0 10px", display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", color: "#344050", flexShrink: 0 }}>
+                      style={{ ...ctl, padding: "0 10px", display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", color: "#27272A", flexShrink: 0 }}>
                 <Download size={14} />{busy ? "Exporting…" : "Excel"}
               </button>
               {filtOpen && (
-                <div style={{ position: "absolute", top: 44, right: 0, width: 280, padding: 14, ...CARD16, borderRadius: 12, boxShadow: "0 12px 32px -8px rgba(20,30,50,0.18), 0 2px 6px rgba(20,30,50,0.06)", display: "flex", flexDirection: "column", gap: 10, zIndex: 10 }}>
+                <div style={{ position: "absolute", top: 44, right: 0, width: 280, padding: 14, ...CARD16, borderRadius: 12, boxShadow: "0 12px 32px -8px rgba(16,16,24,0.18), 0 2px 6px rgba(16,16,24,0.06)", display: "flex", flexDirection: "column", gap: 10, zIndex: 10 }}>
                   <label className="flex flex-col" style={{ gap: 5 }}>
-                    <span style={{ fontSize: 12.5, color: "#5D6878" }}>Raising team</span>
+                    <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Raising team</span>
                     <select aria-label="Raising team" style={{ ...ctl, width: "100%" }} value={team} onChange={(e) => setTeam(e.target.value)}>
                       <option value="">Every team</option>
                       {TEAMS.map((t) => <option key={t} value={t}>{t}</option>)}
                     </select>
                   </label>
                   <label className="flex flex-col" style={{ gap: 5 }}>
-                    <span style={{ fontSize: 12.5, color: "#5D6878" }}>Modality</span>
+                    <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Modality</span>
                     <select aria-label="Modality" style={{ ...ctl, width: "100%" }} value={modality} onChange={(e) => setModality(e.target.value)}>
                       <option value="">Every modality</option>
                       {[...new Set((campaigns ?? []).map((c) => c.modality).filter(Boolean))].sort().map((m) => <option key={m!} value={m!}>{m}</option>)}
                     </select>
                   </label>
-                  <label className="inline-flex items-center" style={{ gap: 8, fontSize: 13, color: "#1B2230", cursor: "pointer" }}>
+                  <label className="inline-flex items-center" style={{ gap: 8, fontSize: 13, color: "#0F0F12", cursor: "pointer" }}>
                     <input type="checkbox" checked={exceptionalOnly} onChange={(e) => setExceptionalOnly(e.target.checked)} aria-label="Exceptional only" />
                     Exceptional approvals only
                   </label>
@@ -298,7 +298,7 @@ function CampaignsPage() {
           </div>
 
           {(team || attentionOnly) && (
-            <div className="flex flex-wrap items-center" style={{ gap: 8, fontSize: 12.5, color: "#5D6878" }}>
+            <div className="flex flex-wrap items-center" style={{ gap: 8, fontSize: 12.5, color: "#6B6B76" }}>
               {team && <Chip tone="indigo">Team: {team} <button type="button" aria-label="Clear team" onClick={() => setTeam("")} style={{ border: 0, background: "transparent", cursor: "pointer", color: "inherit", padding: 0 }}>×</button></Chip>}
               {attentionOnly && <Chip tone="amber">Needing attention <button type="button" aria-label="Show all" onClick={() => setAttentionOnly(false)} style={{ border: 0, background: "transparent", cursor: "pointer", color: "inherit", padding: 0 }}>×</button></Chip>}
             </div>
@@ -321,31 +321,31 @@ function CampaignsPage() {
                   const extra = (why ?? []).filter((w) => !/spent|On pace|Ends/.test(w.text));
                   return (
                     <div key={c.id} data-campaign={c.name} className="lrow grid items-center"
-                         style={{ gap: 20, padding: "20px 0", borderBottom: i < cards.length - 1 ? "1px solid #EEF1F5" : 0,
-                                  ...(warn ? { boxShadow: "inset 3px 0 0 #1B2230", margin: "0 -20px", padding: "20px 20px" } : {}) }}>
+                         style={{ gap: 20, padding: "20px 0", borderBottom: i < cards.length - 1 ? "1px solid #F1F3F6" : 0,
+                                  ...(warn ? { boxShadow: "inset 3px 0 0 #0F0F12", margin: "0 -20px", padding: "20px 20px" } : {}) }}>
                       <span style={{ width: 56, height: 56, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center",
-                                     ...(live ? { background: "#EEF3FF", color: "#3A4FC0" } : up ? { background: "#F2F0FF", color: "#5B4FD6" } : { background: "#F3F5F8", color: "#8A94A3" }) }}>
+                                     ...(live ? { background: "#EFF3F9", color: "#3F6399" } : up ? { background: "#EEF3F8", color: "#5B80B6" } : { background: "#F3F5F8", color: "#9A9AA3" }) }}>
                         <Megaphone size={22} />
                       </span>
                       <span className="flex flex-col min-w-0" style={{ gap: 4 }}>
                         <span className="flex items-center min-w-0 flex-wrap" style={{ gap: 8 }}>
                           <Link to="/campaigns/$campaignId" params={{ campaignId: c.id }} className="truncate"
-                                style={{ fontSize: 15.5, fontWeight: 500, letterSpacing: "-0.01em", color: "#1B2230", textDecoration: "none" }}>{c.name}</Link>
+                                style={{ fontSize: 15.5, fontWeight: 500, letterSpacing: "-0.01em", color: "#0F0F12", textDecoration: "none" }}>{c.name}</Link>
                           {c.exceptional && <span title="Approved on the exceptional route, CXO first" style={{ fontSize: 11.5, color: "#A3335F", background: "#FCEEF4", borderRadius: 5, padding: "0 6px", lineHeight: "20px" }}>Exceptional</span>}
                           {c.partner && <Chip tone="indigo" title="A mobile operator's campaign, from its mail"><Handshake size={11} />{c.partner}</Chip>}
                           {c.partner && <Uat c={c} />}
                         </span>
-                        <span className="truncate" style={{ fontSize: 12.5, color: "#5D6878" }}>
+                        <span className="truncate" style={{ fontSize: 12.5, color: "#6B6B76" }}>
                           {[c.audience, c.team].filter(Boolean).join(" · ")} · {dmy(c.starts_on)} – {dmy(c.ends_on)}
                         </span>
-                        <span className="truncate" style={{ fontSize: 12, color: "#8A94A3" }}>
+                        <span className="truncate" style={{ fontSize: 12, color: "#9A9AA3" }}>
                           {nameOf(c.requester_id)} · reviewed by {nameOf(c.reviewer_id)}
                           {a.headline !== null && !up && c.status !== "discarded" ? <span style={{ color: a.behind ? "#2C4F7C" : undefined }}> · KPI {pct(a.headline)} of target</span> : null}
                         </span>
                         {extra.length > 0 && <span className="flex flex-wrap" style={{ gap: 6, marginTop: 2 }}>{extra.map((w) => <Chip key={w.text} tone="blue">{w.text}</Chip>)}</span>}
                       </span>
                       <span className="flex flex-col items-start" style={{ gap: 6 }}>
-                        <span style={{ fontSize: 12.5, color: "#3A4FC0", background: "#EEF3FF", borderRadius: 7, padding: "0 9px", lineHeight: "26px", whiteSpace: "nowrap" }}>{c.modality ?? "—"}</span>
+                        <span style={{ fontSize: 12.5, color: "#3F6399", background: "#EFF3F9", borderRadius: 7, padding: "0 9px", lineHeight: "26px", whiteSpace: "nowrap" }}>{c.modality ?? "—"}</span>
                         <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, borderRadius: 7, padding: "0 9px", lineHeight: "26px", whiteSpace: "nowrap", background: s.bg, color: s.fg }}>
                           <span style={{ width: 7, height: 7, borderRadius: "50%", background: s.dot, ...(live ? { boxShadow: "0 0 0 3px rgba(47,158,107,0.15)" } : {}) }} />
                           {live ? "Live" : s.label}
@@ -366,12 +366,12 @@ function CampaignsPage() {
               return (
                 <Link key={c.id} data-campaign={c.name} to="/campaigns/$campaignId" params={{ campaignId: c.id }} className="pcard flex flex-col"
                       style={{ position: "relative", overflow: "hidden", gap: 20, padding: "18px 20px 20px", borderRadius: 16, textDecoration: "none", color: "#1B2230",
-                               background: live || up ? "#FFFFFF" : "#FCFDFE", border: "1px solid #E8ECF2", boxShadow: "0 1px 2px rgba(30,45,70,0.04)",
+                               background: live || up ? "#FFFFFF" : "#FCFDFE", border: "1px solid #E8ECF2", boxShadow: "0 1px 2px rgba(16,16,24,0.04)",
                                ...(warn ? { borderLeft: "3px solid #1B2230", paddingLeft: 18 } : {}) }}>
                   <span className="flex items-center" style={{ gap: 12 }}>
-                    <span style={{ fontSize: 12, fontWeight: 500, borderRadius: 7, padding: "0 9px", lineHeight: "26px", whiteSpace: "nowrap", background: "#F3F6FA", color: s.fg }}>{live ? "Live" : s.label}</span>
+                    <span style={{ fontSize: 12, fontWeight: 500, borderRadius: 7, padding: "0 9px", lineHeight: "26px", whiteSpace: "nowrap", background: "#F3F5F8", color: s.fg }}>{live ? "Live" : s.label}</span>
                     <span className="truncate" style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 500, letterSpacing: "-0.01em" }}>{c.name}</span>
-                    <span className="parrow" style={{ width: 34, height: 34, borderRadius: "50%", border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#4A5668", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <span className="parrow" style={{ width: 34, height: 34, borderRadius: "50%", border: "1px solid #EAEAEC", background: "#FFFFFF", color: "#3F3F46", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                       <ArrowUpRight size={15} />
                     </span>
                   </span>
@@ -386,21 +386,21 @@ function CampaignsPage() {
                     <span className="flex flex-col" style={{ gap: 3 }}>
                       <span className="flex items-baseline" style={{ gap: 8 }}>
                         <span style={{ fontSize: 15, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>BDT {lakh(g.cost)} lakh</span>
-                        <span style={{ fontSize: 12.5, fontVariantNumeric: "tabular-nums", ...(warn ? { color: "#2C4F7C", fontWeight: 500 } : { color: "#8A94A3" }) }}>{Math.round(p.pct)}%</span>
+                        <span style={{ fontSize: 12.5, fontVariantNumeric: "tabular-nums", ...(warn ? { color: "#2C4F7C", fontWeight: 500 } : { color: "#9A9AA3" }) }}>{Math.round(p.pct)}%</span>
                       </span>
-                      <span style={{ fontSize: 12.5, color: "#8A94A3" }}>Spent</span>
+                      <span style={{ fontSize: 12.5, color: "#9A9AA3" }}>Spent</span>
                     </span>
                     <span className="flex flex-col" style={{ gap: 3 }}>
                       <span style={{ fontSize: 15, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>BDT {lakh(c.budget)} lakh</span>
-                      <span style={{ fontSize: 12.5, color: "#8A94A3" }}>Budget</span>
+                      <span style={{ fontSize: 12.5, color: "#9A9AA3" }}>Budget</span>
                     </span>
                     <span className="flex flex-col" style={{ gap: 3 }}>
                       <span style={{ fontSize: 15, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{dmy(c.starts_on)}</span>
-                      <span style={{ fontSize: 12.5, color: "#8A94A3" }}>Start date</span>
+                      <span style={{ fontSize: 12.5, color: "#9A9AA3" }}>Start date</span>
                     </span>
                     <span className="flex flex-col" style={{ gap: 3 }}>
                       <span style={{ fontSize: 15, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{dmy(c.ends_on)}</span>
-                      <span style={{ fontSize: 12.5, color: "#8A94A3" }}>End date</span>
+                      <span style={{ fontSize: 12.5, color: "#9A9AA3" }}>End date</span>
                     </span>
                   </span>
                 </Link>
@@ -408,17 +408,17 @@ function CampaignsPage() {
             })}
           </section>
           {campaigns && cards.length === 0 && (
-            <div style={{ ...CARD16, padding: "32px 20px", textAlign: "center", fontSize: 13.5, color: "#5D6878" }}>
-              <Megaphone size={20} style={{ margin: "0 auto 8px", color: "#8A94A3" }} />No campaigns here.
+            <div style={{ ...CARD16, padding: "32px 20px", textAlign: "center", fontSize: 13.5, color: "#6B6B76" }}>
+              <Megaphone size={20} style={{ margin: "0 auto 8px", color: "#9A9AA3" }} />No campaigns here.
             </div>
           )}
-          {!campaigns && <div style={{ ...CARD16, padding: 20, color: "#8A94A3", fontSize: 13 }}>Loading…</div>}
+          {!campaigns && <div style={{ ...CARD16, padding: 20, color: "#9A9AA3", fontSize: 13 }}>Loading…</div>}
         </div>
 
         {/* Campaigns not yet decided, and who holds each. */}
         <Section testid="campaign-pipeline" pad={false}
-          title={<span className="inline-flex items-center" style={{ gap: 8 }}><Hourglass size={14} style={{ color: "#3A4FC0" }} />In approval
-            <span style={{ color: "#8A94A3", fontWeight: 400 }}>{pipeline?.length ?? ""}</span>
+          title={<span className="inline-flex items-center" style={{ gap: 8 }}><Hourglass size={14} style={{ color: "#3F6399" }} />In approval
+            <span style={{ color: "#9A9AA3", fontWeight: 400 }}>{pipeline?.length ?? ""}</span>
             {pipeline && pipeline.some((x) => x.exceptional) && <Chip tone="pink">{pipeline.filter((x) => x.exceptional).length} exceptional</Chip>}</span>}>
           <div style={{ marginTop: 12 }}>
             {pipeline === null ? <Empty>Loading…</Empty> : pipeline.length ? (
@@ -429,26 +429,26 @@ function CampaignsPage() {
                     <Link key={x.id} to="/status/$submissionId" params={{ submissionId: x.id }}
                       className="grid items-center hover:bg-zinc-50"
                       style={{ gridTemplateColumns: "minmax(0,2.2fr) 84px minmax(0,1fr) minmax(0,2fr)", gap: 12, padding: "12px 20px",
-                               borderTop: "1px solid #F0F3F7", textDecoration: "none", color: "inherit" }}>
+                               borderTop: "1px solid #F2F4F7", textDecoration: "none", color: "inherit" }}>
                       <div className="min-w-0">
                         <div className="flex items-center flex-wrap" style={{ gap: 6 }}>
-                          <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }} className="truncate">{x.name}</span>
+                          <span style={{ fontSize: 13.5, fontWeight: 500, color: "#0F0F12" }} className="truncate">{x.name}</span>
                           {x.exceptional && <Chip tone="pink" title="On the exceptional route: the CXO approves first">Exceptional</Chip>}
                           {x.partner && <Chip tone="indigo"><Handshake size={11} />{x.partner}</Chip>}
                         </div>
-                        <div style={{ fontSize: 12, color: "#5D6878", marginTop: 2 }} className="truncate">
-                          <span style={{ color: "#3A4FC0" }}>{x.ref}</span>{x.team ? ` · ${x.team}` : ""} · raised by {x.requester} {waited(x.submitted_at)} ago
+                        <div style={{ fontSize: 12, color: "#6B6B76", marginTop: 2 }} className="truncate">
+                          <span style={{ color: "#3F6399" }}>{x.ref}</span>{x.team ? ` · ${x.team}` : ""} · raised by {x.requester} {waited(x.submitted_at)} ago
                         </div>
                       </div>
                       <span className="justify-self-start"><Chip>{x.stage}</Chip></span>
-                      <span style={{ fontSize: 13, color: "#344050", fontVariantNumeric: "tabular-nums" }}>{x.amount ? `BDT ${money(x.amount)}` : "—"}</span>
-                      <div style={{ fontSize: 12.5, color: late ? "#B4372D" : "#4A5668" }}>
+                      <span style={{ fontSize: 13, color: "#27272A", fontVariantNumeric: "tabular-nums" }}>{x.amount ? `BDT ${money(x.amount)}` : "—"}</span>
+                      <div style={{ fontSize: 12.5, color: late ? "#B4372D" : "#3F3F46" }}>
                         {x.holders.length ? x.holders.map((h, k) => (
                           <div key={k} className="truncate">
-                            {h.asked ? "Asked for more by " : "With "}<span style={{ fontWeight: 500, color: h.overdue ? "#B4372D" : "#1B2230" }}>{h.name}</span>
+                            {h.asked ? "Asked for more by " : "With "}<span style={{ fontWeight: 500, color: h.overdue ? "#B4372D" : "#0F0F12" }}>{h.name}</span>
                             {h.step ? ` · ${h.step}` : ""} · {waited(h.since)}{h.overdue ? " · overdue" : ""}
                           </div>
-                        )) : <span style={{ color: "#8A94A3" }}>On hold</span>}
+                        )) : <span style={{ color: "#9A9AA3" }}>On hold</span>}
                       </div>
                     </Link>
                   );
@@ -472,12 +472,12 @@ function CampaignsPage() {
                 {kpiLive.map((k) => (
                   <div key={k.k} className="flex flex-col" style={{ gap: 7 }}>
                     <div className="flex items-baseline justify-between" style={{ gap: 8 }}>
-                      <span style={{ fontSize: 13, color: "#344050" }}>{k.k === "beneficiaries" ? "Beneficiaries" : k.k === "transactions" ? "Transactions" : "Transaction volume"}</span>
-                      <span style={{ fontSize: 12.5, fontWeight: 500, color: "#1B2230", fontVariantNumeric: "tabular-nums" }}>{pct(k.share)}</span>
+                      <span style={{ fontSize: 13, color: "#27272A" }}>{k.k === "beneficiaries" ? "Beneficiaries" : k.k === "transactions" ? "Transactions" : "Transaction volume"}</span>
+                      <span style={{ fontSize: 12.5, fontWeight: 500, color: "#0F0F12", fontVariantNumeric: "tabular-nums" }}>{pct(k.share)}</span>
                     </div>
                     <Track pct={k.share} mark={runShare} label={`${pct(k.share)} of target; the live campaigns are ${pct(runShare)} through their runs`} />
-                    <span style={{ fontSize: 12, color: "#8A94A3", fontVariantNumeric: "tabular-nums" }}>
-                      <span style={{ color: "#4A5668" }}>{k.k === "volume" ? "BDT " : ""}{money(Math.round(k.actual))}</span> of {money(Math.round(k.target))}
+                    <span style={{ fontSize: 12, color: "#9A9AA3", fontVariantNumeric: "tabular-nums" }}>
+                      <span style={{ color: "#3F3F46" }}>{k.k === "volume" ? "BDT " : ""}{money(Math.round(k.actual))}</span> of {money(Math.round(k.target))}
                     </span>
                   </div>
                 ))}
@@ -494,10 +494,10 @@ function CampaignsPage() {
   );
 }
 
-const ctl: React.CSSProperties = { height: 36, boxSizing: "border-box", border: "1px solid #E3E8EF", borderRadius: 9, background: "#FFFFFF", fontSize: 13, color: "#1B2230", padding: "0 8px" };
+const ctl: React.CSSProperties = { height: 36, boxSizing: "border-box", border: "1px solid #EAEAEC", borderRadius: 9, background: "#FFFFFF", fontSize: 13, color: "#0F0F12", padding: "0 8px" };
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <div style={{ padding: "18px 20px", textAlign: "center", fontSize: 13, color: "#8A94A3" }}>{children}</div>;
+  return <div style={{ padding: "18px 20px", textAlign: "center", fontSize: 13, color: "#9A9AA3" }}>{children}</div>;
 }
 
 /** Budget as the track, spending as the fill: one row per team or audience; a click filters the list. */
@@ -510,21 +510,21 @@ function Spread({ rows, onPick, picked }: { rows: { label: string; budget: numbe
         <button key={r.label} type="button" onClick={() => onPick(r.label)} aria-pressed={picked === r.label}
           title={`${r.label}: BDT ${r.spent.toLocaleString("en-US")} spent of ${r.budget.toLocaleString("en-US")} (${pct(r.budget ? (r.spent / r.budget) * 100 : 0)}), ${r.n} campaign${r.n === 1 ? "" : "s"}`}
           className="text-left hover:bg-zinc-50"
-          style={{ border: "none", borderRadius: 8, background: picked === r.label ? "#F3F6FA" : "transparent", padding: "4px 6px", cursor: "pointer" }}>
+          style={{ border: "none", borderRadius: 8, background: picked === r.label ? "#F3F5F8" : "transparent", padding: "4px 6px", cursor: "pointer" }}>
           <div className="flex justify-between" style={{ gap: 8, fontSize: 13, marginBottom: 5 }}>
-            <span style={{ color: "#1B2230", fontWeight: picked === r.label ? 500 : 400 }} className="truncate">{r.label}</span>
-            <span style={{ color: "#5D6878", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", fontSize: 12.5 }}>
-              <span style={{ color: "#1B2230" }}>{money(r.spent)}</span> of {money(r.budget)} · {r.n}
+            <span style={{ color: "#0F0F12", fontWeight: picked === r.label ? 500 : 400 }} className="truncate">{r.label}</span>
+            <span style={{ color: "#6B6B76", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", fontSize: 12.5 }}>
+              <span style={{ color: "#0F0F12" }}>{money(r.spent)}</span> of {money(r.budget)} · {r.n}
             </span>
           </div>
-          <div style={{ height: 6, width: `${Math.max(4, (r.budget / max) * 100)}%`, background: "#EEF2F6", borderRadius: 3 }}>
-            <div style={{ height: 6, width: `${Math.min(100, r.budget ? (r.spent / r.budget) * 100 : 0)}%`, background: "#6476F2", borderRadius: 3 }} />
+          <div style={{ height: 6, width: `${Math.max(4, (r.budget / max) * 100)}%`, background: "#F1F3F6", borderRadius: 3 }}>
+            <div style={{ height: 6, width: `${Math.min(100, r.budget ? (r.spent / r.budget) * 100 : 0)}%`, background: "#7A9AC8", borderRadius: 3 }} />
           </div>
         </button>
       ))}
-      <div className="flex items-center" style={{ gap: 12, fontSize: 12, color: "#5D6878", marginTop: 2 }}>
-        <span className="inline-flex items-center" style={{ gap: 6 }}><span style={{ width: 10, height: 6, background: "#6476F2", borderRadius: 2, display: "inline-block" }} /> Spent</span>
-        <span className="inline-flex items-center" style={{ gap: 6 }}><span style={{ width: 10, height: 6, background: "#EEF2F6", borderRadius: 2, display: "inline-block" }} /> Budget</span>
+      <div className="flex items-center" style={{ gap: 12, fontSize: 12, color: "#6B6B76", marginTop: 2 }}>
+        <span className="inline-flex items-center" style={{ gap: 6 }}><span style={{ width: 10, height: 6, background: "#7A9AC8", borderRadius: 2, display: "inline-block" }} /> Spent</span>
+        <span className="inline-flex items-center" style={{ gap: 6 }}><span style={{ width: 10, height: 6, background: "#F1F3F6", borderRadius: 2, display: "inline-block" }} /> Budget</span>
         <span style={{ marginLeft: "auto" }}>BDT · campaigns</span>
       </div>
     </div>
@@ -534,9 +534,9 @@ function Spread({ rows, onPick, picked }: { rows: { label: string; budget: numbe
 /** Progress to a target, with a mark for where it should be by now. */
 function Track({ pct: p, mark, label }: { pct: number; mark: number; label: string }) {
   return (
-    <div style={{ position: "relative", height: 5, background: "#EEF2F6", borderRadius: 3 }} title={label} aria-label={label} role="img">
-      <div style={{ width: `${Math.min(100, p)}%`, height: 5, background: "#6476F2", borderRadius: 3 }} />
-      <div style={{ position: "absolute", left: `${Math.min(100, mark)}%`, top: -3, bottom: -3, width: 2, background: "#344462" }} />
+    <div style={{ position: "relative", height: 5, background: "#F1F3F6", borderRadius: 3 }} title={label} aria-label={label} role="img">
+      <div style={{ width: `${Math.min(100, p)}%`, height: 5, background: "#7A9AC8", borderRadius: 3 }} />
+      <div style={{ position: "absolute", left: `${Math.min(100, mark)}%`, top: -3, bottom: -3, width: 2, background: "#4A6FA5" }} />
     </div>
   );
 }
@@ -545,9 +545,9 @@ function Track({ pct: p, mark, label }: { pct: number; mark: number; label: stri
 function Fig({ label, value, unit, tone }: { label: string; value: string; unit?: string; tone?: string }) {
   return (
     <span className="flex flex-col" style={{ gap: 4 }}>
-      <span style={{ fontSize: 12.5, color: "#8A94A3" }}>{label}</span>
-      <span style={{ fontSize: 15, fontWeight: 500, fontVariantNumeric: "tabular-nums", color: tone ?? "#1B2230" }}>
-        {value}{unit && <span style={{ fontSize: 12.5, fontWeight: 400, color: "#8A94A3", marginLeft: 4 }}>{unit}</span>}
+      <span style={{ fontSize: 12.5, color: "#9A9AA3" }}>{label}</span>
+      <span style={{ fontSize: 15, fontWeight: 500, fontVariantNumeric: "tabular-nums", color: tone ?? "#0F0F12" }}>
+        {value}{unit && <span style={{ fontSize: 12.5, fontWeight: 400, color: "#9A9AA3", marginLeft: 4 }}>{unit}</span>}
       </span>
     </span>
   );
@@ -560,15 +560,15 @@ function RowActions({ c }: { c: Campaign }) {
   return (
     <span className="flex items-center justify-end" style={{ gap: 6, position: "relative" }} ref={ref as React.RefObject<HTMLSpanElement>}>
       <Link to="/campaigns/$campaignId" params={{ campaignId: c.id }}
-            style={{ height: 34, padding: "0 14px", border: "1px solid #E3E8EF", background: "#FFFFFF", borderRadius: 9, fontSize: 13, color: "#1B2230", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap", textDecoration: "none" }}>
+            style={{ height: 34, padding: "0 14px", border: "1px solid #EAEAEC", background: "#FFFFFF", borderRadius: 9, fontSize: 13, color: "#0F0F12", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap", textDecoration: "none" }}>
         View report
       </Link>
       <button type="button" aria-label={`More actions for ${c.name}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}
-              style={{ width: 34, height: 34, border: "1px solid #E3E8EF", background: "#FFFFFF", borderRadius: 9, color: "#5D6878", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+              style={{ width: 34, height: 34, border: "1px solid #EAEAEC", background: "#FFFFFF", borderRadius: 9, color: "#6B6B76", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
         <MoreHorizontal size={16} />
       </button>
       {open && (
-        <span role="menu" style={{ position: "absolute", right: 0, top: 40, minWidth: 190, padding: 5, background: "#FFFFFF", border: "1px solid #E3E8EF", borderRadius: 11, boxShadow: "0 12px 32px -8px rgba(20,30,50,0.18)", display: "flex", flexDirection: "column", gap: 1, zIndex: 10 }}>
+        <span role="menu" style={{ position: "absolute", right: 0, top: 40, minWidth: 190, padding: 5, background: "#FFFFFF", border: "1px solid #E3E8EF", borderRadius: 11, boxShadow: "0 12px 32px -8px rgba(16,16,24,0.18)", display: "flex", flexDirection: "column", gap: 1, zIndex: 10 }}>
           <Link role="menuitem" to="/campaigns/$campaignId" params={{ campaignId: c.id }} className="hover:bg-zinc-50" style={menuItem}>Open the campaign</Link>
           {c.submission_id && <Link role="menuitem" to="/status/$submissionId" params={{ submissionId: c.submission_id }} className="hover:bg-zinc-50" style={menuItem}>Open its NFA</Link>}
           {c.request_id && <Link role="menuitem" to="/status/$submissionId" params={{ submissionId: c.request_id }} className="hover:bg-zinc-50" style={menuItem}>{c.partner ? "Open the partner's ticket" : "Open its request"}</Link>}
@@ -577,4 +577,4 @@ function RowActions({ c }: { c: Campaign }) {
     </span>
   );
 }
-const menuItem: React.CSSProperties = { display: "flex", alignItems: "center", height: 34, padding: "0 12px", borderRadius: 7, fontSize: 13, color: "#344050", textDecoration: "none", whiteSpace: "nowrap" };
+const menuItem: React.CSSProperties = { display: "flex", alignItems: "center", height: 34, padding: "0 12px", borderRadius: 7, fontSize: 13, color: "#27272A", textDecoration: "none", whiteSpace: "nowrap" };

@@ -56,3 +56,5 @@ tests/sweep/
 dist-mock
 mock/.out
 mock/.dist
+mock/.cmp
+mock/.dist-*

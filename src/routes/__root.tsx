@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
+import redesignCss from "../redesign.css?url";
 import { CurrentUserProvider } from "@/contexts/CurrentUserContext";
 import { currentSession, signOut, switchPersona } from "@/lib/auth-fn";
 import { IdleWatcher } from "@/components/shell/IdleWatcher";
@@ -47,7 +48,7 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       // An app on a phone: installable, full screen, in the brand's colour.
-      { name: "theme-color", content: "#4F46E5" },
+      { name: "theme-color", content: "#4A6FA5" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
@@ -68,11 +69,13 @@ export const Route = createRootRoute({
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
       { rel: "stylesheet", href: appCss },
+      // The redesign layer goes after the app's styles, which it overrides.
+      { rel: "stylesheet", href: redesignCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap",
       },
     ],
   }),

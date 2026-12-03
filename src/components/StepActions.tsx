@@ -285,7 +285,7 @@ export function useStepActions({
           </DialogHeader>
           {(modal?.kind === "forward" || modal?.kind === "reviewer") && (
             <label className="flex flex-col gap-1">
-              <span style={{ fontSize: 12.5, color: "#5D6878" }}>{modal?.kind === "forward" ? "Forward to" : "Reviewer"}</span>
+              <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{modal?.kind === "forward" ? "Forward to" : "Reviewer"}</span>
               <select value={personId} onChange={(e) => setPersonId(e.target.value)} style={field}>
                 <option value="">Choose somebody…</option>
                 {people
@@ -296,7 +296,7 @@ export function useStepActions({
                     <option key={e.employee_id} value={e.employee_id}>{e.name}{e.designation ? ` — ${e.designation}` : ""}</option>
                   ))}
               </select>
-              <span style={{ fontSize: 12, color: "#8A94A3" }}>
+              <span style={{ fontSize: 12, color: "#9A9AA3" }}>
                 {modal?.kind === "forward"
                   ? forwardOnly
                     ? "This form forwards only within the reporting line: the people above and below whoever holds the step."
@@ -307,14 +307,14 @@ export function useStepActions({
           )}
           {modal?.kind === "return" && (
             <label className="flex flex-col gap-1">
-              <span style={{ fontSize: 12.5, color: "#5D6878" }}>Return to</span>
+              <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Return to</span>
               <select value={personId} onChange={(e) => setPersonId(e.target.value)} style={field}>
                 <option value="">Choose somebody who already approved it…</option>
                 {chainRows.filter((c) => c.status === "approved").map((c) => (
                   <option key={c.id} value={c.id}>{nameFor(c.approver_user_id)}</option>
                 ))}
               </select>
-              <span style={{ fontSize: 12, color: "#8A94A3" }}>
+              <span style={{ fontSize: 12, color: "#9A9AA3" }}>
                 {chainRows.some((c) => c.status === "approved")
                   ? "It goes back to them, and everyone after them approves it again in order — you included."
                   : "Nobody has approved this yet, so there is nobody to return it to."}
@@ -323,14 +323,14 @@ export function useStepActions({
           )}
           {modal?.kind === "ask" && (
             <label className="flex flex-col gap-1">
-              <span style={{ fontSize: 12.5, color: "#5D6878" }}>Ask</span>
+              <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Ask</span>
               <select value={personId} onChange={(e) => setPersonId(e.target.value)} style={field}>
                 <option value="">Choose an approver on this request…</option>
                 {Array.from(new Set(chainRows.map((c) => c.approver_user_id).filter(Boolean) as string[]))
                   .filter((id) => id !== currentUser.employee_id)
                   .map((id) => <option key={id} value={id}>{nameFor(id)}</option>)}
               </select>
-              <span style={{ fontSize: 12, color: "#8A94A3" }}>
+              <span style={{ fontSize: 12, color: "#9A9AA3" }}>
                 The request does not wait: it is a question beside it. To ask the requester, use Clarify.
               </span>
             </label>

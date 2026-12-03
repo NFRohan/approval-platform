@@ -80,41 +80,41 @@
   --radius: 0.375rem;
 
   --background: oklch(1 0 0);
-  --foreground: #1B2230;
+  --foreground: #0F0F12;
   --card: oklch(1 0 0);
-  --card-foreground: #1B2230;
+  --card-foreground: #0F0F12;
   --popover: oklch(1 0 0);
-  --popover-foreground: #1B2230;
+  --popover-foreground: #0F0F12;
 
   /* brand indigo #3A4FC0 as primary */
-  --primary: #3E4F70;
+  --primary: #4A6FA5;
   --primary-foreground: oklch(1 0 0);
 
-  --secondary: #F0F3F7;
-  --secondary-foreground: #1B2230;
-  --muted: #F0F3F7;
-  --muted-foreground: #5D6878;
-  --accent: #F0F3F7;
-  --accent-foreground: #1B2230;
+  --secondary: #F2F4F7;
+  --secondary-foreground: #0F0F12;
+  --muted: #F2F4F7;
+  --muted-foreground: #6B6B76;
+  --accent: #F2F4F7;
+  --accent-foreground: #0F0F12;
 
   --destructive: oklch(0.577 0.245 27.3);
   --destructive-foreground: oklch(1 0 0);
 
-  --border: #E3E8EF;
-  --input: #E3E8EF;
-  --ring: #4F6BED;
+  --border: #EAEAEC;
+  --input: #EAEAEC;
+  --ring: #5B80B6;
 
   /* brand scale */
-  --brand-50: #EEF1FD;
-  --brand-100: #DFE4FB;
-  --brand-200: #C5CEF6;
-  --brand-300: #9EACEF;
-  --brand-400: #6476F2;
-  --brand-500: #4F6BED;
-  --brand-600: #3A4FC0;
-  --brand-700: #33449F;
-  --brand-800: #2A3780;
-  --brand-900: #222D66;
+  --brand-50: #EFF3F9;
+  --brand-100: #E5ECF6;
+  --brand-200: #D3DEEF;
+  --brand-300: #A9BEDD;
+  --brand-400: #7A9AC8;
+  --brand-500: #5B80B6;
+  --brand-600: #3F6399;
+  --brand-700: #34557F;
+  --brand-800: #2B4669;
+  --brand-900: #223853;
 
   /* semantic feedback */
   --success: oklch(0.62 0.18 145);
@@ -123,26 +123,26 @@
   --info: oklch(0.55 0.21 260);
 
   /* zinc scale */
-  --zinc-50: #F6F8FB;
-  --zinc-100: #F0F3F7;
-  --zinc-200: #E3E8EF;
-  --zinc-300: #CFD7E2;
-  --zinc-400: #8A94A3;
-  --zinc-500: #5D6878;
-  --zinc-600: #4A5668;
-  --zinc-700: #344050;
-  --zinc-800: #222A38;
-  --zinc-900: #1B2230;
-  --zinc-950: #0F141D;
+  --zinc-50: #F2F4F7;
+  --zinc-100: #F2F4F7;
+  --zinc-200: #EAEAEC;
+  --zinc-300: #DCDCE0;
+  --zinc-400: #9A9AA3;
+  --zinc-500: #6B6B76;
+  --zinc-600: #3F3F46;
+  --zinc-700: #27272A;
+  --zinc-800: #18181B;
+  --zinc-900: #0F0F12;
+  --zinc-950: #0F0F12;
 
-  --sidebar: #0F141D;
+  --sidebar: #0F0F12;
   --sidebar-foreground: oklch(1 0 0);
-  --sidebar-primary: #6476F2;
+  --sidebar-primary: #7A9AC8;
   --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-accent: rgba(255,255,255,0.10);
   --sidebar-accent-foreground: oklch(1 0 0);
   --sidebar-border: rgba(255,255,255,0.08);
-  --sidebar-ring: #6476F2;
+  --sidebar-ring: #7A9AC8;
 }
 
 .dark {
@@ -152,7 +152,7 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.21 0.006 285.9);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.511 0.230 277);
+  --primary: #4A6FA5;
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.27 0.01 286);
   --secondary-foreground: oklch(0.985 0 0);
@@ -164,7 +164,7 @@
   --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(0.27 0.01 286);
   --input: oklch(0.27 0.01 286);
-  --ring: oklch(0.511 0.230 277);
+  --ring: #4A6FA5;
 }
 
 @layer base {
@@ -232,12 +232,12 @@
   /* Form Builder canvas background — dotted grid */
   .canvas-bg {
     background-color: #fff;
-    background-image: radial-gradient(#E3E8EF 1px, transparent 1px);
+    background-image: radial-gradient(#EAEAEC 1px, transparent 1px);
     background-size: 16px 16px;
   }
 
   .field-card:hover {
-    border-color: #CFD7E2;
+    border-color: #DCDCE0;
   }
   .field-card:hover .drag-handle {
     opacity: 1 !important;
@@ -307,9 +307,9 @@
   appearance: none;
   -webkit-appearance: none;
   background-color: #fff;
-  border: 1px solid #E3E8EF;
+  border: 1px solid #EAEAEC;
   border-radius: 6px;
-  color: #1B2230;
+  color: #0F0F12;
   padding: 6px 10px;
 }
 select:not([multiple]):not([style*="appearance"]) {
@@ -323,9 +323,9 @@ select:not([multiple]):not([style*="appearance"]) {
   cursor: pointer;
 }
 select:not([multiple]):disabled { cursor: default; opacity: 0.6; }
-select:focus-visible { outline: 2px solid var(--color-brand-500, #3A4FC0); outline-offset: 1px; }
+select:focus-visible { outline: 2px solid var(--color-brand-500, #3F6399); outline-offset: 1px; }
 input[type="checkbox"], input[type="radio"] {
-  accent-color: var(--color-brand-500, #3A4FC0);
+  accent-color: var(--color-brand-500, #3F6399);
   width: 15px;
   height: 15px;
   cursor: pointer;
@@ -346,7 +346,7 @@ input[type="checkbox"], input[type="radio"] {
 @page {
   size: A4;
   margin: 14mm 12mm 16mm;
-  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 9px Inter, system-ui, sans-serif; color: #5D6878; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 9px Inter, system-ui, sans-serif; color: #6B6B76; }
 }
 
 @media print {
@@ -364,7 +364,7 @@ input[type="checkbox"], input[type="radio"] {
   h1, h2, h3 { break-after: avoid; }
   thead { display: table-header-group; }
 }
-.approval-secondary:hover { background: #F0F3F7 !important; color: #1B2230 !important; }
+.approval-secondary:hover { background: #F2F4F7 !important; color: #0F0F12 !important; }
 
 /* ABC Portal: five summary figures and five tool tiles in a row, three on a
    narrow screen, two on a phone (the design's breakpoints). */
@@ -394,31 +394,31 @@ input[type="checkbox"], input[type="radio"] {
 .pgrid2 { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 .pcard { transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease; }
 .pcard:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -14px rgba(30,45,70,0.22) !important; border-color: #D9DFE8 !important; }
-.pcard:hover .parrow { background: #F3F6FA !important; color: #1B2230 !important; }
+.pcard:hover .parrow { background: #F3F5F8 !important; color: #0F0F12 !important; }
 /* The campaign page (V3): four figures in one card, then two rows of two. */
 .ov { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.ovc + .ovc { border-left: 1px solid #EEF1F5; }
+.ovc + .ovc { border-left: 1px solid #F1F3F6; }
 .cbx-row { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 .cbx-row2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
 @media (max-width: 1100px) { .cbx-row, .cbx-row2 { grid-template-columns: 1fr; } }
 @media (max-width: 720px) {
   .ov { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ovc:nth-child(3) { border-left: 0 !important; }
-  .ovc:nth-child(n+3) { border-top: 1px solid #EEF1F5; }
+  .ovc:nth-child(n+3) { border-top: 1px solid #F1F3F6; }
 }
 
 /* Form Builder: a library field lights up under the pointer. */
-.lib-i:hover { background: #F6F8FB; }
-.lib-i:hover .lib-plus { color: #344462 !important; }
+.lib-i:hover { background: #F2F4F7; }
+.lib-i:hover .lib-plus { color: #4A6FA5 !important; }
 
 /* Form settings: a checkbox drawn as the design's switch. */
 .fs-switch { appearance: none; -webkit-appearance: none; position: relative; width: 36px; height: 20px; border-radius: 10px; background: #D4DBE5; cursor: pointer; flex-shrink: 0; margin: 0; transition: background 120ms; }
 .fs-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2); transition: left 120ms; }
-.fs-switch:checked { background: #344462; }
+.fs-switch:checked { background: #4A6FA5; }
 .fs-switch:checked::after { left: 18px; }
 .fs-switch:focus-visible { outline: 2px solid #5B6CF0; outline-offset: 2px; }
 
 /* Activity log: time, the line with its dot, then the card. */
 .tl-row { grid-template-columns: 52px 24px minmax(0, 1fr); }
 @media (max-width: 560px) { .tl-row { grid-template-columns: 40px 18px minmax(0, 1fr); } }
-.utab:hover { color: #1B2230 !important; }
+.utab:hover { color: #0F0F12 !important; }

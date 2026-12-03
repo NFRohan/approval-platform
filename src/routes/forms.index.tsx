@@ -151,8 +151,8 @@ function FormsPage() {
     <div className="mx-auto flex flex-col" style={{ padding: "18px 28px 40px", gap: 18, maxWidth: 1480 }}>
       <div className="flex flex-wrap items-center justify-between" style={{ gap: 12, padding: "4px 2px 2px" }}>
         <div className="flex flex-col" style={{ gap: 3 }}>
-          <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230", letterSpacing: "-0.01em" }}>Available Forms</h1>
-          <p style={{ margin: 0, fontSize: 13.5, color: "#5D6878" }}>Forms you can fill, grouped by division.</p>
+          <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#0F0F12", letterSpacing: "-0.01em" }}>Available Forms</h1>
+          <p style={{ margin: 0, fontSize: 13.5, color: "#6B6B76" }}>Forms you can fill, grouped by division.</p>
         </div>
         {isAdmin && (
           <Link to="/builder" className="inline-flex items-center"
@@ -165,33 +165,33 @@ function FormsPage() {
       <div className="flex flex-wrap items-center justify-between" style={{ gap: 10 }}>
         {/* The divisions, as the design's segmented tabs; searching looks across all of them. */}
         <div role="tablist" aria-label="Divisions" className="tabs-scroll"
-          style={{ display: "flex", maxWidth: "100%", gap: 2, padding: 4, background: "#FFFFFF", border: "1px solid #E3E8EF", borderRadius: 12, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", overflowX: "auto", opacity: term ? 0.45 : 1 }}>
+          style={{ display: "flex", maxWidth: "100%", gap: 2, padding: 4, background: "#FFFFFF", border: "1px solid #EAEAEC", borderRadius: 12, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", overflowX: "auto", opacity: term ? 0.45 : 1 }}>
           {tabs.map((t) => {
             const active = t === tab;
             const n = t === "Drafts" ? drafts.length : countIn(t);
             return (
               <button key={t} role="tab" aria-selected={active} onClick={() => setTab(t)}
                 style={{ display: "inline-flex", alignItems: "center", gap: 7, height: 34, padding: "0 14px", border: 0, borderRadius: 9, fontSize: 14, whiteSpace: "nowrap", flexShrink: 0,
-                  ...(active ? { background: PRIMARY, color: "#FFFFFF", fontWeight: 500 } : { background: "transparent", color: "#344050" }) }}>
+                  ...(active ? { background: PRIMARY, color: "#FFFFFF", fontWeight: 500 } : { background: "transparent", color: "#27272A" }) }}>
                 {t}
-                <span style={{ fontSize: 12.5, fontWeight: 400, color: active ? "rgba(255,255,255,0.72)" : "#8A94A3" }}>{n}</span>
+                <span style={{ fontSize: 12.5, fontWeight: 400, color: active ? "rgba(255,255,255,0.72)" : "#9A9AA3" }}>{n}</span>
               </button>
             );
           })}
         </div>
         <div role="search" className="flex items-center" style={{ gap: 6, flex: "0 1 440px", minWidth: 240 }}>
           <label style={{ flex: 1, minWidth: 0, position: "relative", display: "block" }}>
-            <Search size={14} strokeWidth={1.6} style={{ position: "absolute", left: 10, top: 10, color: "#8A94A3" }} />
+            <Search size={14} strokeWidth={1.6} style={{ position: "absolute", left: 10, top: 10, color: "#9A9AA3" }} />
             <input
               aria-label="Find a form"
               placeholder="Find a form: capex, leave, campaign…"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              style={{ height: 34, boxSizing: "border-box", border: "1px solid #E3E8EF", borderRadius: 8, background: "#FFFFFF", fontSize: 13, color: "#1B2230", width: "100%", padding: "0 10px 0 31px" }}
+              style={{ height: 34, boxSizing: "border-box", border: "1px solid #EAEAEC", borderRadius: 8, background: "#FFFFFF", fontSize: 13, color: "#0F0F12", width: "100%", padding: "0 10px 0 31px" }}
             />
           </label>
           <select aria-label="Classification" value={cls} onChange={(e) => setCls(e.target.value)}
-            style={{ height: 34, fontSize: 13, color: "#4A5668", borderRadius: 8 }}>
+            style={{ height: 34, fontSize: 13, color: "#3F3F46", borderRadius: 8 }}>
             <option value="">Every classification</option>
             <option value="budgetary">Budgetary</option>
             <option value="non_budgetary">Non-budgetary</option>
@@ -239,7 +239,7 @@ function FormsPage() {
 
 function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ padding: "48px 20px", textAlign: "center", fontSize: 13.5, color: "#5D6878", border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF" }}>
+    <div style={{ padding: "48px 20px", textAlign: "center", fontSize: 13.5, color: "#6B6B76", border: "1px solid #EAEAEC", borderRadius: 14, background: "#FFFFFF" }}>
       {children}
     </div>
   );
@@ -284,60 +284,60 @@ function FormCard({
 
   const Icon = iconFor(form);
   const item: React.CSSProperties = { display: "flex", alignItems: "center", gap: 9, width: "100%", height: 34, padding: "0 12px", border: 0, background: "transparent", borderRadius: 7, fontSize: 13, textAlign: "left", cursor: "pointer", color: "#344050", whiteSpace: "nowrap" };
-  const square: React.CSSProperties = { width: 34, height: 34, border: "1px solid #E3E8EF", background: "#FFFFFF", borderRadius: 8, color: "#4A5668", display: "inline-flex", alignItems: "center", justifyContent: "center" };
+  const square: React.CSSProperties = { width: 34, height: 34, border: "1px solid #E3E8EF", background: "#FFFFFF", borderRadius: 8, color: "#3F3F46", display: "inline-flex", alignItems: "center", justifyContent: "center" };
   return (
     <article style={{ border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)", display: "flex", flexDirection: "column", overflow: "hidden" }}>
       <div className="flex flex-col" style={{ padding: "16px 18px", gap: 14, flex: 1 }}>
         <div className="flex items-start" style={{ gap: 12 }}>
-          <span style={{ width: 38, height: 38, borderRadius: 10, background: "#F3F6FA", border: "1px solid #E7ECF2", color: "#3B4553", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <span style={{ width: 38, height: 38, borderRadius: 10, background: "#F3F5F8", border: "1px solid #ECEEF2", color: "#3F3F46", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
             <Icon size={17} strokeWidth={1.5} />
           </span>
           <div className="flex flex-col min-w-0" style={{ flex: 1, gap: 3 }}>
-            <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>{form.name}</h2>
-            <span style={{ fontSize: 12.5, color: "#5D6878" }}>
+            <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>{form.name}</h2>
+            <span style={{ fontSize: 12.5, color: "#6B6B76" }}>
               {form.category ? `${form.category} form` : "Uncategorised"}
               {form.classification ? ` · ${CLASS_WORD[form.classification] ?? form.classification}` : ""}
             </span>
           </div>
           <span className="inline-flex items-center" style={{ gap: 5, height: 22, padding: "0 8px", borderRadius: 6, fontSize: 12, flexShrink: 0,
-            ...(form.status === "published" ? { background: "#EAF6EF", color: "#1F6B47" } : { background: "#F0F3F7", color: "#4A5668" }) }}>
-            <span style={{ width: 6, height: 6, borderRadius: "50%", background: form.status === "published" ? "#2F9E6B" : "#8A94A3" }} />
+            ...(form.status === "published" ? { background: "#EAF6EF", color: "#1F6B47" } : { background: "#F2F4F7", color: "#3F3F46" }) }}>
+            <span style={{ width: 6, height: 6, borderRadius: "50%", background: form.status === "published" ? "#2F9E6B" : "#9A9AA3" }} />
             {form.status === "published" ? "Published" : "Draft"}
           </span>
         </div>
         {(form.keywords ?? []).length > 0 && (
           <div className="flex flex-wrap" style={{ gap: 4 }}>
             {(form.keywords ?? []).slice(0, 5).map((k) => (
-              <span key={k} style={{ fontSize: 12, color: "#4A5668", background: "#F3F6FA", borderRadius: 6, padding: "0 7px", lineHeight: "22px" }}>#{k}</span>
+              <span key={k} style={{ fontSize: 12, color: "#3F3F46", background: "#F3F5F8", borderRadius: 6, padding: "0 7px", lineHeight: "22px" }}>#{k}</span>
             ))}
           </div>
         )}
         <div className="flex items-center" style={{ gap: 8, marginTop: "auto" }}>
           {creator ? (
             <>
-              <span style={{ width: 22, height: 22, borderRadius: "50%", background: "#E2E8F0", color: "#344050", fontSize: 10, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <span style={{ width: 22, height: 22, borderRadius: "50%", background: "#ECEEF2", color: "#27272A", fontSize: 10, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                 {creator.name.split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase()}
               </span>
-              <span style={{ fontSize: 12.5, color: "#5D6878" }}>
-                Created by <span style={{ color: "#1B2230" }}>{creator.name}</span>{creator.designation ? ` · ${creator.designation}` : ""}
+              <span style={{ fontSize: 12.5, color: "#6B6B76" }}>
+                Created by <span style={{ color: "#0F0F12" }}>{creator.name}</span>{creator.designation ? ` · ${creator.designation}` : ""}
               </span>
             </>
           ) : (
-            <span style={{ fontSize: 12.5, color: "#8A94A3" }}>Creator not recorded</span>
+            <span style={{ fontSize: 12.5, color: "#9A9AA3" }}>Creator not recorded</span>
           )}
         </div>
       </div>
 
-      <div className="flex items-center" style={{ gap: 6, padding: "10px 12px 10px 18px", borderTop: "1px solid #EDF1F5", background: "#FBFCFD" }}>
+      <div className="flex items-center" style={{ gap: 6, padding: "10px 12px 10px 18px", borderTop: "1px solid #EEF0F4", background: "#F7F8FA" }}>
         {confirming ? (
           <div className="flex items-center flex-1" style={{ gap: 6 }}>
-            <span style={{ fontSize: 12.5, color: "#5D6878", flex: 1 }}>Unpublish? It moves to Drafts; requests raised are kept.</span>
+            <span style={{ fontSize: 12.5, color: "#6B6B76", flex: 1 }}>Unpublish? It moves to Drafts; requests raised are kept.</span>
             <button onClick={handleDelete} disabled={deleting}
               style={{ height: 30, padding: "0 12px", borderRadius: 7, border: 0, background: "#B4372D", color: "#fff", fontSize: 12.5, fontWeight: 500, opacity: deleting ? 0.6 : 1 }}>
               {deleting ? "…" : "Yes"}
             </button>
             <button onClick={() => setConfirming(false)}
-              style={{ height: 30, padding: "0 12px", borderRadius: 7, border: "1px solid #E3E8EF", background: "#fff", color: "#344050", fontSize: 12.5 }}>
+              style={{ height: 30, padding: "0 12px", borderRadius: 7, border: "1px solid #EAEAEC", background: "#fff", color: "#27272A", fontSize: 12.5 }}>
               No
             </button>
           </div>
@@ -354,20 +354,20 @@ function FormCard({
             {isAdmin && (
               <span ref={menuRef as React.RefObject<HTMLSpanElement>} style={{ position: "relative" }}>
                 <button onClick={() => setMenu(!menu)} title="More" aria-label={`More for ${form.name}`} aria-haspopup="menu" aria-expanded={menu}
-                  className="hover:bg-[#F3F6FA]" style={square}>
+                  className="hover:bg-[#F3F5F8]" style={square}>
                   <MoreHorizontal size={16} strokeWidth={1.6} />
                 </button>
                 {menu && (
                   <span role="menu" style={{ position: "absolute", right: 0, bottom: 40, minWidth: 200, padding: 5, background: "#FFFFFF", border: "1px solid #E3E8EF", borderRadius: 11,
-                                             boxShadow: "0 12px 32px -8px rgba(20,30,50,0.18)", display: "flex", flexDirection: "column", gap: 1, zIndex: 20 }}>
-                    <button role="menuitem" onClick={() => { setMenu(false); onEdit(); }} className="hover:bg-[#F6F8FB]" style={item}>
+                                             boxShadow: "0 12px 32px -8px rgba(16,16,24,0.18)", display: "flex", flexDirection: "column", gap: 1, zIndex: 20 }}>
+                    <button role="menuitem" onClick={() => { setMenu(false); onEdit(); }} className="hover:bg-[#F2F4F7]" style={item}>
                       <Pencil size={14} strokeWidth={1.6} />Edit form
                     </button>
-                    <button role="menuitem" onClick={() => { setMenu(false); void copy(); }} disabled={copying} className="hover:bg-[#F6F8FB]" style={item}
+                    <button role="menuitem" onClick={() => { setMenu(false); void copy(); }} disabled={copying} className="hover:bg-[#F2F4F7]" style={item}
                       title="A new draft with the same questions, approvers, notifications and settings">
                       <Copy size={14} strokeWidth={1.6} />{copying ? "Copying…" : "Make a copy"}
                     </button>
-                    <button role="menuitem" onClick={() => { setMenu(false); setConfirming(true); }} className="hover:bg-[#F6F8FB]" style={{ ...item, color: "#B4372D" }}
+                    <button role="menuitem" onClick={() => { setMenu(false); setConfirming(true); }} className="hover:bg-[#F2F4F7]" style={{ ...item, color: "#B4372D" }}
                       title="It moves to Drafts; requests already raised are kept">
                       <Archive size={14} strokeWidth={1.6} />Unpublish form
                     </button>
@@ -399,20 +399,20 @@ function DraftForms({ drafts, creators, onEdit, onChanged }: {
     await onChanged();
   };
   return (
-    <section className="bg-white" style={{ border: "1px solid #E3E8EF", borderRadius: 14, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", overflow: "hidden" }} data-testid="draft-forms">
+    <section className="bg-white" style={{ border: "1px solid #E3E8EF", borderRadius: 14, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", overflow: "hidden" }} data-testid="draft-forms">
       <button type="button" onClick={() => setOpen(!open)} className="w-full flex items-center gap-2 text-left"
         style={{ padding: "12px 16px", background: "none", border: "none", cursor: "pointer" }} aria-expanded={open}>
-        <FilePen size={15} style={{ color: "#5D6878" }} />
-        <span style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }}>Drafts</span>
-        <span className="rounded-full" style={{ fontSize: 11.5, fontWeight: 500, padding: "1px 8px", background: "#F0F3F7", color: "#4A5668" }}>{drafts.length}</span>
-        <span style={{ fontSize: 12.5, color: "#5D6878" }}>Not published: only form builders see these.</span>
-        <ChevronDown size={14} style={{ marginLeft: "auto", color: "#8A94A3", transform: open ? "none" : "rotate(-90deg)" }} />
+        <FilePen size={15} style={{ color: "#6B6B76" }} />
+        <span style={{ fontSize: 14, fontWeight: 500, color: "#0F0F12" }}>Drafts</span>
+        <span className="rounded-full" style={{ fontSize: 11.5, fontWeight: 500, padding: "1px 8px", background: "#F2F4F7", color: "#3F3F46" }}>{drafts.length}</span>
+        <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Not published: only form builders see these.</span>
+        <ChevronDown size={14} style={{ marginLeft: "auto", color: "#9A9AA3", transform: open ? "none" : "rotate(-90deg)" }} />
       </button>
       {open && drafts.map((f) => (
-        <div key={f.id} className="flex items-center gap-3 flex-wrap" style={{ padding: "10px 16px", borderTop: "1px solid #F0F3F7" }}>
+        <div key={f.id} className="flex items-center gap-3 flex-wrap" style={{ padding: "10px 16px", borderTop: "1px solid #F2F4F7" }}>
           <div className="flex-1" style={{ minWidth: 220 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{f.name}</div>
-            <div style={{ fontSize: 12, color: "#5D6878" }}>
+            <div style={{ fontSize: 13.5, fontWeight: 500, color: "#0F0F12" }}>{f.name}</div>
+            <div style={{ fontSize: 12, color: "#6B6B76" }}>
               {f.category ? `${f.category} form` : "Uncategorised"}
               {f.created_by && creators[f.created_by] ? ` · by ${creators[f.created_by].name}` : ""}
               {f.requests > 0 ? ` · ${f.requests} request${f.requests === 1 ? "" : "s"} raised while it was published` : " · never used"}
@@ -420,20 +420,20 @@ function DraftForms({ drafts, creators, onEdit, onChanged }: {
           </div>
           {confirm === f.id ? (
             <span className="inline-flex items-center gap-1.5" style={{ fontSize: 12.5 }}>
-              <span style={{ color: "#4A5668" }}>Delete it for good?</span>
+              <span style={{ color: "#3F3F46" }}>Delete it for good?</span>
               <button type="button" onClick={() => void remove(f)} className="rounded-md text-white" style={{ padding: "5px 10px", background: "#DC2626", border: "none" }}>Delete</button>
-              <button type="button" onClick={() => setConfirm(null)} className="rounded-md" style={{ padding: "5px 10px", border: "1px solid #E3E8EF", background: "#fff", color: "#4A5668" }}>Keep</button>
+              <button type="button" onClick={() => setConfirm(null)} className="rounded-md" style={{ padding: "5px 10px", border: "1px solid #EAEAEC", background: "#fff", color: "#3F3F46" }}>Keep</button>
             </span>
           ) : (
             <span className="inline-flex items-center gap-2">
               <button type="button" onClick={() => onEdit(f.id)} className="inline-flex items-center gap-1.5 rounded-md"
-                style={{ padding: "6px 12px", fontSize: 12.5, border: "1px solid #E3E8EF", background: "#fff", color: "#344050" }}>
+                style={{ padding: "6px 12px", fontSize: 12.5, border: "1px solid #EAEAEC", background: "#fff", color: "#27272A" }}>
                 <Pencil size={13} /> Edit and publish
               </button>
               <button type="button" disabled={f.requests > 0} onClick={() => setConfirm(f.id)}
                 title={f.requests > 0 ? "It has requests; it stays as their record" : "Delete this draft"}
                 className="inline-flex items-center gap-1.5 rounded-md"
-                style={{ padding: "6px 12px", fontSize: 12.5, border: "1px solid #FECACA", background: "#fff", color: f.requests > 0 ? "#CFD7E2" : "#B91C1C", cursor: f.requests > 0 ? "not-allowed" : "pointer" }}>
+                style={{ padding: "6px 12px", fontSize: 12.5, border: "1px solid #FECACA", background: "#fff", color: f.requests > 0 ? "#DCDCE0" : "#B91C1C", cursor: f.requests > 0 ? "not-allowed" : "pointer" }}>
                 <Trash2 size={13} /> Delete
               </button>
             </span>

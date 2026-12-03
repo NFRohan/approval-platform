@@ -45,7 +45,7 @@ export function BuilderChrome({
       <AccessBanner access={access} />
       <div style={{ padding: "16px 24px 0" }} className="shrink-0">
         <div className="flex flex-wrap items-center" data-testid="builder-head"
-             style={{ gap: "10px 14px", padding: "10px 12px", border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)" }}>
+             style={{ gap: "10px 14px", padding: "10px 12px", border: "1px solid #EAEAEC", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)" }}>
           <div className="flex items-center min-w-0" style={{ gap: 10, flex: "1 1 220px" }}>
             <label className="min-w-0">
               <span className="sr-only">Form name</span>
@@ -56,22 +56,22 @@ export function BuilderChrome({
                 readOnly={!onFormNameChange}
                 aria-label="Form name"
                 style={{ height: 34, boxSizing: "border-box", width: 260, maxWidth: "100%", padding: "0 8px", border: "1px solid transparent", borderRadius: 8,
-                         background: "transparent", fontSize: 15, fontWeight: 500, color: "#1B2230", outline: "none" }}
-                onFocus={(e) => { if (onFormNameChange) e.currentTarget.style.borderColor = "#E3E8EF"; }}
+                         background: "transparent", fontSize: 15, fontWeight: 500, color: "#0F0F12", outline: "none" }}
+                onFocus={(e) => { if (onFormNameChange) e.currentTarget.style.borderColor = "#EAEAEC"; }}
               />
             </label>
-            <span style={{ fontSize: 12, color: "#4A5668", background: "#EEF2F6", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>Draft</span>
-            <span style={{ fontSize: 12, color: savedAgo === null ? "#8A5300" : "#8A94A3", whiteSpace: "nowrap" }}>{savedAgo === null ? "Not saved yet" : `Saved ${savedAgo}`}</span>
+            <span style={{ fontSize: 12, color: "#3F3F46", background: "#F1F3F6", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>Draft</span>
+            <span style={{ fontSize: 12, color: savedAgo === null ? "#8A5300" : "#9A9AA3", whiteSpace: "nowrap" }}>{savedAgo === null ? "Not saved yet" : `Saved ${savedAgo}`}</span>
           </div>
-          <nav aria-label="Steps" className="flex items-center" style={{ gap: 4, padding: 4, background: "#F3F6FA", borderRadius: 11 }}>
+          <nav aria-label="Steps" className="flex items-center" style={{ gap: 4, padding: 4, background: "#F3F5F8", borderRadius: 11 }}>
             {STEPS.map((s) => {
               const on = s.n === step, done = s.n < step;
               return (
                 <span key={s.n} aria-current={on ? "step" : undefined}
                       style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 32, padding: "0 12px 0 6px", borderRadius: 8, fontSize: 13,
-                               ...(on ? { background: "#FFFFFF", color: "#1B2230", fontWeight: 500, boxShadow: "0 1px 2px rgba(30,45,70,0.08)" } : { color: "#5D6878" }) }}>
+                               ...(on ? { background: "#FFFFFF", color: "#1B2230", fontWeight: 500, boxShadow: "0 1px 2px rgba(30,45,70,0.08)" } : { color: "#6B6B76" }) }}>
                   <span style={{ width: 20, height: 20, borderRadius: 6, fontSize: 11.5, display: "inline-flex", alignItems: "center", justifyContent: "center",
-                                 ...(on ? { background: PRIMARY, color: "#FFFFFF" } : done ? { background: "#EAF6EF", color: "#1F6B47" } : { background: "#FFFFFF", color: "#8A94A3", border: "1px solid #E3E8EF" }) }}>
+                                 ...(on ? { background: PRIMARY, color: "#FFFFFF" } : done ? { background: "#EAF6EF", color: "#1F6B47" } : { background: "#FFFFFF", color: "#9A9AA3", border: "1px solid #EAEAEC" }) }}>
                     {done ? "✓" : s.n}
                   </span>
                   {s.label}
@@ -115,7 +115,7 @@ export function SecondaryButton({ children, onClick }: { children: ReactNode; on
       type="button"
       onClick={onClick}
       style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 12px", border: "1px solid #E3E8EF", background: "#FFFFFF",
-               borderRadius: 9, fontSize: 13, color: "#344050", cursor: "pointer", whiteSpace: "nowrap" }}
+               borderRadius: 9, fontSize: 13, color: "#27272A", cursor: "pointer", whiteSpace: "nowrap" }}
     >
       {children}
     </button>

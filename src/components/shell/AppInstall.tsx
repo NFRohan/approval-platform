@@ -58,7 +58,7 @@ export function AppInstall() {
       aria-label={body.title}
       data-testid="app-offer"
     >
-      <span className="inline-flex items-center justify-center rounded-lg shrink-0" style={{ width: 36, height: 36, background: "#EEF1FD", color: "#3A4FC0" }}>
+      <span className="inline-flex items-center justify-center rounded-lg shrink-0" style={{ width: 36, height: 36, background: "#EFF3F9", color: "#3F6399" }}>
         <body.Icon size={18} />
       </span>
       <span className="flex-1 min-w-0">

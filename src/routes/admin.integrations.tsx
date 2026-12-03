@@ -65,7 +65,7 @@ function IntegrationsPage() {
             webhooks that tell those systems the moment something happens; and tickets brought over from ManageEngine.
           </p>
         </div>
-        <Link to="/developers" className="inline-flex items-center gap-1.5 rounded-md" style={{ padding: "8px 14px", fontSize: 13, fontWeight: 500, border: "1px solid #E3E8EF", background: "#fff", color: "#344050" }}>
+        <Link to="/developers" className="inline-flex items-center gap-1.5 rounded-md" style={{ padding: "8px 14px", fontSize: 13, fontWeight: 500, border: "1px solid #EAEAEC", background: "#fff", color: "#27272A" }}>
           <BookOpen size={14} /> API documentation
         </Link>
       </div>
@@ -122,7 +122,7 @@ function Keys({ data, reload }: { data: Data; reload: () => Promise<void> }) {
         <div data-testid="new-key">
           <OneTimeSecret label={`The key for ${made.name}. Copy it into the other system now.`} value={made.key} onDone={() => setMade(null)}
             note="Only a hash of it is kept, so it cannot be shown again. Lose it and you revoke it and make another." />
-          <pre className="rounded-lg" style={{ ...mono, background: "#1B2230", color: "#E3E8EF", padding: "12px 14px", marginTop: -6, marginBottom: 18, overflowX: "auto" }}>
+          <pre className="rounded-lg" style={{ ...mono, background: "#0F0F12", color: "#EAEAEC", padding: "12px 14px", marginTop: -6, marginBottom: 18, overflowX: "auto" }}>
 {`curl ${origin()}/api/v1/me \\
   -H "Authorization: Bearer ${made.key}"`}
           </pre>
@@ -131,13 +131,13 @@ function Keys({ data, reload }: { data: Data; reload: () => Promise<void> }) {
 
       <Card title="Keys" aside={data.canManage && !adding ? <Button tone="brand" small onClick={() => setAdding(true)}><Plus size={12} /> New key</Button> : undefined}>
         {adding && (
-          <div className="rounded-lg mb-4" style={{ border: "1px solid #E3E8EF", padding: 16, background: "#FBFCFD" }}>
+          <div className="rounded-lg mb-4" style={{ border: "1px solid #EAEAEC", padding: 16, background: "#FBFCFD" }}>
             <div className="grid gap-4" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.6fr)" }}>
               <Field label="Which system is it for?" hint="Name it after the system, so the audit trail says who called.">
                 <input aria-label="Key name" style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} placeholder="SAP S/4HANA — purchase requests" />
               </Field>
               <div>
-                <div style={{ fontSize: 12, fontWeight: 500, color: "#344050", marginBottom: 6 }}>What may it do?</div>
+                <div style={{ fontSize: 12, fontWeight: 500, color: "#27272A", marginBottom: 6 }}>What may it do?</div>
                 <div className="grid gap-1.5" style={{ gridTemplateColumns: "1fr 1fr" }}>
                   {API_SCOPES.map((s) => (
                     <label key={s.key} className="flex items-start gap-2 rounded-md" style={{ padding: "6px 8px", border: "1px solid #E3E8EF", background: "#fff", cursor: "pointer" }}>
@@ -173,15 +173,15 @@ function Keys({ data, reload }: { data: Data; reload: () => Promise<void> }) {
           </thead>
           <tbody>
             {data.keys.map((k) => (
-              <tr key={k.id} style={{ borderTop: "1px solid #F0F3F7", opacity: k.revoked_at ? 0.6 : 1 }}>
+              <tr key={k.id} style={{ borderTop: "1px solid #F2F4F7", opacity: k.revoked_at ? 0.6 : 1 }}>
                 <td style={{ padding: "10px 8px" }}>
                   <div style={{ fontWeight: 500, color: INK }}>{k.name}</div>
                   {k.revoked_at ? <Pill tone="red">Revoked {fmtWhen(k.revoked_at)}</Pill> : <Pill tone="green">Active</Pill>}
                 </td>
                 <td style={{ padding: "10px 8px" }}><code style={mono}>ams_{k.prefix}_••••</code></td>
                 <td style={{ padding: "10px 8px" }}><div className="flex flex-wrap gap-1">{k.scopes.map((s) => <Pill key={s} tone="brand">{s}</Pill>)}</div></td>
-                <td style={{ padding: "10px 8px", color: "#344050", fontSize: 12.5 }}>{fmtWhen(k.created_at)}<div style={{ color: MUTED, fontSize: 11.5 }}>{k.created_by_name ?? k.created_by ?? ""}</div></td>
-                <td style={{ padding: "10px 8px", color: "#344050", fontSize: 12.5 }}>{k.last_used_at ? fmtWhen(k.last_used_at) : "Never"}</td>
+                <td style={{ padding: "10px 8px", color: "#27272A", fontSize: 12.5 }}>{fmtWhen(k.created_at)}<div style={{ color: MUTED, fontSize: 11.5 }}>{k.created_by_name ?? k.created_by ?? ""}</div></td>
+                <td style={{ padding: "10px 8px", color: "#27272A", fontSize: 12.5 }}>{k.last_used_at ? fmtWhen(k.last_used_at) : "Never"}</td>
                 <td style={{ padding: "10px 8px", textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
                   {k.calls_30d.toLocaleString("en-US")}
                   {k.errors_30d > 0 && <div style={{ fontSize: 11.5, color: "#B45309" }}>{k.errors_30d} refused or failed</div>}
@@ -268,15 +268,15 @@ function Webhooks({ data, reload, onDeliveries }: { data: Data; reload: () => Pr
               <Field label="Address" hint={<>Where to POST each event. <button type="button" style={{ textDecoration: "underline", color: "inherit", background: "none", border: 0, padding: 0, cursor: "pointer" }} onClick={() => setDraft({ ...draft, url: "/webhooks/echo" })}>Use the built-in receiver</button> to try it out — it checks the signature and says what it found.</>}>
                 <input aria-label="Webhook URL" style={inputStyle} value={draft.url} onChange={(e) => setDraft({ ...draft, url: e.target.value })} placeholder="https://erp.example.com/hooks/ams" />
               </Field>
-              <label className="flex items-center gap-2" style={{ fontSize: 13, color: "#344050" }}>
+              <label className="flex items-center gap-2" style={{ fontSize: 13, color: "#27272A" }}>
                 <Switch checked={draft.active} onCheckedChange={(v) => setDraft({ ...draft, active: v })} aria-label="Active" /> Active
               </label>
             </div>
             <div>
-              <div style={{ fontSize: 12, fontWeight: 500, color: "#344050", marginBottom: 6 }}>Events</div>
+              <div style={{ fontSize: 12, fontWeight: 500, color: "#27272A", marginBottom: 6 }}>Events</div>
               <div className="grid gap-1">
                 {WEBHOOK_EVENTS.map((ev) => (
-                  <label key={ev.key} className="flex items-center gap-2" style={{ fontSize: 12.5, color: "#344050", cursor: "pointer" }}>
+                  <label key={ev.key} className="flex items-center gap-2" style={{ fontSize: 12.5, color: "#27272A", cursor: "pointer" }}>
                     <input type="checkbox" aria-label={ev.key} checked={draft.events.includes(ev.key)}
                       onChange={(e) => setDraft({ ...draft, events: e.target.checked ? [...draft.events, ev.key] : draft.events.filter((x) => x !== ev.key) })} />
                     <code style={{ ...mono, fontSize: 11.5, minWidth: 170 }}>{ev.key}</code>
@@ -304,22 +304,22 @@ function Webhooks({ data, reload, onDeliveries }: { data: Data; reload: () => Pr
         {data.webhooks.map((w) => {
           const t = tested[w.id];
           return (
-            <section key={w.id} className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", padding: "14px 16px" }}>
+            <section key={w.id} className="rounded-xl bg-white" style={{ border: "1px solid #EAEAEC", padding: "14px 16px" }}>
               <div className="flex items-start gap-3 flex-wrap">
-                <span className="rounded-lg inline-flex items-center justify-center" style={{ width: 34, height: 34, background: "#EEF1FD", color: "#3A4FC0", flex: "none" }}><Webhook size={16} /></span>
+                <span className="rounded-lg inline-flex items-center justify-center" style={{ width: 34, height: 34, background: "#EFF3F9", color: "#3F6399", flex: "none" }}><Webhook size={16} /></span>
                 <div style={{ flex: 1, minWidth: 260 }}>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span style={{ fontWeight: 500, color: INK, fontSize: 14 }}>{w.name}</span>
                     {w.active ? <Pill tone="green">Active</Pill> : <Pill>Paused</Pill>}
                     {w.url.startsWith("/") && <Pill tone="brand">Built-in receiver</Pill>}
                   </div>
-                  <code style={{ ...mono, color: "#344050" }}>{w.url.startsWith("/") ? origin() + w.url : w.url}</code>
+                  <code style={{ ...mono, color: "#27272A" }}>{w.url.startsWith("/") ? origin() + w.url : w.url}</code>
                   <div className="flex flex-wrap gap-1 mt-2">{w.events.map((e) => <Pill key={e}>{e}</Pill>)}</div>
                 </div>
                 <div className="flex gap-4" style={{ fontSize: 12, color: MUTED }}>
                   <div><div style={{ fontSize: 18, fontWeight: 500, color: INK, fontVariantNumeric: "tabular-nums" }}>{w.delivered_30d}</div>delivered, 30 days</div>
                   <div><div style={{ fontSize: 18, fontWeight: 500, color: w.failed_30d ? "#B91C1C" : INK, fontVariantNumeric: "tabular-nums" }}>{w.failed_30d}</div>failed</div>
-                  <div><div style={{ fontSize: 12.5, color: "#344050", marginTop: 4 }}>{w.last_delivery_at ? fmtWhen(w.last_delivery_at) : "—"}</div>last delivery</div>
+                  <div><div style={{ fontSize: 12.5, color: "#27272A", marginTop: 4 }}>{w.last_delivery_at ? fmtWhen(w.last_delivery_at) : "—"}</div>last delivery</div>
                 </div>
               </div>
               {t && (
@@ -346,7 +346,7 @@ function Webhooks({ data, reload, onDeliveries }: { data: Data; reload: () => Pr
             </section>
           );
         })}
-        {data.webhooks.length === 0 && <div className="rounded-xl text-center" style={{ padding: 32, border: "1px dashed #E3E8EF", color: MUTED, fontSize: 13 }}>No webhooks yet.</div>}
+        {data.webhooks.length === 0 && <div className="rounded-xl text-center" style={{ padding: 32, border: "1px dashed #EAEAEC", color: MUTED, fontSize: 13 }}>No webhooks yet.</div>}
       </div>
     </div>
   );
@@ -398,12 +398,12 @@ function Deliveries({ hooks, canManage }: { hooks: WebhookRow[]; canManage: bool
       <div className="flex items-center gap-2 flex-wrap mb-3">
         {(["delivered", "queued", "failed"] as const).map((s) => (
           <button key={s} type="button" onClick={() => setStatus(status === s ? "" : s)} data-testid={`dcount-${s}`}
-            className="rounded-lg text-left" style={{ padding: "8px 12px", minWidth: 100, border: `1px solid ${status === s ? "#D3DAF7" : "#E3E8EF"}`, background: status === s ? "#EEF1FD" : "#fff", cursor: "pointer" }}>
+            className="rounded-lg text-left" style={{ padding: "8px 12px", minWidth: 100, border: `1px solid ${status === s ? "#DCE5F2" : "#EAEAEC"}`, background: status === s ? "#EFF3F9" : "#fff", cursor: "pointer" }}>
             <div style={{ fontSize: 11.5, color: MUTED }}>{DSTATUS[s].word}</div>
             <div style={{ fontSize: 18, fontWeight: 500, color: INK, fontVariantNumeric: "tabular-nums" }}>{counts[s] ?? 0}</div>
           </button>
         ))}
-        <span style={{ fontSize: 11.5, color: "#8A94A3" }}>last 30 days</span>
+        <span style={{ fontSize: 11.5, color: "#9A9AA3" }}>last 30 days</span>
         <div className="flex items-center gap-2" style={{ marginLeft: "auto" }}>
           <select aria-label="Webhook" style={control} value={hook} onChange={(e) => setHook(e.target.value)}>
             <option value="">Every webhook</option>
@@ -413,13 +413,13 @@ function Deliveries({ hooks, canManage }: { hooks: WebhookRow[]; canManage: bool
         </div>
       </div>
       <div className="grid gap-4" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.1fr)" }}>
-        <div className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", maxHeight: 640, overflowY: "auto" }} data-testid="deliveries">
+        <div className="rounded-xl bg-white" style={{ border: "1px solid #EAEAEC", maxHeight: 640, overflowY: "auto" }} data-testid="deliveries">
           {rows.map((r) => {
             const s = DSTATUS[r.status] ?? DSTATUS.queued;
             const on = r.id === selected;
             return (
               <button key={r.id} type="button" onClick={() => setSelected(r.id)} className="w-full text-left"
-                style={{ display: "block", padding: "10px 14px", borderBottom: "1px solid #F0F3F7", background: on ? "#F5F7FF" : "#fff", borderLeft: `3px solid ${on ? "var(--color-brand-500)" : "transparent"}`, cursor: "pointer" }}>
+                style={{ display: "block", padding: "10px 14px", borderBottom: "1px solid #F2F4F7", background: on ? "#F4F7FB" : "#fff", borderLeft: `3px solid ${on ? "var(--color-brand-500)" : "transparent"}`, cursor: "pointer" }}>
                 <div className="flex items-center gap-2">
                   <code style={{ ...mono, color: INK }}>{r.event}</code>
                   <Pill tone={s.tone}>{s.word}</Pill>
@@ -433,7 +433,7 @@ function Deliveries({ hooks, canManage }: { hooks: WebhookRow[]; canManage: bool
           })}
           {rows.length === 0 && <div style={{ padding: 24, color: MUTED, fontSize: 13, textAlign: "center" }}>Nothing delivered yet.</div>}
         </div>
-        <div className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", padding: 16 }}>
+        <div className="rounded-xl bg-white" style={{ border: "1px solid #EAEAEC", padding: 16 }}>
           {d ? (
             <>
               <div className="flex items-center gap-2 flex-wrap mb-3">
@@ -450,17 +450,17 @@ function Deliveries({ hooks, canManage }: { hooks: WebhookRow[]; canManage: bool
                 {d.error && <><dt style={{ color: MUTED }}>Error</dt><dd style={{ margin: 0, color: "#B91C1C" }}>{d.error}</dd></>}
               </dl>
               <div style={{ fontSize: 11.5, fontWeight: 500, color: MUTED, textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 4 }}>Headers</div>
-              <pre className="rounded-lg" style={{ ...mono, background: "#FBFCFD", border: "1px solid #F0F3F7", padding: 10, margin: "0 0 10px", whiteSpace: "pre-wrap" }}>
+              <pre className="rounded-lg" style={{ ...mono, background: "#F7F8FA", border: "1px solid #F2F4F7", padding: 10, margin: "0 0 10px", whiteSpace: "pre-wrap" }}>
 {`X-AMS-Event: ${d.event}
 X-AMS-Delivery: ${d.id}
 X-AMS-Timestamp: <seconds when signed>
 X-AMS-Signature: sha256=<HMAC of "timestamp.body">`}
               </pre>
               <div style={{ fontSize: 11.5, fontWeight: 500, color: MUTED, textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 4 }}>Body</div>
-              <pre className="rounded-lg" data-testid="delivery-payload" style={{ ...mono, background: "#1B2230", color: "#E3E8EF", padding: 12, margin: "0 0 10px", maxHeight: 300, overflow: "auto" }}>{payload ?? "…"}</pre>
+              <pre className="rounded-lg" data-testid="delivery-payload" style={{ ...mono, background: "#0F0F12", color: "#EAEAEC", padding: 12, margin: "0 0 10px", maxHeight: 300, overflow: "auto" }}>{payload ?? "…"}</pre>
               {d.response_body && <>
                 <div style={{ fontSize: 11.5, fontWeight: 500, color: MUTED, textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 4 }}>The receiver said</div>
-                <pre className="rounded-lg" style={{ ...mono, background: "#FBFCFD", border: "1px solid #F0F3F7", padding: 10, margin: 0, whiteSpace: "pre-wrap" }}>{d.response_body}</pre>
+                <pre className="rounded-lg" style={{ ...mono, background: "#F7F8FA", border: "1px solid #F2F4F7", padding: 10, margin: 0, whiteSpace: "pre-wrap" }}>{d.response_body}</pre>
               </>}
             </>
           ) : <div style={{ color: MUTED, fontSize: 13 }}>Choose a delivery.</div>}
@@ -487,7 +487,7 @@ function Traffic({ data, reload }: { data: Data; reload: () => Promise<void> }) 
           ["Median response", t.p50 === null ? "—" : `${t.p50} ms`, "half answer faster"],
           ["95th percentile", t.p95 === null ? "—" : `${t.p95} ms`, "the slow tail"],
         ].map(([label, value, sub]) => (
-          <div key={label} className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", padding: "14px 16px" }}>
+          <div key={label} className="rounded-xl bg-white" style={{ border: "1px solid #EAEAEC", padding: "14px 16px" }}>
             <div style={{ fontSize: 12, color: MUTED }}>{label}</div>
             <div style={{ fontSize: 26, fontWeight: 500, color: INK, letterSpacing: "-0.02em", marginTop: 4, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{value}</div>
             <div style={{ fontSize: 11.5, color: MUTED, marginTop: 2 }}>{sub}</div>
@@ -502,7 +502,7 @@ function Traffic({ data, reload }: { data: Data; reload: () => Promise<void> }) 
             <CartesianGrid vertical={false} stroke={GRID} />
             <XAxis dataKey="day" tickFormatter={dm} tick={{ fontSize: 11, fill: AXIS }} axisLine={false} tickLine={false} interval={4} />
             <YAxis tick={{ fontSize: 11, fill: AXIS }} axisLine={false} tickLine={false} allowDecimals={false} />
-            <Tooltip cursor={{ fill: "#F0F3F7" }} content={<Tip title={(p) => p.day} rows={(p) => [["Answered", p.ok, SERIES_1], ["Refused or failed", p.failed, SERIES_2]]} />} />
+            <Tooltip cursor={{ fill: "#F2F4F7" }} content={<Tip title={(p) => p.day} rows={(p) => [["Answered", p.ok, SERIES_1], ["Refused or failed", p.failed, SERIES_2]]} />} />
             <Bar dataKey="ok" stackId="a" fill={SERIES_1} stroke="#fff" strokeWidth={1} isAnimationActive={false} />
             <Bar dataKey="failed" stackId="a" fill={SERIES_2} stroke="#fff" strokeWidth={1} radius={[4, 4, 0, 0]} isAnimationActive={false} />
           </BarChart>
@@ -516,8 +516,8 @@ function Traffic({ data, reload }: { data: Data; reload: () => Promise<void> }) 
             </tr></thead>
             <tbody>
               {data.calls.map((c) => (
-                <tr key={c.id} style={{ borderTop: "1px solid #F0F3F7" }}>
-                  <td style={{ padding: "7px 8px", whiteSpace: "nowrap", color: "#344050" }}>{fmtWhen(c.created_at)}</td>
+                <tr key={c.id} style={{ borderTop: "1px solid #F2F4F7" }}>
+                  <td style={{ padding: "7px 8px", whiteSpace: "nowrap", color: "#27272A" }}>{fmtWhen(c.created_at)}</td>
                   <td style={{ padding: "7px 8px" }}>{c.key ?? "—"}</td>
                   <td style={{ padding: "7px 8px" }}><code style={mono}><strong>{c.method}</strong> {c.path.length > 70 ? c.path.slice(0, 69) + "…" : c.path}</code></td>
                   <td style={{ padding: "7px 8px" }}>
@@ -581,7 +581,7 @@ function Migration() {
     <div style={{ marginTop: 14 }}>
       <div className="grid gap-4" style={{ gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 1fr)" }}>
         <Card title="Bring closed tickets over from ManageEngine">
-          <p style={{ fontSize: 13, color: "#344050", lineHeight: 1.55, marginTop: 0 }}>
+          <p style={{ fontSize: 13, color: "#27272A", lineHeight: 1.55, marginTop: 0 }}>
             In ServiceDesk Plus, open <strong>Requests</strong>, filter to closed and resolved, and use <strong>Export as CSV</strong>.
             Each settled ticket becomes an archived record here — found by search and by its old reference (<code style={mono}>SR-10237</code> becomes <code style={mono}>ME-SR-10237</code>),
             with its requester matched to the org chart where they still work here. Open tickets are left where they are. Importing the same file twice adds nothing.
@@ -596,7 +596,7 @@ function Migration() {
         </Card>
         <Card title="Migrated so far">
           {summary?.sources.length ? summary.sources.map((s) => (
-            <div key={s.source} className="flex items-baseline justify-between" style={{ fontSize: 13, padding: "6px 0", borderBottom: "1px solid #F0F3F7" }}>
+            <div key={s.source} className="flex items-baseline justify-between" style={{ fontSize: 13, padding: "6px 0", borderBottom: "1px solid #F2F4F7" }}>
               <span><strong>{s.source}</strong> <span style={{ color: MUTED }}>{s.first?.slice(0, 4)}–{s.last?.slice(0, 4)}</span></span>
               <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 500 }} data-testid={`migrated-${s.source}`}>{s.n.toLocaleString("en-US")} records</span>
             </div>
@@ -615,14 +615,14 @@ function Migration() {
           <div className="flex flex-wrap gap-1.5 mb-3" style={{ fontSize: 12 }}>
             {Object.entries(parsed.columns).map(([k, v]) => <Pill key={k} tone="brand">{v} → {k}</Pill>)}
           </div>
-          <div style={{ fontSize: 12.5, color: "#344050", marginBottom: 8 }}>
+          <div style={{ fontSize: 12.5, color: "#27272A", marginBottom: 8 }}>
             {settled} settled, {parsed.rows.length - settled} still open (left out){parsed.unreadableDates ? `, ${parsed.unreadableDates} with a date that could not be read` : ""}.
           </div>
           <div style={{ maxHeight: 300, overflow: "auto" }}>
             <table className="w-full" style={{ fontSize: 12, borderCollapse: "collapse" }} data-testid="legacy-preview">
               <thead><tr style={{ color: MUTED, textAlign: "left" }}>{["Reference", "Subject", "Requester", "Status", "Created", "Closed"].map((h) => <th key={h} style={{ padding: "5px 8px", fontWeight: 500 }}>{h}</th>)}</tr></thead>
               <tbody>{parsed.rows.slice(0, 50).map((r, i) => (
-                <tr key={i} style={{ borderTop: "1px solid #F0F3F7" }}>
+                <tr key={i} style={{ borderTop: "1px solid #F2F4F7" }}>
                   <td style={{ padding: "5px 8px" }}><code style={mono}>{r.ref}</code></td>
                   <td style={{ padding: "5px 8px" }}>{r.subject}</td>
                   <td style={{ padding: "5px 8px" }}>{r.requester}</td>

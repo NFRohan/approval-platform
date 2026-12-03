@@ -38,9 +38,9 @@ interface StatusConfig {
 const STATUS: Record<StatusKey, StatusConfig> = {
   draft: {
     label: "Draft",
-    bg: "#F0F3F7",
+    bg: "#F2F4F7",
     text: "#4A5668",
-    border: "#E3E8EF",
+    border: "#EAEAEC",
     dot: "#4A5668",
     Icon: FileEdit,
   },
@@ -54,10 +54,10 @@ const STATUS: Record<StatusKey, StatusConfig> = {
   },
   in_progress: {
     label: "In Progress",
-    bg: "#EEF1FD",
-    text: "#3A4FC0",
+    bg: "#EFF3F9",
+    text: "#3F6399",
     border: "#D3DAF7",
-    dot: "#3A4FC0",
+    dot: "#3F6399",
     // A still arrow, not a spinner: a spinning icon reads as "loading".
     Icon: ArrowRightCircle,
   },

@@ -67,7 +67,7 @@ function ReportPage() {
 
   if (!allowed) return <Page title="Report"><NoPermission need="reports.view" /></Page>;
   if (error) return <Page title="Report"><Notice tone="red">{error}</Notice></Page>;
-  if (!report) return <Page title="Report"><div style={{ fontSize: 13, color: "#8A94A3" }}>Loading…</div></Page>;
+  if (!report) return <Page title="Report"><div style={{ fontSize: 13, color: "#9A9AA3" }}>Loading…</div></Page>;
 
   const ds = DATASETS[report.dataset];
   const href = (format: "xlsx" | "pdf" | "csv") => exportHref(report.id, format, { columns: report.columns, filters, sort });
@@ -75,20 +75,20 @@ function ReportPage() {
 
   return (
     <div className="mx-auto" style={{ maxWidth: 1280, padding: "28px 28px 56px" }}>
-      <Link to="/reports" className="inline-flex items-center gap-1" style={{ fontSize: 12.5, color: "#5D6878", textDecoration: "none", marginBottom: 10 }}>
+      <Link to="/reports" className="inline-flex items-center gap-1" style={{ fontSize: 12.5, color: "#6B6B76", textDecoration: "none", marginBottom: 10 }}>
         <ArrowLeft size={13} /> Reports
       </Link>
       <div className="flex items-start justify-between gap-4 flex-wrap mb-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 style={{ fontSize: 24, fontWeight: 500, letterSpacing: "-0.02em", color: "#1B2230", margin: 0 }} data-testid="report-name">{report.name}</h1>
+            <h1 style={{ fontSize: 24, fontWeight: 500, letterSpacing: "-0.02em", color: "#0F0F12", margin: 0 }} data-testid="report-name">{report.name}</h1>
             <Pill>{ds.label}</Pill>
             {report.standard && <Pill tone="brand">Standard</Pill>}
             {report.schedule !== "none" && (
               <Pill tone="brand"><CalendarClock size={11} style={{ marginRight: 4 }} />{scheduleWords(report.schedule, report.schedule_day)} · {report.format.toUpperCase()}</Pill>
             )}
           </div>
-          <p style={{ margin: "6px 0 0", fontSize: 13.5, color: "#5D6878" }}>{report.description ?? ds.description}</p>
+          <p style={{ margin: "6px 0 0", fontSize: 13.5, color: "#6B6B76" }}>{report.description ?? ds.description}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <a href={href("xlsx")} style={{ textDecoration: "none" }} data-testid="export-xlsx"><Button><FileSpreadsheet size={14} /> Excel</Button></a>
@@ -122,10 +122,10 @@ function ReportPage() {
         <SchedulePanel report={report} people={options?.people ?? []} onClose={() => setPanel("none")} onSaved={async () => { setPanel("none"); await load(); }} />
       )}
 
-      <div className="rounded-xl bg-white mb-3" style={{ border: "1px solid #E3E8EF", padding: "12px 14px" }}>
+      <div className="rounded-xl bg-white mb-3" style={{ border: "1px solid #EAEAEC", padding: "12px 14px" }}>
         <FilterBar dataset={report.dataset} filters={filters} onChange={setFilters} options={options} />
       </div>
-      <div className="flex items-center justify-between mb-2" style={{ fontSize: 12, color: "#5D6878" }}>
+      <div className="flex items-center justify-between mb-2" style={{ fontSize: 12, color: "#6B6B76" }}>
         <span>{describeFilters(filters)}</span>
         {running && <span>Running…</span>}
       </div>
@@ -149,7 +149,7 @@ function EmailNow({ report, people }: { report: ReportTemplate; people: FilterOp
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80">
         <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 4 }}>Email this report</div>
-        <div style={{ fontSize: 12, color: "#5D6878", marginBottom: 10 }}>
+        <div style={{ fontSize: 12, color: "#6B6B76", marginBottom: 10 }}>
           As {report.format.toUpperCase()}, with its saved filters, made when it is sent.
         </div>
         <PeoplePicker people={people} value={to} onChange={setTo} />
@@ -197,7 +197,7 @@ function ChangeWaiting({ report, canDecide, mine, onDone }: { report: ReportTemp
           <div className="flex gap-2 items-center" style={{ marginTop: 8 }}>
             <input aria-label="Reason" autoFocus value={reason} onChange={(e) => setReason(e.target.value)}
                    placeholder="Why not? They will see this." className="flex-1 rounded-md"
-                   style={{ padding: "6px 9px", fontSize: 13, border: "1px solid #FDE68A", background: "#fff", color: "#1B2230" }} />
+                   style={{ padding: "6px 9px", fontSize: 13, border: "1px solid #FDE68A", background: "#fff", color: "#0F0F12" }} />
             <Button small onClick={() => setRejecting(false)}>Cancel</Button>
             <Button small tone="danger" onClick={() => void decide(false)}>Turn it down</Button>
           </div>
@@ -262,7 +262,7 @@ function RequestPanel({ report, onClose, onSent }: { report: ReportTemplate; onC
   const [busy, setBusy] = useState(false);
   return (
     <Card title="Request a column change" aside={<Button small onClick={onClose}>Close</Button>}>
-      <p style={{ fontSize: 13, color: "#4A5668", margin: "0 0 12px" }}>
+      <p style={{ fontSize: 13, color: "#3F3F46", margin: "0 0 12px" }}>
         Choose the columns you need. An administrator approves the change before the report shows it, for everybody.
       </p>
       <ColumnPicker dataset={report.dataset} value={columns} onChange={setColumns} />
@@ -325,7 +325,7 @@ function SchedulePanel({ report, people, onClose, onSaved }: { report: ReportTem
               <option value="csv">CSV</option>
             </select>
           </Field>
-          <div style={{ fontSize: 12, color: "#5D6878" }}>
+          <div style={{ fontSize: 12, color: "#6B6B76" }}>
             {report.last_sent_at ? `Last sent ${fmtWhen(report.last_sent_at)}.` : "Not sent yet."} Sent with the daily round at 08:00, Dhaka.
           </div>
         </div>

@@ -100,20 +100,20 @@ export function PeopleStep({
     <div className="scroll-thin flex-1 overflow-y-auto" style={{ padding: "4px 0 32px" }}>
       <div className="mx-auto" style={{ maxWidth: 880 }}>
         <div className="mb-4" style={{ padding: "0 2px" }}>
-          <h2 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230", letterSpacing: "-0.01em" }}>
+          <h2 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#0F0F12", letterSpacing: "-0.01em" }}>
             {title}
           </h2>
-          <p style={{ fontSize: 13.5, color: "#5D6878", marginTop: 4 }}>{subtitle}</p>
+          <p style={{ fontSize: 13.5, color: "#6B6B76", marginTop: 4 }}>{subtitle}</p>
         </div>
 
         {/* Auto-added section */}
-        <section className="mb-4 bg-white" style={{ border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", overflow: "hidden" }}>
+        <section className="mb-4 bg-white" style={{ border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", overflow: "hidden" }}>
           <div
             className="flex items-center gap-2"
-            style={{ padding: "13px 18px", borderBottom: "1px solid #EDF1F5" }}
+            style={{ padding: "13px 18px", borderBottom: "1px solid #EEF0F4" }}
           >
-            <Lock size={13} style={{ color: "#8A94A3" }} />
-            <span style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }}>Auto-added</span>
+            <Lock size={13} style={{ color: "#9A9AA3" }} />
+            <span style={{ fontSize: 14, fontWeight: 500, color: "#0F0F12" }}>Auto-added</span>
             <span style={{ fontSize: 12.5, color: "#8A94A3" }}>
               From form fields &amp; defaults · cannot be removed
             </span>
@@ -123,21 +123,21 @@ export function PeopleStep({
             {autoEntries.map((e, i) => (
               <div
                 key={e.id}
-                style={{ borderTop: i === 0 ? "none" : "1px solid #F0F3F7", padding: "14px 16px" }}
+                style={{ borderTop: i === 0 ? "none" : "1px solid #F2F4F7", padding: "14px 16px" }}
               >
                 <div className="flex items-center gap-3">
                   <Avatar name={e.name} slab={e.slab} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium truncate" style={{ fontSize: 13.5, color: "#1B2230" }}>
+                      <span className="font-medium truncate" style={{ fontSize: 13.5, color: "#0F0F12" }}>
                         {e.name}
                       </span>
-                      <span style={{ fontSize: 12, color: "#5D6878" }}>· {e.designation}</span>
+                      <span style={{ fontSize: 12, color: "#6B6B76" }}>· {e.designation}</span>
                     </div>
                     <div className="flex items-center gap-2 mt-1.5">
                       <span
                         className="inline-flex items-center rounded-full font-medium"
-                        style={{ padding: "0 8px", lineHeight: "20px", borderRadius: 6, fontSize: 12, background: "#EEF1FD", color: "#3A4FC0" }}
+                        style={{ padding: "0 8px", lineHeight: "20px", borderRadius: 6, fontSize: 12, background: "#EFF3F9", color: "#3F6399" }}
                       >
                         Auto
                       </span>
@@ -151,7 +151,7 @@ export function PeopleStep({
                       ) : (
                         <span
                           className="inline-flex items-center rounded-full"
-                          style={{ padding: "2px 8px", fontSize: 11, background: "#F0F3F7", color: "#4A5668", border: "1px solid #E3E8EF" }}
+                          style={{ padding: "2px 8px", fontSize: 11, background: "#F2F4F7", color: "#3F3F46", border: "1px solid #EAEAEC" }}
                         >
                           {e.displayReason ?? e.reason}
                         </span>
@@ -159,12 +159,12 @@ export function PeopleStep({
                     </div>
                   </div>
                   {showDeadline && (
-                    <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: "#4A5668" }}>
-                      <span style={{ color: "#8A94A3" }}>Target:</span>
+                    <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: "#3F3F46" }}>
+                      <span style={{ color: "#9A9AA3" }}>Target:</span>
                       <span className="font-medium">{e.deadlineDays ?? 7} days</span>
                     </div>
                   )}
-                  <Lock size={13} style={{ color: "#CFD7E2" }} />
+                  <Lock size={13} style={{ color: "#DCDCE0" }} />
                 </div>
 
                 {e.slab && <SlabBreakdown formTemplateId={formTemplateId} />}
@@ -173,7 +173,7 @@ export function PeopleStep({
           </div>
           {showDeadline && (
             <div
-              style={{ padding: "8px 16px 12px", fontSize: 11, color: "#8A94A3", lineHeight: 1.5 }}
+              style={{ padding: "8px 16px 12px", fontSize: 11, color: "#9A9AA3", lineHeight: 1.5 }}
             >
               Targets count working days. The approver is warned a day before; past the
               target the request is marked overdue, goes to the top of their queue, and two
@@ -185,18 +185,18 @@ export function PeopleStep({
 
         {/* Manual section — or whatever the page puts in its place */}
         {manualSlot ?? (
-        <section className="bg-white" style={{ border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", overflow: "hidden" }}>
+        <section className="bg-white" style={{ border: "1px solid #EAEAEC", borderRadius: 16, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", overflow: "hidden" }}>
           <div
             className="flex items-center justify-between"
-            style={{ padding: "12px 16px", background: "#FBFCFD", borderBottom: "1px solid #E3E8EF" }}
+            style={{ padding: "12px 16px", background: "#F7F8FA", borderBottom: "1px solid #EAEAEC" }}
           >
-            <span className="font-medium" style={{ fontSize: 12.5, color: "#344050" }}>
+            <span className="font-medium" style={{ fontSize: 12.5, color: "#27272A" }}>
               Additional {showDeadline ? "approvers" : "people to notify"}
             </span>
             <button
               onClick={addRow}
               className="inline-flex items-center gap-1.5 rounded-md cursor-pointer bg-white"
-              style={{ padding: "5px 10px", fontSize: 12, fontWeight: 500, color: "#344050", border: "1px solid #E3E8EF" }}
+              style={{ padding: "5px 10px", fontSize: 12, fontWeight: 500, color: "#27272A", border: "1px solid #EAEAEC" }}
             >
               <Plus size={12} /> {showDeadline ? "Add Approver" : "Add Person"}
             </button>
@@ -212,7 +212,7 @@ export function PeopleStep({
                 <div
                   key={m.id}
                   className="flex items-center gap-3"
-                  style={{ padding: "12px 16px", borderTop: i === 0 ? "none" : "1px solid #F0F3F7" }}
+                  style={{ padding: "12px 16px", borderTop: i === 0 ? "none" : "1px solid #F2F4F7" }}
                 >
                   <select
                     value={m.user_id}
@@ -232,7 +232,7 @@ export function PeopleStep({
                     }}
                     aria-label="Who"
                     className="flex-1 rounded-md bg-white"
-                    style={{ padding: "7px 10px", fontSize: 13, border: "1px solid #E3E8EF", color: "#1B2230", outline: "none", minWidth: 0, width: "100%", textOverflow: "ellipsis" }}
+                    style={{ padding: "7px 10px", fontSize: 13, border: "1px solid #EAEAEC", color: "#0F0F12", outline: "none", minWidth: 0, width: "100%", textOverflow: "ellipsis" }}
                   >
                     {manualRoles && manualRoles.length > 0 ? (
                       <>
@@ -261,15 +261,15 @@ export function PeopleStep({
                         value={m.deadlineDays}
                         onChange={(e) => updateRow(m.id, { deadlineDays: Math.max(1, Number(e.target.value) || 1) })}
                         className="rounded-md bg-white"
-                        style={{ width: 64, padding: "7px 10px", fontSize: 13, border: "1px solid #E3E8EF", textAlign: "center", outline: "none" }}
+                        style={{ width: 64, padding: "7px 10px", fontSize: 13, border: "1px solid #EAEAEC", textAlign: "center", outline: "none" }}
                       />
-                      <span style={{ fontSize: 12, color: "#5D6878" }}>days</span>
+                      <span style={{ fontSize: 12, color: "#6B6B76" }}>days</span>
                     </div>
                   )}
                   <button
                     onClick={() => removeRow(m.id)}
                     className="rounded-md cursor-pointer"
-                    style={{ padding: 6, color: "#5D6878", border: "1px solid #E3E8EF", background: "#fff" }}
+                    style={{ padding: 6, color: "#6B6B76", border: "1px solid #EAEAEC", background: "#fff" }}
                     aria-label="Remove"
                   >
                     <X size={13} />
@@ -297,8 +297,8 @@ function Avatar({ name, slab }: { name: string; slab?: boolean }) {
         width: 32,
         height: 32,
         fontSize: slab ? 14 : 11.5,
-        background: slab ? "#FFFBEB" : "#F0F3F7",
-        color: slab ? "#B45309" : "#4A5668",
+        background: slab ? "#FFFBEB" : "#F2F4F7",
+        color: slab ? "#B45309" : "#3F3F46",
         border: `1px solid ${slab ? "#FDE68A" : "#E3E8EF"}`,
       }}
     >

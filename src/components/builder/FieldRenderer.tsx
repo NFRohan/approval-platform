@@ -24,7 +24,7 @@ const inputStyle: React.CSSProperties = {
   border: "1px solid #E3E8EF",
   borderRadius: 9,
   background: "#fff",
-  color: "#1B2230",
+  color: "#0F0F12",
   boxSizing: "border-box",
   fontFamily: "inherit",
 };
@@ -66,7 +66,7 @@ export function FieldRenderer({
     if (field.kind === "checkbox") {
       return (
         <div className="placed-field" style={{ gridColumn: "1 / -1" }}>
-          <label className="flex items-start gap-3 cursor-pointer" style={{ fontSize: 13.5, color: "#1B2230" }}>
+          <label className="flex items-start gap-3 cursor-pointer" style={{ fontSize: 13.5, color: "#0F0F12" }}>
             <input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked)}
               style={{ width: 16, height: 16, marginTop: 2, flexShrink: 0, cursor: "pointer" }} />
             <span>
@@ -74,7 +74,7 @@ export function FieldRenderer({
               {field.required && <span aria-hidden style={{ color: "#B4372D", marginLeft: 3 }}>*</span>}
             </span>
           </label>
-          {field.helper && <div style={{ marginLeft: 28, marginTop: 4, fontSize: 12.5, color: "#5D6878" }}>{field.helper}</div>}
+          {field.helper && <div style={{ marginLeft: 28, marginTop: 4, fontSize: 12.5, color: "#6B6B76" }}>{field.helper}</div>}
         </div>
       );
     }
@@ -82,24 +82,24 @@ export function FieldRenderer({
       <div className="placed-field flex flex-col" style={{ gap: 7, minWidth: 0, gridColumn: WIDE_KINDS.has(field.kind) ? "1 / -1" : undefined }}>
         <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
           <span className="inline-flex items-baseline">
-            <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{field.label}</span>
+            <span style={{ fontSize: 13.5, fontWeight: 500, color: "#0F0F12" }}>{field.label}</span>
             {field.required && field.kind !== "calculation" && <span aria-label="required" style={{ color: "#B4372D", marginLeft: 3, fontSize: 13.5 }}>*</span>}
           </span>
           {/* Nothing to fill in a calculated answer, so nothing optional about it. */}
-          {!field.required && field.kind !== "calculation" && <span style={{ fontSize: 12, color: "#8A94A3" }}>Optional</span>}
+          {!field.required && field.kind !== "calculation" && <span style={{ fontSize: 12, color: "#9A9AA3" }}>Optional</span>}
           {smart && (
-            <span className="inline-flex items-center" style={{ gap: 4, height: 20, padding: "0 7px", borderRadius: 6, background: "#EEF1FD", color: "#3A4FC0", fontSize: 11.5 }}>
+            <span className="inline-flex items-center" style={{ gap: 4, height: 20, padding: "0 7px", borderRadius: 6, background: "#EFF3F9", color: "#3F6399", fontSize: 11.5 }}>
               <Zap size={11} /> Smart field
             </span>
           )}
           {linked && (
-            <span className="inline-flex items-center" style={{ gap: 4, height: 20, padding: "0 7px", borderRadius: 6, background: "#EEF1FD", color: "#3A4FC0", fontSize: 11.5 }}>
+            <span className="inline-flex items-center" style={{ gap: 4, height: 20, padding: "0 7px", borderRadius: 6, background: "#EFF3F9", color: "#3F6399", fontSize: 11.5 }}>
               <Link2 size={11} /> Embedded
             </span>
           )}
         </div>
         <FieldInput field={field} value={value} onChange={onChange} allFields={allFields} allValues={allValues} />
-        {field.helper && <div style={{ fontSize: 12.5, color: "#5D6878" }}>{field.helper}</div>}
+        {field.helper && <div style={{ fontSize: 12.5, color: "#6B6B76" }}>{field.helper}</div>}
       </div>
     );
   }
@@ -107,11 +107,11 @@ export function FieldRenderer({
   if (isLayout(field.kind)) {
     return (
       <div className="flex items-center gap-3 my-1">
-        <div style={{ flex: 1, height: 1, background: "#E3E8EF" }} />
-        <span style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.09em", color: "#5D6878", textTransform: "uppercase", whiteSpace: "nowrap" }}>
+        <div style={{ flex: 1, height: 1, background: "#EAEAEC" }} />
+        <span style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.09em", color: "#6B6B76", textTransform: "uppercase", whiteSpace: "nowrap" }}>
           {field.label}
         </span>
-        <div style={{ flex: 1, height: 1, background: "#E3E8EF" }} />
+        <div style={{ flex: 1, height: 1, background: "#EAEAEC" }} />
       </div>
     );
   }
@@ -120,8 +120,8 @@ export function FieldRenderer({
   // label IS the checkbox text. Wrapping it in the standard card would duplicate it.
   if (field.kind === "checkbox") {
     return (
-      <div style={{ padding: "14px 16px", border: "1px solid #E3E8EF", borderRadius: 10, background: "#fff" }}>
-        <label className="flex items-start gap-3 cursor-pointer" style={{ fontSize: 13.5, color: "#1B2230" }}>
+      <div style={{ padding: "14px 16px", border: "1px solid #EAEAEC", borderRadius: 10, background: "#fff" }}>
+        <label className="flex items-start gap-3 cursor-pointer" style={{ fontSize: 13.5, color: "#0F0F12" }}>
           <input
             type="checkbox"
             checked={!!value}
@@ -134,7 +134,7 @@ export function FieldRenderer({
           </span>
         </label>
         {field.helper && (
-          <div style={{ marginLeft: 28, marginTop: 6, fontSize: 11.5, color: "#5D6878" }}>{field.helper}</div>
+          <div style={{ marginLeft: 28, marginTop: 6, fontSize: 11.5, color: "#6B6B76" }}>{field.helper}</div>
         )}
       </div>
     );
@@ -150,7 +150,7 @@ export function FieldRenderer({
       className="placed-field"
       style={{
         background: "#fff",
-        border: `1px solid ${accent ? "#D3DAF7" : "#E3E8EF"}`,
+        border: `1px solid ${accent ? "#DCE5F2" : "#EAEAEC"}`,
         borderRadius: 10,
         padding: "14px 16px",
       }}
@@ -162,21 +162,21 @@ export function FieldRenderer({
             style={{
               width: 22,
               height: 22,
-              background: accent ? "#EEF1FD" : "#F0F3F7",
-              color: accent ? "#3A4FC0" : "#4A5668",
+              background: accent ? "#EFF3F9" : "#F2F4F7",
+              color: accent ? "#3F6399" : "#3F3F46",
             }}
           >
             <Icon size={12} />
           </span>
         )}
-        <span className="font-medium" style={{ fontSize: 13, color: "#1B2230" }}>
+        <span className="font-medium" style={{ fontSize: 13, color: "#0F0F12" }}>
           {field.label}
         </span>
         {field.required && <span style={{ color: "#DC2626", fontSize: 12 }}>*</span>}
         {smart && (
           <span
             className="inline-flex items-center gap-1 rounded-full font-medium"
-            style={{ padding: "2px 8px", fontSize: 11, background: "#EEF1FD", color: "#3A4FC0", border: "1px solid #9EACEF" }}
+            style={{ padding: "2px 8px", fontSize: 11, background: "#EFF3F9", color: "#3F6399", border: "1px solid #A9BEDD" }}
           >
             <Zap size={11} /> Smart field
           </span>
@@ -184,7 +184,7 @@ export function FieldRenderer({
         {linked && (
           <span
             className="inline-flex items-center gap-1 rounded-full font-medium"
-            style={{ padding: "2px 8px", fontSize: 11, background: "#EEF1FD", color: "#3A4FC0", border: "1px solid #9EACEF" }}
+            style={{ padding: "2px 8px", fontSize: 11, background: "#EFF3F9", color: "#3F6399", border: "1px solid #A9BEDD" }}
           >
             <Link2 size={11} /> Embedded
           </span>
@@ -194,7 +194,7 @@ export function FieldRenderer({
       <FieldInput field={field} value={value} onChange={onChange} allFields={allFields} allValues={allValues} />
 
       {field.helper && (
-        <div className="mt-2" style={{ fontSize: 11, color: "#5D6878" }}>
+        <div className="mt-2" style={{ fontSize: 11, color: "#6B6B76" }}>
           {field.helper}
         </div>
       )}
@@ -237,12 +237,12 @@ function FieldInput({
         <div style={{ flex: 1, minWidth: 0 }}>
           <div
             className="font-medium tabular-nums"
-            style={{ fontSize: 15, color: result !== null ? "#1B2230" : "#8A94A3" }}
+            style={{ fontSize: 15, color: result !== null ? "#1B2230" : "#9A9AA3" }}
           >
             {display}
           </div>
           {field.formula && (
-            <div style={{ fontSize: 11, color: "#5D6878", marginTop: 2, fontFamily: "var(--font-mono, monospace)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <div style={{ fontSize: 11, color: "#6B6B76", marginTop: 2, fontFamily: "var(--font-mono, monospace)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {field.formula}
             </div>
           )}
@@ -277,7 +277,7 @@ function FieldInput({
           onChange={(e) => onChange(e.target.value)}
           placeholder={field.placeholder ?? "name@example.com"}
         />
-        <Mail size={13} style={{ position: "absolute", left: 11, top: 11, color: "#8A94A3", pointerEvents: "none" }} />
+        <Mail size={13} style={{ position: "absolute", left: 11, top: 11, color: "#9A9AA3", pointerEvents: "none" }} />
       </div>
     );
   }
@@ -291,7 +291,7 @@ function FieldInput({
           onChange={(e) => onChange(e.target.value)}
           placeholder={field.placeholder ?? "+880 1X-XXXXXXXX"}
         />
-        <Phone size={13} style={{ position: "absolute", left: 11, top: 11, color: "#8A94A3", pointerEvents: "none" }} />
+        <Phone size={13} style={{ position: "absolute", left: 11, top: 11, color: "#9A9AA3", pointerEvents: "none" }} />
       </div>
     );
   }
@@ -309,13 +309,13 @@ function FieldInput({
           >
             <Star
               size={24}
-              style={{ color: i < current ? "#F59E0B" : "#CFD7E2", transition: "color 80ms" }}
+              style={{ color: i < current ? "#F59E0B" : "#DCDCE0", transition: "color 80ms" }}
               fill={i < current ? "#F59E0B" : "none"}
             />
           </button>
         ))}
         {current > 0 && (
-          <span style={{ fontSize: 12, color: "#8A94A3", marginLeft: 8 }}>{current} / {maxStars}</span>
+          <span style={{ fontSize: 12, color: "#9A9AA3", marginLeft: 8 }}>{current} / {maxStars}</span>
         )}
       </div>
     );
@@ -334,7 +334,7 @@ function FieldInput({
     return (
       <div className="flex flex-col gap-2.5">
         {opts.map((opt) => (
-          <label key={opt} className="flex items-center gap-2.5 cursor-pointer" style={{ fontSize: 13, color: "#1B2230" }}>
+          <label key={opt} className="flex items-center gap-2.5 cursor-pointer" style={{ fontSize: 13, color: "#0F0F12" }}>
             <input
               type="checkbox"
               checked={selected.includes(opt)}
@@ -348,7 +348,7 @@ function FieldInput({
           </label>
         ))}
         {opts.length === 0 && !field.allowOther && (
-          <span style={{ fontSize: 12, color: "#8A94A3", fontStyle: "italic" }}>No options configured</span>
+          <span style={{ fontSize: 12, color: "#9A9AA3", fontStyle: "italic" }}>No options configured</span>
         )}
         {field.allowOther && <AddOther onAdd={(v) => { if (!selected.includes(v)) onChange([...selected, v]); }} />}
       </div>
@@ -387,7 +387,7 @@ function FieldInput({
     return (
       <div className="flex gap-2 items-center">
         <DateInput aria-label={`${field.label}: from`} style={inputStyle} value={v.from ?? ""} onChange={(iso) => onChange({ ...v, from: iso })} />
-        <CalendarRange size={14} style={{ color: "#8A94A3", flexShrink: 0 }} />
+        <CalendarRange size={14} style={{ color: "#9A9AA3", flexShrink: 0 }} />
         <DateInput aria-label={`${field.label}: to`} style={inputStyle} min={v.from || undefined} value={v.to ?? ""} onChange={(iso) => onChange({ ...v, to: iso })} />
       </div>
     );
@@ -414,7 +414,7 @@ function FieldInput({
   }
   if (k === "checkbox") {
     return (
-      <label className="flex items-center gap-2" style={{ fontSize: 13, color: "#1B2230" }}>
+      <label className="flex items-center gap-2" style={{ fontSize: 13, color: "#0F0F12" }}>
         <input
           type="checkbox"
           checked={!!value}
@@ -432,19 +432,19 @@ function FieldInput({
     return (
       <label
         className="flex items-center gap-3 rounded-lg cursor-pointer"
-        style={{ padding: "14px", border: "1px dashed #CFD7E2", background: "#FBFCFD" }}
+        style={{ padding: "14px", border: "1px dashed #DCDCE0", background: "#F7F8FA" }}
       >
         <span
           className="inline-flex items-center justify-center rounded-md"
-          style={{ width: 32, height: 32, background: "#fff", border: "1px solid #E3E8EF", color: "#4A5668" }}
+          style={{ width: 32, height: 32, background: "#fff", border: "1px solid #EAEAEC", color: "#3F3F46" }}
         >
           <FileUp size={15} />
         </span>
         <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ fontSize: 13, color: "#1B2230", fontWeight: 500 }}>
+          <div style={{ fontSize: 13, color: "#0F0F12", fontWeight: 500 }}>
             {fileName || "Click to choose a file"}
           </div>
-          <div style={{ fontSize: 11.5, color: "#5D6878", marginTop: 2 }}>
+          <div style={{ fontSize: 11.5, color: "#6B6B76", marginTop: 2 }}>
             PDF, DOCX, JPG · max {MAX_ATTACHMENT_BYTES / 1024 / 1024} MB
           </div>
         </div>
@@ -482,7 +482,7 @@ function FieldInput({
           value={(value as string) ?? ""}
           onChange={(e) => onChange(e.target.value)}
         />
-        <div className="mt-1 flex items-center gap-1" style={{ fontSize: 11, color: "#5D6878" }}>
+        <div className="mt-1 flex items-center gap-1" style={{ fontSize: 11, color: "#6B6B76" }}>
           <Pen size={11} /> Typed signature accepted
         </div>
       </div>
@@ -494,10 +494,10 @@ function FieldInput({
         className="rounded-md"
         style={{
           padding: "10px 12px",
-          background: "#FBFCFD",
-          border: "1px solid #E3E8EF",
+          background: "#F7F8FA",
+          border: "1px solid #EAEAEC",
           fontSize: 12.5,
-          color: "#5D6878",
+          color: "#6B6B76",
           fontStyle: "italic",
         }}
       >
@@ -514,9 +514,9 @@ function FieldInput({
     return (
       <div
         className="rounded-lg"
-        style={{ padding: "12px 14px", border: "1px dashed #D3DAF7", background: "#F5F7FF" }}
+        style={{ padding: "12px 14px", border: "1px dashed #DCE5F2", background: "#F4F7FB" }}
       >
-        <label className="flex items-start gap-2" style={{ fontSize: 12.5, color: "#344050" }}>
+        <label className="flex items-start gap-2" style={{ fontSize: 12.5, color: "#27272A" }}>
           <input
             type="checkbox"
             checked={!!value}
@@ -532,7 +532,7 @@ function FieldInput({
   }
   // permissions — non-employee facing
   return (
-    <div style={{ fontSize: 11, color: "#8A94A3", fontStyle: "italic" }}>
+    <div style={{ fontSize: 11, color: "#9A9AA3", fontStyle: "italic" }}>
       (Permission rule — not shown to submitter)
     </div>
   );
@@ -582,21 +582,21 @@ function EmployeeInput({
         onBlur={lookup}
       />
       {loading && (
-        <div style={{ fontSize: 11, color: "#5D6878" }}>Looking up…</div>
+        <div style={{ fontSize: 11, color: "#6B6B76" }}>Looking up…</div>
       )}
       {emp && (
         <div
           className="rounded-md flex items-center gap-2.5"
-          style={{ padding: "10px 12px", border: "1px solid #E3E8EF", background: "#FBFCFD" }}
+          style={{ padding: "10px 12px", border: "1px solid #EAEAEC", background: "#FBFCFD" }}
         >
           <span
             className="inline-flex items-center justify-center rounded-full font-medium"
-            style={{ width: 28, height: 28, background: "#EEF1FD", color: "#3A4FC0", fontSize: 11 }}
+            style={{ width: 28, height: 28, background: "#EFF3F9", color: "#3F6399", fontSize: 11 }}
           >
             <User size={13} />
           </span>
           <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={{ fontSize: 13, color: "#1B2230", fontWeight: 500 }}>{emp.name}</div>
+            <div style={{ fontSize: 13, color: "#0F0F12", fontWeight: 500 }}>{emp.name}</div>
             <div style={{ fontSize: 11.5, color: "#5D6878" }}>
               {emp.designation ?? "—"} · {emp.department ?? "—"} · {emp.employee_id}
             </div>
@@ -660,7 +660,7 @@ function ReviewerInput({ team, ccTeam, value, onChange }: { team?: string; ccTea
     return () => { alive = false; };
   }, [team]);
 
-  if (!team) return <span style={{ fontSize: 12, color: "#8A94A3", fontStyle: "italic" }}>No team configured</span>;
+  if (!team) return <span style={{ fontSize: 12, color: "#9A9AA3", fontStyle: "italic" }}>No team configured</span>;
   const dm = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
   return (
     <div className="flex flex-col gap-1.5">
@@ -671,13 +671,13 @@ function ReviewerInput({ team, ccTeam, value, onChange }: { team?: string; ccTea
           return (
             <label key={p.employee_id} className="flex items-center gap-2.5 rounded-md"
               data-reviewer={p.employee_id}
-              style={{ padding: "8px 10px", border: `1px solid ${on ? "#D3DAF7" : "#E3E8EF"}`, background: on ? "#EEF1FD" : away ? "#FBFCFD" : "#fff",
+              style={{ padding: "8px 10px", border: `1px solid ${on ? "#DCE5F2" : "#EAEAEC"}`, background: on ? "#EFF3F9" : away ? "#F7F8FA" : "#fff",
                        cursor: away ? "not-allowed" : "pointer", opacity: away ? 0.6 : 1 }}>
               <input type="radio" name={`reviewer-${team}`} checked={on} disabled={away}
                 onChange={() => onChange(p.employee_id)} style={{ accentColor: "var(--color-brand-500)" }} />
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>{p.name}</span>
-                <span style={{ fontSize: 12, color: "#5D6878" }}> · {p.designation ?? "—"}</span>
+                <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>{p.name}</span>
+                <span style={{ fontSize: 12, color: "#6B6B76" }}> · {p.designation ?? "—"}</span>
               </span>
               {away && (
                 <span className="rounded-full" style={{ padding: "1px 8px", fontSize: 11, background: "#FFFBEB", color: "#B45309", border: "1px solid #FDE68A" }}>
@@ -687,11 +687,11 @@ function ReviewerInput({ team, ccTeam, value, onChange }: { team?: string; ccTea
             </label>
           );
         })}
-        {people === null && <span style={{ fontSize: 12, color: "#8A94A3" }}>Loading {team}…</span>}
-        {people?.length === 0 && <span style={{ fontSize: 12, color: "#8A94A3" }}>Nobody in {team}.</span>}
+        {people === null && <span style={{ fontSize: 12, color: "#9A9AA3" }}>Loading {team}…</span>}
+        {people?.length === 0 && <span style={{ fontSize: 12, color: "#9A9AA3" }}>Nobody in {team}.</span>}
       </div>
       {ccTeam && (
-        <span style={{ fontSize: 11.5, color: "#5D6878" }}>Everyone in {team} is copied on the request.</span>
+        <span style={{ fontSize: 11.5, color: "#6B6B76" }}>Everyone in {team} is copied on the request.</span>
       )}
     </div>
   );

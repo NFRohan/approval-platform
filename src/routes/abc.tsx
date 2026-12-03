@@ -304,7 +304,7 @@ function AbcPortal() {
   if (allowed === false) {
     return (
       <Page title="ABC Portal">
-        <Card><div style={{ fontSize: 13.5, color: "#4A5668" }}>The ABC Portal is for Compliance and administrators. To declare a gift, hospitality or a donation, use <Link to="/forms" style={{ color: "#3A4FC0" }}>Available Forms</Link>.</div></Card>
+        <Card><div style={{ fontSize: 13.5, color: "#3F3F46" }}>The ABC Portal is for Compliance and administrators. To declare a gift, hospitality or a donation, use <Link to="/forms" style={{ color: "#3F6399" }}>Available Forms</Link>.</div></Card>
       </Page>
     );
   }
@@ -312,17 +312,17 @@ function AbcPortal() {
   if (forms && forms.length === 0) {
     return (
       <Page title="ABC Portal" intro="Anti-bribery and corruption declarations.">
-        <Card><div style={{ fontSize: 13.5, color: "#4A5668" }}>No published form is marked as an ABC form yet. A form joins the portal when its keywords include <strong>abc</strong> (Form Builder › Form settings › Keywords).</div></Card>
+        <Card><div style={{ fontSize: 13.5, color: "#3F3F46" }}>No published form is marked as an ABC form yet. A form joins the portal when its keywords include <strong>abc</strong> (Form Builder › Form settings › Keywords).</div></Card>
       </Page>
     );
   }
 
   const stat = (label: string, value: number | string, dot?: string, tone?: string) => (
     <div style={{ ...CARD, padding: "14px 16px", display: "flex", flexDirection: "column", gap: 8 }}>
-      <span style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12.5, color: "#5D6878" }}>
+      <span style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12.5, color: "#6B6B76" }}>
         {dot && <span style={{ width: 7, height: 7, borderRadius: "50%", background: dot }} />}{label}
       </span>
-      <span style={{ fontSize: 26, lineHeight: 1.1, fontWeight: 500, letterSpacing: "-0.02em", color: tone ?? "#1B2230", fontVariantNumeric: "tabular-nums" }}>{value}</span>
+      <span style={{ fontSize: 26, lineHeight: 1.1, fontWeight: 500, letterSpacing: "-0.02em", color: tone ?? "#0F0F12", fontVariantNumeric: "tabular-nums" }}>{value}</span>
     </div>
   );
 
@@ -370,9 +370,9 @@ function AbcPortal() {
                 return (
                   <button key={t.id} type="button" role="tab" aria-selected={sel} onClick={() => setTab(t.id)}
                           style={{ display: "inline-flex", alignItems: "center", gap: 7, height: 34, padding: "0 14px", border: 0, borderRadius: 9, fontSize: 14, whiteSpace: "nowrap", cursor: "pointer",
-                                   background: sel ? PRIMARY : "transparent", color: sel ? "#FFFFFF" : "#4A5668", fontWeight: sel ? 500 : 400 }}>
+                                   background: sel ? PRIMARY : "transparent", color: sel ? "#FFFFFF" : "#3F3F46", fontWeight: sel ? 500 : 400 }}>
                     {t.label}
-                    <span style={{ fontWeight: 400, fontSize: 12.5, fontVariantNumeric: "tabular-nums", color: sel ? "#B9C1CE" : "#8A94A3" }}>{t.count}</span>
+                    <span style={{ fontWeight: 400, fontSize: 12.5, fontVariantNumeric: "tabular-nums", color: sel ? "#B9C1CE" : "#9A9AA3" }}>{t.count}</span>
                   </button>
                 );
               })}
@@ -385,20 +385,20 @@ function AbcPortal() {
                   style={{ gap: 6, position: "relative", flex: "0 1 340px", minWidth: 220 }}>
               <label style={{ flex: 1, minWidth: 0, position: "relative", display: "block" }}>
                 <span className="sr-only">Find a declaration</span>
-                <Search size={14} style={{ position: "absolute", left: 10, top: 10, color: "#8A94A3" }} />
+                <Search size={14} style={{ position: "absolute", left: 10, top: 10, color: "#9A9AA3" }} />
                 <input type="search" aria-label="Find a declaration" placeholder="Find a declaration"
                        title="Reference number, counterparty, person or any answer"
                        value={find.q} onChange={(e) => setFind({ ...find, q: e.target.value })}
-                       style={{ height: 34, boxSizing: "border-box", width: "100%", padding: "0 10px 0 31px", border: "1px solid #E3E8EF", borderRadius: 8, background: "#FFFFFF", fontSize: 13, color: "#1B2230" }} />
+                       style={{ height: 34, boxSizing: "border-box", width: "100%", padding: "0 10px 0 31px", border: "1px solid #EAEAEC", borderRadius: 8, background: "#FFFFFF", fontSize: 13, color: "#0F0F12" }} />
               </label>
               <button type="button" aria-label="Date filters" aria-expanded={filt} onClick={() => setFilt(!filt)}
-                      style={{ height: 34, padding: "0 10px", border: "1px solid #E3E8EF", background: filt || find.from || find.to ? "#F3F6FA" : "#FFFFFF", borderRadius: 8, fontSize: 13, color: "#5D6878", display: "inline-flex", alignItems: "center", gap: 6 }}>
+                      style={{ height: 34, padding: "0 10px", border: "1px solid #EAEAEC", background: filt || find.from || find.to ? "#F3F5F8" : "#FFFFFF", borderRadius: 8, fontSize: 13, color: "#6B6B76", display: "inline-flex", alignItems: "center", gap: 6 }}>
                 <SlidersHorizontal size={14} />Filters
               </button>
               {filt && (
-                <div style={{ position: "absolute", top: 42, right: 0, width: 280, padding: 14, ...CARD, borderRadius: 12, boxShadow: "0 12px 32px -8px rgba(20,30,50,0.18), 0 2px 6px rgba(20,30,50,0.06)", display: "flex", flexDirection: "column", gap: 10, zIndex: 10 }}>
+                <div style={{ position: "absolute", top: 42, right: 0, width: 280, padding: 14, ...CARD, borderRadius: 12, boxShadow: "0 12px 32px -8px rgba(16,16,24,0.18), 0 2px 6px rgba(16,16,24,0.06)", display: "flex", flexDirection: "column", gap: 10, zIndex: 10 }}>
                   <label className="flex flex-col" style={{ gap: 5 }}>
-                    <span style={{ fontSize: 12.5, color: "#5D6878" }}>Dated by</span>
+                    <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Dated by</span>
                     <select aria-label="Dated by" value={find.on} onChange={(e) => setFind({ ...find, on: e.target.value as "raised" | "decided" })} style={ctl}>
                       <option value="raised">Raised</option>
                       <option value="decided">Approval or rejection</option>
@@ -406,11 +406,11 @@ function AbcPortal() {
                   </label>
                   <div className="grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
                     <label className="flex flex-col" style={{ gap: 5 }}>
-                      <span style={{ fontSize: 12.5, color: "#5D6878" }}>From</span>
+                      <span style={{ fontSize: 12.5, color: "#6B6B76" }}>From</span>
                       <input type="date" aria-label="From date" value={find.from} onChange={(e) => setFind({ ...find, from: e.target.value })} style={ctl} />
                     </label>
                     <label className="flex flex-col" style={{ gap: 5 }}>
-                      <span style={{ fontSize: 12.5, color: "#5D6878" }}>To</span>
+                      <span style={{ fontSize: 12.5, color: "#6B6B76" }}>To</span>
                       <input type="date" aria-label="To date" value={find.to} onChange={(e) => setFind({ ...find, to: e.target.value })} style={ctl} />
                     </label>
                   </div>
@@ -424,17 +424,17 @@ function AbcPortal() {
           {tab === "clear" && (
             <Panel foot={<>
               <div className="flex flex-wrap items-center" style={{ gap: 8 }} data-testid="abc-on-the-way">
-                {onTheWay.length > 0 && <span style={{ fontSize: 12.5, color: "#5D6878" }} title="Still with the line manager; they come to the accessors once approved">On the way</span>}
+                {onTheWay.length > 0 && <span style={{ fontSize: 12.5, color: "#6B6B76" }} title="Still with the line manager; they come to the accessors once approved">On the way</span>}
                 {onTheWay.map((o) => (
                   <Link key={o.sub.id} to="/status/$submissionId" params={{ submissionId: o.sub.id }}
                         title={`Raised by ${nameOf(o.sub.submitted_by)}`}
-                        style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 26, padding: "0 9px", border: "1px solid #E3E8EF", borderRadius: 7, background: "#FFFFFF", fontSize: 12.5, textDecoration: "none" }}>
-                    <span style={{ color: "#3A4FC0", fontVariantNumeric: "tabular-nums" }}>{o.sub.ref_number}</span>
-                    <span style={{ color: "#5D6878" }}>with {o.withWhom.map((w) => nameOf(w).split(" ")[0]).join(", ")}</span>
+                        style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 26, padding: "0 9px", border: "1px solid #EAEAEC", borderRadius: 7, background: "#FFFFFF", fontSize: 12.5, textDecoration: "none" }}>
+                    <span style={{ color: "#3F6399", fontVariantNumeric: "tabular-nums" }}>{o.sub.ref_number}</span>
+                    <span style={{ color: "#6B6B76" }}>with {o.withWhom.map((w) => nameOf(w).split(" ")[0]).join(", ")}</span>
                   </Link>
                 ))}
               </div>
-              {accessorLine && <span style={{ fontSize: 12.5, color: "#5D6878" }}>{accessorLine}</span>}
+              {accessorLine && <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{accessorLine}</span>}
             </>}>
               {clearance.length === 0 ? (
                 <Empty testid="abc-clearance-empty">Nothing is waiting for accessor clearance.</Empty>
@@ -448,18 +448,18 @@ function AbcPortal() {
                       <tr key={c.sub.id} className="row" onClick={() => open(c.sub.id)} style={{ cursor: "pointer" }}>
                         <Td tight last={last} strong><Ref id={c.sub.id} ref_number={c.sub.ref_number} /></Td>
                         <Td tight last={last}><span title={people.get(c.sub.submitted_by ?? "")?.department ?? undefined}>{nameOf(c.sub.submitted_by)}</span></Td>
-                        <Td tight wrap last={last}><span style={{ color: "#5D6878" }}>{f.kind ?? formName.get(c.sub.form_template_id)}</span></Td>
+                        <Td tight wrap last={last}><span style={{ color: "#6B6B76" }}>{f.kind ?? formName.get(c.sub.form_template_id)}</span></Td>
                         <Td tight wrap last={last}>{f.counterparty ?? "—"}</Td>
                         <Td tight last={last} right><span style={{ fontVariantNumeric: "tabular-nums" }}>{f.value != null ? `BDT ${f.value.toLocaleString("en-IN")}` : "—"}</span></Td>
                         <Td tight last={last}>
                           <span className="inline-flex items-center" style={{ gap: 8 }} data-testid="abc-clearance-progress"
                                 title={`${c.cleared.length} of ${c.need} cleared`}>
-                            <span style={{ color: c.cleared.length ? "#4A5668" : "#8A5300", fontVariantNumeric: "tabular-nums" }}>
+                            <span style={{ color: c.cleared.length ? "#3F3F46" : "#8A5300", fontVariantNumeric: "tabular-nums" }}>
                               {c.cleared.length}/{c.need}<span className="sr-only"> cleared</span>
                             </span>
                             {c.cleared.map((r) => (
                               <span key={r.id} title={`Cleared ${fmtDate(r.acted_at)}`}
-                                    style={{ display: "inline-flex", alignItems: "center", gap: 4, height: 24, padding: "0 8px", borderRadius: 6, border: "1px solid #E3E8EF", fontSize: 12.5 }}>
+                                    style={{ display: "inline-flex", alignItems: "center", gap: 4, height: 24, padding: "0 8px", borderRadius: 6, border: "1px solid #EAEAEC", fontSize: 12.5 }}>
                                 <Check size={11} strokeWidth={2.6} color="#2F9E6B" aria-label="cleared" />{nameOf(r.approver_user_id).split(" ")[0]}
                               </span>
                             ))}
@@ -467,10 +467,10 @@ function AbcPortal() {
                         </Td>
                         <Td tight last={last}>
                           {c.due ? (
-                            <span className="inline-flex items-center" style={{ gap: 5, color: late ? "#B4372D" : "#4A5668" }}>
+                            <span className="inline-flex items-center" style={{ gap: 5, color: late ? "#B4372D" : "#3F3F46" }}>
                               {late ? <AlertCircle size={13} /> : <Clock size={13} />}{late ? "Overdue" : "Due"} {fmtDate(c.due)}
                             </span>
-                          ) : <span style={{ color: "#8A94A3" }}>—</span>}
+                          ) : <span style={{ color: "#9A9AA3" }}>—</span>}
                         </Td>
                         <Td tight last={last} right>
                           {c.mineId ? (
@@ -479,7 +479,7 @@ function AbcPortal() {
                               Clear it
                             </Link>
                           ) : c.cleared.some((r) => r.approver_user_id === me) ? (
-                            <span style={{ fontSize: 12.5, color: "#8A94A3" }}>You cleared it</span>
+                            <span style={{ fontSize: 12.5, color: "#9A9AA3" }}>You cleared it</span>
                           ) : null}
                         </Td>
                       </tr>
@@ -493,7 +493,7 @@ function AbcPortal() {
           {/* The declarations this person can see */}
           {tab === "decl" && (
             <Panel foot={<>
-              <span style={{ fontSize: 12.5, color: "#5D6878" }}>
+              <span style={{ fontSize: 12.5, color: "#6B6B76" }}>
                 {subs.length > 12 ? `Latest 12 of ${subs.length} declarations; the tracker has all of them, with filters, reminders and Excel export` : `${subs.length} declarations`}
               </span>
               <More to="/trackers" search={trackerSearch()}>Open tracker</More>
@@ -509,12 +509,12 @@ function AbcPortal() {
                         <Td last={last}>{formName.get(s.form_template_id)}</Td>
                         <Td last={last}>
                           {nameOf(s.submitted_by)}
-                          {people.get(s.submitted_by ?? "")?.department && <span style={{ color: "#8A94A3" }}> · {people.get(s.submitted_by ?? "")?.department}</span>}
+                          {people.get(s.submitted_by ?? "")?.department && <span style={{ color: "#9A9AA3" }}> · {people.get(s.submitted_by ?? "")?.department}</span>}
                         </Td>
-                        <Td last={last}><span style={{ color: "#5D6878", fontVariantNumeric: "tabular-nums" }}>{fmtDate(s.submitted_at)}</span></Td>
+                        <Td last={last}><span style={{ color: "#6B6B76", fontVariantNumeric: "tabular-nums" }}>{fmtDate(s.submitted_at)}</span></Td>
                         <Td last={last}><StatusBadge status={s.status as StatusKey} size="sm" /></Td>
-                        <Td last={last}><span style={{ color: "#5D6878" }}>{at.length ? at[0].stage_label ?? at[0].lane_label ?? "Approval" : "—"}</span></Td>
-                        <Td last={last}>{at.length ? at.map((x) => nameOf(x.approver_user_id).split(" ")[0]).join(", ") : <span style={{ color: "#5D6878" }}>—</span>}</Td>
+                        <Td last={last}><span style={{ color: "#6B6B76" }}>{at.length ? at[0].stage_label ?? at[0].lane_label ?? "Approval" : "—"}</span></Td>
+                        <Td last={last}>{at.length ? at.map((x) => nameOf(x.approver_user_id).split(" ")[0]).join(", ") : <span style={{ color: "#6B6B76" }}>—</span>}</Td>
                       </tr>
                     );
                   })}
@@ -526,7 +526,7 @@ function AbcPortal() {
           {/* Latest documents */}
           {tab === "docs" && (
             <Panel foot={<>
-              <span style={{ fontSize: 12.5, color: "#5D6878" }}>{docs.length} most recent files</span>
+              <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{docs.length} most recent files</span>
               <More to="/documents">Search all documents</More>
             </>}>
               {docs.length === 0 ? <Empty>No documents on ABC declarations you can see.</Empty> : (
@@ -540,19 +540,19 @@ function AbcPortal() {
                         <Td last={last} strong>
                           {/* A download, not a page: it names who opened it for the access log. */}
                           <a href={`/files/${d.id}?by=${encodeURIComponent(me)}`} download={d.file_name} title={d.description ?? undefined}
-                             style={{ display: "inline-flex", alignItems: "center", gap: 10, color: "#1B2230", maxWidth: 380, textDecoration: "none" }}>
-                            <span style={{ width: 28, height: 28, borderRadius: 7, background: red ? "#FDF2F1" : "#EEF1FD", color: red ? "#B4372D" : "#3A4FC0", fontSize: 10, fontWeight: 500, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{ext || "FILE"}</span>
+                             style={{ display: "inline-flex", alignItems: "center", gap: 10, color: "#0F0F12", maxWidth: 380, textDecoration: "none" }}>
+                            <span style={{ width: 28, height: 28, borderRadius: 7, background: red ? "#FDF2F1" : "#EFF3F9", color: red ? "#B4372D" : "#3F6399", fontSize: 10, fontWeight: 500, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{ext || "FILE"}</span>
                             <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{d.file_name}</span>
                           </a>
                         </Td>
-                        <Td last={last}><span style={{ color: "#5D6878" }}>{d.version > 1 ? `v${d.version} · ` : ""}{fileSize(d.size_bytes)}</span></Td>
-                        <Td last={last}><span style={{ color: "#5D6878" }}>{d.form}</span></Td>
+                        <Td last={last}><span style={{ color: "#6B6B76" }}>{d.version > 1 ? `v${d.version} · ` : ""}{fileSize(d.size_bytes)}</span></Td>
+                        <Td last={last}><span style={{ color: "#6B6B76" }}>{d.form}</span></Td>
                         <Td last={last}><Ref id={d.submission_id} ref_number={d.ref_number} /></Td>
                         <Td last={last}>
                           <span className="inline-flex" style={{ gap: 4 }}>
                             {(d.tags ?? []).map((t) => (
                               <Link key={t} to="/documents" search={{ tag: t } as never}
-                                    style={{ display: "inline-flex", alignItems: "center", height: 24, padding: "0 8px", borderRadius: 6, background: "#F3F6FA", fontSize: 12.5, color: "#4A5668", textDecoration: "none" }}>#{t}</Link>
+                                    style={{ display: "inline-flex", alignItems: "center", height: 24, padding: "0 8px", borderRadius: 6, background: "#F3F5F8", fontSize: 12.5, color: "#3F3F46", textDecoration: "none" }}>#{t}</Link>
                             ))}
                           </span>
                         </Td>
@@ -568,7 +568,7 @@ function AbcPortal() {
               different ABC cases ... Tagging enables quick retrieval of all
               related records." Each opens the tracker searched for it. */}
           {tab === "cp" && (
-            <Panel foot={<span style={{ fontSize: 12.5, color: "#5D6878" }}>Counterparties in more than one declaration</span>}>
+            <Panel foot={<span style={{ fontSize: 12.5, color: "#6B6B76" }}>Counterparties in more than one declaration</span>}>
               {repeats.length === 0 ? <Empty testid="abc-repeats-empty">No counterparty appears in more than one declaration.</Empty> : (
                 <Table min={760} head={["Counterparty", "People", "Latest", "Declarations", ["Total", "right"]]} testid="abc-repeats">
                   {repeats.map((g, i) => {
@@ -578,9 +578,9 @@ function AbcPortal() {
                       <tr key={g.name} className="row" style={{ cursor: "pointer" }}
                           onClick={() => void navigate({ to: "/trackers", search: trackerSearch(g.name) as never })}>
                         <Td last={last} strong>
-                          <Link to="/trackers" search={trackerSearch(g.name) as never} onClick={(e) => e.stopPropagation()} style={{ color: "#1B2230", textDecoration: "none" }}>{g.name}</Link>
+                          <Link to="/trackers" search={trackerSearch(g.name) as never} onClick={(e) => e.stopPropagation()} style={{ color: "#0F0F12", textDecoration: "none" }}>{g.name}</Link>
                         </Td>
-                        <Td last={last}><span style={{ color: "#5D6878" }}>{[...new Set(g.subs.map((x) => nameOf(x.submitted_by).split(" ")[0]))].slice(0, 4).join(", ")}</span></Td>
+                        <Td last={last}><span style={{ color: "#6B6B76" }}>{[...new Set(g.subs.map((x) => nameOf(x.submitted_by).split(" ")[0]))].slice(0, 4).join(", ")}</span></Td>
                         <Td last={last}><span onClick={(e) => e.stopPropagation()}><Ref id={g.subs[0].id} ref_number={g.subs[0].ref_number} /></span></Td>
                         <Td last={last}>
                           <span style={{ display: "inline-flex", alignItems: "center", height: 24, padding: "0 8px", borderRadius: 6, background: many ? "#FDEEEC" : "#FFF5E5", fontSize: 12.5, color: many ? "#A3352C" : "#8A5300" }}>{g.subs.length} declarations</span>
@@ -598,7 +598,7 @@ function AbcPortal() {
               declare from Available Forms. */}
           {tab === "forms" && (
             <Panel foot={<>
-              <span style={{ fontSize: 12.5, color: "#5D6878" }}>
+              <span style={{ fontSize: 12.5, color: "#6B6B76" }}>
                 {groups.map((g) => `${g.name}: ${g.need === g.of ? "all" : `any ${g.need}`} of ${g.who!.join(", ")}`).join(" · ")}
               </span>
               <More to="/builder">Open Form Builder</More>
@@ -609,15 +609,15 @@ function AbcPortal() {
                   return (
                     <tr key={f.id} className="row">
                       <Td last={last} strong>{f.name}</Td>
-                      <Td last={last}><span style={{ color: "#5D6878" }}>{f.owner_department ?? f.category ?? "—"}</span></Td>
+                      <Td last={last}><span style={{ color: "#6B6B76" }}>{f.owner_department ?? f.category ?? "—"}</span></Td>
                       <Td last={last}>
                         <span className="inline-flex items-center flex-wrap" style={{ gap: 6 }}>
                           {routeOf(f.id).map((r, j) => (
                             <span key={j} className="inline-flex items-center" style={{ gap: 6 }}>
-                              {j > 0 && <ArrowRight size={12} color="#B4BDC9" />}
+                              {j > 0 && <ArrowRight size={12} color="#B9B9C0" />}
                               <span title={r.who ? `${r.need === r.of ? "All" : `Any ${r.need}`} of ${r.who.join(", ")}` : undefined}
-                                    style={{ display: "inline-flex", alignItems: "center", height: 24, padding: "0 8px", borderRadius: 6, background: "#F6F8FB", border: "1px solid #EDF1F5", fontSize: 12.5, color: "#344050" }}>
-                                {r.name}{r.who && <span style={{ color: "#8A94A3" }}>&nbsp;· {r.need === r.of ? "all" : `any ${r.need}`} of {r.of}</span>}
+                                    style={{ display: "inline-flex", alignItems: "center", height: 24, padding: "0 8px", borderRadius: 6, background: "#F2F4F7", border: "1px solid #EEF0F4", fontSize: 12.5, color: "#27272A" }}>
+                                {r.name}{r.who && <span style={{ color: "#9A9AA3" }}>&nbsp;· {r.need === r.of ? "all" : `any ${r.need}`} of {r.of}</span>}
                               </span>
                             </span>
                           ))}
@@ -643,12 +643,12 @@ function AbcPortal() {
           ].map((l) => (
             <Link key={l.title} to={l.to as never} search={("search" in l ? l.search : undefined) as never}
                   style={{ ...CARD, display: "flex", alignItems: "flex-start", gap: 11, padding: "13px 14px", textDecoration: "none" }}>
-              <span style={{ width: 32, height: 32, borderRadius: 9, background: "#F3F6FA", border: "1px solid #E7ECF2", color: "#3B4553", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <span style={{ width: 32, height: 32, borderRadius: 9, background: "#F3F5F8", border: "1px solid #ECEEF2", color: "#3F3F46", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                 <l.Icon size={16} />
               </span>
               <span className="flex flex-col min-w-0" style={{ gap: 2 }}>
-                <span style={{ color: "#1B2230", fontWeight: 500, fontSize: 13.5 }}>{l.title}</span>
-                <span style={{ fontSize: 12.5, color: "#5D6878", lineHeight: 1.4 }}>{l.text}</span>
+                <span style={{ color: "#0F0F12", fontWeight: 500, fontSize: 13.5 }}>{l.title}</span>
+                <span style={{ fontSize: 12.5, color: "#6B6B76", lineHeight: 1.4 }}>{l.text}</span>
               </span>
             </Link>
           ))}
@@ -660,7 +660,7 @@ function AbcPortal() {
 
 type Tab = "clear" | "decl" | "docs" | "cp" | "forms";
 
-const ctl: React.CSSProperties = { height: 34, boxSizing: "border-box", padding: "0 10px", border: "1px solid #E3E8EF", borderRadius: 8, background: "#FFFFFF", fontSize: 13, color: "#1B2230", width: "100%" };
+const ctl: React.CSSProperties = { height: 34, boxSizing: "border-box", padding: "0 10px", border: "1px solid #EAEAEC", borderRadius: 8, background: "#FFFFFF", fontSize: 13, color: "#0F0F12", width: "100%" };
 
 function fileSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -674,7 +674,7 @@ function Panel({ children, foot }: { children: React.ReactNode; foot?: React.Rea
     <section role="tabpanel" style={{ ...CARD, overflow: "hidden" }}>
       {children}
       {foot && (
-        <div className="flex flex-wrap items-center justify-between" style={{ gap: "8px 16px", padding: "11px 16px", borderTop: "1px solid #EDF1F5", background: "#FBFCFD" }}>
+        <div className="flex flex-wrap items-center justify-between" style={{ gap: "8px 16px", padding: "11px 16px", borderTop: "1px solid #EEF0F4", background: "#F7F8FA" }}>
           {foot}
         </div>
       )}
@@ -685,13 +685,13 @@ function Panel({ children, foot }: { children: React.ReactNode; foot?: React.Rea
 function Table({ head, children, min, testid }: { head: (string | [string, "right"])[]; children: React.ReactNode; min: number; testid: string }) {
   return (
     <div style={{ overflowX: "auto", position: "relative" }} data-testid={testid}>
-      <table style={{ width: "100%", minWidth: min, borderCollapse: "collapse", fontSize: 13.5, color: "#1B2230" }}>
+      <table style={{ width: "100%", minWidth: min, borderCollapse: "collapse", fontSize: 13.5, color: "#0F0F12" }}>
         <thead>
           <tr>
             {head.map((h, i) => {
               const [label, align] = Array.isArray(h) ? h : [h, "left"];
               return (
-                <th key={i} scope="col" style={{ textAlign: align as "left" | "right", fontSize: 12.5, fontWeight: 400, color: "#5D6878", padding: "10px 16px", background: "#FBFCFD", borderBottom: "1px solid #EDF1F5", whiteSpace: "nowrap" }}>{label}</th>
+                <th key={i} scope="col" style={{ textAlign: align as "left" | "right", fontSize: 12.5, fontWeight: 400, color: "#6B6B76", padding: "10px 16px", background: "#F7F8FA", borderBottom: "1px solid #EEF0F4", whiteSpace: "nowrap" }}>{label}</th>
               );
             })}
           </tr>
@@ -704,25 +704,25 @@ function Table({ head, children, min, testid }: { head: (string | [string, "righ
 
 function Td({ children, last, strong, right, wrap, tight }: { children?: React.ReactNode; last?: boolean; strong?: boolean; right?: boolean; wrap?: boolean; tight?: boolean }) {
   return (
-    <td style={{ padding: tight ? "13px 12px" : "13px 16px", whiteSpace: wrap ? "normal" : "nowrap", minWidth: wrap ? 120 : undefined, borderBottom: last ? 0 : "1px solid #F0F3F7", fontWeight: strong ? 500 : 400, textAlign: right ? "right" : "left" }}>{children}</td>
+    <td style={{ padding: tight ? "13px 12px" : "13px 16px", whiteSpace: wrap ? "normal" : "nowrap", minWidth: wrap ? 120 : undefined, borderBottom: last ? 0 : "1px solid #F2F4F7", fontWeight: strong ? 500 : 400, textAlign: right ? "right" : "left" }}>{children}</td>
   );
 }
 
 function Ref({ id, ref_number }: { id: string; ref_number: string | null }) {
   return (
     <Link to="/status/$submissionId" params={{ submissionId: id }} onClick={(e) => e.stopPropagation()}
-          style={{ color: "#3A4FC0", fontVariantNumeric: "tabular-nums", textDecoration: "none" }}>{ref_number ?? "—"}</Link>
+          style={{ color: "#3F6399", fontVariantNumeric: "tabular-nums", textDecoration: "none" }}>{ref_number ?? "—"}</Link>
   );
 }
 
 function More({ to, search, children }: { to: string; search?: object; children: React.ReactNode }) {
   return (
-    <Link to={to as never} search={search as never} className="inline-flex items-center" style={{ gap: 4, fontSize: 12.5, color: "#3A4FC0", textDecoration: "none" }}>
+    <Link to={to as never} search={search as never} className="inline-flex items-center" style={{ gap: 4, fontSize: 12.5, color: "#3F6399", textDecoration: "none" }}>
       {children}<ChevronRight size={13} />
     </Link>
   );
 }
 
 function Empty({ children, testid }: { children: React.ReactNode; testid?: string }) {
-  return <div data-testid={testid} style={{ padding: "22px 16px", fontSize: 13, color: "#8A94A3" }}>{children}</div>;
+  return <div data-testid={testid} style={{ padding: "22px 16px", fontSize: 13, color: "#9A9AA3" }}>{children}</div>;
 }

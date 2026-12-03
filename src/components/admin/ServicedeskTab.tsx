@@ -144,7 +144,7 @@ export function ServicedeskTab() {
   return (
     <div style={{ marginTop: 14 }} data-testid="servicedesk">
       <div className="flex items-center gap-3 flex-wrap mb-3">
-        <span className="rounded-lg inline-flex items-center justify-center" style={{ width: 34, height: 34, background: "#EEF1FD", color: "#3A4FC0" }}><Plug size={16} /></span>
+        <span className="rounded-lg inline-flex items-center justify-center" style={{ width: 34, height: 34, background: "#EFF3F9", color: "#3F6399" }}><Plug size={16} /></span>
         <div>
           <div style={{ fontSize: 15, fontWeight: 500, color: INK }}>ManageEngine ServiceDesk Plus</div>
           <div style={{ fontSize: 12.5, color: MUTED }}>
@@ -157,10 +157,10 @@ export function ServicedeskTab() {
       <div className="grid gap-4" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)" }}>
         <Card title="Connection" style={{ marginBottom: 0 }}>
           <div className="flex flex-col gap-3">
-            <div className="inline-flex rounded-md" style={{ border: "1px solid #E3E8EF", overflow: "hidden", alignSelf: "flex-start" }} role="radiogroup" aria-label="Where ServiceDesk runs">
+            <div className="inline-flex rounded-md" style={{ border: "1px solid #EAEAEC", overflow: "hidden", alignSelf: "flex-start" }} role="radiogroup" aria-label="Where ServiceDesk runs">
               {([["onprem", "On premises"], ["cloud", "Cloud (sdpondemand)"]] as const).map(([k, label]) => (
                 <button key={k} type="button" role="radio" aria-checked={where === k} disabled={!canManage} onClick={() => setWhere(k)}
-                  style={{ padding: "6px 12px", fontSize: 12.5, border: 0, cursor: "pointer", background: where === k ? "#1B2230" : "#fff", color: where === k ? "#fff" : "#344050" }}>{label}</button>
+                  style={{ padding: "6px 12px", fontSize: 12.5, border: 0, cursor: "pointer", background: where === k ? "#0F0F12" : "#fff", color: where === k ? "#fff" : "#27272A" }}>{label}</button>
               ))}
             </div>
             {where === "onprem" ? (
@@ -173,7 +173,7 @@ export function ServicedeskTab() {
                   <input aria-label="Technician API key" type="password" autoComplete="off" style={inputStyle} value={draft.token} disabled={!canManage}
                     onChange={(e) => setDraft({ ...draft, token: e.target.value })} placeholder={settings.has_token ? "•••••••• stored, sealed" : "6F2A…"} />
                 </Field>
-                <label className="flex items-center gap-2" style={{ fontSize: 12.5, color: "#344050" }}>
+                <label className="flex items-center gap-2" style={{ fontSize: 12.5, color: "#27272A" }}>
                   <input type="checkbox" aria-label="Allow a self-signed certificate" checked={draft.allow_self_signed} disabled={!canManage}
                     onChange={(e) => setDraft({ ...draft, allow_self_signed: e.target.checked })} />
                   Allow a self-signed certificate — an on-premises server usually has one
@@ -191,7 +191,7 @@ export function ServicedeskTab() {
                     <input aria-label="Portal name" style={inputStyle} value={cloud.portal} disabled={!canManage} onChange={(e) => setCloud({ ...cloud, portal: e.target.value.replace(/[^A-Za-z0-9._-]/g, "") })} placeholder="itdesk" />
                   </Field>
                 </div>
-                <div className="rounded-lg" style={{ background: "#FBFCFD", border: "1px solid #F0F3F7", padding: "10px 12px", fontSize: 12.5, color: "#344050", lineHeight: 1.55 }}>
+                <div className="rounded-lg" style={{ background: "#F7F8FA", border: "1px solid #F2F4F7", padding: "10px 12px", fontSize: 12.5, color: "#27272A", lineHeight: 1.55 }}>
                   {settings.oauth_signed_in
                     ? <div className="flex items-center gap-2" style={{ color: "#14532D" }}><CheckCircle2 size={14} /> Signed in through {settings.oauth_accounts_url?.replace("https://", "")} as client {settings.oauth_client_id}. Sign in again below to replace it.</div>
                     : <div>Sign in once, with a <strong>Self Client</strong>:</div>}
@@ -211,7 +211,7 @@ export function ServicedeskTab() {
                 </div>
               </div>
             )}
-            <label className="flex items-center gap-2" style={{ fontSize: 13, color: "#344050" }}>
+            <label className="flex items-center gap-2" style={{ fontSize: 13, color: "#27272A" }}>
               <Switch checked={draft.enabled} disabled={!canManage} onCheckedChange={(v) => setDraft({ ...draft, enabled: v })} aria-label="Connected" />
               Connected — fetch new tickets and write back to them
             </label>
@@ -267,7 +267,7 @@ export function ServicedeskTab() {
 
       <div className="grid gap-4 mt-4" style={{ gridTemplateColumns: "minmax(0, 1.2fr) minmax(0, 1fr)" }}>
         <Card title="Tickets in" style={{ marginBottom: 0 }}>
-          <div style={{ fontSize: 13, color: "#344050", lineHeight: 1.55 }}>
+          <div style={{ fontSize: 13, color: "#27272A", lineHeight: 1.55 }}>
             <strong>As they are raised</strong>, from ServiceDesk's own webhook:
             <ol style={{ margin: "6px 0 10px", paddingLeft: 18 }}>
               <li>Admin → Developer Space → <strong>Webhooks</strong> → New. Method <code style={mono}>POST</code>, URL below, a header <code style={mono}>X-AMS-Secret</code> with the secret, content type JSON, and the payload <code style={mono}>{`{"id": "$`}<em>Request ID</em>{`"}`}</code> — type <code style={mono}>$</code> and choose the request's ID.</li>
@@ -275,7 +275,7 @@ export function ServicedeskTab() {
             </ol>
             The rest of the ticket is fetched through the API, so only the id has to be sent.
           </div>
-          <div className="rounded-lg mt-2" style={{ background: "#FBFCFD", border: "1px solid #F0F3F7", padding: "8px 10px" }}>
+          <div className="rounded-lg mt-2" style={{ background: "#F7F8FA", border: "1px solid #F2F4F7", padding: "8px 10px" }}>
             <div className="flex items-center gap-2" style={{ fontSize: 12 }}>
               <span style={{ color: MUTED, width: 52 }}>URL</span><code style={{ ...mono, wordBreak: "break-all" }} data-testid="servicedesk-url">{settings.inbound_url}</code>
               <button type="button" aria-label="Copy the URL" onClick={() => void navigator.clipboard?.writeText(settings.inbound_url)} style={{ border: 0, background: "none", cursor: "pointer", color: MUTED }}><Copy size={12} /></button>
@@ -288,10 +288,10 @@ export function ServicedeskTab() {
               </div>
             )}
           </div>
-          <details className="mt-2"><summary style={{ fontSize: 12, color: "#3A4FC0", cursor: "pointer" }}>What ServiceDesk sends, as a curl</summary>
-            <pre className="rounded-lg" style={{ ...mono, background: "#1B2230", color: "#E3E8EF", padding: 10, marginTop: 6, overflowX: "auto" }}>{curl}</pre>
+          <details className="mt-2"><summary style={{ fontSize: 12, color: "#3F6399", cursor: "pointer" }}>What ServiceDesk sends, as a curl</summary>
+            <pre className="rounded-lg" style={{ ...mono, background: "#0F0F12", color: "#EAEAEC", padding: 10, marginTop: 6, overflowX: "auto" }}>{curl}</pre>
           </details>
-          <div style={{ fontSize: 13, color: "#344050", marginTop: 12 }}>
+          <div style={{ fontSize: 13, color: "#27272A", marginTop: 12 }}>
             <strong>Or fetched from here</strong> — for an edition without webhooks, or to catch up: new tickets since the last look, every morning and on demand.
           </div>
           <div className="flex items-center gap-2 mt-2 flex-wrap">
@@ -327,16 +327,16 @@ export function ServicedeskTab() {
                   : STATUS[e.status] ?? STATUS.queued;
                 return (
                   <Fragment key={e.id}>
-                    <tr style={{ borderTop: "1px solid #F0F3F7", cursor: "pointer" }} onClick={() => setOpen(open === e.id ? null : e.id)}>
-                      <td style={{ padding: "7px 8px", color: e.direction === "in" ? "#2a78d6" : "#eb6834" }} title={e.direction === "in" ? "From ServiceDesk" : "To ServiceDesk"}>
+                    <tr style={{ borderTop: "1px solid #F2F4F7", cursor: "pointer" }} onClick={() => setOpen(open === e.id ? null : e.id)}>
+                      <td style={{ padding: "7px 8px", color: e.direction === "in" ? "#5b80b6" : "#e39572" }} title={e.direction === "in" ? "From ServiceDesk" : "To ServiceDesk"}>
                         {e.direction === "in" ? <ArrowDownLeft size={14} aria-label="From ServiceDesk" /> : <ArrowUpRight size={14} aria-label="To ServiceDesk" />}
                       </td>
-                      <td style={{ padding: "7px 8px", whiteSpace: "nowrap", color: "#344050" }}>{fmtWhen(e.created_at)}</td>
+                      <td style={{ padding: "7px 8px", whiteSpace: "nowrap", color: "#27272A" }}>{fmtWhen(e.created_at)}</td>
                       <td style={{ padding: "7px 8px" }}>{KIND[e.kind] ?? e.kind}</td>
                       <td style={{ padding: "7px 8px" }}><code style={mono}>{e.ticket_id ? `#${e.ticket_id}` : "—"}</code></td>
                       <td style={{ padding: "7px 8px" }}>
                         {e.submission_id && e.reference
-                          ? <Link to="/status/$submissionId" params={{ submissionId: e.submission_id }} onClick={(ev) => ev.stopPropagation()} className="font-mono" style={{ fontSize: 11.5, color: "#3A4FC0" }}>{e.reference}</Link>
+                          ? <Link to="/status/$submissionId" params={{ submissionId: e.submission_id }} onClick={(ev) => ev.stopPropagation()} className="font-mono" style={{ fontSize: 11.5, color: "#3F6399" }}>{e.reference}</Link>
                           : "—"}
                       </td>
                       <td style={{ padding: "7px 8px" }}>
@@ -351,7 +351,7 @@ export function ServicedeskTab() {
                     </tr>
                     {open === e.id && (
                       <tr><td colSpan={7} style={{ padding: "0 8px 10px" }}>
-                        <pre className="rounded-lg" style={{ ...mono, fontSize: 11.5, background: "#1B2230", color: "#E3E8EF", padding: 10, margin: 0, maxHeight: 220, overflow: "auto", whiteSpace: "pre-wrap" }}>
+                        <pre className="rounded-lg" style={{ ...mono, fontSize: 11.5, background: "#0F0F12", color: "#EAEAEC", padding: 10, margin: 0, maxHeight: 220, overflow: "auto", whiteSpace: "pre-wrap" }}>
                           {(e.direction === "out" ? "input_data = " : "") + JSON.stringify(JSON.parse(e.payload || "null"), null, 2)}
                           {e.response ? `\n\n← ${e.http_status ?? ""} ${e.response}` : ""}
                         </pre>
@@ -409,7 +409,7 @@ function TryTicket({ forms, onDone }: { forms: FormMapRow[]; onDone: () => Promi
         {out && (
           <span style={{ fontSize: 12.5 }} data-testid="ticket-outcome">
             {out.outcome === "raised" && out.submission_id
-              ? <>Raised as <Link to="/status/$submissionId" params={{ submissionId: out.submission_id }} className="font-mono" style={{ color: "#3A4FC0" }}>{out.reference}</Link></>
+              ? <>Raised as <Link to="/status/$submissionId" params={{ submissionId: out.submission_id }} className="font-mono" style={{ color: "#3F6399" }}>{out.reference}</Link></>
               : out.outcome === "duplicate" ? <>Already raised as {out.reference}</> : <span style={{ color: "#B45309" }}>{out.outcome === "ignored" ? "Left alone" : "Refused"}: {out.reason}</span>}
           </span>
         )}
@@ -474,10 +474,10 @@ function ClearanceCard({ settings, forms, tasks, canManage, onSaved }: {
           </tr></thead>
           <tbody>
             {tasks.map((k) => (
-              <tr key={k.id} style={{ borderTop: "1px solid #F0F3F7" }}>
+              <tr key={k.id} style={{ borderTop: "1px solid #F2F4F7" }}>
                 <td style={{ padding: "7px 8px", color: INK }}>{k.leaver ?? "—"}</td>
                 <td style={{ padding: "7px 8px" }}>
-                  <Link to="/status/$submissionId" params={{ submissionId: k.submission_id }} style={{ color: "#3A4FC0" }}>{k.reference ?? "Open"}</Link>
+                  <Link to="/status/$submissionId" params={{ submissionId: k.submission_id }} style={{ color: "#3F6399" }}>{k.reference ?? "Open"}</Link>
                 </td>
                 <td style={{ padding: "7px 8px", ...mono }}>{k.ticket_id ? `#${k.ticket_id}` : "—"}</td>
                 <td style={{ padding: "7px 8px", color: MUTED }}>{k.ticket_status ?? "—"}</td>

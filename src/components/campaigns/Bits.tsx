@@ -23,13 +23,13 @@ export function Stat({ label, value, pre, post, sub, tone, children, testid }: {
 }) {
   return (
     <div style={{ ...CARD16, padding: 18, display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }} data-testid={testid}>
-      <span style={{ fontSize: 12.5, color: "#5D6878" }}>{label}</span>
-      <span style={{ display: "flex", alignItems: "baseline", fontSize: 26, lineHeight: 1.1, fontWeight: 500, letterSpacing: "-0.02em", color: tone ?? "#1B2230", fontVariantNumeric: "tabular-nums" }}>
-        {pre && <span style={{ fontSize: 13, color: "#5D6878", fontWeight: 400, letterSpacing: 0, marginRight: 4 }}>{pre}</span>}
+      <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{label}</span>
+      <span style={{ display: "flex", alignItems: "baseline", fontSize: 26, lineHeight: 1.1, fontWeight: 500, letterSpacing: "-0.02em", color: tone ?? "#0F0F12", fontVariantNumeric: "tabular-nums" }}>
+        {pre && <span style={{ fontSize: 13, color: "#6B6B76", fontWeight: 400, letterSpacing: 0, marginRight: 4 }}>{pre}</span>}
         {value}
-        {post && <span style={{ fontSize: 13, color: "#5D6878", fontWeight: 400, letterSpacing: 0, marginLeft: 4 }}>{post}</span>}
+        {post && <span style={{ fontSize: 13, color: "#6B6B76", fontWeight: 400, letterSpacing: 0, marginLeft: 4 }}>{post}</span>}
       </span>
-      {sub && <span style={{ fontSize: 12.5, color: "#8A94A3" }}>{sub}</span>}
+      {sub && <span style={{ fontSize: 12.5, color: "#9A9AA3" }}>{sub}</span>}
       {children}
     </div>
   );
@@ -40,7 +40,7 @@ export function BarPct({ pct, color }: { pct: number; color?: string }) {
   return (
     <div className="flex items-center" style={{ gap: 10 }}>
       <Bar pct={pct} color={color} />
-      <span style={{ fontSize: 12.5, color: "#4A5668", fontVariantNumeric: "tabular-nums" }}>{Math.round(pct)}%</span>
+      <span style={{ fontSize: 12.5, color: "#3F3F46", fontVariantNumeric: "tabular-nums" }}>{Math.round(pct)}%</span>
     </div>
   );
 }
@@ -56,8 +56,8 @@ export function StatusPill({ status, small }: { status: Campaign["status"]; smal
 
 export function Chip({ children, tone = "zinc", title }: { children: ReactNode; tone?: "amber" | "red" | "zinc" | "pink" | "indigo" | "green" | "blue"; title?: string }) {
   const t = {
-    amber: ["#FFEFD6", "#8A5300"], red: ["#FDEEEC", "#A3352C"], zinc: ["#F3F6FA", "#4A5668"],
-    pink: ["#FCEEF4", "#A3335F"], indigo: ["#EEF1FD", "#3A4FC0"], green: ["#EAF6EF", "#1F6B47"], blue: ["#E3EEFB", "#2C4F7C"],
+    amber: ["#FFEFD6", "#8A5300"], red: ["#FDEEEC", "#A3352C"], zinc: ["#F3F5F8", "#3F3F46"],
+    pink: ["#FCEEF4", "#A3335F"], indigo: ["#EFF3F9", "#3F6399"], green: ["#EAF6EF", "#1F6B47"], blue: ["#E3EEFB", "#2C4F7C"],
   }[tone];
   return (
     <span title={title} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, color: t[1], background: t[0], borderRadius: 6, padding: "0 8px", lineHeight: "22px", whiteSpace: "nowrap" }}>{children}</span>
@@ -71,7 +71,7 @@ export function Ring({ pct, color, warn }: { pct: number; color: string; warn?: 
   return (
     <span style={{ position: "relative", width: 64, height: 64, flexShrink: 0 }}>
       <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" style={{ display: "block", transform: "rotate(-90deg)" }}>
-        <circle cx="32" cy="32" r="26" fill="none" stroke="#EEF2F6" strokeWidth="7" />
+        <circle cx="32" cy="32" r="26" fill="none" stroke="#F1F3F6" strokeWidth="7" />
         <circle cx="32" cy="32" r="26" fill="none" stroke={color} strokeWidth="7" strokeLinecap={p > 0 ? "round" : "butt"} strokeDasharray={`${((C * p) / 100).toFixed(1)} ${C}`} />
       </svg>
       <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 500, fontVariantNumeric: "tabular-nums", color: warn ? "#B4372D" : "#1B2230" }}>
@@ -84,7 +84,7 @@ export function Ring({ pct, color, warn }: { pct: number; color: string; warn?: 
 export function Avatar({ name, size = 28 }: { name: string; size?: number }) {
   const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
   return (
-    <span title={name} style={{ width: size, height: size, borderRadius: "50%", background: "#EEF2F6", color: "#344050", fontSize: size < 24 ? 9.5 : 10.5, fontWeight: 500, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{ini || "?"}</span>
+    <span title={name} style={{ width: size, height: size, borderRadius: "50%", background: "#EEF2F6", color: "#27272A", fontSize: size < 24 ? 9.5 : 10.5, fontWeight: 500, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{ini || "?"}</span>
   );
 }
 
@@ -93,7 +93,7 @@ export function Section({ title, aside, children, testid, style, pad = true }: {
   return (
     <section style={{ ...CARD16, overflow: "hidden", minWidth: 0, ...style }} data-testid={testid}>
       <div className="flex flex-wrap items-center justify-between" style={{ gap: 10, padding: "16px 20px 0" }}>
-        <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>{title}</h2>
+        <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>{title}</h2>
         {aside}
       </div>
       {pad ? <div style={{ padding: "14px 20px 20px" }}>{children}</div> : children}
@@ -105,7 +105,7 @@ export function Section({ title, aside, children, testid, style, pad = true }: {
 export function Uat({ c }: { c: Campaign }) {
   if (c.uat_result === "passed") return <span className="inline-flex items-center gap-1" style={{ fontSize: 12, color: "#1F6B47" }}><CheckCircle2 size={12} /> UAT passed {dmy(isoDay(c.uat_at))}</span>;
   if (c.uat_result === "failed") return <span className="inline-flex items-center gap-1" style={{ fontSize: 12, color: "#B4372D" }}><XCircle size={12} /> UAT failed {dmy(isoDay(c.uat_at))}</span>;
-  return <span style={{ fontSize: 12, color: "#8A94A3" }}>UAT awaited</span>;
+  return <span style={{ fontSize: 12, color: "#9A9AA3" }}>UAT awaited</span>;
 }
 
 /** Closes a popover when a click lands outside the element it belongs to. */

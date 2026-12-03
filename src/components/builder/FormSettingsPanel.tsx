@@ -93,11 +93,11 @@ export function FormSettingsPanel({ templateId, readOnly }: { templateId: string
       </div>
     );
   }
-  if (!s) return <div style={{ padding: 16, fontSize: 13, color: "#8A94A3" }}>Loading form settings…</div>;
+  if (!s) return <div style={{ padding: 16, fontSize: 13, color: "#9A9AA3" }}>Loading form settings…</div>;
 
-  const label: React.CSSProperties = { fontSize: 12.5, fontWeight: 500, color: "#344050" };
-  const sub: React.CSSProperties = { fontSize: 12, color: "#8A94A3" };
-  const field: React.CSSProperties = { height: 36, boxSizing: "border-box", width: "100%", padding: "0 11px", border: "1px solid #E3E8EF", borderRadius: 9, background: "#FFFFFF", fontSize: 13, color: "#1B2230" };
+  const label: React.CSSProperties = { fontSize: 12.5, fontWeight: 500, color: "#27272A" };
+  const sub: React.CSSProperties = { fontSize: 12, color: "#9A9AA3" };
+  const field: React.CSSProperties = { height: 36, boxSizing: "border-box", width: "100%", padding: "0 11px", border: "1px solid #EAEAEC", borderRadius: 9, background: "#FFFFFF", fontSize: 13, color: "#0F0F12" };
   const audienceNote = !s.audience.length && !s.audienceRoles.length
     ? "Everybody may raise it. Pick departments or roles to narrow it."
     : `Offered only to ${[s.audience.length ? `${s.audience.length} department${s.audience.length === 1 ? "" : "s"}` : "", s.audienceRoles.length ? `${s.audienceRoles.length} role${s.audienceRoles.length === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ")}.`;
@@ -157,9 +157,9 @@ export function FormSettingsPanel({ templateId, readOnly }: { templateId: string
           placeholder="Keywords, separated by commas" style={field} />
       </div>
 
-      <label className="flex items-center justify-between" style={{ gap: 12, padding: "10px 12px", border: "1px solid #E3E8EF", borderRadius: 10, cursor: "pointer" }}>
+      <label className="flex items-center justify-between" style={{ gap: 12, padding: "10px 12px", border: "1px solid #EAEAEC", borderRadius: 10, cursor: "pointer" }}>
         <span className="flex flex-col">
-          <span style={{ fontSize: 13, color: "#1B2230" }}>Forward within reporting line only</span>
+          <span style={{ fontSize: 13, color: "#0F0F12" }}>Forward within reporting line only</span>
           <span style={sub}>Approvers pass only up or down</span>
         </span>
         <input type="checkbox" className="fs-switch" checked={s.withinLine} onChange={(e) => change({ withinLine: e.target.checked })}
@@ -173,7 +173,7 @@ export function FormSettingsPanel({ templateId, readOnly }: { templateId: string
 function Chip({ on, name, label, onToggle }: { on: boolean; name: string; label: string; onToggle: () => void }) {
   return (
     <label style={{ position: "relative", display: "inline-flex", alignItems: "center", height: 30, padding: "0 11px", borderRadius: 8, fontSize: 12.5, cursor: "pointer",
-                    ...(on ? { border: "1px solid #344462", background: "#344462", color: "#FFFFFF" } : { border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#344050" }) }}>
+                    ...(on ? { border: "1px solid #4A6FA5", background: "#4A6FA5", color: "#FFFFFF" } : { border: "1px solid #EAEAEC", background: "#FFFFFF", color: "#27272A" }) }}>
       <input type="checkbox" name={name} checked={on} onChange={onToggle} aria-label={label}
         style={{ position: "absolute", inset: 0, width: "100%", height: "100%", margin: 0, opacity: 0, cursor: "pointer" }} />
       {label}

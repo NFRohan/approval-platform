@@ -83,11 +83,11 @@ export function SignaturePad({ onChange, height = 140 }: { onChange: (dataUrl: s
         onPointerMove={move}
         onPointerUp={up}
         onPointerLeave={up}
-        style={{ width: "100%", height, border: "1px dashed #8A94A3", borderRadius: 8, touchAction: "none", cursor: "crosshair", background: "#fff" }}
+        style={{ width: "100%", height, border: "1px dashed #9A9AA3", borderRadius: 8, touchAction: "none", cursor: "crosshair", background: "#fff" }}
       />
-      <div className="flex justify-between items-center mt-1" style={{ fontSize: 11.5, color: "#5D6878" }}>
+      <div className="flex justify-between items-center mt-1" style={{ fontSize: 11.5, color: "#6B6B76" }}>
         <span>{empty ? "Draw your signature above" : "Signed"}</span>
-        <button type="button" onClick={clear} style={{ color: "#3A4FC0" }}>Clear</button>
+        <button type="button" onClick={clear} style={{ color: "#3F6399" }}>Clear</button>
       </div>
     </div>
   );

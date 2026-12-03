@@ -15,7 +15,7 @@ const CATEGORIES = ["General", "Policy", "Event", "IT", "HR"];
 
 const inputStyle: React.CSSProperties = {
   width: "100%", height: 36, padding: "0 11px", fontSize: 13, border: "1px solid #E3E8EF",
-  borderRadius: 9, background: "#fff", color: "#1B2230", boxSizing: "border-box", fontFamily: "inherit",
+  borderRadius: 9, background: "#fff", color: "#0F0F12", boxSizing: "border-box", fontFamily: "inherit",
 };
 
 function NewNoticePage() {
@@ -68,11 +68,11 @@ function NewNoticePage() {
   if (mayPost === false) {
     return (
       <div className="max-w-xl mx-auto text-center" style={{ padding: "64px 24px" }}>
-        <div style={{ fontSize: 16, fontWeight: 500, color: "#1B2230" }}>Notices are posted by HR and leadership</div>
-        <p style={{ fontSize: 13.5, color: "#5D6878", lineHeight: 1.55, margin: "6px 0 16px" }}>
+        <div style={{ fontSize: 16, fontWeight: 500, color: "#0F0F12" }}>Notices are posted by HR and leadership</div>
+        <p style={{ fontSize: 13.5, color: "#6B6B76", lineHeight: 1.55, margin: "6px 0 16px" }}>
           HR, department heads, CXOs and administrators post notices; each is approved before it is published.
         </p>
-        <Link to="/notices" className="inline-flex items-center" style={{ height: 36, padding: "0 14px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "#fff", border: "1px solid #E3E8EF", color: "#344050", textDecoration: "none" }}>Back to the notice board</Link>
+        <Link to="/notices" className="inline-flex items-center" style={{ height: 36, padding: "0 14px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "#fff", border: "1px solid #EAEAEC", color: "#27272A", textDecoration: "none" }}>Back to the notice board</Link>
       </div>
     );
   }
@@ -80,16 +80,16 @@ function NewNoticePage() {
   return (
     <div className="max-w-2xl mx-auto" style={{ padding: "18px 28px 48px" }}>
       <div className="mb-5" style={{ padding: "4px 2px 0" }}>
-        <h1 style={{ fontSize: 15, fontWeight: 500, letterSpacing: "-0.01em", color: "#1B2230", margin: 0 }}>New Notice</h1>
-        <p style={{ marginTop: 4, fontSize: 13.5, color: "#5D6878" }}>Each notice is approved before it is published on the board.</p>
+        <h1 style={{ fontSize: 15, fontWeight: 500, letterSpacing: "-0.01em", color: "#0F0F12", margin: 0 }}>New Notice</h1>
+        <p style={{ marginTop: 4, fontSize: 13.5, color: "#6B6B76" }}>Each notice is approved before it is published on the board.</p>
       </div>
-      <div className="flex flex-col gap-4 bg-white" style={{ padding: 20, border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(30,45,70,0.04)" }}>
+      <div className="flex flex-col gap-4 bg-white" style={{ padding: 20, border: "1px solid #E3E8EF", borderRadius: 16, boxShadow: "0 1px 2px rgba(16,16,24,0.04)" }}>
         <label className="flex flex-col gap-1.5">
-          <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>Title</span>
+          <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>Title</span>
           <input style={inputStyle} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Office closed for public holiday" />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>Category</span>
+          <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>Category</span>
           <select style={inputStyle} value={category} onChange={(e) => setCategory(e.target.value)}>
             {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
@@ -102,7 +102,7 @@ function NewNoticePage() {
           onClick={handleSubmit}
           disabled={saving}
           className="inline-flex items-center justify-center"
-          style={{ height: 36, padding: "0 16px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "linear-gradient(180deg, #45577A 0%, #344462 100%)", color: "#fff", border: "none", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)", cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.6 : 1, alignSelf: "flex-start" }}
+          style={{ height: 36, padding: "0 16px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "linear-gradient(180deg, #5B80B6 0%, #4A6FA5 100%)", color: "#fff", border: "none", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)", cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.6 : 1, alignSelf: "flex-start" }}
         >
           {saving ? "Submitting…" : "Submit for Approval"}
         </button>

@@ -587,7 +587,7 @@ function StatusPage() {
   const pill = (bg: string, fg: string): React.CSSProperties => ({ display: "inline-flex", alignItems: "center", gap: 6, height: 22, padding: "0 8px", borderRadius: 6, fontSize: 12.5, background: bg, color: fg, whiteSpace: "nowrap" });
   const btn: React.CSSProperties = { height: 34, padding: "0 14px", borderRadius: 8, fontSize: 13.5, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, whiteSpace: "nowrap" };
   const SEG = { flex: "1 1 220px", padding: "14px 20px", minWidth: 0 } as const;
-  const panelHead: React.CSSProperties = { display: "flex", alignItems: "center", gap: 8, padding: "14px 18px", borderBottom: "1px solid #EDF1F5", fontSize: 14.5, fontWeight: 500, color: "#1B2230" };
+  const panelHead: React.CSSProperties = { display: "flex", alignItems: "center", gap: 8, padding: "14px 18px", borderBottom: "1px solid #EEF0F4", fontSize: 14.5, fontWeight: 500, color: "#0F0F12" };
   const banner = (bg: string, bd: string): React.CSSProperties => ({ display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", borderRadius: 14, background: bg, border: `1px solid ${bd}`, textDecoration: "none", marginBottom: 16 });
   const checklistFirst = !!myOpenStep;
   const checklist = (
@@ -607,15 +607,15 @@ function StatusPage() {
       <Link
         to={isRequester ? "/submissions" : "/approvals"}
         className="inline-flex items-center gap-1.5 hover:underline"
-        style={{ color: "#5D6878", fontSize: 13.5, marginBottom: 16 }}
+        style={{ color: "#6B6B76", fontSize: 13.5, marginBottom: 16 }}
       >
         <ArrowLeft size={14} strokeWidth={1.6} /> Back to {isRequester ? "My Submissions" : "Approvals"}
       </Link>
 
       {submission.archived_at && (
         <div role="status" className="flex items-start gap-3" data-testid="archived-banner"
-          style={{ padding: "12px 16px", marginBottom: 16, borderRadius: 14, background: "#F0F3F7", border: "1px solid #E3E8EF", color: "#344050", fontSize: 13.5, lineHeight: 1.5 }}>
-          <Archive size={16} style={{ marginTop: 2, color: "#5D6878", flex: "none" }} />
+          style={{ padding: "12px 16px", marginBottom: 16, borderRadius: 14, background: "#F2F4F7", border: "1px solid #EAEAEC", color: "#27272A", fontSize: 13.5, lineHeight: 1.5 }}>
+          <Archive size={16} style={{ marginTop: 2, color: "#6B6B76", flex: "none" }} />
           <div style={{ flex: 1 }}>
             {submission.legacy_ref ? (
               <><strong style={{ fontWeight: 500 }}>Migrated from {submission.legacy_source}</strong>, where it was {submission.legacy_ref}
@@ -626,7 +626,7 @@ function StatusPage() {
             )}
           </div>
           {!submission.legacy_ref && can("records.manage") && (
-            <button type="button" style={{ ...btn, height: 30, border: "1px solid #CFD7E2", background: "#fff" }}
+            <button type="button" style={{ ...btn, height: 30, border: "1px solid #DCDCE0", background: "#fff" }}
               onClick={async () => {
                 const r = await unarchiveSubmission({ data: { id: submission.id } });
                 if (!r.ok) { toast.error(r.error); return; }
@@ -643,12 +643,12 @@ function StatusPage() {
       <section style={{ ...CARD, marginBottom: 16, overflow: "hidden" }} data-testid="request-header">
         <div className="flex items-start justify-between flex-wrap" style={{ gap: 14, padding: "18px 20px" }}>
           <div className="flex items-start min-w-0" style={{ gap: 14, flex: "1 1 320px" }}>
-            <span style={{ width: 42, height: 42, borderRadius: 10, background: "#F3F6FA", border: "1px solid #E7ECF2", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "#3B4553" }}>
+            <span style={{ width: 42, height: 42, borderRadius: 10, background: "#F3F5F8", border: "1px solid #ECEEF2", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "#3F3F46" }}>
               <FileText size={17} strokeWidth={1.5} />
             </span>
             <div className="min-w-0">
               <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
-                <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230", letterSpacing: "-0.01em" }}>{form?.name || "Submission"}</h1>
+                <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#0F0F12", letterSpacing: "-0.01em" }}>{form?.name || "Submission"}</h1>
                 <StatusBadge status={overall} size="sm" />
                 {myOpenStep && (
                   <span style={myOpenStep.status === "clarification" ? pill("#FDF4E3", "#8A5300") : pill("#FDF4E3", "#8A5300")} data-testid="waiting-on-you">
@@ -662,7 +662,7 @@ function StatusPage() {
                   </span>
                 )}
               </div>
-              <div style={{ marginTop: 3, fontSize: 12.5, color: "#5D6878" }}>
+              <div style={{ marginTop: 3, fontSize: 12.5, color: "#6B6B76" }}>
                 Reference <span style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "0.03em" }}>{refCode}</span>
               </div>
             </div>
@@ -678,7 +678,7 @@ function StatusPage() {
                 <>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button style={{ ...btn, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#344050" }} className="hover:bg-[#F3F6FA]">
+                      <button style={{ ...btn, border: "1px solid #EAEAEC", background: "#FFFFFF", color: "#27272A" }} className="hover:bg-[#F3F5F8]">
                         More actions <ChevronDown size={13} strokeWidth={1.6} />
                       </button>
                     </DropdownMenuTrigger>
@@ -687,7 +687,7 @@ function StatusPage() {
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <button onClick={() => void actions.open("reject", myStepRef)} className="hover:bg-[#FCF5F4]"
-                    style={{ ...btn, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#B4372D" }}>
+                    style={{ ...btn, border: "1px solid #EAEAEC", background: "#FFFFFF", color: "#B4372D" }}>
                     Reject
                   </button>
                   <button onClick={() => void actions.approve(myStepRef)} disabled={!!actions.approving} aria-busy={!!actions.approving}
@@ -700,25 +700,25 @@ function StatusPage() {
           )}
         </div>
 
-        <div className="flex flex-wrap" style={{ borderTop: "1px solid #EDF1F5" }}>
+        <div className="flex flex-wrap" style={{ borderTop: "1px solid #EEF0F4" }}>
           <div style={SEG}>
-            <div style={{ fontSize: 12.5, color: "#5D6878" }}>Submitted</div>
-            <div style={{ marginTop: 2, fontSize: 13.5, color: "#1B2230", fontVariantNumeric: "tabular-nums" }}>{fmtDateTime(submission.submitted_at)}</div>
+            <div style={{ fontSize: 12.5, color: "#6B6B76" }}>Submitted</div>
+            <div style={{ marginTop: 2, fontSize: 13.5, color: "#0F0F12", fontVariantNumeric: "tabular-nums" }}>{fmtDateTime(submission.submitted_at)}</div>
           </div>
-          <div style={{ ...SEG, borderLeft: "1px solid #EDF1F5" }}>
-            <div style={{ fontSize: 12.5, color: "#5D6878" }}>Submitted by</div>
-            <div style={{ marginTop: 2, fontSize: 13.5, color: "#1B2230" }}>
+          <div style={{ ...SEG, borderLeft: "1px solid #EEF0F4" }}>
+            <div style={{ fontSize: 12.5, color: "#6B6B76" }}>Submitted by</div>
+            <div style={{ marginTop: 2, fontSize: 13.5, color: "#0F0F12" }}>
               {submitter?.name || submission.submitted_by}
-              {submission.submitted_by && <span style={{ color: "#5D6878" }}> · {submission.submitted_by}</span>}
+              {submission.submitted_by && <span style={{ color: "#6B6B76" }}> · {submission.submitted_by}</span>}
             </div>
             {submitter?.designation && (
-              <div style={{ fontSize: 12.5, color: "#5D6878" }}>{submitter.designation}{submitter.department ? `, ${submitter.department}` : ""}</div>
+              <div style={{ fontSize: 12.5, color: "#6B6B76" }}>{submitter.designation}{submitter.department ? `, ${submitter.department}` : ""}</div>
             )}
           </div>
-          <div style={{ ...SEG, borderLeft: "1px solid #EDF1F5" }}>
-            <div style={{ fontSize: 12.5, color: "#5D6878" }}>Current step</div>
-            <div style={{ marginTop: 2, fontSize: 13.5, color: "#1B2230" }}>{currentLabel}</div>
-            {currentSub && <div style={{ fontSize: 12.5, color: "#5D6878" }}>{currentSub}</div>}
+          <div style={{ ...SEG, borderLeft: "1px solid #EEF0F4" }}>
+            <div style={{ fontSize: 12.5, color: "#6B6B76" }}>Current step</div>
+            <div style={{ marginTop: 2, fontSize: 13.5, color: "#0F0F12" }}>{currentLabel}</div>
+            {currentSub && <div style={{ fontSize: 12.5, color: "#6B6B76" }}>{currentSub}</div>}
           </div>
         </div>
       </section>
@@ -752,15 +752,15 @@ function StatusPage() {
 
           {/* A draft is finished on the form, not here */}
           {submission.status === "draft" && isRequester && submission.form_template_id && (
-            <Link to="/forms/$formId" params={{ formId: submission.form_template_id }} search={{ draft: submission.id }} style={banner("#EEF1FD", "#D3DAF7")}>
-              <FileText size={18} style={{ color: "#3A4FC0", flexShrink: 0 }} />
+            <Link to="/forms/$formId" params={{ formId: submission.form_template_id }} search={{ draft: submission.id }} style={banner("#EFF3F9", "#DCE5F2")}>
+              <FileText size={18} style={{ color: "#3F6399", flexShrink: 0 }} />
               <div className="flex-1 min-w-0">
-                <div style={{ fontSize: 13.5, fontWeight: 500, color: "#33449F" }}>This is still a draft</div>
-                <div style={{ fontSize: 12.5, color: "#3A4FC0" }}>
+                <div style={{ fontSize: 13.5, fontWeight: 500, color: "#34557F" }}>This is still a draft</div>
+                <div style={{ fontSize: 12.5, color: "#3F6399" }}>
                   {parent ? "It was started for you with the details already filled in. " : ""}Open it to check it and submit.
                 </div>
               </div>
-              <span style={{ fontSize: 13, fontWeight: 500, color: "#3A4FC0" }}>Open →</span>
+              <span style={{ fontSize: 13, fontWeight: 500, color: "#3F6399" }}>Open →</span>
             </Link>
           )}
 
@@ -768,14 +768,14 @@ function StatusPage() {
           {canWithdraw && (
             <section style={{ ...CARD, padding: "14px 18px", marginBottom: 16 }}>
               <div className="flex items-center justify-between gap-3 flex-wrap">
-                <div style={{ fontSize: 13.5, color: "#344050" }}>
+                <div style={{ fontSize: 13.5, color: "#27272A" }}>
                   Nobody has approved this yet, so you can still take it back to edit, or cancel it.
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={recall} disabled={busy} style={{ ...btn, border: "1px solid #E3E8EF", background: "#fff", color: "#1B2230" }}>
+                  <button onClick={recall} disabled={busy} style={{ ...btn, border: "1px solid #EAEAEC", background: "#fff", color: "#0F0F12" }}>
                     <Undo2 size={13} /> Take back to edit
                   </button>
-                  <button onClick={() => setCancelling((v) => !v)} disabled={busy} style={{ ...btn, border: "1px solid #E3E8EF", background: "#fff", color: "#B4372D" }}>
+                  <button onClick={() => setCancelling((v) => !v)} disabled={busy} style={{ ...btn, border: "1px solid #EAEAEC", background: "#fff", color: "#B4372D" }}>
                     <XCircle size={13} /> Cancel request
                   </button>
                 </div>
@@ -787,7 +787,7 @@ function StatusPage() {
                     onChange={(e) => setCancelReason(e.target.value)}
                     placeholder="Why is it being cancelled? (optional)"
                     className="flex-1"
-                    style={{ height: 34, padding: "0 11px", fontSize: 13.5, border: "1px solid #E3E8EF", borderRadius: 8 }}
+                    style={{ height: 34, padding: "0 11px", fontSize: 13.5, border: "1px solid #EAEAEC", borderRadius: 8 }}
                   />
                   <button onClick={cancel} disabled={busy} style={{ ...btn, border: 0, background: "#B4372D", color: "#fff", fontWeight: 500 }}>
                     Confirm cancel
@@ -807,9 +807,9 @@ function StatusPage() {
           {/* Timeline, or the same route as a flowchart */}
           <section style={{ ...CARD, marginBottom: 16, overflow: "hidden" }} data-testid="approval-progress">
             <div style={{ ...panelHead, justifyContent: "space-between" }}>
-              <span className="flex items-center gap-2"><GitBranch size={15} strokeWidth={1.6} style={{ color: "#5D6878" }} /> Approval progress</span>
+              <span className="flex items-center gap-2"><GitBranch size={15} strokeWidth={1.6} style={{ color: "#6B6B76" }} /> Approval progress</span>
               {steps.length > 0 && (
-                <div className="inline-flex" role="tablist" aria-label="Route view" style={{ padding: 2, borderRadius: 8, background: "#F3F6FA", border: "1px solid #E7ECF2" }}>
+                <div className="inline-flex" role="tablist" aria-label="Route view" style={{ padding: 2, borderRadius: 8, background: "#F3F5F8", border: "1px solid #ECEEF2" }}>
                   {(["timeline", "map"] as const).map((v) => (
                     <button
                       key={v}
@@ -817,8 +817,8 @@ function StatusPage() {
                       aria-selected={view === v}
                       onClick={() => setView(v)}
                       style={{ height: 26, padding: "0 10px", borderRadius: 6, border: 0, fontSize: 12.5,
-                        background: view === v ? "#FFFFFF" : "transparent", color: view === v ? "#1B2230" : "#5D6878",
-                        boxShadow: view === v ? "0 1px 2px rgba(30,45,70,0.08)" : "none" }}
+                        background: view === v ? "#FFFFFF" : "transparent", color: view === v ? "#0F0F12" : "#6B6B76",
+                        boxShadow: view === v ? "0 1px 2px rgba(16,16,24,0.08)" : "none" }}
                     >
                       {v === "timeline" ? "Timeline" : "Process map"}
                     </button>
@@ -832,7 +832,7 @@ function StatusPage() {
               ) : steps.length > 0 ? (
                 <ApprovalTimeline steps={steps} />
               ) : (
-                <div style={{ fontSize: 13.5, color: "#5D6878" }}>No approvers configured for this submission.</div>
+                <div style={{ fontSize: 13.5, color: "#6B6B76" }}>No approvers configured for this submission.</div>
               )}
             </div>
           </section>
@@ -840,18 +840,18 @@ function StatusPage() {
           {/* Questions between approvers */}
           {queries.length > 0 && (
             <section style={{ ...CARD, marginBottom: 16, overflow: "hidden" }}>
-              <div style={panelHead}><MessageCircleQuestion size={15} strokeWidth={1.6} style={{ color: "#5D6878" }} /> Questions between approvers</div>
+              <div style={panelHead}><MessageCircleQuestion size={15} strokeWidth={1.6} style={{ color: "#6B6B76" }} /> Questions between approvers</div>
               <div className="flex flex-col">
                 {queries.map((q, qi) => (
-                  <div key={q.id} style={{ padding: "12px 18px", borderTop: qi ? "1px solid #F0F3F7" : undefined }}>
-                    <div style={{ fontSize: 12.5, color: "#5D6878" }}>
+                  <div key={q.id} style={{ padding: "12px 18px", borderTop: qi ? "1px solid #F2F4F7" : undefined }}>
+                    <div style={{ fontSize: 12.5, color: "#6B6B76" }}>
                       {nameOf(q.asked_by)} asked {nameOf(q.asked_to)} · {fmtDateTime(q.created_at)}
                     </div>
                     <div style={{ fontSize: 13.5, marginTop: 2, color: "#1B2230" }}>{q.question}</div>
                     {q.answer ? (
-                      <div style={{ fontSize: 13.5, marginTop: 8, color: "#344050", paddingLeft: 10, borderLeft: "2px solid #D3DAF7" }}>
+                      <div style={{ fontSize: 13.5, marginTop: 8, color: "#27272A", paddingLeft: 10, borderLeft: "2px solid #DCE5F2" }}>
                         {q.answer}
-                        <span style={{ fontSize: 12, color: "#8A94A3" }}> — {nameOf(q.asked_to)}, {fmtDateTime(q.answered_at)}</span>
+                        <span style={{ fontSize: 12, color: "#9A9AA3" }}> — {nameOf(q.asked_to)}, {fmtDateTime(q.answered_at)}</span>
                       </div>
                     ) : q.asked_to === currentUser.employee_id ? (
                       <div className="flex gap-2 mt-2">
@@ -860,7 +860,7 @@ function StatusPage() {
                           onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
                           placeholder="Your answer"
                           className="flex-1"
-                          style={{ height: 34, padding: "0 11px", fontSize: 13.5, border: "1px solid #E3E8EF", borderRadius: 8, background: "#fff" }}
+                          style={{ height: 34, padding: "0 11px", fontSize: 13.5, border: "1px solid #EAEAEC", borderRadius: 8, background: "#fff" }}
                         />
                         <button onClick={() => answer(q)} disabled={busy} style={{ ...btn, border: 0, background: PRIMARY, color: "#fff", fontWeight: 500 }}>
                           Answer
@@ -878,7 +878,7 @@ function StatusPage() {
           {/* Auto-linked submissions — only shown if form actually has linked fields */}
           {linkedFieldTypes.length > 0 && (
             <section style={{ ...CARD, marginBottom: 16, overflow: "hidden" }}>
-              <div style={panelHead}><Link2 size={15} strokeWidth={1.6} style={{ color: "#5D6878" }} /> Auto-linked submission{linkedFieldTypes.length > 1 ? "s" : ""}</div>
+              <div style={panelHead}><Link2 size={15} strokeWidth={1.6} style={{ color: "#6B6B76" }} /> Auto-linked submission{linkedFieldTypes.length > 1 ? "s" : ""}</div>
               <div className="flex flex-col" style={{ padding: "12px 18px", gap: 10 }}>
                 {linkedFieldTypes.map((ft) => {
                   const label = LINKED_LABELS[ft] ?? ft;
@@ -886,13 +886,13 @@ function StatusPage() {
                   return (
                     <div key={ft} className="flex items-start justify-between gap-3 flex-wrap">
                       <div className="flex items-center gap-2.5" style={{ minWidth: 0 }}>
-                        <span className="inline-flex items-center justify-center" style={{ width: 32, height: 32, borderRadius: 8, background: "#F3F6FA", border: "1px solid #E7ECF2" }}>
-                          <FileText size={15} stroke="#4A5668" />
+                        <span className="inline-flex items-center justify-center" style={{ width: 32, height: 32, borderRadius: 8, background: "#F3F5F8", border: "1px solid #ECEEF2" }}>
+                          <FileText size={15} stroke="#3F3F46" />
                         </span>
                         <div style={{ minWidth: 0 }}>
-                          <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{label} — Submitted</div>
+                          <div style={{ fontSize: 13.5, fontWeight: 500, color: "#0F0F12" }}>{label} — Submitted</div>
                           {isGatePass && gatePassCardNum && (
-                            <div style={{ fontSize: 12.5, color: "#5D6878", marginTop: 2 }}>Card {gatePassCardNum} will be revoked upon full approval</div>
+                            <div style={{ fontSize: 12.5, color: "#6B6B76", marginTop: 2 }}>Card {gatePassCardNum} will be revoked upon full approval</div>
                           )}
                         </div>
                       </div>
@@ -907,23 +907,23 @@ function StatusPage() {
           {/* Activity feed */}
           <section style={{ ...CARD, overflow: "hidden" }} data-testid="activity-feed">
             <div style={{ ...panelHead, justifyContent: "space-between" }}>
-              <span className="flex items-center gap-2"><Activity size={15} strokeWidth={1.6} style={{ color: "#5D6878" }} /> Activity feed</span>
-              <span style={{ fontSize: 12.5, fontWeight: 400, color: "#5D6878" }}>{activity.length} events</span>
+              <span className="flex items-center gap-2"><Activity size={15} strokeWidth={1.6} style={{ color: "#6B6B76" }} /> Activity feed</span>
+              <span style={{ fontSize: 12.5, fontWeight: 400, color: "#6B6B76" }}>{activity.length} events</span>
             </div>
             <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
               {activity.map((ev, i) => (
-                <li key={i} style={{ padding: "12px 18px", borderTop: i ? "1px solid #F0F3F7" : undefined }}>
+                <li key={i} style={{ padding: "12px 18px", borderTop: i ? "1px solid #F2F4F7" : undefined }}>
                   <div className="flex items-baseline justify-between gap-3 flex-wrap">
-                    <div style={{ fontSize: 13.5, color: "#344050", lineHeight: 1.45 }}>
-                      <span style={{ fontWeight: 500, color: "#1B2230" }}>{ev.who}</span>
-                      <span style={{ color: "#8A94A3" }}> · {ev.role}</span>
+                    <div style={{ fontSize: 13.5, color: "#27272A", lineHeight: 1.45 }}>
+                      <span style={{ fontWeight: 500, color: "#0F0F12" }}>{ev.who}</span>
+                      <span style={{ color: "#9A9AA3" }}> · {ev.role}</span>
                       <span style={{ marginLeft: 8 }}>{ev.action}</span>
                     </div>
-                    <span style={{ fontSize: 12, color: "#8A94A3", fontVariantNumeric: "tabular-nums" }}>{fmtDateTime(ev.at)}</span>
+                    <span style={{ fontSize: 12, color: "#9A9AA3", fontVariantNumeric: "tabular-nums" }}>{fmtDateTime(ev.at)}</span>
                   </div>
                 </li>
               ))}
-              {activity.length === 0 && <li style={{ padding: "16px 18px", fontSize: 13.5, color: "#5D6878" }}>No activity yet.</li>}
+              {activity.length === 0 && <li style={{ padding: "16px 18px", fontSize: 13.5, color: "#6B6B76" }}>No activity yet.</li>}
             </ol>
           </section>
         </div>
@@ -931,47 +931,47 @@ function StatusPage() {
         {/* ---------------------------------------------------------------- beside it */}
         <aside className="min-w-0">
           <section style={{ ...CARD, marginBottom: 16, overflow: "hidden" }} data-testid="downloads">
-            <div style={panelHead}><Download size={15} strokeWidth={1.6} style={{ color: "#5D6878" }} /> Downloads</div>
+            <div style={panelHead}><Download size={15} strokeWidth={1.6} style={{ color: "#6B6B76" }} /> Downloads</div>
             {(() => {
               const row: React.CSSProperties = { display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "12px 18px", textAlign: "left", background: "transparent", border: 0, textDecoration: "none", cursor: "pointer" };
               const face = (title: string, sub: string, Icon: typeof FileDown) => (
                 <>
-                  <span style={{ width: 32, height: 32, borderRadius: 8, background: "#F3F6FA", border: "1px solid #E7ECF2", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "#3B4553" }}>
+                  <span style={{ width: 32, height: 32, borderRadius: 8, background: "#F3F5F8", border: "1px solid #ECEEF2", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "#3F3F46" }}>
                     <Icon size={14} strokeWidth={1.6} />
                   </span>
                   <span className="flex flex-col min-w-0" style={{ flex: 1 }}>
-                    <span style={{ fontSize: 13.5, color: "#1B2230" }}>{title}</span>
+                    <span style={{ fontSize: 13.5, color: "#0F0F12" }}>{title}</span>
                     <span style={{ fontSize: 12.5, color: "#5D6878" }}>{sub}</span>
                   </span>
-                  <Download size={14} strokeWidth={1.6} style={{ color: "#8A94A3" }} />
+                  <Download size={14} strokeWidth={1.6} style={{ color: "#9A9AA3" }} />
                 </>
               );
               return (
                 <div className="flex flex-col">
                   {/* The whole request — answers, every decision, signatures — as one document to file or forward. */}
-                  <a href={`/records/${submission.id}`} target="_blank" rel="noreferrer" className="hover:bg-[#FBFCFD]" style={row} aria-label="Approval record (PDF)">
+                  <a href={`/records/${submission.id}`} target="_blank" rel="noreferrer" className="hover:bg-[#F7F8FA]" style={row} aria-label="Approval record (PDF)">
                     {face("Approval record", "PDF", FileDown)}
                   </a>
-                  <button type="button" onClick={() => void exportTicket()} className="hover:bg-[#FBFCFD]" style={{ ...row, borderTop: "1px solid #F0F3F7" }} aria-label="History (Excel)">
+                  <button type="button" onClick={() => void exportTicket()} className="hover:bg-[#F7F8FA]" style={{ ...row, borderTop: "1px solid #F2F4F7" }} aria-label="History (Excel)">
                     {face("History", "Excel", FileSpreadsheet)}
                   </button>
                   {/* Finance's page for paying it: PO lines wrapped in full, the total in words, every approval. */}
                   {(form?.category === "Finance" || form?.category === "Commercial") && (
-                    <a href={`/topsheet/${submission.id}`} target="_blank" rel="noreferrer" className="hover:bg-[#FBFCFD]" style={{ ...row, borderTop: "1px solid #F0F3F7" }} aria-label="Payment top sheet">
+                    <a href={`/topsheet/${submission.id}`} target="_blank" rel="noreferrer" className="hover:bg-[#F7F8FA]" style={{ ...row, borderTop: "1px solid #F2F4F7" }} aria-label="Payment top sheet">
                       {face("Payment top sheet", "PDF", FileDown)}
                     </a>
                   )}
                 </div>
               );
             })()}
-            <div className="flex flex-wrap" style={{ gap: 8, padding: "12px 18px", borderTop: "1px solid #EDF1F5" }}>
+            <div className="flex flex-wrap" style={{ gap: 8, padding: "12px 18px", borderTop: "1px solid #EEF0F4" }}>
               {campaignId && (
                 <Link to="/campaigns/$campaignId" params={{ campaignId }}
-                  style={{ ...btn, height: 30, fontSize: 12.5, color: "#33449F", border: "1px solid #D3DAF7", background: "#EEF1FD", textDecoration: "none" }}>
+                  style={{ ...btn, height: 30, fontSize: 12.5, color: "#34557F", border: "1px solid #DCE5F2", background: "#EFF3F9", textDecoration: "none" }}>
                   Open the campaign →
                 </Link>
               )}
-              <button onClick={copy} disabled={busy} style={{ ...btn, height: 30, fontSize: 12.5, border: "1px solid #E3E8EF", background: "#fff", color: "#344050" }}>
+              <button onClick={copy} disabled={busy} style={{ ...btn, height: 30, fontSize: 12.5, border: "1px solid #EAEAEC", background: "#fff", color: "#27272A" }}>
                 Copy to a new request
               </button>
             </div>

@@ -205,26 +205,26 @@ function ActivityPage() {
     }
   }
 
-  const ctl: React.CSSProperties = { height: 36, boxSizing: "border-box", border: "1px solid #E3E8EF", borderRadius: 9, background: "#FFFFFF", fontSize: 13, color: "#1B2230" };
+  const ctl: React.CSSProperties = { height: 36, boxSizing: "border-box", border: "1px solid #EAEAEC", borderRadius: 9, background: "#FFFFFF", fontSize: 13, color: "#0F0F12" };
 
   return (
     <div className="mx-auto flex flex-col" style={{ maxWidth: 980, padding: "18px 28px 48px", gap: 16 }}>
       <div className="flex flex-wrap items-end justify-between" style={{ gap: 12, padding: "4px 2px 0" }}>
         <div className="flex flex-col" style={{ gap: 4 }}>
-          <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230", letterSpacing: "-0.01em" }}>Activity Log</h1>
-          <p style={{ margin: 0, fontSize: 13.5, color: "#5D6878" }}>Every approval, rejection and change across the portal.</p>
+          <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#0F0F12", letterSpacing: "-0.01em" }}>Activity Log</h1>
+          <p style={{ margin: 0, fontSize: 13.5, color: "#6B6B76" }}>Every approval, rejection and change across the portal.</p>
         </div>
         <button type="button" onClick={() => void exportIt()} disabled={!shown.length}
-                style={{ ...ctl, display: "inline-flex", alignItems: "center", gap: 7, padding: "0 14px", fontSize: 13.5, color: "#344050", cursor: shown.length ? "pointer" : "default" }}>
+                style={{ ...ctl, display: "inline-flex", alignItems: "center", gap: 7, padding: "0 14px", fontSize: 13.5, color: "#27272A", cursor: shown.length ? "pointer" : "default" }}>
           <Download size={14} />Export
         </button>
       </div>
 
       {actor && (
-        <div className="flex items-center" style={{ gap: 12, padding: "10px 14px", background: "#EEF1FD", border: "1px solid #D3DAF7", borderRadius: 12 }}>
-          <span style={{ fontSize: 13, color: "#33449F" }}>Showing only what <span style={{ fontWeight: 500 }}>{actorName}</span> did.</span>
+        <div className="flex items-center" style={{ gap: 12, padding: "10px 14px", background: "#EFF3F9", border: "1px solid #DCE5F2", borderRadius: 12 }}>
+          <span style={{ fontSize: 13, color: "#34557F" }}>Showing only what <span style={{ fontWeight: 500 }}>{actorName}</span> did.</span>
           <button type="button" onClick={() => navigate({ to: "/activity", search: (prev) => ({ ...prev, actor: undefined }) })}
-                  style={{ marginLeft: "auto", height: 30, padding: "0 12px", fontSize: 12.5, color: "#33449F", border: "1px solid #D3DAF7", background: "#FFFFFF", borderRadius: 8, cursor: "pointer" }}>
+                  style={{ marginLeft: "auto", height: 30, padding: "0 12px", fontSize: 12.5, color: "#34557F", border: "1px solid #DCE5F2", background: "#FFFFFF", borderRadius: 8, cursor: "pointer" }}>
             Show everyone
           </button>
         </div>
@@ -236,10 +236,10 @@ function ActivityPage() {
           return (
             <button key={t.id} type="button" role="tab" aria-selected={sel} onClick={() => setTab(t.id)} className="utab"
                     style={{ display: "inline-flex", alignItems: "center", height: 34, padding: "0 12px", border: 0, borderRadius: 9, fontSize: 14, whiteSpace: "nowrap", cursor: "pointer",
-                             ...(sel ? { background: "#FFFFFF", color: "#1B2230", fontWeight: 500, boxShadow: "0 1px 2px rgba(30,45,70,0.10), 0 0 0 1px rgba(30,45,70,0.04)" } : { background: "transparent", color: "#5D6878" }) }}>
+                             ...(sel ? { background: "#FFFFFF", color: "#1B2230", fontWeight: 500, boxShadow: "0 1px 2px rgba(16,16,24,0.10), 0 0 0 1px rgba(16,16,24,0.04)" } : { background: "transparent", color: "#6B6B76" }) }}>
               {t.label}
               <span style={{ marginLeft: 7, fontSize: 11.5, fontWeight: 500, borderRadius: 9, padding: "0 6px", lineHeight: "18px", fontVariantNumeric: "tabular-nums",
-                             ...(sel ? { background: "#EEF2FF", color: "#3A4FC0" } : { background: "rgba(255,255,255,0.7)", color: "#8A94A3" }) }}>{count(t.id)}</span>
+                             ...(sel ? { background: "#EEF2FF", color: "#3F6399" } : { background: "rgba(255,255,255,0.7)", color: "#9A9AA3" }) }}>{count(t.id)}</span>
             </button>
           );
         })}
@@ -248,11 +248,11 @@ function ActivityPage() {
       <div role="search" className="flex flex-wrap" style={{ gap: 8 }}>
         <label style={{ flex: "1 1 260px", minWidth: 0, position: "relative", display: "block" }}>
           <span className="sr-only">Search activity</span>
-          <Search size={14} style={{ position: "absolute", left: 12, top: 11, color: "#8A94A3" }} />
+          <Search size={14} style={{ position: "absolute", left: 12, top: 11, color: "#9A9AA3" }} />
           <input type="search" placeholder="Search by person, form, reference or change" value={q} onChange={(e) => setQ(e.target.value)}
                  style={{ ...ctl, width: "100%", padding: "0 12px 0 34px" }} />
         </label>
-        <select aria-label="Person" value={person} onChange={(e) => setPerson(e.target.value)} style={{ ...ctl, padding: "0 10px", color: "#4A5668", maxWidth: 240 }}>
+        <select aria-label="Person" value={person} onChange={(e) => setPerson(e.target.value)} style={{ ...ctl, padding: "0 10px", color: "#3F3F46", maxWidth: 240 }}>
           <option value="">Anyone</option>
           {people.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
         </select>
@@ -268,14 +268,14 @@ function ActivityPage() {
             <div className="tl-row grid items-center" style={{ gap: "0 14px", padding: "6px 0 10px" }}>
               <span />
               <span className="flex justify-center">
-                <span style={{ width: 26, height: 26, borderRadius: "50%", background: "#FFFFFF", border: "1px solid #E3E8EF", display: "flex", alignItems: "center", justifyContent: "center", color: "#5D6878" }}>
+                <span style={{ width: 26, height: 26, borderRadius: "50%", background: "#FFFFFF", border: "1px solid #EAEAEC", display: "flex", alignItems: "center", justifyContent: "center", color: "#6B6B76" }}>
                   <CalendarDays size={12} />
                 </span>
               </span>
               <span className="flex items-center" style={{ gap: 8 }}>
-                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{dayName(d)}</span>
-                <span style={{ fontSize: 12.5, color: "#8A94A3" }}>{dayLong(d)}</span>
-                <span style={{ marginLeft: "auto", fontSize: 12, color: "#4A5668", background: "#EEF2F6", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>
+                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#0F0F12" }}>{dayName(d)}</span>
+                <span style={{ fontSize: 12.5, color: "#9A9AA3" }}>{dayLong(d)}</span>
+                <span style={{ marginLeft: "auto", fontSize: 12, color: "#3F3F46", background: "#F1F3F6", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>
                   {list.reduce((n, it) => n + it.rows.length, 0)}
                 </span>
               </span>
@@ -287,7 +287,7 @@ function ActivityPage() {
         ))}
         {!loading && more && !q && !person && (
           <button type="button" onClick={() => void loadEarlier()} className="self-center"
-                  style={{ ...ctl, padding: "0 16px", fontSize: 13, color: "#344050", cursor: "pointer", marginTop: 4 }}>
+                  style={{ ...ctl, padding: "0 16px", fontSize: 13, color: "#27272A", cursor: "pointer", marginTop: 4 }}>
             Show earlier activity
           </button>
         )}
@@ -297,16 +297,16 @@ function ActivityPage() {
 }
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <div style={{ border: "1px solid #E3E8EF", borderRadius: 16, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)", padding: "40px 0", textAlign: "center", fontSize: 13.5, color: "#8A94A3" }}>{children}</div>;
+  return <div style={{ border: "1px solid #E3E8EF", borderRadius: 16, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)", padding: "40px 0", textAlign: "center", fontSize: 13.5, color: "#8A94A3" }}>{children}</div>;
 }
 
 function Entry({ it, open, onToggle }: { it: Item; open: boolean; onToggle: () => void }) {
   const r = it.rows[0];
   const isCfg = it.kind === "form_template";
   const isAccount = !["form_submission", "movement_order", "notice", "form_template"].includes(it.kind);
-  const tone = isCfg ? { dot: "#7B6FE0", bg: "#F1EEFF", fg: "#5B4FD6" }
+  const tone = isCfg ? { dot: "#7A9AC8", bg: "#EEF3F8", fg: "#5B80B6" }
     : /reject|cancel/.test(r.action) ? { dot: "#D9534A", bg: "#FDEEEC", fg: "#A3352C" }
-    : { dot: "#4F63D8", bg: "#EEF3FF", fg: "#3A4FC0" };
+    : { dot: "#5B80B6", bg: "#EFF3F9", fg: "#3F6399" };
   const Icon = isCfg ? Settings : it.kind === "form_submission" ? FileText : it.kind === "notice" ? Megaphone : it.kind === "movement_order" ? Truck : User;
   const detail = plainDetail(r.action, r.detail);
   const added = it.changes.filter((c) => c.sign === "+").length;
@@ -324,55 +324,55 @@ function Entry({ it, open, onToggle }: { it: Item; open: boolean; onToggle: () =
 
   return (
     <li className="tl-row grid items-start" style={{ position: "relative", gap: "0 14px" }} data-count={it.rows.length}>
-      <span style={{ fontSize: 12.5, color: "#8A94A3", textAlign: "right", paddingTop: 18, fontVariantNumeric: "tabular-nums" }}>{dhakaTime(it.at)}</span>
+      <span style={{ fontSize: 12.5, color: "#9A9AA3", textAlign: "right", paddingTop: 18, fontVariantNumeric: "tabular-nums" }}>{dhakaTime(it.at)}</span>
       <span className="flex justify-center" style={{ position: "relative", alignSelf: "stretch" }}>
-        <span style={{ position: "absolute", top: -10, bottom: -10, width: 1, background: "#E3E8EF" }} />
-        <span style={{ position: "relative", marginTop: 20, width: 9, height: 9, borderRadius: "50%", boxShadow: "0 0 0 4px #F6F8FB", background: tone.dot }} />
+        <span style={{ position: "absolute", top: -10, bottom: -10, width: 1, background: "#EAEAEC" }} />
+        <span style={{ position: "relative", marginTop: 20, width: 9, height: 9, borderRadius: "50%", boxShadow: "0 0 0 4px #F2F4F7", background: tone.dot }} />
       </span>
-      <div className="flex flex-col min-w-0" style={{ border: "1px solid #E8ECF2", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)", padding: "14px 16px", gap: 8 }}>
+      <div className="flex flex-col min-w-0" style={{ border: "1px solid #E8ECF2", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)", padding: "14px 16px", gap: 8 }}>
         <div className="flex items-center" style={{ gap: 10 }}>
           <span style={{ width: 28, height: 28, flexShrink: 0, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: tone.bg, color: tone.fg }}>
             <Icon size={14} />
           </span>
-          <span className="min-w-0" style={{ flex: 1, fontSize: 13.5, color: "#4A5668", lineHeight: 1.5 }}>
-            {actor && <span style={{ color: "#1B2230", fontWeight: 500 }}>{actor} </span>}
+          <span className="min-w-0" style={{ flex: 1, fontSize: 13.5, color: "#3F3F46", lineHeight: 1.5 }}>
+            {actor && <span style={{ color: "#0F0F12", fontWeight: 500 }}>{actor} </span>}
             {actor ? verb : verb.charAt(0).toUpperCase() + verb.slice(1)}
             {r.subject && (
               <>
                 {" "}
                 {r.subject.to
-                  ? <Link to={r.subject.to as never} style={{ color: "#3A4FC0", fontWeight: 500, borderBottom: "1px solid #C9D2F7", textDecoration: "none" }}>{r.subject.label}</Link>
-                  : <span style={{ color: "#1B2230", fontWeight: 500 }}>{r.subject.label}</span>}
-                {r.subject.sub && <span style={{ color: "#5D6878" }}> · {r.subject.sub}</span>}
+                  ? <Link to={r.subject.to as never} style={{ color: "#3F6399", fontWeight: 500, borderBottom: "1px solid #D3DEEF", textDecoration: "none" }}>{r.subject.label}</Link>
+                  : <span style={{ color: "#0F0F12", fontWeight: 500 }}>{r.subject.label}</span>}
+                {r.subject.sub && <span style={{ color: "#6B6B76" }}> · {r.subject.sub}</span>}
               </>
             )}
           </span>
-          <span style={{ fontSize: 12, color: "#4A5668", background: "#F3F6FA", borderRadius: 6, padding: "0 8px", lineHeight: "22px", whiteSpace: "nowrap" }}>
+          <span style={{ fontSize: 12, color: "#3F3F46", background: "#F3F5F8", borderRadius: 6, padding: "0 8px", lineHeight: "22px", whiteSpace: "nowrap" }}>
             {isCfg ? "Configuration" : entityWord(r.entity_type)}
           </span>
         </div>
         {!isCfg && !isAccount && detail && detail.toLowerCase() !== actionWords(r.action).toLowerCase() && (
-          <div style={{ paddingLeft: 38, fontSize: 12.5, color: "#5D6878", lineHeight: 1.5 }}>{detail}</div>
+          <div style={{ paddingLeft: 38, fontSize: 12.5, color: "#6B6B76", lineHeight: 1.5 }}>{detail}</div>
         )}
         {isCfg && it.changes.length > 0 && (
           <div className="flex items-center flex-wrap" style={{ gap: 10, paddingLeft: 38 }}>
-            <span style={{ fontSize: 12.5, color: "#5D6878" }}>{summary || `${it.changes.length} change${it.changes.length === 1 ? "" : "s"}`}</span>
-            <button type="button" onClick={onToggle} aria-expanded={open} className="hover:bg-[#EEF2F7]"
-                    style={{ height: 24, padding: "0 8px", border: 0, background: "transparent", borderRadius: 6, fontSize: 12.5, color: "#3A4FC0", cursor: "pointer" }}>
+            <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{summary || `${it.changes.length} change${it.changes.length === 1 ? "" : "s"}`}</span>
+            <button type="button" onClick={onToggle} aria-expanded={open} className="hover:bg-[#F1F3F6]"
+                    style={{ height: 24, padding: "0 8px", border: 0, background: "transparent", borderRadius: 6, fontSize: 12.5, color: "#3F6399", cursor: "pointer" }}>
               {open ? "Hide" : `Show ${it.changes.length} change${it.changes.length === 1 ? "" : "s"}`}
             </button>
           </div>
         )}
         {isCfg && open && (
-          <ol style={{ listStyle: "none", margin: "0 0 0 38px", padding: "4px 0", border: "1px solid #EEF1F5", borderRadius: 10, background: "#FBFCFD" }}>
+          <ol style={{ listStyle: "none", margin: "0 0 0 38px", padding: "4px 0", border: "1px solid #F1F3F6", borderRadius: 10, background: "#F7F8FA" }}>
             {it.changes.map((c, i) => (
-              <li key={i} className="flex items-center" style={{ gap: 10, padding: "7px 12px", fontSize: 13, color: "#344050" }}>
+              <li key={i} className="flex items-center" style={{ gap: 10, padding: "7px 12px", fontSize: 13, color: "#27272A" }}>
                 <span style={{ width: 20, height: 20, borderRadius: 6, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 500, flexShrink: 0,
-                               ...(c.sign === "+" ? { background: "#EAF6EF", color: "#1F6B47" } : c.sign === "−" ? { background: "#FDEEEC", color: "#A3352C" } : { background: "#F3F6FA", color: "#5D6878" }) }}>
+                               ...(c.sign === "+" ? { background: "#EAF6EF", color: "#1F6B47" } : c.sign === "−" ? { background: "#FDEEEC", color: "#A3352C" } : { background: "#F3F5F8", color: "#6B6B76" }) }}>
                   {c.sign === "~" ? "•" : c.sign}
                 </span>
-                <span className="min-w-0">{c.text}{c.noun && <span style={{ color: "#8A94A3" }}> · {c.noun}</span>}</span>
-                <span style={{ marginLeft: "auto", fontSize: 12, color: "#8A94A3", fontVariantNumeric: "tabular-nums" }}>{c.time}</span>
+                <span className="min-w-0">{c.text}{c.noun && <span style={{ color: "#9A9AA3" }}> · {c.noun}</span>}</span>
+                <span style={{ marginLeft: "auto", fontSize: 12, color: "#9A9AA3", fontVariantNumeric: "tabular-nums" }}>{c.time}</span>
               </li>
             ))}
           </ol>

@@ -73,63 +73,63 @@ export function WordImport({ templateId, formId, showSample, onApply }: {
   }
 
   return (
-    <div className="rounded-xl" style={{ border: "1px dashed #D3DAF7", background: "#F8F9FF", padding: "12px 14px", marginBottom: 6 }} data-testid="word-import">
+    <div className="rounded-xl" style={{ border: "1px dashed #DCE5F2", background: "#F8F9FF", padding: "12px 14px", marginBottom: 6 }} data-testid="word-import">
       <div className="flex items-center gap-3 flex-wrap">
-        <span className="inline-flex items-center justify-center rounded-lg" style={{ width: 32, height: 32, background: "#EEF1FD", color: "#3A4FC0" }}>
+        <span className="inline-flex items-center justify-center rounded-lg" style={{ width: 32, height: 32, background: "#EFF3F9", color: "#3F6399" }}>
           <FileText size={16} />
         </span>
         <div style={{ flex: 1, minWidth: 220 }}>
-          <div style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>Fill from a Word document</div>
-          <div style={{ fontSize: 12, color: "#5D6878" }}>Upload the vetted NFA; what it says fills the matching questions. Several business cases become a draft each.</div>
+          <div style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>Fill from a Word document</div>
+          <div style={{ fontSize: 12, color: "#6B6B76" }}>Upload the vetted NFA; what it says fills the matching questions. Several business cases become a draft each.</div>
         </div>
         {showSample && (
-          <a href="/samples/campaign-nfa" className="inline-flex items-center gap-1" style={{ fontSize: 12, color: "#3A4FC0", textDecoration: "none" }}>
+          <a href="/samples/campaign-nfa" className="inline-flex items-center gap-1" style={{ fontSize: 12, color: "#3F6399", textDecoration: "none" }}>
             <Download size={12} /> Sample NFA
           </a>
         )}
         <button type="button" onClick={() => input.current?.click()} disabled={busy}
           className="inline-flex items-center gap-1.5 rounded-md" name="word-upload"
-          style={{ padding: "7px 12px", fontSize: 12.5, fontWeight: 500, background: "#fff", border: "1px solid #D3DAF7", color: "#33449F", cursor: "pointer" }}>
+          style={{ padding: "7px 12px", fontSize: 12.5, fontWeight: 500, background: "#fff", border: "1px solid #DCE5F2", color: "#34557F", cursor: "pointer" }}>
           {busy ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />} Choose .docx
         </button>
         <input ref={input} type="file" accept=".docx" hidden aria-label="Word document" onChange={(e) => void choose(e.target.files?.[0])} />
       </div>
 
       {found && !drafts && (
-        <div style={{ marginTop: 12, borderTop: "1px solid #DFE4FB", paddingTop: 12 }} data-testid="word-found">
+        <div style={{ marginTop: 12, borderTop: "1px solid #E5ECF6", paddingTop: 12 }} data-testid="word-found">
           <div className="flex items-center gap-2 flex-wrap" style={{ marginBottom: 8 }}>
-            <span style={{ fontSize: 12.5, color: "#344050" }}>
+            <span style={{ fontSize: 12.5, color: "#27272A" }}>
               From <strong>{found.file}</strong>
               {found.ex.cases.length > 1 ? <> — <strong>{found.ex.cases.length} business cases</strong></> : null}
             </span>
-            <button type="button" onClick={() => setFound(null)} aria-label="Dismiss" style={{ marginLeft: "auto", border: "none", background: "transparent", cursor: "pointer", color: "#5D6878" }}><X size={14} /></button>
+            <button type="button" onClick={() => setFound(null)} aria-label="Dismiss" style={{ marginLeft: "auto", border: "none", background: "transparent", cursor: "pointer", color: "#6B6B76" }}><X size={14} /></button>
           </div>
           {found.ex.cases.length > 1 && (
             <div className="flex gap-1.5 flex-wrap" style={{ marginBottom: 8 }} role="tablist">
               {found.ex.cases.map((c, i) => (
                 <button key={i} type="button" role="tab" aria-selected={i === caseIdx} onClick={() => setCaseIdx(i)}
                   style={{ padding: "4px 10px", fontSize: 12, borderRadius: 999, cursor: "pointer",
-                    border: `1px solid ${i === caseIdx ? "#3A4FC0" : "#E3E8EF"}`, background: i === caseIdx ? "#3A4FC0" : "#fff", color: i === caseIdx ? "#fff" : "#344050" }}>
+                    border: `1px solid ${i === caseIdx ? "#3F6399" : "#EAEAEC"}`, background: i === caseIdx ? "#3F6399" : "#fff", color: i === caseIdx ? "#fff" : "#27272A" }}>
                   {c.title || `Case ${i + 1}`}
                 </button>
               ))}
             </div>
           )}
-          <div className="rounded-lg bg-white" style={{ border: "1px solid #DFE4FB" }}>
+          <div className="rounded-lg bg-white" style={{ border: "1px solid #E5ECF6" }}>
             {merged(found.ex, caseIdx).map((m, i) => (
               <div key={m.fieldId} className="grid items-baseline gap-3"
-                style={{ gridTemplateColumns: "16px 150px minmax(0,1fr) auto", fontSize: 12.5, padding: "6px 10px", borderTop: i ? "1px solid #EEF1FD" : undefined }}>
+                style={{ gridTemplateColumns: "16px 150px minmax(0,1fr) auto", fontSize: 12.5, padding: "6px 10px", borderTop: i ? "1px solid #EFF3F9" : undefined }}>
                 <Check size={12} style={{ color: "#15803D" }} />
-                <span style={{ color: "#5D6878" }}>{m.fieldLabel}</span>
-                <span style={{ color: "#1B2230", fontWeight: 500, whiteSpace: "pre-line" }}>{display(m)}</span>
-                <span title="What the document called it" style={{ fontSize: 11, color: "#8A94A3", whiteSpace: "nowrap" }}>
+                <span style={{ color: "#6B6B76" }}>{m.fieldLabel}</span>
+                <span style={{ color: "#0F0F12", fontWeight: 500, whiteSpace: "pre-line" }}>{display(m)}</span>
+                <span title="What the document called it" style={{ fontSize: 11, color: "#9A9AA3", whiteSpace: "nowrap" }}>
                   {m.from.toLowerCase() !== m.fieldLabel.toLowerCase() ? `from “${m.from}”` : ""}
                 </span>
               </div>
             ))}
           </div>
           {found.ex.unmatched.length > 0 && (
-            <div style={{ fontSize: 11.5, color: "#8A94A3", marginTop: 8 }}>
+            <div style={{ fontSize: 11.5, color: "#9A9AA3", marginTop: 8 }}>
               Not used: {found.ex.unmatched.slice(0, 6).map((u) => u.label).join(", ")}{found.ex.unmatched.length > 6 ? "…" : ""}
             </div>
           )}
@@ -142,7 +142,7 @@ export function WordImport({ templateId, formId, showSample, onApply }: {
             {found.ex.cases.length > 1 && (
               <button type="button" name="word-drafts" onClick={() => void makeDrafts()} disabled={busy}
                 className="inline-flex items-center gap-1.5"
-                style={{ padding: "7px 12px", fontSize: 12.5, fontWeight: 500, borderRadius: 6, border: "1px solid #D3DAF7", background: "#fff", color: "#33449F", cursor: "pointer" }}>
+                style={{ padding: "7px 12px", fontSize: 12.5, fontWeight: 500, borderRadius: 6, border: "1px solid #DCE5F2", background: "#fff", color: "#34557F", cursor: "pointer" }}>
                 <Layers size={13} /> Make a draft for each of the {found.ex.cases.length}
               </button>
             )}
@@ -151,11 +151,11 @@ export function WordImport({ templateId, formId, showSample, onApply }: {
       )}
 
       {drafts && (
-        <div style={{ marginTop: 12, borderTop: "1px solid #DFE4FB", paddingTop: 12 }} data-testid="word-drafts">
-          <div style={{ fontSize: 12.5, color: "#344050", marginBottom: 6 }}>A draft for each business case, linked to one another. Open each to check it and submit:</div>
+        <div style={{ marginTop: 12, borderTop: "1px solid #E5ECF6", paddingTop: 12 }} data-testid="word-drafts">
+          <div style={{ fontSize: 12.5, color: "#27272A", marginBottom: 6 }}>A draft for each business case, linked to one another. Open each to check it and submit:</div>
           {drafts.map((d) => (
             <Link key={d.id} to="/forms/$formId" params={{ formId }} search={{ draft: d.id } as never}
-              className="flex items-center gap-2" style={{ fontSize: 13, padding: "5px 0", color: "#3A4FC0", textDecoration: "none" }}>
+              className="flex items-center gap-2" style={{ fontSize: 13, padding: "5px 0", color: "#3F6399", textDecoration: "none" }}>
               <FileText size={13} /> {d.ref ?? "Draft"} — {d.title}
             </Link>
           ))}

@@ -41,11 +41,11 @@ export function Divisions({ canManage }: { canManage: boolean }) {
       {adding && <NewDivision people={people} onDone={async () => { setAdding(false); await load(); }} />}
       <div data-testid="divisions">
         {depts.map((d) => (
-          <div key={d.id} style={{ padding: "10px 2px", borderTop: "1px solid #F0F3F7" }} data-division={d.name}>
+          <div key={d.id} style={{ padding: "10px 2px", borderTop: "1px solid #F2F4F7" }} data-division={d.name}>
             <div className="flex items-center gap-3 flex-wrap">
               <div style={{ flex: 1, minWidth: 220 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{d.name} <Pill>{count(d.name)} people</Pill></div>
-                <div style={{ fontSize: 12, color: "#5D6878", marginTop: 2 }}>
+                <div style={{ fontSize: 13.5, fontWeight: 500, color: "#0F0F12" }}>{d.name} <Pill>{count(d.name)} people</Pill></div>
+                <div style={{ fontSize: 12, color: "#6B6B76", marginTop: 2 }}>
                   Head {name(d.head_employee_id)} · HRBP {name(d.hrbp_employee_id)} · CXO {name(d.cxo_employee_id)}
                 </div>
               </div>
@@ -67,7 +67,7 @@ export function Divisions({ canManage }: { canManage: boolean }) {
 
 function PersonSelect({ label, value, onChange, people }: { label: string; value: string; onChange: (v: string) => void; people: Person[] }) {
   return (
-    <label className="flex flex-col gap-1" style={{ fontSize: 11.5, color: "#5D6878", flex: 1, minWidth: 160 }}>
+    <label className="flex flex-col gap-1" style={{ fontSize: 11.5, color: "#6B6B76", flex: 1, minWidth: 160 }}>
       {label}
       <select style={{ ...inputStyle, padding: "6px 8px", fontSize: 12.5 }} value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">Nobody</option>
@@ -84,8 +84,8 @@ function EditDivision({ dept, people, onDone }: { dept: Dept; people: Person[]; 
   const [cxo, setCxo] = useState(dept.cxo_employee_id ?? "");
   const [busy, setBusy] = useState(false);
   return (
-    <div className="flex gap-2 items-end flex-wrap rounded-lg" style={{ marginTop: 10, padding: 10, background: "#FBFCFD", border: "1px solid #E3E8EF" }}>
-      <label className="flex flex-col gap-1" style={{ fontSize: 11.5, color: "#5D6878", flex: 1, minWidth: 160 }}>
+    <div className="flex gap-2 items-end flex-wrap rounded-lg" style={{ marginTop: 10, padding: 10, background: "#F7F8FA", border: "1px solid #EAEAEC" }}>
+      <label className="flex flex-col gap-1" style={{ fontSize: 11.5, color: "#6B6B76", flex: 1, minWidth: 160 }}>
         Name<input name="division-name" style={{ ...inputStyle, padding: "6px 8px", fontSize: 12.5 }} value={name} onChange={(e) => setName(e.target.value)} />
       </label>
       <PersonSelect label="Head" value={head} onChange={setHead} people={people} />
@@ -137,8 +137,8 @@ function NewDivision({ people, onDone }: { people: Person[]; onDone: () => Promi
   const [head, setHead] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <div className="flex gap-2 items-end flex-wrap rounded-lg" style={{ marginBottom: 10, padding: 10, background: "#FBFCFD", border: "1px solid #E3E8EF" }}>
-      <label className="flex flex-col gap-1" style={{ fontSize: 11.5, color: "#5D6878", flex: 1, minWidth: 200 }}>
+    <div className="flex gap-2 items-end flex-wrap rounded-lg" style={{ marginBottom: 10, padding: 10, background: "#F7F8FA", border: "1px solid #EAEAEC" }}>
+      <label className="flex flex-col gap-1" style={{ fontSize: 11.5, color: "#6B6B76", flex: 1, minWidth: 200 }}>
         Name<input style={{ ...inputStyle, padding: "6px 8px", fontSize: 12.5 }} value={name} onChange={(e) => setName(e.target.value)} />
       </label>
       <PersonSelect label="Head" value={head} onChange={setHead} people={people} />

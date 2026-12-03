@@ -45,10 +45,10 @@ function NewReport() {
 
   return (
     <div className="mx-auto" style={{ maxWidth: 1280, padding: "28px 28px 56px" }}>
-      <Link to="/reports" className="inline-flex items-center gap-1" style={{ fontSize: 12.5, color: "#5D6878", textDecoration: "none", marginBottom: 10 }}>
+      <Link to="/reports" className="inline-flex items-center gap-1" style={{ fontSize: 12.5, color: "#6B6B76", textDecoration: "none", marginBottom: 10 }}>
         <ArrowLeft size={13} /> Reports
       </Link>
-      <h1 style={{ fontSize: 24, fontWeight: 500, letterSpacing: "-0.02em", color: "#1B2230", margin: "0 0 16px" }}>New Report</h1>
+      <h1 style={{ fontSize: 24, fontWeight: 500, letterSpacing: "-0.02em", color: "#0F0F12", margin: "0 0 16px" }}>New Report</h1>
 
       <Card title="1. What it is about">
         <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
@@ -58,11 +58,11 @@ function NewReport() {
               <button key={d} type="button" name={`dataset-${d}`}
                 onClick={() => { setDataset(d); setColumns(STARTERS[d]); setFilters({ period: filters.period }); }}
                 className="rounded-lg text-left"
-                style={{ padding: "12px 14px", border: `1.5px solid ${on ? "#3A4FC0" : "#E3E8EF"}`, background: on ? "#EEF1FD" : "#fff", cursor: "pointer" }}>
-                <div className="flex items-center gap-1.5" style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>
-                  {on && <Check size={14} style={{ color: "#3A4FC0" }} />}{DATASETS[d].label}
+                style={{ padding: "12px 14px", border: `1.5px solid ${on ? "#3F6399" : "#EAEAEC"}`, background: on ? "#EFF3F9" : "#fff", cursor: "pointer" }}>
+                <div className="flex items-center gap-1.5" style={{ fontSize: 13.5, fontWeight: 500, color: "#0F0F12" }}>
+                  {on && <Check size={14} style={{ color: "#3F6399" }} />}{DATASETS[d].label}
                 </div>
-                <div style={{ fontSize: 12, color: "#5D6878", marginTop: 3, lineHeight: 1.45 }}>{DATASETS[d].description}</div>
+                <div style={{ fontSize: 12, color: "#6B6B76", marginTop: 3, lineHeight: 1.45 }}>{DATASETS[d].description}</div>
               </button>
             );
           })}
@@ -77,7 +77,7 @@ function NewReport() {
         <FilterBar dataset={dataset} filters={filters} onChange={setFilters} options={options} />
         {preview && (
           <div style={{ marginTop: 14 }}>
-            <div style={{ fontSize: 12, color: "#5D6878", marginBottom: 6 }}>Preview</div>
+            <div style={{ fontSize: 12, color: "#6B6B76", marginBottom: 6 }}>Preview</div>
             <ResultTable columns={preview.columns} rows={preview.rows.slice(0, 10)} />
           </div>
         )}

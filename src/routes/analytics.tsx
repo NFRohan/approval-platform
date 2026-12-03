@@ -106,7 +106,7 @@ function AnalyticsPage() {
   return (
     <div className="mx-auto analytics-print" style={{ maxWidth: 1280, padding: "18px 28px 48px" }}>
       {/* On paper: what this is, for whom, over what, and when. */}
-      <div className="print-only" style={{ borderBottom: "2px solid #1B2230", paddingBottom: 10, marginBottom: 16 }}>
+      <div className="print-only" style={{ borderBottom: "2px solid #0F0F12", paddingBottom: 10, marginBottom: 16 }}>
         <div className="flex items-end justify-between gap-4">
           <div>
             <div style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.06em", textTransform: "uppercase", color: MUTED }}>{org || "Approval Management System"}</div>
@@ -117,7 +117,7 @@ function AnalyticsPage() {
             by {currentUser.name}
           </div>
         </div>
-        <div style={{ fontSize: 12, color: "#344050", marginTop: 8 }}>
+        <div style={{ fontSize: 12, color: "#27272A", marginTop: 8 }}>
           <strong>Period:</strong> {days === 365 ? "last 12 months" : `last ${days} days`} ({dmy(new Date(Date.now() - days * 86_400_000).toISOString())} – {dmy(new Date().toISOString())}), compared with the {days === 365 ? "12 months" : `${days} days`} before
           {" · "}<strong>Department:</strong> {department || "all"}
           {" · "}<strong>Form:</strong> {form || "all"}
@@ -181,10 +181,10 @@ function AnalyticsPage() {
               <ResponsiveContainer width="100%" height={240}>
                 <LineChart data={data.weekly} margin={{ top: 10, right: 80, bottom: 0, left: -12 }}>
                   <CartesianGrid vertical={false} stroke={GRID} />
-                  <XAxis dataKey="week" tickFormatter={dm} tick={{ fontSize: 11, fill: AXIS }} axisLine={{ stroke: "#E3E8EF" }} tickLine={false} minTickGap={24} />
+                  <XAxis dataKey="week" tickFormatter={dm} tick={{ fontSize: 11, fill: AXIS }} axisLine={{ stroke: "#EAEAEC" }} tickLine={false} minTickGap={24} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: AXIS }} axisLine={false} tickLine={false} />
                   <Tooltip content={<Tip rows={(p) => [["Raised", p.raised, SERIES_1], ["Completed", p.completed, SERIES_2], ["Rejected", p.rejected]]} title={(p) => `Week of ${dmy(p.week)}`} />}
-                    cursor={{ stroke: "#CFD7E2", strokeWidth: 1 }} />
+                    cursor={{ stroke: "#DCDCE0", strokeWidth: 1 }} />
                   <Line type="linear" dataKey="raised" stroke={SERIES_1} strokeWidth={2} dot={false} activeDot={{ r: 4, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false}>
                     <LabelList dataKey="raised" content={<EndLabel last={data.weekly.length - 1} text="Raised" />} />
                   </Line>
@@ -202,7 +202,7 @@ function AnalyticsPage() {
                 const total = data.status.reduce((a, s) => a + s.count, 0);
                 const share = (st: string[]) => total ? Math.round(100 * data.status.filter((s) => st.includes(s.status)).reduce((a, s) => a + s.count, 0) / total) : 0;
                 return total > 0 && (
-                  <div className="grid grid-cols-3 gap-2" style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid #F0F3F7" }} data-testid="outcome-shares">
+                  <div className="grid grid-cols-3 gap-2" style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid #F2F4F7" }} data-testid="outcome-shares">
                     {[["Completed", share(["completed"])], ["Rejected", share(["rejected"])], ["Still open", share(["submitted", "in_progress", "on_hold"])]].map(([l, v]) => (
                       <div key={l as string}>
                         <div style={{ fontSize: 20, fontWeight: 500, color: INK, fontVariantNumeric: "tabular-nums" }}>{v}%</div>
@@ -222,12 +222,12 @@ function AnalyticsPage() {
               <ResponsiveContainer width="100%" height={220}>
                 <LineChart data={data.sla} margin={{ top: 10, right: 64, bottom: 0, left: -12 }}>
                   <CartesianGrid vertical={false} stroke={GRID} />
-                  <XAxis dataKey="week" tickFormatter={dm} tick={{ fontSize: 11, fill: AXIS }} axisLine={{ stroke: "#E3E8EF" }} tickLine={false} minTickGap={24} />
+                  <XAxis dataKey="week" tickFormatter={dm} tick={{ fontSize: 11, fill: AXIS }} axisLine={{ stroke: "#EAEAEC" }} tickLine={false} minTickGap={24} />
                   <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 11, fill: AXIS }} axisLine={false} tickLine={false} />
-                  <ReferenceLine y={90} stroke="#8A94A3" strokeWidth={1}
+                  <ReferenceLine y={90} stroke="#9A9AA3" strokeWidth={1}
                     label={{ value: "Target 90%", position: "right", fontSize: 11, fill: MUTED }} />
                   <Tooltip content={<Tip rows={(p) => [["On time", p.onTimePct == null ? "—" : `${p.onTimePct}%`, SERIES_1], ["Decided", p.decided], ["Late", p.late]]} title={(p) => `Week of ${dmy(p.week)}`} />}
-                    cursor={{ stroke: "#CFD7E2", strokeWidth: 1 }} />
+                    cursor={{ stroke: "#DCDCE0", strokeWidth: 1 }} />
                   <Line type="linear" dataKey="onTimePct" stroke={SERIES_1} strokeWidth={2} dot={false} connectNulls
                     activeDot={{ r: 4, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} />
                 </LineChart>
@@ -258,13 +258,13 @@ function AnalyticsPage() {
                   {data.approvers.map((a) => {
                     const max = Math.max(...data.approvers.map((x) => x.avgResponse ?? 0), 1);
                     return (
-                      <tr key={a.approver} style={{ borderTop: "1px solid #F0F3F7" }}>
+                      <tr key={a.approver} style={{ borderTop: "1px solid #F2F4F7" }}>
                         <td style={td}>{a.approver}</td>
                         <td style={{ ...td, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{a.completed}</td>
                         <td style={{ ...td, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{a.onTimePct == null ? "—" : `${a.onTimePct}%`}</td>
                         <td style={td}>
                           <div className="flex items-center gap-2">
-                            <div style={{ flex: 1, height: 8, background: "#F0F3F7", borderRadius: 4 }}>
+                            <div style={{ flex: 1, height: 8, background: "#F2F4F7", borderRadius: 4 }}>
                               <div style={{ width: `${((a.avgResponse ?? 0) / max) * 100}%`, height: 8, background: SERIES_1, borderRadius: 4 }} />
                             </div>
                             <span style={{ width: 44, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{a.avgResponse ?? "—"} d</span>
@@ -273,14 +273,14 @@ function AnalyticsPage() {
                       </tr>
                     );
                   })}
-                  {!data.approvers.length && <tr><td colSpan={4} style={{ ...td, color: "#8A94A3" }}>Nobody has decided three steps in this period.</td></tr>}
+                  {!data.approvers.length && <tr><td colSpan={4} style={{ ...td, color: "#9A9AA3" }}>Nobody has decided three steps in this period.</td></tr>}
                 </tbody>
               </table>
             </Panel>
           </div>
 
           <Panel title="Where work is waiting" note="Approvers with steps open now, overdue first"
-            aside={<Link to="/reports" className="print:hidden" style={{ fontSize: 12.5, color: "#3A4FC0", textDecoration: "none" }}>Open approvals report →</Link>}>
+            aside={<Link to="/reports" className="print:hidden" style={{ fontSize: 12.5, color: "#3F6399", textDecoration: "none" }}>Open approvals report →</Link>}>
             <table className="w-full" style={{ fontSize: 12.5, borderCollapse: "collapse" }} data-testid="bottlenecks">
               <thead>
                 <tr style={{ color: MUTED, textAlign: "left" }}>
@@ -290,7 +290,7 @@ function AnalyticsPage() {
               </thead>
               <tbody>
                 {data.bottlenecks.map((b) => (
-                  <tr key={b.approver} style={{ borderTop: "1px solid #F0F3F7" }}>
+                  <tr key={b.approver} style={{ borderTop: "1px solid #F2F4F7" }}>
                     <td style={td}>{b.approver}</td>
                     <td style={{ ...td, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{b.pending}</td>
                     <td style={{ ...td, textAlign: "right" }}>
@@ -298,12 +298,12 @@ function AnalyticsPage() {
                         <span className="inline-flex items-center gap-1 rounded-full" style={{ padding: "1px 8px", background: "#FFFBEB", color: "#B45309", border: "1px solid #FDE68A", fontWeight: 500 }}>
                           <AlertTriangle size={11} /> {b.overdue} overdue
                         </span>
-                      ) : <span style={{ color: "#8A94A3" }}>none</span>}
+                      ) : <span style={{ color: "#9A9AA3" }}>none</span>}
                     </td>
                     <td style={{ ...td, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{b.oldestDays == null ? "—" : `${b.oldestDays} days`}</td>
                   </tr>
                 ))}
-                {!data.bottlenecks.length && <tr><td colSpan={4} style={{ ...td, color: "#8A94A3" }}>Nothing is waiting on anybody.</td></tr>}
+                {!data.bottlenecks.length && <tr><td colSpan={4} style={{ ...td, color: "#9A9AA3" }}>Nothing is waiting on anybody.</td></tr>}
               </tbody>
             </table>
           </Panel>
@@ -321,7 +321,7 @@ function AnalyticsPage() {
 }
 
 const th: React.CSSProperties = { padding: "6px 8px", fontWeight: 500, fontSize: 11.5 };
-const td: React.CSSProperties = { padding: "8px 8px", color: "#222A38" };
+const td: React.CSSProperties = { padding: "8px 8px", color: "#18181B" };
 
 const STATUS_LABELS: Record<string, string> = {
   completed: "Completed", rejected: "Rejected", in_progress: "In progress", submitted: "Submitted",
@@ -348,7 +348,7 @@ function Kpi({ label, value, sub, delta: d, span, lowerIsBetter, warn }: {
   const good = d && d.dir !== "flat" ? (d.dir === "down") === !!lowerIsBetter : null;
   const Icon = !d || d.dir === "flat" ? Minus : d.dir === "up" ? ArrowUpRight : ArrowDownRight;
   return (
-    <div className="bg-white print-keep" style={{ border: "1px solid #E3E8EF", borderRadius: 14, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", padding: "14px 16px" }}>
+    <div className="bg-white print-keep" style={{ border: "1px solid #E3E8EF", borderRadius: 14, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", padding: "14px 16px" }}>
       <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: MUTED }}>
         {warn && <AlertTriangle size={13} style={{ color: "#B45309" }} aria-label="Needs attention" />}
         {label}
@@ -372,7 +372,7 @@ function Kpi({ label, value, sub, delta: d, span, lowerIsBetter, warn }: {
 function EndLabel(props: any) {
   const { x, y, index, last, text } = props;
   if (index !== last || x == null || y == null) return null;
-  return <text x={x + 8} y={y + 4} fontSize={11.5} fill="#344050">{text}</text>;
+  return <text x={x + 8} y={y + 4} fontSize={11.5} fill="#27272A">{text}</text>;
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 

@@ -36,7 +36,7 @@ export function InboundTab({ canManage }: { canManage: boolean }) {
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  if (!o) return <div style={{ padding: 20, color: "#8A94A3", fontSize: 13 }}>Loading…</div>;
+  if (!o) return <div style={{ padding: 20, color: "#9A9AA3", fontSize: 13 }}>Loading…</div>;
   const lastTicket = o.entries.find((e) => e.outcome === "ticket" && e.reference);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
@@ -44,7 +44,7 @@ export function InboundTab({ canManage }: { canManage: boolean }) {
     <div style={{ marginTop: 14 }}>
       <div className="grid gap-4" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)" }}>
         <Card title="Partners' mail" style={{ marginBottom: 0 }}>
-          <p style={{ fontSize: 13, color: "#4A5668", margin: "0 0 12px" }}>
+          <p style={{ fontSize: 13, color: "#3F3F46", margin: "0 0 12px" }}>
             Mail from these domains becomes a ticket for the telecom team to check. A reply that quotes a ticket's
             reference — a UAT result, say — is added to that ticket instead.
           </p>
@@ -69,15 +69,15 @@ export function InboundTab({ canManage }: { canManage: boolean }) {
               toast.success("Saved"); await load();
             }}>Save</Button></div>}
           </div>
-          <div className="rounded-lg" style={{ marginTop: 14, padding: "10px 12px", background: "#FBFCFD", border: "1px solid #E3E8EF", fontSize: 12, color: "#4A5668", lineHeight: 1.6 }}>
+          <div className="rounded-lg" style={{ marginTop: 14, padding: "10px 12px", background: "#F7F8FA", border: "1px solid #EAEAEC", fontSize: 12, color: "#3F3F46", lineHeight: 1.6 }}>
             Point your mail provider's inbound webhook at<br />
-            <code style={{ fontSize: 12, color: "#1B2230", wordBreak: "break-all" }}>{origin}/inbound/email/{o.slug}</code><br />
+            <code style={{ fontSize: 12, color: "#0F0F12", wordBreak: "break-all" }}>{origin}/inbound/email/{o.slug}</code><br />
             with the shared secret <code>INBOUND_SECRET</code> in an <code>x-inbound-secret</code> header.
           </div>
         </Card>
 
         <Card title="Send a message in" style={{ marginBottom: 0 }}>
-          <p style={{ fontSize: 13, color: "#4A5668", margin: "0 0 10px" }}>Runs exactly what the webhook runs, for a message typed here.</p>
+          <p style={{ fontSize: 13, color: "#3F3F46", margin: "0 0 10px" }}>Runs exactly what the webhook runs, for a message typed here.</p>
           <div className="flex gap-2 flex-wrap" style={{ marginBottom: 10 }}>
             <Button small onClick={() => {
               setFrom(`Ayesha Siddiqua <ayesha.siddiqua@${o.domains[0] ?? "grameenphone.com"}>`);
@@ -115,7 +115,7 @@ export function InboundTab({ canManage }: { canManage: boolean }) {
             <Field label="From"><input name="inbound-from" style={inputStyle} value={from} onChange={(e) => setFrom(e.target.value)} placeholder="name@partner.com" /></Field>
             <Field label="Subject"><input name="inbound-subject" style={inputStyle} value={subject} onChange={(e) => setSubject(e.target.value)} /></Field>
             <Field label="Message"><textarea name="inbound-body" rows={5} style={{ ...inputStyle, resize: "vertical" }} value={body} onChange={(e) => setBody(e.target.value)} /></Field>
-            <label className="inline-flex items-center gap-2 rounded-md" style={{ padding: "7px 10px", border: "1px dashed #CFD7E2", fontSize: 12.5, color: "#4A5668", cursor: "pointer", alignSelf: "flex-start" }}>
+            <label className="inline-flex items-center gap-2 rounded-md" style={{ padding: "7px 10px", border: "1px dashed #DCDCE0", fontSize: 12.5, color: "#3F3F46", cursor: "pointer", alignSelf: "flex-start" }}>
               <Paperclip size={13} /> {file ? file.name : "Attach a file (optional)"}
               <input type="file" hidden aria-label="Attachment" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             </label>
@@ -139,21 +139,21 @@ export function InboundTab({ canManage }: { canManage: boolean }) {
       <Card title="Received" style={{ marginTop: 16 }}>
         <div data-testid="inbound-log">
           {o.entries.map((e) => (
-            <div key={e.id} className="flex items-center gap-3 flex-wrap" style={{ padding: "9px 2px", borderTop: "1px solid #F0F3F7", fontSize: 13 }}>
-              <span style={{ width: 120, color: "#5D6878", fontSize: 12 }}>{fmtWhen(e.received_at)}</span>
+            <div key={e.id} className="flex items-center gap-3 flex-wrap" style={{ padding: "9px 2px", borderTop: "1px solid #F2F4F7", fontSize: 13 }}>
+              <span style={{ width: 120, color: "#6B6B76", fontSize: 12 }}>{fmtWhen(e.received_at)}</span>
               <Pill tone={OUTCOME[e.outcome].tone}>{OUTCOME[e.outcome].word}</Pill>
               <span style={{ flex: 1, minWidth: 220 }} className="truncate">
-                <strong>{e.subject || "(no subject)"}</strong> <span style={{ color: "#5D6878" }}>from {e.from_address}</span>
-                {e.reason && <span style={{ color: "#8A94A3" }}> — {e.reason}</span>}
+                <strong>{e.subject || "(no subject)"}</strong> <span style={{ color: "#6B6B76" }}>from {e.from_address}</span>
+                {e.reason && <span style={{ color: "#9A9AA3" }}> — {e.reason}</span>}
               </span>
-              {e.attachments.length > 0 && <span style={{ fontSize: 12, color: "#5D6878" }}>{e.attachments.length} attached</span>}
+              {e.attachments.length > 0 && <span style={{ fontSize: 12, color: "#6B6B76" }}>{e.attachments.length} attached</span>}
               {e.submission_id && (
-                <Link to="/status/$submissionId" params={{ submissionId: e.submission_id }} style={{ color: "#3A4FC0", fontSize: 12.5 }}>{e.reference}</Link>
+                <Link to="/status/$submissionId" params={{ submissionId: e.submission_id }} style={{ color: "#3F6399", fontSize: 12.5 }}>{e.reference}</Link>
               )}
             </div>
           ))}
           {o.entries.length === 0 && (
-            <div className="flex flex-col items-center" style={{ padding: "36px 20px", color: "#8A94A3", fontSize: 13 }}>
+            <div className="flex flex-col items-center" style={{ padding: "36px 20px", color: "#9A9AA3", fontSize: 13 }}>
               <Inbox size={20} style={{ marginBottom: 6 }} /> Nothing received yet.
             </div>
           )}

@@ -90,8 +90,8 @@ function UsersPage() {
 
       {waiting.length > 0 && (
         <section aria-labelledby="wait-h" style={{ ...CARD16, overflow: "hidden" }}>
-          <div className="flex items-center" style={{ gap: 8, padding: "14px 20px", borderBottom: "1px solid #EDF1F5" }}>
-            <h2 id="wait-h" style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>Waiting for approval</h2>
+          <div className="flex items-center" style={{ gap: 8, padding: "14px 20px", borderBottom: "1px solid #EEF0F4" }}>
+            <h2 id="wait-h" style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>Waiting for approval</h2>
             <Tag tone="blue">{waiting.length}</Tag>
           </div>
           <div data-testid="waiting">
@@ -100,22 +100,22 @@ function UsersPage() {
                 ? decideAccount({ data: { userId: a.id, approve: yes } })
                 : decideProfile({ data: { userId: a.id, approve: yes } });
               return (
-                <div key={a.id} className="flex items-center flex-wrap" style={{ gap: 14, padding: "14px 20px", borderTop: i ? "1px solid #F0F3F7" : undefined }}>
-                  <span style={{ width: 32, height: 32, borderRadius: 9, background: "#F3F6FA", border: "1px solid #E7ECF2", color: "#4A5668", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <div key={a.id} className="flex items-center flex-wrap" style={{ gap: 14, padding: "14px 20px", borderTop: i ? "1px solid #F2F4F7" : undefined }}>
+                  <span style={{ width: 32, height: 32, borderRadius: 9, background: "#F3F5F8", border: "1px solid #ECEEF2", color: "#3F3F46", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                     {a.approval_state === "pending" ? <UserPlus size={15} /> : <UserCheck size={15} />}
                   </span>
                   <span className="flex flex-col min-w-0" style={{ flex: 1, gap: 3 }}>
-                    <span style={{ fontSize: 13.5, color: "#1B2230" }}>
+                    <span style={{ fontSize: 13.5, color: "#0F0F12" }}>
                       <span style={{ fontWeight: 500 }}>{a.approval_state === "pending" ? "New account" : "Profile change"}</span> · {a.username}
                     </span>
                     {a.approval_state === "pending" ? (
-                      <span style={{ fontSize: 12.5, color: "#5D6878" }}>
+                      <span style={{ fontSize: 12.5, color: "#6B6B76" }}>
                         {a.employee_name ?? a.employee_id}{a.auth_source === "ldap" ? " · directory sign-in" : ""} · asked for by {nameOf.get(a.created_by_employee ?? "") ?? a.created_by_employee ?? "—"}
                       </span>
                     ) : (
-                      <span className="flex flex-wrap" style={{ gap: 6, fontSize: 12.5, color: "#5D6878" }}>
-                        {a.pending_profile?.full_name && <span style={{ background: "#F6F8FB", borderRadius: 6, padding: "0 7px", lineHeight: "22px" }}>Name → <span style={{ color: "#1B2230" }}>{a.pending_profile.full_name}</span></span>}
-                        {a.pending_profile?.email && <span style={{ background: "#F6F8FB", borderRadius: 6, padding: "0 7px", lineHeight: "22px" }}>Email → <span style={{ color: "#1B2230" }}>{a.pending_profile.email}</span></span>}
+                      <span className="flex flex-wrap" style={{ gap: 6, fontSize: 12.5, color: "#6B6B76" }}>
+                        {a.pending_profile?.full_name && <span style={{ background: "#F2F4F7", borderRadius: 6, padding: "0 7px", lineHeight: "22px" }}>Name → <span style={{ color: "#0F0F12" }}>{a.pending_profile.full_name}</span></span>}
+                        {a.pending_profile?.email && <span style={{ background: "#F2F4F7", borderRadius: 6, padding: "0 7px", lineHeight: "22px" }}>Email → <span style={{ color: "#0F0F12" }}>{a.pending_profile.email}</span></span>}
                         <span style={{ lineHeight: "22px" }}>by {nameOf.get(a.pending_profile?.by ?? "") ?? a.pending_profile?.by ?? "—"}</span>
                       </span>
                     )}
@@ -143,7 +143,7 @@ function UsersPage() {
           ]} />
           <label style={{ flex: "0 1 320px", minWidth: 200, position: "relative", display: "block" }}>
             <span className="sr-only">Filter by name, username or department</span>
-            <Search size={14} style={{ position: "absolute", left: 10, top: 11, color: "#8A94A3" }} />
+            <Search size={14} style={{ position: "absolute", left: 10, top: 11, color: "#9A9AA3" }} />
             <input type="search" placeholder="Filter by name, username or department" value={filter} onChange={(e) => setFilter(e.target.value)}
                    style={{ ...field, height: 36, padding: "0 10px 0 31px", fontSize: 13 }} />
           </label>
@@ -152,7 +152,7 @@ function UsersPage() {
         <section aria-label="Accounts" style={{ ...CARD16, overflow: "visible" }}>
           <div style={{ overflowX: "auto", borderRadius: "16px 16px 0 0" }}>
             <div style={{ minWidth: 900 }} data-testid="accounts">
-              <div className="grid" style={{ gridTemplateColumns: COLS, gap: 16, padding: "10px 16px", background: "#FBFCFD", borderBottom: "1px solid #EDF1F5", fontSize: 12.5, color: "#5D6878", borderRadius: "16px 16px 0 0" }}>
+              <div className="grid" style={{ gridTemplateColumns: COLS, gap: 16, padding: "10px 16px", background: "#F7F8FA", borderBottom: "1px solid #EEF0F4", fontSize: 12.5, color: "#6B6B76", borderRadius: "16px 16px 0 0" }}>
                 <span>Account</span><span>Status</span><span>Roles</span><span>Last sign-in</span><span />
               </div>
               {shown.map((a) => (
@@ -169,10 +169,10 @@ function UsersPage() {
                   showSecret={(label, value) => { setSecret({ label, value }); void load(); }}
                 />
               ))}
-              {shown.length === 0 && <div style={{ fontSize: 13, color: "#8A94A3", padding: "18px 16px" }}>No accounts match.</div>}
+              {shown.length === 0 && <div style={{ fontSize: 13, color: "#9A9AA3", padding: "18px 16px" }}>No accounts match.</div>}
             </div>
           </div>
-          <div style={{ padding: "11px 16px", fontSize: 12.5, color: "#8A94A3" }}>Showing {shown.length} of {accounts.length} accounts</div>
+          <div style={{ padding: "11px 16px", fontSize: 12.5, color: "#9A9AA3" }}>Showing {shown.length} of {accounts.length} accounts</div>
         </section>
       </div>
 
@@ -202,8 +202,8 @@ function Shell({ action, children }: { action?: React.ReactNode; children: React
     <div className="mx-auto flex flex-col" style={{ maxWidth: 1280, padding: "18px 28px 48px", gap: 18 }}>
       <div className="flex flex-wrap items-end justify-between" style={{ gap: 12, padding: "4px 2px 0" }}>
         <div className="flex flex-col" style={{ gap: 4, maxWidth: 680 }}>
-          <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230", letterSpacing: "-0.01em" }}>Users</h1>
-          <p style={{ margin: 0, fontSize: 13.5, color: "#5D6878" }}>Accounts for people in the org chart. Every new account or change needs someone else to approve it.</p>
+          <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#0F0F12", letterSpacing: "-0.01em" }}>Users</h1>
+          <p style={{ margin: 0, fontSize: 13.5, color: "#6B6B76" }}>Accounts for people in the org chart. Every new account or change needs someone else to approve it.</p>
         </div>
         {action}
       </div>
@@ -225,15 +225,15 @@ function MfaPolicyCard() {
   ];
   return (
     <section style={{ ...CARD16, overflow: "hidden" }}>
-      <div style={{ padding: "14px 20px", borderBottom: "1px solid #EDF1F5" }}>
-        <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>Two-step sign-in</h2>
+      <div style={{ padding: "14px 20px", borderBottom: "1px solid #EEF0F4" }}>
+        <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>Two-step sign-in</h2>
       </div>
       <div className="grid" role="radiogroup" aria-label="Two-step sign-in" data-testid="mfa-policy"
            style={{ gap: 8, padding: "16px 20px", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
         {choices.map(([v, label, note]) => (
           <label key={v} className="flex items-start" style={{ gap: 10, padding: 12, borderRadius: 10, cursor: "pointer",
-            border: policy === v ? "1.5px solid #6476F2" : "1px solid #E3E8EF", background: policy === v ? "#F7F8FF" : "#FFFFFF" }}>
-            <input type="radio" name="mfa-policy" value={v} checked={policy === v} disabled={busy} style={{ margin: "2px 0 0", accentColor: "#344462" }}
+            border: policy === v ? "1.5px solid #7A9AC8" : "1px solid #EAEAEC", background: policy === v ? "#F4F7FB" : "#FFFFFF" }}>
+            <input type="radio" name="mfa-policy" value={v} checked={policy === v} disabled={busy} style={{ margin: "2px 0 0", accentColor: "#4A6FA5" }}
               onChange={async () => {
                 if (v === "everyone" && !window.confirm("Require two-step sign-in of everybody? Anybody who has not set it up will be asked to before they can do anything.")) return;
                 setBusy(true);
@@ -244,8 +244,8 @@ function MfaPolicyCard() {
                 toast.success(`Two-step sign-in: ${label.toLowerCase()}. It applies from each person's next sign-in.`);
               }} />
             <span className="flex flex-col">
-              <span style={{ fontSize: 13.5, color: "#1B2230" }}>{label}</span>
-              <span style={{ fontSize: 12, color: "#5D6878", marginTop: 2, lineHeight: 1.45 }}>{note}</span>
+              <span style={{ fontSize: 13.5, color: "#0F0F12" }}>{label}</span>
+              <span style={{ fontSize: 12, color: "#6B6B76", marginTop: 2, lineHeight: 1.45 }}>{note}</span>
             </span>
           </label>
         ))}
@@ -276,7 +276,7 @@ function Register({ open, onClose, employees, directory, onDone }: {
 
   const choice = (on: boolean, disabled = false): React.CSSProperties => ({
     display: "flex", alignItems: "flex-start", gap: 10, padding: 12, borderRadius: 10, cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.55 : 1,
-    border: on ? "1.5px solid #6476F2" : "1px solid #E3E8EF", background: on ? "#F7F8FF" : "#FFFFFF",
+    border: on ? "1.5px solid #7A9AC8" : "1px solid #EAEAEC", background: on ? "#F4F7FB" : "#FFFFFF",
   });
 
   return (
@@ -288,8 +288,8 @@ function Register({ open, onClose, employees, directory, onDone }: {
         </button>
       </>}>
       <label className="flex flex-col" style={{ gap: 6 }}>
-        <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>Person</span>
-        <select name="employee" style={{ ...field, color: employeeId ? "#1B2230" : "#5D6878" }} value={employeeId}
+        <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>Person</span>
+        <select name="employee" style={{ ...field, color: employeeId ? "#0F0F12" : "#6B6B76" }} value={employeeId}
           onChange={(e) => {
             setEmployeeId(e.target.value);
             const emp = employees.find((x) => x.employee_id === e.target.value);
@@ -300,23 +300,23 @@ function Register({ open, onClose, employees, directory, onDone }: {
             <option key={e.employee_id} value={e.employee_id}>{e.name} — {e.designation ?? "—"}, {e.department ?? "—"} ({e.employee_id})</option>
           ))}
         </select>
-        <span style={{ fontSize: 12, color: "#8A94A3" }}>From the HR file or directory. One account each.</span>
+        <span style={{ fontSize: 12, color: "#9A9AA3" }}>From the HR file or directory. One account each.</span>
       </label>
       <label className="flex flex-col" style={{ gap: 6 }}>
-        <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>Username</span>
+        <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>Username</span>
         <input name="username" placeholder="e.g. firstname.lastname" style={field} value={username} onChange={(e) => setUsername(e.target.value.toLowerCase())} />
-        <span style={{ fontSize: 12, color: "#8A94A3" }}>3–40 lower-case letters, digits, dots, dashes or underscores.</span>
+        <span style={{ fontSize: 12, color: "#9A9AA3" }}>3–40 lower-case letters, digits, dots, dashes or underscores.</span>
       </label>
       <div role="radiogroup" aria-label="Signs in with" className="flex flex-col" style={{ gap: 8 }}>
-        <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>Signs in with</span>
+        <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>Signs in with</span>
         <label style={choice(!useDirectory)}>
-          <input type="radio" name="signin" checked={!useDirectory} onChange={() => setUseDirectory(false)} style={{ margin: "2px 0 0", accentColor: "#344462" }} />
-          <span className="flex flex-col"><span style={{ fontSize: 13.5, color: "#1B2230" }}>Password from here</span><span style={{ fontSize: 12, color: "#5D6878" }}>Generated now, changed at first sign-in</span></span>
+          <input type="radio" name="signin" checked={!useDirectory} onChange={() => setUseDirectory(false)} style={{ margin: "2px 0 0", accentColor: "#4A6FA5" }} />
+          <span className="flex flex-col"><span style={{ fontSize: 13.5, color: "#0F0F12" }}>Password from here</span><span style={{ fontSize: 12, color: "#6B6B76" }}>Generated now, changed at first sign-in</span></span>
         </label>
         <label style={choice(useDirectory, !directory)}>
-          <input type="radio" name="signin" disabled={!directory} checked={useDirectory} onChange={() => setUseDirectory(true)} style={{ margin: "2px 0 0", accentColor: "#344462" }} />
-          <span className="flex flex-col"><span style={{ fontSize: 13.5, color: "#1B2230" }}>Directory (LDAP) password</span>
-            <span style={{ fontSize: 12, color: "#5D6878" }}>{directory ? "Signs in with their directory password" : "No directory is connected here"}</span></span>
+          <input type="radio" name="signin" disabled={!directory} checked={useDirectory} onChange={() => setUseDirectory(true)} style={{ margin: "2px 0 0", accentColor: "#4A6FA5" }} />
+          <span className="flex flex-col"><span style={{ fontSize: 13.5, color: "#0F0F12" }}>Directory (LDAP) password</span>
+            <span style={{ fontSize: 12, color: "#6B6B76" }}>{directory ? "Signs in with their directory password" : "No directory is connected here"}</span></span>
         </label>
       </div>
       {error && <Notice tone="red">{error}</Notice>}
@@ -355,13 +355,13 @@ function AccountRow({ account: a, self, manage, roles, held, act, showSecret }: 
   }
 
   return (
-    <div className="row" style={{ borderBottom: "1px solid #F0F3F7", position: "relative" }} data-username={a.username}>
+    <div className="row" style={{ borderBottom: "1px solid #F2F4F7", position: "relative" }} data-username={a.username}>
       <div className="grid items-center" style={{ gridTemplateColumns: COLS, gap: 16, padding: "13px 16px" }}>
         <span className="flex items-center min-w-0" style={{ gap: 12 }}>
           <Avatar name={a.employee_name ?? a.full_name ?? a.username} size={32} />
           <span className="flex flex-col min-w-0">
-            <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{a.username}{self && <span style={{ fontWeight: 400, color: "#5D6878" }}> (you)</span>}</span>
-            <span className="truncate" style={{ fontSize: 12.5, color: "#5D6878" }}>
+            <span style={{ fontSize: 13.5, fontWeight: 500, color: "#0F0F12" }}>{a.username}{self && <span style={{ fontWeight: 400, color: "#6B6B76" }}> (you)</span>}</span>
+            <span className="truncate" style={{ fontSize: 12.5, color: "#6B6B76" }}>
               {a.employee_name ?? "Evaluation login"} · {a.department ?? (a.employee_id ? "—" : "Acts as any persona")}
             </span>
           </span>
@@ -384,7 +384,7 @@ function AccountRow({ account: a, self, manage, roles, held, act, showSecret }: 
         </span>
         <span className="flex flex-wrap items-center" style={{ gap: 5 }}>
           {mine.map((r) => (
-            <span key={r.id} className="inline-flex items-center" style={{ gap: 3, fontSize: 12, color: "#3A4FC0", background: "#EEF1FD", borderRadius: 6, padding: canRoles ? "0 4px 0 8px" : "0 8px", lineHeight: "24px" }}>
+            <span key={r.id} className="inline-flex items-center" style={{ gap: 3, fontSize: 12, color: "#3F6399", background: "#EFF3F9", borderRadius: 6, padding: canRoles ? "0 4px 0 8px" : "0 8px", lineHeight: "24px" }}>
               {r.name}
               {canRoles && (
                 <button type="button" title="Take this role away" aria-label={`Take ${r.name} away`}
@@ -393,7 +393,7 @@ function AccountRow({ account: a, self, manage, roles, held, act, showSecret }: 
               )}
             </span>
           ))}
-          {mine.length === 0 && !canRoles && <span style={{ fontSize: 12.5, color: "#8A94A3" }}>{self && manage ? "Nobody changes their own roles" : "None"}</span>}
+          {mine.length === 0 && !canRoles && <span style={{ fontSize: 12.5, color: "#9A9AA3" }}>{self && manage ? "Nobody changes their own roles" : "None"}</span>}
           {canRoles && active.some((r) => !held.includes(r.id)) && (
             <select aria-label={`Give ${a.username} a role`} value="" title="Add a role"
                     onChange={(e) => { const r = active.find((x) => x.id === e.target.value); if (r) void act(`${r.name} given`, () => assignRole({ data: { employeeId: a.employee_id!, roleId: r.id, assign: true } })); }}
@@ -403,19 +403,19 @@ function AccountRow({ account: a, self, manage, roles, held, act, showSecret }: 
             </select>
           )}
         </span>
-        <span style={{ fontSize: 13, color: "#4A5668", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{a.last_login_at ? fmtWhen(a.last_login_at) : "—"}</span>
+        <span style={{ fontSize: 13, color: "#3F3F46", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{a.last_login_at ? fmtWhen(a.last_login_at) : "—"}</span>
         <span style={{ textAlign: "right" }} ref={menuRef as React.RefObject<HTMLSpanElement>}>
           {items.length > 0 && (
             <button type="button" aria-haspopup="menu" aria-expanded={menu} aria-label={`Actions for ${a.username}`} onClick={() => setMenu(!menu)}
-                    style={{ width: 32, height: 32, border: "1px solid #E3E8EF", background: "#FFFFFF", borderRadius: 8, color: "#4A5668", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+                    style={{ width: 32, height: 32, border: "1px solid #EAEAEC", background: "#FFFFFF", borderRadius: 8, color: "#3F3F46", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
               <MoreHorizontal size={16} />
             </button>
           )}
           {menu && (
-            <div role="menu" style={{ position: "absolute", right: 16, top: 50, minWidth: 180, padding: 5, background: "#FFFFFF", border: "1px solid #E3E8EF", borderRadius: 11, boxShadow: "0 12px 32px -8px rgba(20,30,50,0.18)", display: "flex", flexDirection: "column", gap: 1, zIndex: 10, textAlign: "left" }}>
+            <div role="menu" style={{ position: "absolute", right: 16, top: 50, minWidth: 180, padding: 5, background: "#FFFFFF", border: "1px solid #E3E8EF", borderRadius: 11, boxShadow: "0 12px 32px -8px rgba(16,16,24,0.18)", display: "flex", flexDirection: "column", gap: 1, zIndex: 10, textAlign: "left" }}>
               {items.map((it) => (
                 <button key={it.label} type="button" role="menuitem" className="hover:bg-zinc-50" onClick={() => { setMenu(false); it.run(); }}
-                        style={{ display: "flex", alignItems: "center", width: "100%", height: 34, padding: "0 12px", border: 0, background: "transparent", borderRadius: 7, fontSize: 13, textAlign: "left", cursor: "pointer", color: it.danger ? "#B4372D" : "#344050" }}>
+                        style={{ display: "flex", alignItems: "center", width: "100%", height: 34, padding: "0 12px", border: 0, background: "transparent", borderRadius: 7, fontSize: 13, textAlign: "left", cursor: "pointer", color: it.danger ? "#B4372D" : "#27272A" }}>
                   {it.label}
                 </button>
               ))}
@@ -427,11 +427,11 @@ function AccountRow({ account: a, self, manage, roles, held, act, showSecret }: 
       {editing && (
         <div className="flex items-end flex-wrap" style={{ gap: 10, padding: "0 16px 14px 60px", maxWidth: 760 }}>
           <label className="flex flex-col" style={{ gap: 5, flex: 1, minWidth: 180 }}>
-            <span style={{ fontSize: 12.5, color: "#5D6878" }}>Name</span>
+            <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Name</span>
             <input style={{ ...field, height: 36 }} value={name} onChange={(e) => setName(e.target.value)} />
           </label>
           <label className="flex flex-col" style={{ gap: 5, flex: 1, minWidth: 180 }}>
-            <span style={{ fontSize: 12.5, color: "#5D6878" }}>Work email</span>
+            <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Work email</span>
             <input style={{ ...field, height: 36 }} value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
           <button type="button" style={btn} onClick={() => setEditing(false)}>Cancel</button>

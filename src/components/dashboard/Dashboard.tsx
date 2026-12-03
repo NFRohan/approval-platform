@@ -46,10 +46,10 @@ function StatusBadge({ status }: { status: StatusKey }) {
 }
 
 // The design's frame for a panel: hairline, rounded, a breath of shadow.
-const PANEL: React.CSSProperties = { border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)" };
-const HEAD: React.CSSProperties = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "14px 18px", borderBottom: "1px solid #EDF1F5" };
-const H2: React.CSSProperties = { margin: 0, fontSize: 14.5, fontWeight: 500, color: "#1B2230" };
-const MORE: React.CSSProperties = { display: "flex", alignItems: "center", gap: 4, fontSize: 12.5, color: "#5D6878", textDecoration: "none" };
+const PANEL: React.CSSProperties = { border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)" };
+const HEAD: React.CSSProperties = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "14px 18px", borderBottom: "1px solid #EEF0F4" };
+const H2: React.CSSProperties = { margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" };
+const MORE: React.CSSProperties = { display: "flex", alignItems: "center", gap: 4, fontSize: 12.5, color: "#6B6B76", textDecoration: "none" };
 
 type LiveStats = { pending: number; active: number; completedMonth: number; availableForms: number; overdue: number; onHold: number };
 
@@ -104,17 +104,17 @@ type Stat = { label: string; value: number; sub: string; dot?: string; tone?: st
 function StatCard({ s, loading }: { s: Stat; loading?: boolean }) {
   return (
     <div data-stat={s.label} style={{ ...PANEL, padding: "16px 18px", display: "flex", flexDirection: "column", gap: 10 }}>
-      <span className="flex items-start justify-between" style={{ gap: 8, fontSize: 12.5, lineHeight: 1.35, color: "#5D6878" }}>
+      <span className="flex items-start justify-between" style={{ gap: 8, fontSize: 12.5, lineHeight: 1.35, color: "#6B6B76" }}>
         {s.label}
-        <span style={{ width: 26, height: 26, flexShrink: 0, borderRadius: 7, background: "#F3F6FA", border: "1px solid #E7ECF2", display: "flex", alignItems: "center", justifyContent: "center", color: "#5D6878" }}>
+        <span style={{ width: 26, height: 26, flexShrink: 0, borderRadius: 7, background: "#F3F5F8", border: "1px solid #ECEEF2", display: "flex", alignItems: "center", justifyContent: "center", color: "#6B6B76" }}>
           <s.Icon size={13} strokeWidth={1.6} />
         </span>
       </span>
       <span className="flex flex-col items-start" style={{ gap: 4 }}>
-        <span data-stat-value style={{ fontSize: 26, lineHeight: 1.1, fontWeight: 500, letterSpacing: "-0.02em", color: "#1B2230", fontVariantNumeric: "tabular-nums" }}>
-          {loading ? <span className="inline-block rounded-md animate-pulse" style={{ width: 36, height: 26, background: "#F0F3F7" }} /> : s.value}
+        <span data-stat-value style={{ fontSize: 26, lineHeight: 1.1, fontWeight: 500, letterSpacing: "-0.02em", color: "#0F0F12", fontVariantNumeric: "tabular-nums" }}>
+          {loading ? <span className="inline-block rounded-md animate-pulse" style={{ width: 36, height: 26, background: "#F2F4F7" }} /> : s.value}
         </span>
-        <span className="flex items-center" style={{ gap: s.trend ? 5 : 6, fontSize: 12.5, color: s.tone ?? "#5D6878" }}>
+        <span className="flex items-center" style={{ gap: s.trend ? 5 : 6, fontSize: 12.5, color: s.tone ?? "#6B6B76" }}>
           {s.dot && <span style={{ width: 6, height: 6, borderRadius: "50%", background: s.dot }} />}
           {s.trend && <TrendingUp size={12} strokeWidth={1.8} />}
           {s.sub}
@@ -269,7 +269,7 @@ function shortDay(iso: string): string {
 function RecentTable({ rows }: { rows: Recent[] | null }) {
   // The whole row opens the request, as it always has; the link is for the keyboard.
   const navigate = useNavigate();
-  const th: React.CSSProperties = { textAlign: "left", fontSize: 12.5, fontWeight: 400, color: "#5D6878", padding: "9px 18px", background: "#FBFCFD", borderBottom: "1px solid #EDF1F5" };
+  const th: React.CSSProperties = { textAlign: "left", fontSize: 12.5, fontWeight: 400, color: "#6B6B76", padding: "9px 18px", background: "#F7F8FA", borderBottom: "1px solid #EEF0F4" };
   return (
     <section aria-labelledby="recent-h" style={{ ...PANEL, flex: "1.75 1 520px", minWidth: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
       <div style={HEAD}>
@@ -280,25 +280,25 @@ function RecentTable({ rows }: { rows: Recent[] | null }) {
         <table style={{ width: "100%", minWidth: 560, borderCollapse: "collapse", fontSize: 13.5 }}>
           <thead><tr><th scope="col" style={th}>Form</th><th scope="col" style={th}>Submitted</th><th scope="col" style={th}>Status</th><th scope="col" style={th}>Next action</th></tr></thead>
           <tbody>
-            {rows === null && <tr><td colSpan={4} style={{ padding: 18, fontSize: 12.5, color: "#8A94A3" }}>Loading…</td></tr>}
+            {rows === null && <tr><td colSpan={4} style={{ padding: 18, fontSize: 12.5, color: "#9A9AA3" }}>Loading…</td></tr>}
             {rows !== null && rows.length === 0 && (
-              <tr><td colSpan={4} style={{ padding: 18, fontSize: 12.5, color: "#8A94A3" }}>Nothing submitted yet. Pick something from Available Forms.</td></tr>
+              <tr><td colSpan={4} style={{ padding: 18, fontSize: 12.5, color: "#9A9AA3" }}>Nothing submitted yet. Pick something from Available Forms.</td></tr>
             )}
             {(rows ?? []).map((r, i) => {
               const last = i === (rows ?? []).length - 1;
-              const td: React.CSSProperties = { padding: "12px 18px", borderBottom: last ? "none" : "1px solid #F0F3F7" };
+              const td: React.CSSProperties = { padding: "12px 18px", borderBottom: last ? "none" : "1px solid #F2F4F7" };
               return (
-                <tr key={r.id} className="hover:bg-[#FBFCFD] cursor-pointer"
+                <tr key={r.id} className="hover:bg-[#F7F8FA] cursor-pointer"
                   onClick={(e) => { if (!(e.target as HTMLElement).closest("a")) void navigate({ to: "/status/$submissionId", params: { submissionId: r.id } }); }}>
                   <td style={td}>
                     <Link to="/status/$submissionId" params={{ submissionId: r.id }} style={{ textDecoration: "none", display: "block" }}>
-                      <div style={{ color: "#1B2230", fontWeight: 500 }}>{r.form}</div>
-                      {r.sub && <div style={{ fontSize: 12.5, color: "#6B7686", fontVariantNumeric: "tabular-nums" }}>{r.sub}</div>}
+                      <div style={{ color: "#0F0F12", fontWeight: 500 }}>{r.form}</div>
+                      {r.sub && <div style={{ fontSize: 12.5, color: "#71717A", fontVariantNumeric: "tabular-nums" }}>{r.sub}</div>}
                     </Link>
                   </td>
-                  <td style={{ ...td, color: "#3B4553", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{shortDay(r.date)}</td>
+                  <td style={{ ...td, color: "#3F3F46", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{shortDay(r.date)}</td>
                   <td style={{ ...td, whiteSpace: "nowrap" }}><StatusBadge status={r.status} /></td>
-                  <td style={{ ...td, color: "#5D6878" }}>{r.next === "—" ? <span style={{ color: "#8A94A3" }}>—</span> : r.next}</td>
+                  <td style={{ ...td, color: "#6B6B76" }}>{r.next === "—" ? <span style={{ color: "#9A9AA3" }}>—</span> : r.next}</td>
                 </tr>
               );
             })}
@@ -330,8 +330,8 @@ const QUICK: QuickTile[] = [
   },
 ];
 
-const TILE_CLASS = "flex items-center transition-colors hover:bg-[#FBFCFD] hover:border-[#CFD7E2]";
-const TILE_STYLE: React.CSSProperties = { gap: 12, padding: "12px 14px", border: "1px solid #E3E8EF", borderRadius: 11, background: "#FFFFFF", textDecoration: "none" };
+const TILE_CLASS = "flex items-center transition-colors hover:bg-[#F7F8FA] hover:border-[#DCDCE0]";
+const TILE_STYLE: React.CSSProperties = { gap: 12, padding: "12px 14px", border: "1px solid #EAEAEC", borderRadius: 11, background: "#FFFFFF", textDecoration: "none" };
 
 function QuickSubmit() {
   // Template ids are remapped when a tenant is cloned, so the id has to
@@ -352,22 +352,22 @@ function QuickSubmit() {
 
   return (
     <section aria-labelledby="quick-h" style={{ ...PANEL, overflow: "hidden" }}>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 8, padding: "14px 18px", borderBottom: "1px solid #EDF1F5" }}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 8, padding: "14px 18px", borderBottom: "1px solid #EEF0F4" }}>
         <h2 id="quick-h" style={H2}>Quick Submit</h2>
-        <span style={{ fontSize: 12.5, color: "#5D6878" }}>Frequently used forms</span>
+        <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Frequently used forms</span>
       </div>
       <div style={{ padding: "14px 18px 18px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
         {QUICK.map((q) => {
           const face = (sub: string) => (
             <>
-              <span style={{ width: 32, height: 32, borderRadius: 9, background: "#F3F6FA", border: "1px solid #E7ECF2", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "#3B4553" }}>
+              <span style={{ width: 32, height: 32, borderRadius: 9, background: "#F3F5F8", border: "1px solid #ECEEF2", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "#3F3F46" }}>
                 <q.Icon size={15} strokeWidth={1.5} />
               </span>
               <span className="flex flex-col min-w-0" style={{ flex: 1 }}>
-                <span style={{ fontSize: 13.5, color: "#1B2230" }}>{q.label}</span>
-                <span style={{ fontSize: 12.5, color: "#5D6878" }}>{sub}</span>
+                <span style={{ fontSize: 13.5, color: "#0F0F12" }}>{q.label}</span>
+                <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{sub}</span>
               </span>
-              <ChevronRight size={13} strokeWidth={1.6} style={{ color: "#8A94A3" }} />
+              <ChevronRight size={13} strokeWidth={1.6} style={{ color: "#9A9AA3" }} />
             </>
           );
           if (q.kind === "route") {
@@ -424,7 +424,7 @@ function PendingRow({ p, onDone }: { p: PendingItem; onDone: () => void }) {
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           placeholder={mode === "reject" ? "Reason for rejection" : "What do you need?"}
-          style={{ ...plain, width: 200, color: "#1B2230", outline: "none" }}
+          style={{ ...plain, width: 200, color: "#0F0F12", outline: "none" }}
         />
         <button
           onClick={() => void act(mode, reason)}
@@ -434,7 +434,7 @@ function PendingRow({ p, onDone }: { p: PendingItem; onDone: () => void }) {
         >
           {busy ? "…" : "Confirm"}
         </button>
-        <button onClick={() => { setMode(null); setReason(""); }} className="cursor-pointer" style={{ ...plain, color: "#344050" }}>
+        <button onClick={() => { setMode(null); setReason(""); }} className="cursor-pointer" style={{ ...plain, color: "#27272A" }}>
           Cancel
         </button>
       </div>
@@ -443,7 +443,7 @@ function PendingRow({ p, onDone }: { p: PendingItem; onDone: () => void }) {
 
   if (p.needsSignature) {
     return (
-      <Link to="/approvals" search={{ focus: p.subjectId ?? undefined }} style={{ ...plain, color: "#3A4FC0", textDecoration: "none" }}>
+      <Link to="/approvals" search={{ focus: p.subjectId ?? undefined }} style={{ ...plain, color: "#3F6399", textDecoration: "none" }}>
         Sign in queue
       </Link>
     );
@@ -458,7 +458,7 @@ function PendingRow({ p, onDone }: { p: PendingItem; onDone: () => void }) {
       <button onClick={() => setMode("reject")} disabled={busy} className="cursor-pointer" style={{ ...plain, color: "#B4372D", opacity: busy ? 0.5 : 1 }}>
         Reject
       </button>
-      <button onClick={() => setMode("clarification")} disabled={busy} className="cursor-pointer" style={{ ...plain, color: "#344050", opacity: busy ? 0.5 : 1 }}>
+      <button onClick={() => setMode("clarification")} disabled={busy} className="cursor-pointer" style={{ ...plain, color: "#27272A", opacity: busy ? 0.5 : 1 }}>
         Clarify
       </button>
     </div>
@@ -480,13 +480,13 @@ function PendingApprovals({
         <div className="flex items-center" style={{ gap: 8 }}>
           <h2 id="pending-h" style={H2}>Pending Your Approval</h2>
           {pendingCount > 0 && (
-            <span style={{ fontSize: 12.5, color: "#4A5668", background: "#F6F8FB", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>{pendingCount}</span>
+            <span style={{ fontSize: 12.5, color: "#3F3F46", background: "#F2F4F7", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>{pendingCount}</span>
           )}
         </div>
         <Link to="/approvals" className="hover:underline" style={MORE}>View queue <ChevronRight size={12} strokeWidth={1.6} /></Link>
       </div>
-      {rows === null && <div style={{ padding: 18, fontSize: 12.5, color: "#8A94A3" }}>Loading…</div>}
-      {rows !== null && rows.length === 0 && <div style={{ padding: 18, fontSize: 12.5, color: "#8A94A3" }}>Nothing is waiting on you.</div>}
+      {rows === null && <div style={{ padding: 18, fontSize: 12.5, color: "#9A9AA3" }}>Loading…</div>}
+      {rows !== null && rows.length === 0 && <div style={{ padding: 18, fontSize: 12.5, color: "#9A9AA3" }}>Nothing is waiting on you.</div>}
       {(rows ?? []).map((p, i) => {
         const hot = p.overdue || p.due === "Today";
         return (
@@ -494,8 +494,8 @@ function PendingApprovals({
             <div className="flex items-center" style={{ gap: 12 }}>
               <span style={{ width: 32, height: 32, borderRadius: "50%", background: "#E2E8F0", fontSize: 11.5, fontWeight: 500, color: "#344050", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{p.initials}</span>
               <span className="flex flex-col min-w-0" style={{ flex: 1 }}>
-                <span className="truncate" style={{ color: "#1B2230", fontWeight: 500 }}>{p.who}</span>
-                <span className="truncate" style={{ fontSize: 12.5, color: "#5D6878" }}>{p.what}</span>
+                <span className="truncate" style={{ color: "#0F0F12", fontWeight: 500 }}>{p.who}</span>
+                <span className="truncate" style={{ fontSize: 12.5, color: "#6B6B76" }}>{p.what}</span>
               </span>
               <span style={{ fontSize: 12.5, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", color: p.overdue ? "#B4372D" : hot ? "#8A5300" : "#5D6878" }}>
                 {p.overdue ? "Overdue " : p.due === "Today" ? "Due " : "Due "}{p.due === "Today" ? "today" : p.due}
@@ -525,7 +525,7 @@ export function Dashboard() {
   const stats: Stat[] = [
     { label: "Pending Approvals", value: liveStats?.pending ?? 0, sub: liveStats?.overdue ? `${liveStats.overdue} overdue` : "Up to date",
       dot: liveStats?.overdue ? "#D2553F" : "#D99A2B", tone: liveStats?.overdue ? "#B4372D" : undefined, Icon: Clock },
-    { label: "My Active Submissions", value: liveStats?.active ?? 0, sub: liveStats?.onHold ? `${liveStats.onHold} on hold` : "All in progress", dot: "#4F6BED", Icon: FileText },
+    { label: "My Active Submissions", value: liveStats?.active ?? 0, sub: liveStats?.onHold ? `${liveStats.onHold} on hold` : "All in progress", dot: "#5B80B6", Icon: FileText },
     { label: "Completed This Month", value: liveStats?.completedMonth ?? 0, sub: "This month", tone: "#23784F", Icon: CheckCircle2, trend: true },
     { label: "Forms I Can Submit", value: liveStats?.availableForms ?? 0, sub: "Published forms", Icon: Layers },
   ];
@@ -533,17 +533,17 @@ export function Dashboard() {
   return (
     <div className="flex flex-col" style={{ padding: "18px 28px 40px", gap: 16, maxWidth: 1480, margin: "0 auto" }}>
       <div className="flex flex-col" style={{ gap: 3, padding: "4px 2px 6px" }}>
-        <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230", letterSpacing: "-0.01em" }}>
+        <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#0F0F12", letterSpacing: "-0.01em" }}>
           {greeting}, {firstName}
         </h1>
-        <p style={{ margin: 0, fontSize: 13.5, color: "#5D6878" }}>
+        <p style={{ margin: 0, fontSize: 13.5, color: "#6B6B76" }}>
           {loading ? (
-            <span className="inline-block rounded animate-pulse" style={{ width: 280, height: 14, background: "#F0F3F7" }} />
+            <span className="inline-block rounded animate-pulse" style={{ width: 280, height: 14, background: "#F2F4F7" }} />
           ) : (
             <>
               You have{" "}
-              <span style={{ color: "#1B2230" }}>{liveStats.pending} pending approval{liveStats.pending !== 1 ? "s" : ""}</span>{" "}
-              and <span style={{ color: "#1B2230" }}>{liveStats.active} active submission{liveStats.active !== 1 ? "s" : ""}</span>.
+              <span style={{ color: "#0F0F12" }}>{liveStats.pending} pending approval{liveStats.pending !== 1 ? "s" : ""}</span>{" "}
+              and <span style={{ color: "#0F0F12" }}>{liveStats.active} active submission{liveStats.active !== 1 ? "s" : ""}</span>.
             </>
           )}
         </p>

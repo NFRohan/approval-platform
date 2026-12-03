@@ -62,23 +62,23 @@ function PeoplePage() {
 
       <Card title="Sync history">
         {syncs.length === 0 ? (
-          <div style={{ fontSize: 13, color: "#8A94A3" }}>Nothing has been imported yet.</div>
+          <div style={{ fontSize: 13, color: "#9A9AA3" }}>Nothing has been imported yet.</div>
         ) : (
           <div className="flex flex-col" data-testid="sync-history">
             {syncs.map((s) => (
-              <div key={s.id} className="flex items-center gap-3 flex-wrap" style={{ padding: "9px 2px", borderTop: "1px solid #F0F3F7", fontSize: 13 }}>
-                <span style={{ width: 128, color: "#5D6878" }}>{fmtWhen(s.created_at)}</span>
+              <div key={s.id} className="flex items-center gap-3 flex-wrap" style={{ padding: "9px 2px", borderTop: "1px solid #F2F4F7", fontSize: 13 }}>
+                <span style={{ width: 128, color: "#6B6B76" }}>{fmtWhen(s.created_at)}</span>
                 <Pill tone={s.source === "csv" ? "zinc" : "brand"}>
                   {s.source === "csv" ? "HR file" : s.source === "ldap" ? "Directory" : "Daily sync"}
                 </Pill>
                 {s.error ? (
                   <span style={{ color: "#B91C1C" }}>Failed: {s.error}</span>
                 ) : s.result ? (
-                  <span style={{ color: "#344050" }}>
+                  <span style={{ color: "#27272A" }}>
                     {s.result.added} added, {s.result.updated} updated, {s.result.left} left, {s.result.skipped?.length ?? 0} skipped
                   </span>
                 ) : null}
-                <span style={{ marginLeft: "auto", color: "#8A94A3", fontSize: 12 }}>{s.run_by ?? "scheduled"}</span>
+                <span style={{ marginLeft: "auto", color: "#9A9AA3", fontSize: 12 }}>{s.run_by ?? "scheduled"}</span>
               </div>
             ))}
           </div>
@@ -121,7 +121,7 @@ function HrImport({ onDone }: { onDone: () => Promise<void> }) {
         and work email when present. Managers may come after the people who report to them.
       </p>
       {/* A button, not the browser's own picker; the input inside does the choosing. */}
-      <label className="inline-flex items-center gap-2 rounded-md font-medium" style={{ padding: "7px 12px", fontSize: 13, border: "1px solid #E3E8EF", background: "#fff", color: "#344050", cursor: "pointer" }}>
+      <label className="inline-flex items-center gap-2 rounded-md font-medium" style={{ padding: "7px 12px", fontSize: 13, border: "1px solid #EAEAEC", background: "#fff", color: "#27272A", cursor: "pointer" }}>
         <FileUp size={13} /> {file ? file : "Choose a CSV"}
         <input type="file" accept=".csv,text/csv" name="hr-file" style={{ display: "none" }}
                onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ""; }} />
@@ -132,7 +132,7 @@ function HrImport({ onDone }: { onDone: () => Promise<void> }) {
             <Notice tone="red">{file} has no column for: {parsed.missing.join(", ")}.</Notice>
           ) : (
             <>
-              <div style={{ fontSize: 13, color: "#344050" }}>
+              <div style={{ fontSize: 13, color: "#27272A" }}>
                 <strong>{parsed.rows.length}</strong> people in {file}. Columns found:{" "}
                 {Object.entries(parsed.columns).map(([k, v]) => <Pill key={k}>{v} → {k}</Pill>)}
               </div>
@@ -176,7 +176,7 @@ function Directory({ status, onDone }: { status: DirectoryStatus | null; onDone:
       aside={status?.configured ? <Pill tone="green">connected · {status.host}</Pill> : <Pill>not connected</Pill>}
     >
       {!status?.configured ? (
-        <p style={{ fontSize: 13, color: "#4A5668", margin: 0 }}>
+        <p style={{ fontSize: 13, color: "#3F3F46", margin: 0 }}>
           No directory is connected to this organisation. Once one is, people are synced from it every night at 04:00 and
           on demand here, and accounts can sign in with their directory password.
         </p>

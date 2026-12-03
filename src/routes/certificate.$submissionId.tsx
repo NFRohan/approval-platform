@@ -139,7 +139,7 @@ function CertificatePage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen text-sm" style={{ color: "#5D6878" }}>
+      <div className="flex items-center justify-center min-h-screen text-sm" style={{ color: "#6B6B76" }}>
         Loading certificate…
       </div>
     );
@@ -149,11 +149,11 @@ function CertificatePage() {
     return (
       <div className="flex items-center justify-center min-h-screen" style={{ padding: 24 }}>
         <div className="text-center" style={{ maxWidth: 420 }}>
-          <div style={{ fontSize: 16, fontWeight: 500, color: "#1B2230" }}>Certificate not found</div>
-          <p style={{ fontSize: 13.5, color: "#5D6878", lineHeight: 1.55 }}>
+          <div style={{ fontSize: 16, fontWeight: 500, color: "#0F0F12" }}>Certificate not found</div>
+          <p style={{ fontSize: 13.5, color: "#6B6B76", lineHeight: 1.55 }}>
             There is no request with that reference that you can open.
           </p>
-          <Link to="/submissions" className="rounded-md text-sm font-medium inline-block mt-3" style={{ padding: "8px 14px", border: "1px solid #E3E8EF", color: "#344050" }}>My submissions</Link>
+          <Link to="/submissions" className="rounded-md text-sm font-medium inline-block mt-3" style={{ padding: "8px 14px", border: "1px solid #EAEAEC", color: "#27272A" }}>My submissions</Link>
         </div>
       </div>
     );
@@ -163,11 +163,11 @@ function CertificatePage() {
     return (
       <div className="flex items-center justify-center min-h-screen" style={{ padding: 24 }}>
         <div className="text-center" style={{ maxWidth: 420 }}>
-          <div style={{ fontSize: 16, fontWeight: 500, color: "#1B2230" }}>Not cleared yet</div>
-          <p style={{ fontSize: 13.5, color: "#5D6878", lineHeight: 1.55 }}>
+          <div style={{ fontSize: 16, fontWeight: 500, color: "#0F0F12" }}>Not cleared yet</div>
+          <p style={{ fontSize: 13.5, color: "#6B6B76", lineHeight: 1.55 }}>
             The certificate is issued once every department has cleared this request.
           </p>
-          <Link to="/status/$submissionId" params={{ submissionId }} className="rounded-md text-sm font-medium inline-block mt-3" style={{ padding: "8px 14px", border: "1px solid #E3E8EF", color: "#344050" }}>See where it is</Link>
+          <Link to="/status/$submissionId" params={{ submissionId }} className="rounded-md text-sm font-medium inline-block mt-3" style={{ padding: "8px 14px", border: "1px solid #EAEAEC", color: "#27272A" }}>See where it is</Link>
         </div>
       </div>
     );
@@ -178,12 +178,12 @@ function CertificatePage() {
       <div className="flex items-center justify-center min-h-screen" style={{ padding: 24 }}>
         <div className="text-center" style={{ maxWidth: 420 }}>
           <div style={{ fontSize: 16, fontWeight: 500, color: "#1B2230" }}>No clearance certificate for this request</div>
-          <p style={{ fontSize: 13.5, color: "#5D6878", lineHeight: 1.55 }}>
+          <p style={{ fontSize: 13.5, color: "#6B6B76", lineHeight: 1.55 }}>
             A certificate is issued when every department has cleared a leaver. {formName || "This request"} ends in its approval record instead.
           </p>
           <div className="flex gap-3 justify-center mt-4">
             <a href={`/records/${submissionId}`} className="rounded-md text-white text-sm font-medium" style={{ padding: "8px 14px", background: "var(--color-brand-500)" }}>Approval record (PDF)</a>
-            <Link to="/status/$submissionId" params={{ submissionId }} className="rounded-md text-sm font-medium" style={{ padding: "8px 14px", border: "1px solid #E3E8EF", color: "#344050" }}>Back to the request</Link>
+            <Link to="/status/$submissionId" params={{ submissionId }} className="rounded-md text-sm font-medium" style={{ padding: "8px 14px", border: "1px solid #EAEAEC", color: "#27272A" }}>Back to the request</Link>
           </div>
         </div>
       </div>
@@ -193,7 +193,7 @@ function CertificatePage() {
   return (
     <>
       {/* Controls — hidden when printing */}
-      <div className="no-print flex items-center gap-3" style={{ padding: "16px 24px", borderBottom: "1px solid #E3E8EF", background: "#fff" }}>
+      <div className="no-print flex items-center gap-3" style={{ padding: "16px 24px", borderBottom: "1px solid #EAEAEC", background: "#fff" }}>
         <Link to="/status/$submissionId" params={{ submissionId }} className="inline-flex items-center gap-1.5 text-sm" style={{ color: "#5D6878" }}>
           <ArrowLeft size={14} /> Back to status
         </Link>
@@ -213,14 +213,14 @@ function CertificatePage() {
             maxWidth: 720,
             margin: "0 auto",
             background: "#fff",
-            border: "1px solid #E3E8EF",
+            border: "1px solid #EAEAEC",
             borderRadius: 16,
             overflow: "hidden",
             boxShadow: "0 4px 24px rgba(0,0,0,0.06)",
           }}
         >
           {/* Header stripe */}
-          <div style={{ background: "#3A4FC0", padding: "28px 40px 24px" }}>
+          <div style={{ background: "#4A6FA5", padding: "28px 40px 24px" }}>
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-white font-medium" style={{ fontSize: 22, letterSpacing: "-0.01em" }}>{org || "\u00a0"}</div>
@@ -236,30 +236,30 @@ function CertificatePage() {
 
           {/* Certificate title */}
           <div style={{ padding: "32px 40px 0", textAlign: "center" }}>
-            <h1 style={{ fontSize: 24, fontWeight: 500, color: "#1B2230", margin: "0 0 8px", letterSpacing: "-0.01em" }}>
+            <h1 style={{ fontSize: 24, fontWeight: 500, color: "#0F0F12", margin: "0 0 8px", letterSpacing: "-0.01em" }}>
               Company Clearance Certificate
             </h1>
-            <p style={{ fontSize: 13, color: "#5D6878", margin: 0 }}>
+            <p style={{ fontSize: 13, color: "#6B6B76", margin: 0 }}>
               This certifies that the following employee has completed all required clearance formalities.
             </p>
           </div>
 
           {/* Employee card */}
-          <div style={{ margin: "28px 40px 0", padding: "20px 24px", background: "#F5F7FF", border: "1px solid #D3DAF7", borderRadius: 12 }}>
+          <div style={{ margin: "28px 40px 0", padding: "20px 24px", background: "#F4F7FB", border: "1px solid #DCE5F2", borderRadius: 12 }}>
             <div className="flex items-center gap-4">
               <div
                 className="flex items-center justify-center rounded-full font-medium text-white"
-                style={{ width: 52, height: 52, background: "#3A4FC0", fontSize: 18, flexShrink: 0 }}
+                style={{ width: 52, height: 52, background: "#4A6FA5", fontSize: 18, flexShrink: 0 }}
               >
                 {submitter ? initials(submitter.name) : "?"}
               </div>
               <div>
-                <div style={{ fontSize: 18, fontWeight: 500, color: "#1B2230" }}>{submitter?.name ?? "—"}</div>
-                <div style={{ fontSize: 13, color: "#5D6878", marginTop: 2 }}>
+                <div style={{ fontSize: 18, fontWeight: 500, color: "#0F0F12" }}>{submitter?.name ?? "—"}</div>
+                <div style={{ fontSize: 13, color: "#6B6B76", marginTop: 2 }}>
                   {submitter?.designation ?? "—"}
                   {department ? ` · ${department}` : submitter?.department ? ` · ${submitter.department}` : ""}
                 </div>
-                <div style={{ fontSize: 12, color: "#8A94A3", marginTop: 1, fontFamily: "monospace" }}>
+                <div style={{ fontSize: 12, color: "#9A9AA3", marginTop: 1, fontFamily: "monospace" }}>
                   {submitter?.employee_id ?? "—"}
                 </div>
               </div>
@@ -274,9 +274,9 @@ function CertificatePage() {
               { label: "Date Submitted", value: fmtDate(submittedAt) },
               { label: "Certificate Issued", value: fmtDate(new Date().toISOString()) },
             ].map(({ label, value }) => (
-              <div key={label} style={{ padding: "12px 16px", background: "#FBFCFD", border: "1px solid #F0F3F7", borderRadius: 8 }}>
-                <div style={{ fontSize: 10.5, fontWeight: 500, letterSpacing: "0.08em", textTransform: "uppercase", color: "#8A94A3", marginBottom: 4 }}>{label}</div>
-                <div style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>{value}</div>
+              <div key={label} style={{ padding: "12px 16px", background: "#F7F8FA", border: "1px solid #F2F4F7", borderRadius: 8 }}>
+                <div style={{ fontSize: 10.5, fontWeight: 500, letterSpacing: "0.08em", textTransform: "uppercase", color: "#9A9AA3", marginBottom: 4 }}>{label}</div>
+                <div style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>{value}</div>
               </div>
             ))}
           </div>
@@ -284,23 +284,23 @@ function CertificatePage() {
           {/* Approval signatures */}
           {approvals.length > 0 && (
             <div style={{ margin: "24px 40px 0" }}>
-              <div style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.12em", textTransform: "uppercase", color: "#4A5668", marginBottom: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.12em", textTransform: "uppercase", color: "#3F3F46", marginBottom: 12 }}>
                 Approved By
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 12 }}>
                 {approvals.map((appr) => {
                   const emp = appr.approver_user_id ? employees[appr.approver_user_id] : undefined;
                   return (
-                    <div key={appr.id} style={{ padding: "14px 16px", border: "1px solid #E3E8EF", borderRadius: 10, background: "#FBFCFD" }}>
+                    <div key={appr.id} style={{ padding: "14px 16px", border: "1px solid #EAEAEC", borderRadius: 10, background: "#F7F8FA" }}>
                       <div
                         className="flex items-center justify-center rounded-full font-medium text-white mb-2"
                         style={{ width: 32, height: 32, background: "#22C55E", fontSize: 12 }}
                       >
                         ✓
                       </div>
-                      <div style={{ fontSize: 13, fontWeight: 500, color: "#1B2230", lineHeight: 1.3 }}>{emp?.name ?? appr.approver_user_id}</div>
-                      <div style={{ fontSize: 11, color: "#5D6878", marginTop: 2 }}>{emp?.designation ?? "Approver"}</div>
-                      <div style={{ fontSize: 11.5, color: "#4A5668", marginTop: 6 }}>{fmtDate(appr.acted_at)}</div>
+                      <div style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12", lineHeight: 1.3 }}>{emp?.name ?? appr.approver_user_id}</div>
+                      <div style={{ fontSize: 11, color: "#6B6B76", marginTop: 2 }}>{emp?.designation ?? "Approver"}</div>
+                      <div style={{ fontSize: 11.5, color: "#3F3F46", marginTop: 6 }}>{fmtDate(appr.acted_at)}</div>
                     </div>
                   );
                 })}
@@ -321,12 +321,12 @@ function CertificatePage() {
                   <div style={{ height: 56, display: "flex", alignItems: "flex-end" }}>
                     {final.signature
                       ? <img src={final.signature} alt={`Signature of ${who?.name ?? "the signatory"}`} style={{ maxHeight: 56, maxWidth: 220 }} />
-                      : <span style={{ fontFamily: "'Brush Script MT', 'Segoe Script', cursive", fontSize: 28, color: "#1E1B4B" }}>{who?.name ?? ""}</span>}
+                      : <span style={{ fontFamily: "'Brush Script MT', 'Segoe Script', cursive", fontSize: 28, color: "#223853" }}>{who?.name ?? ""}</span>}
                   </div>
-                  <div style={{ borderTop: "1px solid #1B2230", marginTop: 4, paddingTop: 6, width: 240 }}>
-                    <div style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>{who?.name ?? final.approver_user_id}</div>
-                    <div style={{ fontSize: 11.5, color: "#4A5668" }}>{who?.designation ?? "Authorised signatory"}{org ? `, ${org}` : ""}</div>
-                    <div style={{ fontSize: 11, color: "#5D6878", marginTop: 2 }}>Authorised signatory · {issued}</div>
+                  <div style={{ borderTop: "1px solid #0F0F12", marginTop: 4, paddingTop: 6, width: 240 }}>
+                    <div style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>{who?.name ?? final.approver_user_id}</div>
+                    <div style={{ fontSize: 11.5, color: "#3F3F46" }}>{who?.designation ?? "Authorised signatory"}{org ? `, ${org}` : ""}</div>
+                    <div style={{ fontSize: 11, color: "#6B6B76", marginTop: 2 }}>Authorised signatory · {issued}</div>
                   </div>
                 </div>
                 <Seal org={org || "Approval Management"} date={issued} />
@@ -339,7 +339,7 @@ function CertificatePage() {
             style={{
               margin: "28px 40px 0",
               paddingTop: 20,
-              borderTop: "1px dashed #E3E8EF",
+              borderTop: "1px dashed #EAEAEC",
               display: "flex",
               alignItems: "flex-start",
               gap: 20,
@@ -347,14 +347,14 @@ function CertificatePage() {
             }}
           >
             <div style={{ flexShrink: 0 }}>
-              <QRCodeSVG value={verifyUrl} size={88} fgColor="#1B2230" bgColor="#fff" />
-              <div style={{ fontSize: 9.5, color: "#8A94A3", marginTop: 4, textAlign: "center" }}>Scan to verify</div>
+              <QRCodeSVG value={verifyUrl} size={88} fgColor="#0F0F12" bgColor="#fff" />
+              <div style={{ fontSize: 9.5, color: "#9A9AA3", marginTop: 4, textAlign: "center" }}>Scan to verify</div>
             </div>
-            <div style={{ fontSize: 12, color: "#5D6878", lineHeight: 1.6 }}>
-              <div style={{ fontWeight: 500, color: "#4A5668", marginBottom: 4 }}>Document Authenticity</div>
+            <div style={{ fontSize: 12, color: "#6B6B76", lineHeight: 1.6 }}>
+              <div style={{ fontWeight: 500, color: "#3F3F46", marginBottom: 4 }}>Document Authenticity</div>
               This certificate is issued by the Approval Management System and is valid as an official record of clearance.
               Verify authenticity by scanning the QR code or visiting:
-              <div style={{ fontSize: 11, fontFamily: "monospace", color: "#8A94A3", marginTop: 4, wordBreak: "break-all" }}>{verifyUrl}</div>
+              <div style={{ fontSize: 11, fontFamily: "monospace", color: "#9A9AA3", marginTop: 4, wordBreak: "break-all" }}>{verifyUrl}</div>
             </div>
           </div>
         </div>
@@ -381,8 +381,8 @@ function Seal({ org, date }: { org: string; date: string }) {
       <defs>
         <path id="seal-ring" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
       </defs>
-      <circle cx="60" cy="60" r="57" fill="none" stroke="#3A4FC0" strokeWidth="2.5" />
-      <circle cx="60" cy="60" r="35" fill="none" stroke="#3A4FC0" strokeWidth="1.2" />
+      <circle cx="60" cy="60" r="57" fill="none" stroke="#3F6399" strokeWidth="2.5" />
+      <circle cx="60" cy="60" r="35" fill="none" stroke="#3F6399" strokeWidth="1.2" />
       <text fontSize="9.5" fontWeight="700" letterSpacing="1.4" fill="#3A4FC0">
         <textPath href="#seal-ring" textLength="272" lengthAdjust="spacingAndGlyphs">{ring.repeat(Math.max(1, Math.ceil(28 / ring.length)))}</textPath>
       </text>

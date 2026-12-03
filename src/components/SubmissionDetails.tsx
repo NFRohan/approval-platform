@@ -55,9 +55,9 @@ export function SubmissionDetails({ submissionId, formTemplateId }: { submission
 
   if (!rows || rows.length === 0) return null;
   return (
-    <section className="bg-white mb-4" style={{ border: "1px solid #E3E8EF", borderRadius: 14, boxShadow: "0 1px 2px rgba(30,45,70,0.04)", overflow: "hidden" }} data-testid="submission-details">
-      <div className="flex items-center gap-2" style={{ padding: "14px 18px", borderBottom: "1px solid #EDF1F5", fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>
-        <FileText size={15} strokeWidth={1.6} style={{ color: "#5D6878" }} /> Details
+    <section className="bg-white mb-4" style={{ border: "1px solid #E3E8EF", borderRadius: 14, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", overflow: "hidden" }} data-testid="submission-details">
+      <div className="flex items-center gap-2" style={{ padding: "14px 18px", borderBottom: "1px solid #EEF0F4", fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>
+        <FileText size={15} strokeWidth={1.6} style={{ color: "#6B6B76" }} /> Details
       </div>
       {/* Two answers to a row, as the design lays them out; a long one, or a
           section heading, takes the row to itself. */}
@@ -65,16 +65,16 @@ export function SubmissionDetails({ submissionId, formTemplateId }: { submission
         {rows.map((r, i) => {
           if (r.header) {
             return (
-              <div key={i} className="sm:col-span-2" style={{ padding: "14px 18px 4px", fontSize: 13, fontWeight: 500, color: "#1B2230", borderTop: i ? "1px solid #EDF1F5" : undefined }}>
+              <div key={i} className="sm:col-span-2" style={{ padding: "14px 18px 4px", fontSize: 13, fontWeight: 500, color: "#0F0F12", borderTop: i ? "1px solid #EEF0F4" : undefined }}>
                 {r.label}
               </div>
             );
           }
           const long = (r.value ?? "").length > 70 || (r.value ?? "").includes(String.fromCharCode(10));
           return (
-            <div key={i} className={long ? "sm:col-span-2" : undefined} style={{ padding: "12px 18px", borderTop: "1px solid #F0F3F7", minWidth: 0 }}>
-              <div style={{ fontSize: 12.5, color: "#5D6878", lineHeight: 1.45 }}>{r.label}</div>
-              <div style={{ marginTop: 2, fontSize: 13.5, color: "#1B2230", lineHeight: 1.55, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+            <div key={i} className={long ? "sm:col-span-2" : undefined} style={{ padding: "12px 18px", borderTop: "1px solid #F2F4F7", minWidth: 0 }}>
+              <div style={{ fontSize: 12.5, color: "#6B6B76", lineHeight: 1.45 }}>{r.label}</div>
+              <div style={{ marginTop: 2, fontSize: 13.5, color: "#0F0F12", lineHeight: 1.55, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                 {(() => {
                   const file = files.find((a) => a.field_name === r.label);
                   return file ? <AttachmentLink file={file} /> : formatValue(r.value);

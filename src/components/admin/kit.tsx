@@ -13,7 +13,7 @@ export const inputStyle: CSSProperties = {
   border: "1px solid #E3E8EF",
   borderRadius: 8,
   background: "#fff",
-  color: "#1B2230",
+  color: "#0F0F12",
   boxSizing: "border-box",
   fontFamily: "inherit",
 };
@@ -23,7 +23,7 @@ export function Page({ title, intro, children, wide, full }: { title: string; in
     <div className={full || wide ? "mx-auto max-w-[1480px]" : "max-w-3xl mx-auto"} style={{ padding: "18px 28px 40px" }}>
       <div style={{ padding: "4px 2px 6px", marginBottom: 14 }}>
         <h1 style={{ fontSize: 15, fontWeight: 500, letterSpacing: "-0.01em", color: "#1B2230", margin: 0 }}>{title}</h1>
-        {intro && <p style={{ marginTop: 3, fontSize: 13.5, color: "#5D6878", lineHeight: 1.55, maxWidth: 760 }}>{intro}</p>}
+        {intro && <p style={{ marginTop: 3, fontSize: 13.5, color: "#6B6B76", lineHeight: 1.55, maxWidth: 760 }}>{intro}</p>}
       </div>
       {children}
     </div>
@@ -31,14 +31,14 @@ export function Page({ title, intro, children, wide, full }: { title: string; in
 }
 
 /** A card's frame, as the design draws it. */
-export const CARD: CSSProperties = { border: "1px solid #E3E8EF", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(30,45,70,0.04)" };
+export const CARD: CSSProperties = { border: "1px solid #EAEAEC", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)" };
 
 export function Card({ title, aside, children, style }: { title?: ReactNode; aside?: ReactNode; children: ReactNode; style?: CSSProperties }) {
   return (
     <section className="bg-white mb-4" style={{ ...CARD, overflow: "hidden", ...style }}>
       {(title || aside) && (
-        <div className="flex items-center justify-between gap-3" style={{ padding: "14px 18px", borderBottom: "1px solid #EDF1F5" }}>
-          {title && <h2 style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230", margin: 0 }}>{title}</h2>}
+        <div className="flex items-center justify-between gap-3" style={{ padding: "14px 18px", borderBottom: "1px solid #EEF0F4" }}>
+          {title && <h2 style={{ fontSize: 14.5, fontWeight: 500, color: "#0F0F12", margin: 0 }}>{title}</h2>}
           {aside}
         </div>
       )}
@@ -50,9 +50,10 @@ export function Card({ title, aside, children, style }: { title?: ReactNode; asi
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>{label}</span>
+      <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>{label}</span>
       {children}
-      {hint && <span style={{ fontSize: 11.5, color: "#5D6878" }}>{hint}</span>}
+      {/* The redesign drops explanatory hints; a hint that holds a control (a button, a link) stays. */}
+      {hint && typeof hint !== "string" && <span style={{ fontSize: 11.5, color: "#6B6B76" }}>{hint}</span>}
     </label>
   );
 }
@@ -60,7 +61,7 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 type Tone = "brand" | "plain" | "danger" | "good";
 
 /** The primary action's fill: slate-navy, as the design draws it. */
-export const PRIMARY = "linear-gradient(180deg, #45577A 0%, #344462 100%)";
+export const PRIMARY = "linear-gradient(180deg, #5B80B6 0%, #4A6FA5 100%)";
 
 export function Button({
   children, onClick, tone = "plain", busy, disabled, type = "button", small, title, name,
@@ -70,9 +71,9 @@ export function Button({
 }) {
   const palette: Record<Tone, CSSProperties> = {
     brand:  { background: PRIMARY, color: "#fff", border: "1px solid transparent" },
-    plain:  { background: "#fff", color: "#344050", border: "1px solid #E3E8EF" },
-    danger: { background: "#fff", color: "#B4372D", border: "1px solid #E3E8EF" },
-    good:   { background: "#fff", color: "#1F6B47", border: "1px solid #E3E8EF" },
+    plain:  { background: "#fff", color: "#27272A", border: "1px solid #EAEAEC" },
+    danger: { background: "#fff", color: "#B4372D", border: "1px solid #EAEAEC" },
+    good:   { background: "#fff", color: "#1F6B47", border: "1px solid #EAEAEC" },
   };
   const off = disabled || busy;
   return (
@@ -105,8 +106,8 @@ export const PILL: Record<string, { bg: string; fg: string; bd: string; dot: str
   green:  { bg: "#EAF6EF", fg: "#1F6B47", bd: "#CDEBDB", dot: "#2F9E6B" },
   amber:  { bg: "#FDF4E3", fg: "#8A5300", bd: "#F3DFB5", dot: "#D99A2B" },
   red:    { bg: "#FCEDEB", fg: "#B4372D", bd: "#F3CFCA", dot: "#D2553F" },
-  zinc:   { bg: "#F0F3F7", fg: "#4A5668", bd: "#E3E8EF", dot: "#8A94A3" },
-  brand:  { bg: "#EEF1FD", fg: "#3A4FC0", bd: "#D3DAF7", dot: "#4F6BED" },
+  zinc:   { bg: "#F2F4F7", fg: "#3F3F46", bd: "#EAEAEC", dot: "#9A9AA3" },
+  brand:  { bg: "#EFF3F9", fg: "#3F6399", bd: "#DCE5F2", dot: "#5B80B6" },
 };
 
 export function Pill({ children, tone = "zinc", title, dot }: { children: ReactNode; tone?: keyof typeof PILL; title?: string; dot?: boolean }) {
@@ -135,8 +136,8 @@ export function Notice({ children, tone = "amber" }: { children: ReactNode; tone
 /** Shown in place of a screen the acting person has no permission for. The database refuses regardless. */
 export function NoPermission({ need }: { need: string }) {
   return (
-    <div className="rounded-xl text-center" style={{ padding: "48px 24px", border: "1px dashed #E3E8EF", color: "#5D6878", fontSize: 13.5 }}>
-      <ShieldAlert size={22} style={{ margin: "0 auto 10px", color: "#8A94A3" }} />
+    <div className="rounded-xl text-center" style={{ padding: "48px 24px", border: "1px dashed #E3E8EF", color: "#6B6B76", fontSize: 13.5 }}>
+      <ShieldAlert size={22} style={{ margin: "0 auto 10px", color: "#9A9AA3" }} />
       This needs the <strong>{need}</strong> permission, which your roles do not grant.
     </div>
   );

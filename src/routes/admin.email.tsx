@@ -96,12 +96,12 @@ function Log() {
       <div className="flex items-center gap-2 flex-wrap mb-3">
         {(["sent", "captured", "queued", "failed", "skipped"] as const).map((s) => (
           <button key={s} type="button" onClick={() => setStatus(status === s ? "" : s)} data-testid={`count-${s}`}
-            className="rounded-lg text-left" style={{ padding: "8px 12px", minWidth: 96, border: `1px solid ${status === s ? "#D3DAF7" : "#E3E8EF"}`, background: status === s ? "#EEF1FD" : "#fff", cursor: "pointer" }}>
-            <div style={{ fontSize: 11.5, color: "#5D6878" }}>{STATUS[s].word}</div>
-            <div style={{ fontSize: 18, fontWeight: 500, color: "#1B2230", fontVariantNumeric: "tabular-nums" }}>{counts[s] ?? 0}</div>
+            className="rounded-lg text-left" style={{ padding: "8px 12px", minWidth: 96, border: `1px solid ${status === s ? "#DCE5F2" : "#EAEAEC"}`, background: status === s ? "#EFF3F9" : "#fff", cursor: "pointer" }}>
+            <div style={{ fontSize: 11.5, color: "#6B6B76" }}>{STATUS[s].word}</div>
+            <div style={{ fontSize: 18, fontWeight: 500, color: "#0F0F12", fontVariantNumeric: "tabular-nums" }}>{counts[s] ?? 0}</div>
           </button>
         ))}
-        <span style={{ fontSize: 11.5, color: "#8A94A3" }}>last 30 days</span>
+        <span style={{ fontSize: 11.5, color: "#9A9AA3" }}>last 30 days</span>
         <div className="flex items-center gap-2" style={{ marginLeft: "auto" }}>
           <select aria-label="Kind" style={control} value={kind} onChange={(e) => setKind(e.target.value)}>
             <option value="">Every kind</option>
@@ -114,22 +114,22 @@ function Log() {
       </div>
 
       <div className="grid gap-4" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.05fr)" }}>
-        <div className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", maxHeight: 720, overflowY: "auto" }} data-testid="email-log">
+        <div className="rounded-xl bg-white" style={{ border: "1px solid #EAEAEC", maxHeight: 720, overflowY: "auto" }} data-testid="email-log">
           {entries.map((e) => {
             const s = STATUS[e.status] ?? STATUS.queued;
             const on = e.id === selected;
             return (
               <button key={e.id} type="button" onClick={() => setSelected(e.id)}
                 className="w-full text-left" data-email-kind={e.kind}
-                style={{ display: "block", padding: "10px 14px", border: "none", borderBottom: "1px solid #F0F3F7", background: on ? "#F5F5FF" : "#fff", cursor: "pointer", borderLeft: `3px solid ${on ? "#3A4FC0" : "transparent"}` }}>
+                style={{ display: "block", padding: "10px 14px", border: "none", borderBottom: "1px solid #F2F4F7", background: on ? "#F4F7FB" : "#fff", cursor: "pointer", borderLeft: `3px solid ${on ? "#3F6399" : "transparent"}` }}>
                 <div className="flex items-center gap-2">
-                  <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230", flex: 1, minWidth: 0 }} className="truncate">
+                  <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12", flex: 1, minWidth: 0 }} className="truncate">
                     {e.subject ?? e.title ?? kindLabel(e.kind)}
                   </span>
-                  {e.attachment_names.length > 0 && <Paperclip size={12} style={{ color: "#5D6878" }} />}
+                  {e.attachment_names.length > 0 && <Paperclip size={12} style={{ color: "#6B6B76" }} />}
                   <Pill tone={s.tone}>{s.word}</Pill>
                 </div>
-                <div className="flex items-center gap-2" style={{ fontSize: 11.5, color: "#5D6878", marginTop: 3 }}>
+                <div className="flex items-center gap-2" style={{ fontSize: 11.5, color: "#6B6B76", marginTop: 3 }}>
                   <span className="truncate" style={{ flex: 1, minWidth: 0 }}>To {e.recipient ?? e.recipient_id ?? "—"} {e.to_address ? `<${e.to_address}>` : ""}</span>
                   <span>{fmtWhen(e.created_at)}</span>
                 </div>
@@ -137,7 +137,7 @@ function Log() {
             );
           })}
           {entries.length === 0 && (
-            <div className="flex flex-col items-center" style={{ padding: "48px 20px", color: "#8A94A3", fontSize: 13 }}>
+            <div className="flex flex-col items-center" style={{ padding: "48px 20px", color: "#9A9AA3", fontSize: 13 }}>
               <Inbox size={22} style={{ marginBottom: 8 }} /> No emails match.
             </div>
           )}
@@ -156,26 +156,26 @@ function Preview({ id, entry, canManage, onRetry }: { id: string | null; entry: 
     void getEmail({ data: { id } }).then((r) => (r.ok ? setMail(r) : toast.error(r.error)));
   }, [id, entry?.status]);
 
-  if (!entry) return <div className="rounded-xl" style={{ border: "1px dashed #E3E8EF", padding: 40, textAlign: "center", color: "#8A94A3", fontSize: 13 }}>Choose an email to read it.</div>;
+  if (!entry) return <div className="rounded-xl" style={{ border: "1px dashed #EAEAEC", padding: 40, textAlign: "center", color: "#9A9AA3", fontSize: 13 }}>Choose an email to read it.</div>;
   return (
-    <div className="rounded-xl bg-white flex flex-col" style={{ border: "1px solid #E3E8EF", overflow: "hidden" }} data-testid="email-preview">
-      <div style={{ padding: "12px 16px", borderBottom: "1px solid #F0F3F7", fontSize: 12.5 }}>
+    <div className="rounded-xl bg-white flex flex-col" style={{ border: "1px solid #EAEAEC", overflow: "hidden" }} data-testid="email-preview">
+      <div style={{ padding: "12px 16px", borderBottom: "1px solid #F2F4F7", fontSize: 12.5 }}>
         <div className="grid" style={{ gridTemplateColumns: "84px 1fr", rowGap: 4 }}>
-          <span style={{ color: "#8A94A3" }}>To</span><span>{entry.recipient ?? "—"} {mail?.to ? <span style={{ color: "#5D6878" }}>&lt;{mail.to}&gt;</span> : null}</span>
-          <span style={{ color: "#8A94A3" }}>Subject</span><span style={{ fontWeight: 500 }}>{mail?.subject ?? entry.subject ?? "…"}</span>
-          <span style={{ color: "#8A94A3" }}>Kind</span><span>{kindLabel(entry.kind)}</span>
-          <span style={{ color: "#8A94A3" }}>Written</span><span>{fmtWhen(entry.created_at)}{entry.sent_at ? ` · delivered ${fmtWhen(entry.sent_at)}` : ""}{entry.attempts > 1 ? ` · ${entry.attempts} attempts` : ""}</span>
-          {entry.attachment_names.length > 0 && (<><span style={{ color: "#8A94A3" }}>Attached</span><span className="flex flex-wrap gap-1.5">{entry.attachment_names.map((a) => <Pill key={a}><Paperclip size={10} style={{ marginRight: 4 }} />{a}</Pill>)}</span></>)}
+          <span style={{ color: "#9A9AA3" }}>To</span><span>{entry.recipient ?? "—"} {mail?.to ? <span style={{ color: "#6B6B76" }}>&lt;{mail.to}&gt;</span> : null}</span>
+          <span style={{ color: "#9A9AA3" }}>Subject</span><span style={{ fontWeight: 500 }}>{mail?.subject ?? entry.subject ?? "…"}</span>
+          <span style={{ color: "#9A9AA3" }}>Kind</span><span>{kindLabel(entry.kind)}</span>
+          <span style={{ color: "#9A9AA3" }}>Written</span><span>{fmtWhen(entry.created_at)}{entry.sent_at ? ` · delivered ${fmtWhen(entry.sent_at)}` : ""}{entry.attempts > 1 ? ` · ${entry.attempts} attempts` : ""}</span>
+          {entry.attachment_names.length > 0 && (<><span style={{ color: "#9A9AA3" }}>Attached</span><span className="flex flex-wrap gap-1.5">{entry.attachment_names.map((a) => <Pill key={a}><Paperclip size={10} style={{ marginRight: 4 }} />{a}</Pill>)}</span></>)}
         </div>
-        {entry.error && <div style={{ marginTop: 8, color: entry.status === "skipped" ? "#5D6878" : "#B91C1C" }}>{entry.error}</div>}
+        {entry.error && <div style={{ marginTop: 8, color: entry.status === "skipped" ? "#6B6B76" : "#B91C1C" }}>{entry.error}</div>}
         {canManage && entry.status === "failed" && (
           <div style={{ marginTop: 8 }}><Button small onClick={() => onRetry(entry.id)}><RotateCcw size={12} /> Try again</Button></div>
         )}
         {entry.status === "queued" && <div style={{ marginTop: 8, fontSize: 12, color: "#B45309" }}>Not delivered yet — shown as it will be sent.</div>}
       </div>
       {mail ? (
-        <iframe title="Email preview" sandbox="" srcDoc={mail.html} style={{ width: "100%", height: 560, border: "none", background: "#F0F3F7" }} />
-      ) : <div style={{ padding: 40, color: "#8A94A3", fontSize: 13 }}>Loading…</div>}
+        <iframe title="Email preview" sandbox="" srcDoc={mail.html} style={{ width: "100%", height: 560, border: "none", background: "#F2F4F7" }} />
+      ) : <div style={{ padding: 40, color: "#9A9AA3", fontSize: 13 }}>Loading…</div>}
     </div>
   );
 }
@@ -201,11 +201,11 @@ function Templates({ canEdit }: { canEdit: boolean }) {
       <div className="rounded-xl bg-white" style={{ border: "1px solid #E3E8EF", padding: 8, alignSelf: "start" }} data-testid="template-list">
         {groups.map(([g, ts]) => (
           <div key={g} style={{ marginBottom: 6 }}>
-            <div style={{ fontSize: 10.5, fontWeight: 500, color: "#8A94A3", textTransform: "uppercase", letterSpacing: "0.05em", padding: "8px 8px 4px" }}>{g}</div>
+            <div style={{ fontSize: 10.5, fontWeight: 500, color: "#9A9AA3", textTransform: "uppercase", letterSpacing: "0.05em", padding: "8px 8px 4px" }}>{g}</div>
             {ts.map((x) => (
               <button key={x.kind} type="button" onClick={() => setKind(x.kind)}
                 className="w-full text-left flex items-center gap-2 rounded-md"
-                style={{ padding: "6px 8px", border: "none", background: x.kind === kind ? "#EEF1FD" : "transparent", cursor: "pointer", fontSize: 12.5, color: x.enabled ? "#1B2230" : "#8A94A3" }}>
+                style={{ padding: "6px 8px", border: "none", background: x.kind === kind ? "#EFF3F9" : "transparent", cursor: "pointer", fontSize: 12.5, color: x.enabled ? "#0F0F12" : "#9A9AA3" }}>
                 <span style={{ flex: 1 }}>{x.label}</span>
                 {(x.subject || x.body) && <Pill tone="brand">custom</Pill>}
                 {!x.enabled && <Pill>off</Pill>}
@@ -241,16 +241,16 @@ function TemplateEditor({ t, canEdit, onSaved }: { t: TemplateEntry; canEdit: bo
 
   return (
     <div className="grid gap-4" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)" }}>
-      <div className="rounded-xl bg-white flex flex-col gap-3.5" style={{ border: "1px solid #E3E8EF", padding: 18 }} data-testid="template-editor">
+      <div className="rounded-xl bg-white flex flex-col gap-3.5" style={{ border: "1px solid #EAEAEC", padding: 18 }} data-testid="template-editor">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <div style={{ fontSize: 15, fontWeight: 500, color: "#1B2230" }}>{t.label}</div>
-            <div style={{ fontSize: 12, color: "#5D6878", marginTop: 2 }}>
+            <div style={{ fontSize: 15, fontWeight: 500, color: "#0F0F12" }}>{t.label}</div>
+            <div style={{ fontSize: 12, color: "#6B6B76", marginTop: 2 }}>
               <code>{t.kind}</code> · {t.sent30} in the last 30 days
               {t.updatedBy && ` · changed by ${t.updatedBy} ${fmtWhen(t.updatedAt)}`}
             </div>
           </div>
-          <label className="inline-flex items-center gap-2" style={{ fontSize: 12.5, color: "#4A5668" }}>
+          <label className="inline-flex items-center gap-2" style={{ fontSize: 12.5, color: "#3F3F46" }}>
             <Switch checked={enabled} disabled={!canEdit} onCheckedChange={setEnabled} aria-label="Send this kind of email" />
             {enabled ? "Sent" : "Not sent"}
           </label>
@@ -260,11 +260,11 @@ function TemplateEditor({ t, canEdit, onSaved }: { t: TemplateEntry; canEdit: bo
           <textarea name="template-body" rows={9} disabled={!canEdit} style={{ ...inputStyle, resize: "vertical", lineHeight: 1.5 }} value={body} onChange={(e) => setBody(e.target.value)} />
         </Field>
         <div>
-          <div style={{ fontSize: 11.5, color: "#5D6878", marginBottom: 6 }}>Fill-ins — click to add one to the message</div>
+          <div style={{ fontSize: 11.5, color: "#6B6B76", marginBottom: 6 }}>Fill-ins — click to add one to the message</div>
           <div className="flex flex-wrap gap-1.5">
             {PLACEHOLDERS.map((p) => (
               <button key={p.key} type="button" disabled={!canEdit} title={p.label} onClick={() => setBody((b) => `${b}{{${p.key}}}`)}
-                className="rounded-full" style={{ padding: "2px 9px", fontSize: 11.5, border: "1px solid #E3E8EF", background: "#FBFCFD", cursor: canEdit ? "pointer" : "default", fontFamily: "JetBrains Mono, monospace", color: "#344050" }}>
+                className="rounded-full" style={{ padding: "2px 9px", fontSize: 11.5, border: "1px solid #EAEAEC", background: "#F7F8FA", cursor: canEdit ? "pointer" : "default", fontFamily: "JetBrains Mono, monospace", color: "#27272A" }}>
                 {`{{${p.key}}}`}
               </button>
             ))}
@@ -284,9 +284,9 @@ function TemplateEditor({ t, canEdit, onSaved }: { t: TemplateEntry; canEdit: bo
           </div>
         ) : <Notice tone="zinc">Changing templates needs the notifications.manage permission.</Notice>}
       </div>
-      <div className="rounded-xl overflow-hidden" style={{ border: "1px solid #E3E8EF", background: "#F0F3F7" }}>
-        <div style={{ padding: "8px 14px", fontSize: 11.5, color: "#5D6878", borderBottom: "1px solid #E3E8EF", background: "#fff" }}>
-          Preview, with example details · <strong style={{ color: "#1B2230" }}>{preview.subject}</strong>
+      <div className="rounded-xl overflow-hidden" style={{ border: "1px solid #EAEAEC", background: "#F2F4F7" }}>
+        <div style={{ padding: "8px 14px", fontSize: 11.5, color: "#6B6B76", borderBottom: "1px solid #EAEAEC", background: "#fff" }}>
+          Preview, with example details · <strong style={{ color: "#0F0F12" }}>{preview.subject}</strong>
         </div>
         <iframe title="Template preview" sandbox="" srcDoc={preview.html} style={{ width: "100%", height: 600, border: "none" }} data-testid="template-preview" />
       </div>

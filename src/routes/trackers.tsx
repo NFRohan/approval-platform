@@ -217,26 +217,26 @@ function TrackersPage() {
     reminders: (rows ?? []).filter((r) => r.remind_on).length,
   }), [rows]);
 
-  const ctl: React.CSSProperties = { height: 36, boxSizing: "border-box", border: "1px solid #E3E8EF", borderRadius: 9, background: "#FFFFFF", fontSize: 13, color: "#1B2230", padding: "0 8px" };
-  const th: React.CSSProperties = { textAlign: "left", fontSize: 12.5, fontWeight: 400, color: "#5D6878", padding: "10px 12px", background: "#FBFCFD", borderBottom: "1px solid #EDF1F5", whiteSpace: "nowrap" };
-  const td: React.CSSProperties = { padding: "12px 12px", borderBottom: "1px solid #F0F3F7", verticalAlign: "top" };
+  const ctl: React.CSSProperties = { height: 36, boxSizing: "border-box", border: "1px solid #EAEAEC", borderRadius: 9, background: "#FFFFFF", fontSize: 13, color: "#0F0F12", padding: "0 8px" };
+  const th: React.CSSProperties = { textAlign: "left", fontSize: 12.5, fontWeight: 400, color: "#6B6B76", padding: "10px 12px", background: "#F7F8FA", borderBottom: "1px solid #EEF0F4", whiteSpace: "nowrap" };
+  const td: React.CSSProperties = { padding: "12px 12px", borderBottom: "1px solid #F2F4F7", verticalAlign: "top" };
   const moreOn = !!(filters.priority || filters.from || filters.to || filters.decided_from || filters.decided_to || filters.answer || filters.answer_field || filters.overdue || filters.flagged);
   const stat = (label: string, value: number | string, color?: string, bg?: string) => (
-    <div style={{ border: "1px solid #E3E8EF", borderRadius: 14, background: bg ?? "#FFFFFF", padding: "14px 16px", display: "flex", flexDirection: "column", gap: 6 }}>
-      <span style={{ fontSize: 12.5, color: "#5D6878" }}>{label}</span>
-      <span style={{ fontSize: 24, lineHeight: 1.1, fontWeight: 500, letterSpacing: "-0.02em", color: color ?? "#1B2230", fontVariantNumeric: "tabular-nums" }}>{value}</span>
+    <div style={{ border: "1px solid #EAEAEC", borderRadius: 14, background: bg ?? "#FFFFFF", padding: "14px 16px", display: "flex", flexDirection: "column", gap: 6 }}>
+      <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{label}</span>
+      <span style={{ fontSize: 24, lineHeight: 1.1, fontWeight: 500, letterSpacing: "-0.02em", color: color ?? "#0F0F12", fontVariantNumeric: "tabular-nums" }}>{value}</span>
     </div>
   );
   const lbl = (text: string, child: React.ReactNode) => (
-    <label className="flex flex-col" style={{ gap: 6 }}><span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>{text}</span>{child}</label>
+    <label className="flex flex-col" style={{ gap: 6 }}><span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>{text}</span>{child}</label>
   );
 
   return (
     <div className="mx-auto flex flex-col" style={{ maxWidth: 1480, padding: "18px 28px 48px", gap: 16 }}>
       <div className="flex flex-wrap items-end justify-between" style={{ gap: 12, padding: "4px 2px 0" }}>
         <div className="flex flex-col" style={{ gap: 4, maxWidth: 680 }}>
-          <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230", letterSpacing: "-0.01em" }}>Trackers</h1>
-          <p style={{ margin: 0, fontSize: 13.5, color: "#5D6878" }}>The main tracker follows every request. Saved trackers are filtered views; set a reminder on any request.</p>
+          <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#0F0F12", letterSpacing: "-0.01em" }}>Trackers</h1>
+          <p style={{ margin: 0, fontSize: 13.5, color: "#6B6B76" }}>The main tracker follows every request. Saved trackers are filtered views; set a reminder on any request.</p>
         </div>
         <div className="flex flex-wrap" style={{ gap: 8 }}>
           {tracker && mine && dirty && <button type="button" style={btnDark} onClick={() => void save(false)}>Save changes</button>}
@@ -256,7 +256,7 @@ function TrackersPage() {
                 <button key={t.id} type="button" role="tab" aria-selected={sel} onClick={() => open(t.id)}
                         title={t.id === MAIN ? "Every request" : `${SHARE[(t as Tracker).shared_with]}${(t as Tracker).description ? ` · ${(t as Tracker).description}` : ""}`}
                         style={{ display: "inline-flex", alignItems: "center", height: 34, padding: "0 14px", border: 0, borderRadius: 9, fontSize: 14, whiteSpace: "nowrap", cursor: "pointer",
-                                 background: sel ? PRIMARY : "transparent", color: sel ? "#FFFFFF" : "#344050", fontWeight: sel ? 500 : 400 }}>
+                                 background: sel ? PRIMARY : "transparent", color: sel ? "#FFFFFF" : "#27272A", fontWeight: sel ? 500 : 400 }}>
                   {t.name}
                 </button>
               );
@@ -264,11 +264,11 @@ function TrackersPage() {
           </div>
           <button type="button" style={btn} onClick={() => setSaving({ name: "", description: "", shared: "me" })}><Plus size={14} />Save this view</button>
         </div>
-        {tracker?.description && <p style={{ fontSize: 13, color: "#4A5668", margin: 0 }}>{tracker.description} <span style={{ color: "#8A94A3" }}>· {SHARE[tracker.shared_with]}</span></p>}
+        {tracker?.description && <p style={{ fontSize: 13, color: "#3F3F46", margin: 0 }}>{tracker.description} <span style={{ color: "#9A9AA3" }}>· {SHARE[tracker.shared_with]}</span></p>}
 
         <section className="tr-stats grid" aria-label="Summary" style={{ gap: 12 }}>
           {stat("Requests", rows ? rows.length : "…")}
-          {stat("Open", counts.open, "#3A4FC0")}
+          {stat("Open", counts.open, "#3F6399")}
           {stat("Overdue", counts.overdue, counts.overdue ? "#B4372D" : undefined, counts.overdue ? "#FFFAFA" : undefined)}
           {stat("With your reminder", counts.reminders)}
         </section>
@@ -276,7 +276,7 @@ function TrackersPage() {
         <div className="flex flex-wrap items-center" style={{ gap: 8, position: "relative" }} data-testid="tracker-filters" ref={moreRef as React.RefObject<HTMLDivElement>}>
           <label style={{ flex: "1 1 260px", minWidth: 200, position: "relative", display: "block" }}>
             <span className="sr-only">Reference, form, person or any answer</span>
-            <Search size={14} style={{ position: "absolute", left: 10, top: 11, color: "#8A94A3" }} />
+            <Search size={14} style={{ position: "absolute", left: 10, top: 11, color: "#9A9AA3" }} />
             <input type="search" aria-label="Search the tracker" placeholder="Reference, form, person or any answer" value={filters.search ?? ""}
                    onChange={(e) => set({ search: e.target.value || undefined })} style={{ ...ctl, width: "100%", padding: "0 10px 0 31px" }} />
           </label>
@@ -295,10 +295,10 @@ function TrackersPage() {
             {departments.map((d) => <option key={d}>{d}</option>)}
           </select>
           <button type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)}
-                  style={{ ...btn, background: moreOn ? "#F3F6FA" : "#FFFFFF" }}><SlidersHorizontal size={14} />More filters{moreOn ? " ·" : ""}</button>
+                  style={{ ...btn, background: moreOn ? "#F3F5F8" : "#FFFFFF" }}><SlidersHorizontal size={14} />More filters{moreOn ? " ·" : ""}</button>
           {moreOpen && (
             <div data-testid="tracker-more-filters" className="flex flex-col"
-                 style={{ position: "absolute", right: 0, top: 46, width: 360, maxWidth: "100%", padding: 16, gap: 12, ...CARD16, borderRadius: 12, boxShadow: "0 12px 32px -8px rgba(20,30,50,0.18), 0 2px 6px rgba(20,30,50,0.06)", zIndex: 10 }}>
+                 style={{ position: "absolute", right: 0, top: 46, width: 360, maxWidth: "100%", padding: 16, gap: 12, ...CARD16, borderRadius: 12, boxShadow: "0 12px 32px -8px rgba(16,16,24,0.18), 0 2px 6px rgba(16,16,24,0.06)", zIndex: 10 }}>
               {lbl("Priority", (
                 <select aria-label="Priority" style={field} value={filters.priority ?? ""} onChange={(e) => set({ priority: e.target.value || undefined })}>
                   <option value="">Any priority</option><option value="urgent">Urgent</option><option value="high">High</option><option value="normal">Normal</option>
@@ -329,12 +329,12 @@ function TrackersPage() {
                   {lbl("and", <DateInput aria-label="Date answer to" style={field} value={filters.answer_to ?? ""} onChange={(iso) => set({ answer_to: iso || undefined })} />)}
                 </div>
               )}
-              <div className="flex" style={{ gap: 16, fontSize: 13, color: "#344050" }}>
+              <div className="flex" style={{ gap: 16, fontSize: 13, color: "#27272A" }}>
                 <label className="flex items-center" style={{ gap: 7 }}>
-                  <input type="checkbox" checked={!!filters.overdue} onChange={(e) => set({ overdue: e.target.checked || undefined })} style={{ accentColor: "#344462", margin: 0 }} />Overdue only
+                  <input type="checkbox" checked={!!filters.overdue} onChange={(e) => set({ overdue: e.target.checked || undefined })} style={{ accentColor: "#4A6FA5", margin: 0 }} />Overdue only
                 </label>
                 <label className="flex items-center" style={{ gap: 7 }}>
-                  <input type="checkbox" checked={!!filters.flagged} onChange={(e) => set({ flagged: e.target.checked || undefined })} style={{ accentColor: "#344462", margin: 0 }} />Flagged only
+                  <input type="checkbox" checked={!!filters.flagged} onChange={(e) => set({ flagged: e.target.checked || undefined })} style={{ accentColor: "#4A6FA5", margin: 0 }} />Flagged only
                 </label>
               </div>
               <div className="flex justify-between" style={{ gap: 8 }}>
@@ -346,12 +346,12 @@ function TrackersPage() {
         </div>
 
         <section aria-label={tracker?.name ?? "Main tracker"} style={{ ...CARD16, overflow: "hidden" }}>
-          <div className="flex items-center justify-between" style={{ gap: 8, padding: "13px 16px", borderBottom: "1px solid #EDF1F5" }}>
-            <span style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>{tracker?.name ?? "Main tracker"}</span>
-            <span style={{ fontSize: 12.5, color: "#5D6878" }}>{rows ? `${rows.length} request${rows.length === 1 ? "" : "s"}` : "Loading…"}</span>
+          <div className="flex items-center justify-between" style={{ gap: 8, padding: "13px 16px", borderBottom: "1px solid #EEF0F4" }}>
+            <span style={{ fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>{tracker?.name ?? "Main tracker"}</span>
+            <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{rows ? `${rows.length} request${rows.length === 1 ? "" : "s"}` : "Loading…"}</span>
           </div>
           <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", minWidth: 900, borderCollapse: "collapse", fontSize: 13.5, color: "#1B2230" }} data-testid="tracker-rows">
+            <table style={{ width: "100%", minWidth: 900, borderCollapse: "collapse", fontSize: 13.5, color: "#0F0F12" }} data-testid="tracker-rows">
               <thead>
                 <tr>
                   {["Reference", "Form", "Raised by", "Status", "With", "Waiting since", "Due · overdue", "Remind"].map((h) => (
@@ -363,12 +363,12 @@ function TrackersPage() {
                 {(rows ?? []).map((r) => (
                   <tr key={r.id} className="row">
                     <td style={{ ...td, whiteSpace: "nowrap", fontWeight: 500 }}>
-                      <Link to="/status/$submissionId" params={{ submissionId: r.id }} style={{ color: "#3A4FC0", fontVariantNumeric: "tabular-nums", textDecoration: "none" }}>{r.reference ?? "Open"}</Link>
+                      <Link to="/status/$submissionId" params={{ submissionId: r.id }} style={{ color: "#3F6399", fontVariantNumeric: "tabular-nums", textDecoration: "none" }}>{r.reference ?? "Open"}</Link>
                     </td>
                     <td style={td}>{r.form}</td>
                     <td style={{ ...td, whiteSpace: "nowrap" }} title={r.department ?? undefined}>
                       {r.requester_name ?? r.requester}
-                      {r.department && <span style={{ display: "block", fontSize: 12, color: "#8A94A3" }}>{r.department}</span>}
+                      {r.department && <span style={{ display: "block", fontSize: 12, color: "#9A9AA3" }}>{r.department}</span>}
                     </td>
                     <td style={{ ...td, whiteSpace: "nowrap" }}>
                       <StatusBadge status={r.status as never} size="sm" />
@@ -379,14 +379,14 @@ function TrackersPage() {
                         </span>
                       )}
                     </td>
-                    <td style={{ ...td, color: "#4A5668", minWidth: 140 }}>
-                      {r.with_whom ?? "—"}{r.stage && <span style={{ display: "block", fontSize: 12, color: "#8A94A3" }}>{r.stage}</span>}
+                    <td style={{ ...td, color: "#3F3F46", minWidth: 140 }}>
+                      {r.with_whom ?? "—"}{r.stage && <span style={{ display: "block", fontSize: 12, color: "#9A9AA3" }}>{r.stage}</span>}
                     </td>
-                    <td style={{ ...td, whiteSpace: "nowrap", color: "#5D6878", fontVariantNumeric: "tabular-nums" }}>{fmtDate(r.waiting_since)}</td>
+                    <td style={{ ...td, whiteSpace: "nowrap", color: "#6B6B76", fontVariantNumeric: "tabular-nums" }}>{fmtDate(r.waiting_since)}</td>
                     <td style={{ ...td, whiteSpace: "nowrap" }}>
                       {r.due_at ? (r.overdue
                         ? <span style={{ display: "inline-flex", alignItems: "center", height: 24, padding: "0 8px", borderRadius: 6, background: "#FDEEEC", color: "#A3352C", fontSize: 12.5, fontVariantNumeric: "tabular-nums" }}>{fmtDate(r.due_at)} · overdue</span>
-                        : <span style={{ color: "#4A5668", fontVariantNumeric: "tabular-nums" }}>{fmtDate(r.due_at)}</span>) : <span style={{ color: "#8A94A3" }}>—</span>}
+                        : <span style={{ color: "#3F3F46", fontVariantNumeric: "tabular-nums" }}>{fmtDate(r.due_at)}</span>) : <span style={{ color: "#9A9AA3" }}>—</span>}
                     </td>
                     <td style={{ ...td, textAlign: "right", whiteSpace: "nowrap" }}>
                       {reminding?.id === r.id ? (
@@ -407,7 +407,7 @@ function TrackersPage() {
                           aria-label={r.remind_on ? `Remind me — set for ${fmtDate(r.remind_on)}` : "Remind me"}
                           aria-pressed={!!r.remind_on}
                           style={{ height: 32, minWidth: 32, padding: r.remind_on ? "0 9px" : 0, borderRadius: 8, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, cursor: "pointer", fontSize: 12.5,
-                                   ...(r.remind_on ? { border: "1px solid #C9D2F7", background: "#EEF1FD", color: "#3A4FC0" } : { border: "1px solid transparent", background: "transparent", color: "#8A94A3" }) }}
+                                   ...(r.remind_on ? { border: "1px solid #D3DEEF", background: "#EFF3F9", color: "#3F6399" } : { border: "1px solid transparent", background: "transparent", color: "#9A9AA3" }) }}
                         >
                           <Bell size={15} />{r.remind_on ? fmtDate(r.remind_on) : null}
                         </button>
@@ -416,7 +416,7 @@ function TrackersPage() {
                   </tr>
                 ))}
                 {rows && rows.length === 0 && (
-                  <tr><td colSpan={8} style={{ padding: "22px 16px", color: "#8A94A3", textAlign: "center" }}>Nothing matches.</td></tr>
+                  <tr><td colSpan={8} style={{ padding: "22px 16px", color: "#9A9AA3", textAlign: "center" }}>Nothing matches.</td></tr>
                 )}
               </tbody>
             </table>

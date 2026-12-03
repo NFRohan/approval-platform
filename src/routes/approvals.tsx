@@ -441,7 +441,7 @@ function ApprovalsInbox() {
       <div className="flex items-end justify-between flex-wrap" style={{ gap: 12, padding: "4px 2px 0" }}>
         <div className="flex flex-col" style={{ gap: 3 }}>
           <div className="flex items-center" style={{ gap: 8 }}>
-            <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230", letterSpacing: "-0.01em" }}>Approvals</h1>
+            <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#0F0F12", letterSpacing: "-0.01em" }}>Approvals</h1>
             {!loading && (
               <span style={{ fontSize: 12.5, color: "#4A5668", border: "1px solid #E3E8EF", background: "#FFFFFF", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>
                 {rows.length} pending
@@ -462,30 +462,30 @@ function ApprovalsInbox() {
 
       {myQuestions.length > 0 && (
         <section style={{ ...PANEL, overflow: "hidden" }} data-testid="approver-questions">
-          <div style={{ padding: "14px 18px", borderBottom: "1px solid #EDF1F5" }}>
-            <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>Questions for you from other approvers</h2>
+          <div style={{ padding: "14px 18px", borderBottom: "1px solid #EEF0F4" }}>
+            <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>Questions for you from other approvers</h2>
           </div>
           <div className="flex flex-col">
             {myQuestions.map((q, qi) => (
-              <div key={q.id} style={{ padding: "14px 18px", borderTop: qi ? "1px solid #F0F3F7" : undefined }}>
-                <div style={{ fontSize: 12.5, color: "#5D6878" }}>
+              <div key={q.id} style={{ padding: "14px 18px", borderTop: qi ? "1px solid #F2F4F7" : undefined }}>
+                <div style={{ fontSize: 12.5, color: "#6B6B76" }}>
                   {nameFor(q.asked_by)} asked about{" "}
                   {q.subject_type === "form_submission" ? (
-                    <Link to="/status/$submissionId" params={{ submissionId: q.subject_id }} style={{ color: "#3A4FC0" }}>
+                    <Link to="/status/$submissionId" params={{ submissionId: q.subject_id }} style={{ color: "#3F6399" }}>
                       {questionRefs[q.subject_id] || `AMS-${q.subject_id.slice(0, 8).toUpperCase()}`}
                     </Link>
                   ) : (
                     <span>AMS-{q.subject_id.slice(0, 8).toUpperCase()}</span>
                   )}
                 </div>
-                <div style={{ fontSize: 13.5, color: "#1B2230", margin: "4px 0 10px" }}>{q.question}</div>
+                <div style={{ fontSize: 13.5, color: "#0F0F12", margin: "4px 0 10px" }}>{q.question}</div>
                 <div className="flex gap-2">
                   <input
                     value={qAnswers[q.id] ?? ""}
                     onChange={(e) => setQAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
                     placeholder="Your answer"
                     className="flex-1"
-                    style={{ height: 34, padding: "0 11px", fontSize: 13.5, border: "1px solid #E3E8EF", borderRadius: 8, background: "#fff" }}
+                    style={{ height: 34, padding: "0 11px", fontSize: 13.5, border: "1px solid #EAEAEC", borderRadius: 8, background: "#fff" }}
                   />
                   <button onClick={() => answerMine(q.id)} style={{ ...chipBtn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500 }}>
                     Answer
@@ -498,7 +498,7 @@ function ApprovalsInbox() {
       )}
 
       {loading ? (
-        <div style={{ fontSize: 13.5, color: "#5D6878" }}>Loading…</div>
+        <div style={{ fontSize: 13.5, color: "#6B6B76" }}>Loading…</div>
       ) : rows.length === 0 ? (
         adminCount > 0 ? null : <EmptyState />
       ) : (
@@ -515,7 +515,7 @@ function ApprovalsInbox() {
                 key={r.id}
                 id={`approval-${r.id}`}
                 style={{
-                  borderTop: ri ? "1px solid #F0F3F7" : undefined,
+                  borderTop: ri ? "1px solid #F2F4F7" : undefined,
                   transition: "opacity 320ms, transform 320ms",
                   opacity: isRemoving ? 0 : 1,
                   transform: isRemoving ? "translateY(-6px)" : "none",
@@ -524,24 +524,24 @@ function ApprovalsInbox() {
               >
                 <div
                   onClick={() => openRow(r)}
-                  className="flex items-center flex-wrap hover:bg-[#FBFCFD] cursor-pointer"
+                  className="flex items-center flex-wrap hover:bg-[#F7F8FA] cursor-pointer"
                   style={{ gap: 14, padding: "16px 20px" }}
                 >
-                  <span className="hidden md:flex items-center justify-center" style={{ width: 34, height: 34, borderRadius: "50%", background: "#F0F3F7", color: "#4A5668", fontSize: 11.5, fontWeight: 500, flexShrink: 0 }}>
+                  <span className="hidden md:flex items-center justify-center" style={{ width: 34, height: 34, borderRadius: "50%", background: "#F2F4F7", color: "#3F3F46", fontSize: 11.5, fontWeight: 500, flexShrink: 0 }}>
                     {initials}
                   </span>
                   <div style={{ minWidth: 0, flex: "1 1 320px" }}>
                     <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
                       {r.submission_id ? (
                         <Link to="/status/$submissionId" params={{ submissionId: r.submission_id }} onClick={(e) => e.stopPropagation()}
-                          className="hover:underline" style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230", textDecoration: "none" }}>
+                          className="hover:underline" style={{ fontSize: 14.5, fontWeight: 500, color: "#0F0F12", textDecoration: "none" }}>
                           {r.formName || "Submission"}
                         </Link>
                       ) : (
-                        <span style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>{r.formName || "Submission"}</span>
+                        <span style={{ fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>{r.formName || "Submission"}</span>
                       )}
                       {r.subjectRef && (
-                        <span style={{ fontSize: 12.5, color: "#8A94A3", letterSpacing: "0.04em", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{r.subjectRef}</span>
+                        <span style={{ fontSize: 12.5, color: "#9A9AA3", letterSpacing: "0.04em", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{r.subjectRef}</span>
                       )}
                       {r.flag && <span style={tag("#FCEFF6", "#A4245F")}>{r.flag}</span>}
                       {r.priority && r.priority !== "normal" && (
@@ -549,11 +549,11 @@ function ApprovalsInbox() {
                           {r.priority === "urgent" ? "Urgent" : "High"}
                         </span>
                       )}
-                      {r.require_signature && <span style={tag("#F0F3F7", "#4A5668")}>Signature required</span>}
+                      {r.require_signature && <span style={tag("#F2F4F7", "#3F3F46")}>Signature required</span>}
                     </div>
-                    <div className="flex items-center flex-wrap" style={{ gap: 8, marginTop: 3, fontSize: 13, color: "#5D6878" }}>
+                    <div className="flex items-center flex-wrap" style={{ gap: 8, marginTop: 3, fontSize: 13, color: "#6B6B76" }}>
                       <span>
-                        <span style={{ color: "#344050" }}>{who}</span>
+                        <span style={{ color: "#27272A" }}>{who}</span>
                         {r.submitterDept && <> · {r.submitterDept}</>}
                         {r.submittedAt && <> · Submitted {fmtDate(r.submittedAt)}</>}
                       </span>
@@ -561,8 +561,8 @@ function ApprovalsInbox() {
                       {/* Came by forwarding: from whom, and why if they said. */}
                       {r.reassigned_from && r.reassigned_from !== r.approver_user_id && (
                         <span data-testid="forwarded-from" className="inline-flex items-center flex-wrap" style={{ gap: 6 }}>
-                          <span style={tag("#EEF1FD", "#3A4FC0")}><CornerUpRight size={12} strokeWidth={1.7} /> Forwarded from {nameFor(r.reassigned_from)}</span>
-                          {r.comment && <span style={{ fontSize: 12.5, color: "#4A5668" }}>“{r.comment}”</span>}
+                          <span style={tag("#EFF3F9", "#3F6399")}><CornerUpRight size={12} strokeWidth={1.7} /> Forwarded from {nameFor(r.reassigned_from)}</span>
+                          {r.comment && <span style={{ fontSize: 12.5, color: "#3F3F46" }}>“{r.comment}”</span>}
                         </span>
                       )}
                     </div>
@@ -582,9 +582,9 @@ function ApprovalsInbox() {
                           className="inline-flex items-center"
                           style={{
                             gap: 6, height: 28, padding: "0 9px", borderRadius: 7, fontSize: 12.5, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums",
-                            background: isOverdue ? "#FCEDEB" : soon ? "#FDF4E3" : "#FBFCFD",
-                            border: `1px solid ${isOverdue ? "#F3CFCA" : soon ? "#F3DFB5" : "#E3E8EF"}`,
-                            color: isOverdue ? "#B4372D" : soon ? "#8A5300" : "#4A5668",
+                            background: isOverdue ? "#FCEDEB" : soon ? "#FDF4E3" : "#F7F8FA",
+                            border: `1px solid ${isOverdue ? "#F3CFCA" : soon ? "#F3DFB5" : "#EAEAEC"}`,
+                            color: isOverdue ? "#B4372D" : soon ? "#8A5300" : "#3F3F46",
                           }}
                         >
                           <CalendarDays size={12} strokeWidth={1.6} />
@@ -597,8 +597,8 @@ function ApprovalsInbox() {
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <button aria-label="Other actions" title="Clarify, forward, add a reviewer, return or ask"
-                              className="inline-flex items-center justify-center hover:bg-[#F3F6FA]"
-                              style={{ width: 34, height: 34, borderRadius: 8, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#4A5668" }}>
+                              className="inline-flex items-center justify-center hover:bg-[#F3F5F8]"
+                              style={{ width: 34, height: 34, borderRadius: 8, border: "1px solid #EAEAEC", background: "#FFFFFF", color: "#3F3F46" }}>
                               <MoreHorizontal size={16} strokeWidth={1.6} />
                             </button>
                           </DropdownMenuTrigger>
@@ -609,7 +609,7 @@ function ApprovalsInbox() {
                         <button
                           onClick={() => void actions.open("reject", stepOf(r))}
                           className="hover:bg-[#FCF5F4]"
-                          style={{ ...chipBtn, border: "1px solid #E3E8EF", background: "#FFFFFF", color: "#B4372D" }}
+                          style={{ ...chipBtn, border: "1px solid #EAEAEC", background: "#FFFFFF", color: "#B4372D" }}
                         >
                           Reject
                         </button>
@@ -635,25 +635,25 @@ function ApprovalsInbox() {
 
       {upcoming.length > 0 && (
         <section style={{ ...PANEL, overflow: "hidden" }} data-testid="coming-your-way">
-          <div className="flex items-center justify-between" style={{ gap: 12, padding: "14px 20px", borderBottom: "1px solid #EDF1F5" }}>
-            <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>Coming your way</h2>
-            <span style={{ fontSize: 12.5, color: "#5D6878" }}>Once the approvers before you have acted</span>
+          <div className="flex items-center justify-between" style={{ gap: 12, padding: "14px 20px", borderBottom: "1px solid #EEF0F4" }}>
+            <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>Coming your way</h2>
+            <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Once the approvers before you have acted</span>
           </div>
           {upcoming.map((u, ui) => {
             const [kind, ...rest] = u.label.split(" · ");
             const what = rest.join(" · ");
             const face = (
               <>
-                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1B2230" }}>{what || kind}</span>
-                {what && <span style={{ fontSize: 12.5, color: "#5D6878" }}>{kind}</span>}
-                <ChevronRight size={14} strokeWidth={1.6} style={{ color: "#B4BDC9", marginLeft: "auto" }} />
+                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#0F0F12" }}>{what || kind}</span>
+                {what && <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{kind}</span>}
+                <ChevronRight size={14} strokeWidth={1.6} style={{ color: "#B9B9C0", marginLeft: "auto" }} />
               </>
             );
-            const rowStyle: React.CSSProperties = { display: "flex", alignItems: "center", gap: 8, padding: "12px 20px", borderTop: ui ? "1px solid #F0F3F7" : undefined, textDecoration: "none" };
+            const rowStyle: React.CSSProperties = { display: "flex", alignItems: "center", gap: 8, padding: "12px 20px", borderTop: ui ? "1px solid #F2F4F7" : undefined, textDecoration: "none" };
             return u.submissionId ? (
-              <Link key={u.id} to="/status/$submissionId" params={{ submissionId: u.submissionId }} className="hover:bg-[#FBFCFD]" style={rowStyle}>{face}</Link>
+              <Link key={u.id} to="/status/$submissionId" params={{ submissionId: u.submissionId }} className="hover:bg-[#F7F8FA]" style={rowStyle}>{face}</Link>
             ) : u.href ? (
-              <a key={u.id} href={u.href} className="hover:bg-[#FBFCFD]" style={rowStyle}>{face}</a>
+              <a key={u.id} href={u.href} className="hover:bg-[#F7F8FA]" style={rowStyle}>{face}</a>
             ) : (
               <div key={u.id} style={rowStyle}>{face}</div>
             );
@@ -677,15 +677,15 @@ function EmptyState() {
         style={{
           width: 72,
           height: 72,
-          background: "#FBFCFD",
-          border: "1px solid #E3E8EF",
-          color: "#8A94A3",
+          background: "#F7F8FA",
+          border: "1px solid #EAEAEC",
+          color: "#9A9AA3",
           marginBottom: 16,
         }}
       >
         <Inbox size={32} />
       </div>
-      <div style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>
+      <div style={{ fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>
         No pending approvals
       </div>
       <div style={{ fontSize: 13.5, color: "#5D6878", marginTop: 4 }}>

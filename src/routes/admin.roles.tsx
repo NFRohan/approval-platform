@@ -78,7 +78,7 @@ function RolesPage() {
   const head = (
     <div className="flex flex-wrap items-end justify-between" style={{ gap: 12, padding: "4px 2px 0" }}>
       <div className="flex flex-col" style={{ gap: 4, maxWidth: 680 }}>
-        <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#1B2230", letterSpacing: "-0.01em" }}>Roles</h1>
+        <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#0F0F12", letterSpacing: "-0.01em" }}>Roles</h1>
         <p style={{ margin: 0, fontSize: 13.5, color: "#5D6878" }}>A role is a set of permissions. New roles and changes take effect once someone other than the author approves them.</p>
       </div>
       {manage && <button type="button" style={btnDark} onClick={() => setCreating(true)}><Plus size={15} />New role</button>}
@@ -97,20 +97,20 @@ function RolesPage() {
 
       {waiting.length > 0 && (
         <section style={{ ...CARD16, overflow: "hidden" }}>
-          <div className="flex items-center" style={{ gap: 8, padding: "14px 20px", borderBottom: "1px solid #EDF1F5" }}>
-            <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>Waiting for approval</h2>
+          <div className="flex items-center" style={{ gap: 8, padding: "14px 20px", borderBottom: "1px solid #EEF0F4" }}>
+            <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>Waiting for approval</h2>
             <Tag tone="blue">{waiting.length}</Tag>
           </div>
           <div data-testid="roles-waiting">
             {waiting.map((r, i) => (
-              <div key={r.id} className="flex items-center flex-wrap" style={{ gap: 14, padding: "14px 20px", borderTop: i ? "1px solid #F0F3F7" : undefined }}>
+              <div key={r.id} className="flex items-center flex-wrap" style={{ gap: 14, padding: "14px 20px", borderTop: i ? "1px solid #F2F4F7" : undefined }}>
                 <span style={iconBox}><KeyRound size={15} /></span>
                 <span className="flex flex-col min-w-0" style={{ flex: 1, gap: 5 }}>
-                  <span style={{ fontSize: 13.5, color: "#1B2230" }}>
+                  <span style={{ fontSize: 13.5, color: "#0F0F12" }}>
                     {r.status === "pending" ? (
-                      <><span style={{ fontWeight: 500 }}>New role</span> {r.name} <span style={{ color: "#5D6878" }}>· asked for by {nameOf.get(r.created_by ?? "") ?? r.created_by ?? "—"}</span></>
+                      <><span style={{ fontWeight: 500 }}>New role</span> {r.name} <span style={{ color: "#6B6B76" }}>· asked for by {nameOf.get(r.created_by ?? "") ?? r.created_by ?? "—"}</span></>
                     ) : (
-                      <><span style={{ fontWeight: 500 }}>Change to</span> {r.name}{r.pending_name && r.pending_name !== r.name && <> (renamed {r.pending_name})</>} <span style={{ color: "#5D6878" }}>· proposed by {nameOf.get(r.changed_by ?? "") ?? r.changed_by ?? "—"}</span></>
+                      <><span style={{ fontWeight: 500 }}>Change to</span> {r.name}{r.pending_name && r.pending_name !== r.name && <> (renamed {r.pending_name})</>} <span style={{ color: "#6B6B76" }}>· proposed by {nameOf.get(r.changed_by ?? "") ?? r.changed_by ?? "—"}</span></>
                     )}
                   </span>
                   <span className="flex flex-wrap" style={{ gap: 5 }}>
@@ -171,7 +171,7 @@ function RolesPage() {
   );
 }
 
-const iconBox: React.CSSProperties = { width: 32, height: 32, borderRadius: 9, background: "#F3F6FA", border: "1px solid #E7ECF2", color: "#4A5668", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 };
+const iconBox: React.CSSProperties = { width: 32, height: 32, borderRadius: 9, background: "#F3F5F8", border: "1px solid #ECEEF2", color: "#3F3F46", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 };
 
 function Frame({ children }: { children: React.ReactNode }) {
   return <div className="mx-auto flex flex-col" style={{ maxWidth: 1080, padding: "18px 28px 48px", gap: 18 }}>{children}</div>;
@@ -204,33 +204,33 @@ function RoleEditor({ open, title, initial, departments, onSave, onCancel }: {
         }}>{initial ? "Propose change" : "Create role"}</button>
       </>}>
       <label className="flex flex-col" style={{ gap: 6 }}>
-        <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>Name</span>
+        <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>Name</span>
         <input name="role-name" placeholder="e.g. Vendor risk reviewer" style={field} value={name} onChange={(e) => setName(e.target.value)} />
       </label>
       {!initial && (
         <label className="flex flex-col" style={{ gap: 6 }}>
-          <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>What it is for</span>
+          <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>What it is for</span>
           <input placeholder="One line about the role" style={field} value={description} onChange={(e) => setDescription(e.target.value)} />
         </label>
       )}
       <label className="flex flex-col" style={{ gap: 6 }}>
-        <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>Limited to division</span>
+        <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>Limited to division</span>
         <select aria-label="Limited to division" style={field} value={scope} onChange={(e) => setScope(e.target.value)}>
           <option value="">The whole organisation (central)</option>
           {departments.map((d) => <option key={d} value={d}>{d} only</option>)}
         </select>
       </label>
       <div className="flex flex-col" style={{ gap: 8 }}>
-        <span style={{ fontSize: 13, fontWeight: 500, color: "#1B2230" }}>
-          Permissions <span style={{ fontWeight: 400, color: "#8A94A3" }}>· {permissions.length ? `${permissions.length} selected` : "none selected"}</span>
+        <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>
+          Permissions <span style={{ fontWeight: 400, color: "#9A9AA3" }}>· {permissions.length ? `${permissions.length} selected` : "none selected"}</span>
         </span>
         <div className="grid" style={{ gap: 6, gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
           {ALL.map((p) => {
             const on = permissions.includes(p);
             return (
               <label key={p} title={p} className="flex items-center" style={{ gap: 9, height: 36, padding: "0 11px", borderRadius: 9, fontSize: 13, cursor: "pointer",
-                border: on ? "1px solid #C9D2F7" : "1px solid #E3E8EF", background: on ? "#F5F7FF" : "#FFFFFF", color: on ? "#1B2230" : "#344050" }}>
-                <input type="checkbox" name={`perm-${p}`} checked={on} style={{ accentColor: "#344462", margin: 0 }}
+                border: on ? "1px solid #D3DEEF" : "1px solid #EAEAEC", background: on ? "#F4F7FB" : "#FFFFFF", color: on ? "#0F0F12" : "#27272A" }}>
+                <input type="checkbox" name={`perm-${p}`} checked={on} style={{ accentColor: "#4A6FA5", margin: 0 }}
                        onChange={() => setPermissions((ps) => ps.includes(p) ? ps.filter((x) => x !== p) : [...ps, p])} />
                 {PERMISSION_LABELS[p]}
               </label>
@@ -245,16 +245,16 @@ function RoleEditor({ open, title, initial, departments, onSave, onCancel }: {
 /** One line of a role's card: what it is about, then its chips. */
 function Line({ label, children, ...rest }: { label: string; children: React.ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className="grid items-center" style={{ gridTemplateColumns: "minmax(120px, 160px) 1fr", gap: "8px 16px", padding: "12px 20px", borderTop: "1px solid #F0F3F7" }}>
-      <span style={{ fontSize: 12.5, color: "#5D6878" }}>{label}</span>
+    <div className="grid items-center" style={{ gridTemplateColumns: "minmax(120px, 160px) 1fr", gap: "8px 16px", padding: "12px 20px", borderTop: "1px solid #F2F4F7" }}>
+      <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{label}</span>
       <span className="flex flex-wrap items-center" style={{ gap: 6 }} {...rest}>{children}</span>
     </div>
   );
 }
 
-const chip: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 4, height: 26, padding: "0 9px", border: "1px solid #E3E8EF", borderRadius: 7, fontSize: 12.5, color: "#344050", background: "#FFFFFF" };
+const chip: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 4, height: 26, padding: "0 9px", border: "1px solid #EAEAEC", borderRadius: 7, fontSize: 12.5, color: "#27272A", background: "#FFFFFF" };
 const remove: React.CSSProperties = { border: 0, background: "transparent", padding: 0, marginLeft: 2, color: "inherit", opacity: 0.6, display: "inline-flex", cursor: "pointer" };
-const none: React.CSSProperties = { fontSize: 12.5, color: "#8A94A3" };
+const none: React.CSSProperties = { fontSize: 12.5, color: "#9A9AA3" };
 
 /** A dashed "+ Person" chip that is the picker; Give appears once something is picked. */
 function Adder({ name, label, aria, value, onChange, options, button, onGive }: {
@@ -265,7 +265,7 @@ function Adder({ name, label, aria, value, onChange, options, button, onGive }: 
   return (
     <span className="inline-flex items-center" style={{ gap: 6 }}>
       <select name={name} aria-label={aria ?? label} value={value} onChange={(e) => onChange(e.target.value)}
-              style={{ ...dashed, height: 26, padding: "0 9px", appearance: value ? "auto" : "none", width: value ? undefined : `${label.length + 5}ch`, maxWidth: 240, color: value ? "#1B2230" : "#5D6878" }}>
+              style={{ ...dashed, height: 26, padding: "0 9px", appearance: value ? "auto" : "none", width: value ? undefined : `${label.length + 5}ch`, maxWidth: 240, color: value ? "#0F0F12" : "#6B6B76" }}>
         <option value="">+ {label}</option>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
@@ -298,11 +298,11 @@ function RoleCard({ role: r, manage, assign, me, holders, employees, nameOf, act
           <span style={{ ...iconBox, width: 34, height: 34, borderRadius: 10 }}><ShieldCheck size={16} /></span>
           <span className="flex flex-col" style={{ gap: 3 }}>
             <span className="flex flex-wrap items-center" style={{ gap: 8 }}>
-              <span style={{ fontSize: 14.5, fontWeight: 500, color: "#1B2230" }}>{r.name}</span>
+              <span style={{ fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>{r.name}</span>
               {r.status === "pending" && <Tag tone="blue">Awaiting approval</Tag>}
               {r.pending_permissions && <Tag tone="blue">Change waiting</Tag>}
             </span>
-            {r.description && <span style={{ fontSize: 12.5, color: "#5D6878" }}>{r.description}</span>}
+            {r.description && <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{r.description}</span>}
           </span>
         </span>
         {manage && live && !r.pending_permissions && <button type="button" style={btn} onClick={() => setEditing(true)}>Change</button>}
@@ -310,7 +310,7 @@ function RoleCard({ role: r, manage, assign, me, holders, employees, nameOf, act
 
       <Line label="Scope & permissions">
         <span style={chip}>{r.scope_department ? `${r.scope_department} only` : "Whole organisation"}</span>
-        {r.permissions.map((p) => <span key={p} style={{ ...chip, background: "#EEF1FD", borderColor: "#DFE4FB", color: "#3A4FC0" }}>{PERMISSION_LABELS[p] ?? p}</span>)}
+        {r.permissions.map((p) => <span key={p} style={{ ...chip, background: "#EFF3F9", borderColor: "#E5ECF6", color: "#3F6399" }}>{PERMISSION_LABELS[p] ?? p}</span>)}
         {r.permissions.length === 0 && <span style={none}>No permissions</span>}
       </Line>
 
@@ -378,9 +378,9 @@ function RoleCard({ role: r, manage, assign, me, holders, employees, nameOf, act
       )}
 
       {live && (r.approved_by || r.created_by) && (
-        <div style={{ padding: "11px 20px", borderTop: "1px solid #F0F3F7", background: "#FBFCFD", fontSize: 12.5, color: "#5D6878" }}>
-          Approved by <span style={{ color: "#1B2230" }}>{nameOf.get(r.approved_by ?? "") ?? r.approved_by ?? "—"}</span>
-          {" · "}created by <span style={{ color: "#1B2230" }}>{nameOf.get(r.created_by ?? "") ?? r.created_by ?? "—"}</span>
+        <div style={{ padding: "11px 20px", borderTop: "1px solid #F2F4F7", background: "#F7F8FA", fontSize: 12.5, color: "#6B6B76" }}>
+          Approved by <span style={{ color: "#0F0F12" }}>{nameOf.get(r.approved_by ?? "") ?? r.approved_by ?? "—"}</span>
+          {" · "}created by <span style={{ color: "#0F0F12" }}>{nameOf.get(r.created_by ?? "") ?? r.created_by ?? "—"}</span>
         </div>
       )}
 

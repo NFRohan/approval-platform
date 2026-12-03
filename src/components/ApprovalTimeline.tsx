@@ -95,9 +95,9 @@ const STATE: Record<StepState, StateConfig> = {
   locked: {
     label: "Locked",
     Icon: Lock,
-    nodeBg: "#F0F3F7",
+    nodeBg: "#F2F4F7",
     nodeFg: "#5D6878",
-    nodeBorder: "#E3E8EF",
+    nodeBorder: "#EAEAEC",
     chipBg: "#F0F3F7",
     chipFg: "#4A5668",
     chipBorder: "#E3E8EF",
@@ -242,8 +242,8 @@ function StepNode({ state, n }: { state: StepState; n: number }) {
 function SignatureImage({ src }: { src: string }) {
   return (
     <div>
-      <div style={{ fontSize: 10.5, color: "#8A94A3", marginBottom: 2 }}>Signed</div>
-      <img src={src} alt="Signature" style={{ height: 48, maxWidth: 200, border: "1px solid #F0F3F7", borderRadius: 6, background: "#fff" }} />
+      <div style={{ fontSize: 10.5, color: "#9A9AA3", marginBottom: 2 }}>Signed</div>
+      <img src={src} alt="Signature" style={{ height: 48, maxWidth: 200, border: "1px solid #F2F4F7", borderRadius: 6, background: "#fff" }} />
     </div>
   );
 }
@@ -266,10 +266,10 @@ function ApproverCard({ approver }: { approver: Approver }) {
       <div className="flex items-center gap-2.5">
         <Avatar initials={approver.initials} size={32} />
         <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 500, color: "#1B2230", lineHeight: 1.2 }}>
+          <div style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12", lineHeight: 1.2 }}>
             {approver.name}
           </div>
-          <div style={{ fontSize: 11.5, color: "#5D6878", marginTop: 2 }}>{approver.title}</div>
+          <div style={{ fontSize: 11.5, color: "#6B6B76", marginTop: 2 }}>{approver.title}</div>
         </div>
       </div>
 
@@ -277,11 +277,11 @@ function ApproverCard({ approver }: { approver: Approver }) {
         <div
           style={{
             fontSize: 11,
-            color: "#4A5668",
+            color: "#3F3F46",
             padding: "4px 8px",
-            background: "#FBFCFD",
+            background: "#F7F8FA",
             borderRadius: 4,
-            border: "1px solid #F0F3F7",
+            border: "1px solid #F2F4F7",
             width: "fit-content",
             maxWidth: "100%",
             whiteSpace: "nowrap",
@@ -296,12 +296,12 @@ function ApproverCard({ approver }: { approver: Approver }) {
       <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 8 }}>
         <StateChip state={approver.state} />
         {approver.actionAt && (
-          <div style={{ fontSize: 11, color: "#5D6878", display: "flex", alignItems: "center", gap: 4 }}>
+          <div style={{ fontSize: 11, color: "#6B6B76", display: "flex", alignItems: "center", gap: 4 }}>
             <Clock size={11} stroke="#8A94A3" /> {approver.actionAt}
           </div>
         )}
         {approver.took && (
-          <div data-testid="step-took" style={{ fontSize: 11, color: /with them/.test(approver.took) ? "#A16207" : "#5D6878" }}>
+          <div data-testid="step-took" style={{ fontSize: 11, color: /with them/.test(approver.took) ? "#A16207" : "#6B6B76" }}>
             {approver.took.charAt(0).toUpperCase() + approver.took.slice(1)}
           </div>
         )}
@@ -344,7 +344,7 @@ function SingleBody({ step }: { step: SingleStep }) {
     <div
       style={{
         border: `1px solid ${cfg.chipBorder}`,
-        background: step.state === "locked" ? "#FBFCFD" : "#fff",
+        background: step.state === "locked" ? "#F7F8FA" : "#fff",
         borderRadius: 10,
         padding: 16,
       }}
@@ -356,13 +356,13 @@ function SingleBody({ step }: { step: SingleStep }) {
             style={{
               fontSize: 14,
               fontWeight: 500,
-              color: step.state === "locked" ? "#5D6878" : "#1B2230",
+              color: step.state === "locked" ? "#6B6B76" : "#0F0F12",
               fontStyle: step.state === "locked" ? "italic" : "normal",
             }}
           >
             {step.approver.name}
           </div>
-          <div style={{ fontSize: 12, color: "#5D6878", marginTop: 2 }}>
+          <div style={{ fontSize: 12, color: "#6B6B76", marginTop: 2 }}>
             {step.approver.title}
             {step.approver.dept ? ` · ${step.approver.dept}` : ""}
           </div>
@@ -378,27 +378,27 @@ function SingleBody({ step }: { step: SingleStep }) {
           style={{
             marginTop: 14,
             paddingTop: 14,
-            borderTop: "1px solid #F0F3F7",
+            borderTop: "1px solid #F2F4F7",
             fontSize: 12.5,
-            color: "#4A5668",
+            color: "#3F3F46",
           }}
         >
           {step.actionLabel && (
             <>
-              <span style={{ fontWeight: 500, color: "#1B2230" }}>{step.actionLabel}</span>
-              <span style={{ color: "#8A94A3" }}>·</span>
+              <span style={{ fontWeight: 500, color: "#0F0F12" }}>{step.actionLabel}</span>
+              <span style={{ color: "#9A9AA3" }}>·</span>
             </>
           )}
           {step.actionAt && (
             <span className="inline-flex items-center" style={{ gap: 4 }}>
-              <Clock size={12} stroke="#8A94A3" />
+              <Clock size={12} stroke="#9A9AA3" />
               {step.actionAt}
             </span>
           )}
           {step.took && (
             <>
-              {step.actionAt && <span style={{ color: "#8A94A3" }}>·</span>}
-              <span data-testid="step-took" style={{ color: /with them/.test(step.took) ? "#A16207" : "#4A5668" }}>
+              {step.actionAt && <span style={{ color: "#9A9AA3" }}>·</span>}
+              <span data-testid="step-took" style={{ color: /with them/.test(step.took) ? "#A16207" : "#3F3F46" }}>
                 {step.took.charAt(0).toUpperCase() + step.took.slice(1)}
               </span>
             </>
@@ -434,7 +434,7 @@ function SingleBody({ step }: { step: SingleStep }) {
           className="flex items-center gap-2"
           style={{ marginTop: 12, fontSize: 12.5, color: "#5D6878", fontStyle: "italic" }}
         >
-          <Lock size={13} stroke="#8A94A3" />
+          <Lock size={13} stroke="#9A9AA3" />
           {step.lockedReason}
         </div>
       )}
@@ -530,7 +530,7 @@ function TimelineStep({ step, isLast }: { step: Step; isLast: boolean }) {
       </div>
       {!isLast && (
         <div
-          style={{ position: "absolute", left: 17, top: 36, bottom: 0, width: 2, background: "#E3E8EF" }}
+          style={{ position: "absolute", left: 17, top: 36, bottom: 0, width: 2, background: "#EAEAEC" }}
         />
       )}
 
@@ -541,13 +541,13 @@ function TimelineStep({ step, isLast }: { step: Step; isLast: boolean }) {
             fontWeight: 500,
             letterSpacing: "0.10em",
             textTransform: "uppercase",
-            color: "#8A94A3",
+            color: "#9A9AA3",
           }}
         >
           Step {step.id}
         </span>
-        <span style={{ color: "#E3E8EF" }}>·</span>
-        <span style={{ fontSize: 14, fontWeight: 500, color: "#1B2230" }}>{step.title}</span>
+        <span style={{ color: "#EAEAEC" }}>·</span>
+        <span style={{ fontSize: 14, fontWeight: 500, color: "#0F0F12" }}>{step.title}</span>
         {step.kind === "parallel" && (
           <span
             className="inline-flex items-center gap-1"
