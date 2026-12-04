@@ -1,4 +1,4 @@
-/* The redesign (AMS UPDATED, Dec 2026): the designer's layer over the app's own styles, loaded after them. */
+/* The redesign (AMS UPDATED, Dec 2026; AML V4 bKash retint): the designer's layer over the app's own styles, loaded after them. */
 
 /* ===== Redesign: modern clean + glass sidebar ===== */
 :root{
@@ -7,21 +7,21 @@
   --font-mono:"Geist Mono","JetBrains Mono",ui-monospace,monospace;
   --default-mono-font-family:"Geist Mono","JetBrains Mono",ui-monospace,monospace;
   --rd-ink:#0F0F12; --rd-muted:#6B6B76; --rd-line:#EAEAEC;
-  --rd-accent:#4A6FA5; --rd-canvas:#EEEEF2;
+  --rd-accent:#E2136E; --rd-canvas:#EEEEF2;
 }
 html,body{font-family:var(--font-sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
   font-feature-settings:"ss01","cv11";color:var(--rd-ink)}
 button,input,select,textarea{font-family:inherit}
 #mock-boot{background:var(--rd-canvas)!important;font-family:var(--font-sans)!important}
 #mock-boot .spin{border-top-color:var(--rd-accent)!important}
-::selection{background:#DCE5F2}
+::selection{background:#D8E6F5}
 
 /* ---------- canvas behind everything (gives the glass something to blur) ---------- */
 .app-shell{
   background:
-    radial-gradient(38% 46% at 0% 0%, rgba(147,178,222,.34) 0%, rgba(147,178,222,0) 70%),
-    radial-gradient(30% 40% at 4% 100%, rgba(167,214,208,.28) 0%, rgba(167,214,208,0) 70%),
-    radial-gradient(40% 50% at 100% 0%, rgba(190,208,232,.18) 0%, rgba(190,208,232,0) 70%),
+    radial-gradient(38% 46% at 0% 0%, rgba(222,147,181,.34) 0%, rgba(222,147,181,0) 70%),
+    radial-gradient(30% 40% at 4% 100%, rgba(178,203,186,.28) 0%, rgba(178,203,186,0) 70%),
+    radial-gradient(40% 50% at 100% 0%, rgba(232,190,209,.18) 0%, rgba(232,190,209,0) 70%),
     var(--rd-canvas);
 }
 
@@ -72,15 +72,15 @@ button,input,select,textarea{font-family:inherit}
 /* ---------- cards: borderless white on tinted canvas ---------- */
 .app-main :is([style*="border-radius: 11px"],[style*="border-radius: 12px"],[style*="border-radius: 14px"],[style*="border-radius: 16px"],[style*="border-radius: 18px"],[style*="border-radius: 20px"])[style*="border: 1px solid"]:not(button):not(input):not(textarea):not(select){
   border-color:transparent!important;border-radius:20px!important;
-  box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.08)!important;
+  box-shadow:0 1px 2px rgba(40,16,27,.04),0 8px 24px -12px rgba(40,16,27,.08)!important;
 }
 .app-main [class*="rounded-xl"][class*="border"],.app-main [class*="rounded-2xl"][class*="border"]{border-color:transparent!important;
-  box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.08)!important}
+  box-shadow:0 1px 2px rgba(40,16,27,.04),0 8px 24px -12px rgba(40,16,27,.08)!important}
 /* stat tiles */
 .app-main [data-stat]{padding:20px 22px!important;gap:18px!important}
 .app-main [data-stat]>span:first-child{font-size:13px!important;color:#6B6B76!important}
 .app-main [data-stat]>span:first-child>span{width:34px!important;height:34px!important;border-radius:999px!important;
-  background:#E8EEF7!important;border:0!important;color:#3F6399!important}
+  background:#E7F0F9!important;border:0!important;color:#3F3F46!important}
 [data-stat-value]{font-size:34px!important;font-weight:500!important;letter-spacing:-.035em!important}
 /* soft gray fills inside cards */
 .app-main [style*="background: rgb(247, 248, 250)"],.app-main [style*="background: rgb(243, 245, 248)"]{border-color:transparent!important}
@@ -100,14 +100,14 @@ button,input,select,textarea{font-family:inherit}
 [role="dialog"],[role="menu"],[data-radix-popper-content-wrapper]>div{border-radius:16px}
 
 /* ---------- focus ---------- */
-:focus-visible{outline:2px solid rgba(74,111,165,.5);outline-offset:2px}
+:focus-visible{outline:2px solid rgba(226,19,110,.5);outline-offset:2px}
 
 /* ---------- scrollbars ---------- */
 .scroll-thin{scrollbar-width:thin;scrollbar-color:#DCDCE0 transparent}
 
 /* ---------- mock "All screens" launcher: out of the sidebar's way ---------- */
 #mock-bar{left:auto!important;right:20px!important;bottom:20px!important;font-family:var(--font-sans)!important}
-#mock-bar>button{background:#4A6FA5!important;border-radius:999px!important;padding:0 16px!important;height:34px!important;font-weight:500;
+#mock-bar>button{background:#E2136E!important;border-radius:999px!important;padding:0 16px!important;height:34px!important;font-weight:500;
   box-shadow:0 8px 24px -6px rgba(16,16,24,.35)!important}
 #mock-list{left:auto!important;right:0!important;border-radius:16px!important;border-color:#EAEAEC!important;
   box-shadow:0 20px 50px -12px rgba(16,16,24,.25)!important}
@@ -172,20 +172,20 @@ button,input,select,textarea{font-family:inherit}
 /* --- fields: no outlines; white on the canvas, soft gray inside cards --- */
 .app-main :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([style*="background: transparent"]):not(.bg-transparent):not([style*="dashed"]){
   border-color:transparent!important;border-radius:10px!important;background-color:#FFFFFF!important;
-  box-shadow:0 1px 2px rgba(16,24,40,.05)!important;transition:box-shadow .15s,background-color .15s}
+  box-shadow:0 1px 2px rgba(40,16,27,.05)!important;transition:box-shadow .15s,background-color .15s}
 .app-main :is(section,.bg-white,[style*="background: rgb(255, 255, 255)"]:not(button):not(a),.rd-toolbar,[role=dialog]) :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([style*="background: transparent"]):not(.bg-transparent):not([style*="dashed"]){
   background-color:#F3F5F8!important;box-shadow:none!important}
-.app-main :is(input,select,textarea):not([type=checkbox]):not([type=radio]):focus{background-color:#FFFFFF!important;box-shadow:0 0 0 3px rgba(74,111,165,.18),0 0 0 1px rgba(74,111,165,.45)!important;outline:none!important}
-.app-main select[style*="dashed"]{border-color:#D3DEEF!important;color:#4A6FA5!important;background-color:#F4F7FB!important}
+.app-main :is(input,select,textarea):not([type=checkbox]):not([type=radio]):focus{background-color:#FFFFFF!important;box-shadow:0 0 0 3px rgba(226,19,110,.18),0 0 0 1px rgba(226,19,110,.45)!important;outline:none!important}
+.app-main select[style*="dashed"]{border-color:#CFDFF1!important;color:#3F3F46!important;background-color:#F5F9FD!important}
 /* search boxes built as a wrapper + bare input */
 .app-main :is(div,label):has(> input[style*="background: transparent"],> input.bg-transparent)[style*="border: 1px solid"]{
-  border-color:transparent!important;background:#FFFFFF!important;box-shadow:0 1px 2px rgba(16,24,40,.05)!important;border-radius:10px!important}
+  border-color:transparent!important;background:#FFFFFF!important;box-shadow:0 1px 2px rgba(40,16,27,.05)!important;border-radius:10px!important}
 .app-main :is(section,.bg-white) :is(div,label):has(> input[style*="background: transparent"],> input.bg-transparent)[style*="border: 1px solid"]{background:#F3F5F8!important;box-shadow:none!important}
 
 /* --- secondary buttons: no outlines. white on the canvas, soft gray inside cards --- */
 .app-main :is(button,a)[style*="border: 1px solid"]:not([role=tab]):not(.primary-action):is([style*="background: rgb(255, 255, 255)"],[style*="background: transparent"],[style*="background: white"]),
 .app-main :is(button,a)[class*="border"]:not([role=tab]):not(.primary-action):is(.bg-white,[style*="background: rgb(255, 255, 255)"]){
-  border-color:#E1E6EE!important;background:#FFFFFF!important;box-shadow:0 1px 2px rgba(16,24,40,.05)!important;border-radius:10px!important}
+  border-color:#E1E6EE!important;background:#FFFFFF!important;box-shadow:0 1px 2px rgba(40,16,27,.05)!important;border-radius:10px!important}
 .app-main :is(section,.bg-white,[style*="background: rgb(255, 255, 255)"]:not(button):not(a),.rd-toolbar) :is(button,a)[style*="border: 1px solid"]:not([role=tab]):not(.primary-action):is([style*="background: rgb(255, 255, 255)"],[style*="background: transparent"],[style*="background: white"]),
 .app-main :is(section,.bg-white,[style*="background: rgb(255, 255, 255)"]:not(button):not(a)) :is(button,a)[class*="border"]:not([role=tab]):not(.primary-action):is(.bg-white,[style*="background: rgb(255, 255, 255)"]){
   background:#F2F4F7!important;box-shadow:none!important}
@@ -193,15 +193,15 @@ button,input,select,textarea{font-family:inherit}
 
 /* --- tabs (all tab bars look the same as Approvals) --- */
 .app-main [role=tablist]{background:#FFFFFF!important;padding:4px!important;border-radius:14px!important;height:auto!important;gap:4px;
-  box-shadow:0 1px 2px rgba(16,24,40,.04)!important;border:0!important}
+  box-shadow:0 1px 2px rgba(40,16,27,.04)!important;border:0!important}
 .app-main [role=tablist]>[role=tab]{height:34px!important;padding:0 14px!important;border-radius:10px!important;font-size:13.5px!important;font-weight:500!important;
   color:#3F3F46!important;background:transparent!important;box-shadow:none!important;border:0!important}
 .app-main [role=tablist]>[role=tab]:hover{background:#F2F4F7!important}
-.app-main [role=tablist]>[role=tab][data-state=active],.app-main [role=tablist]>[role=tab][aria-selected=true]{background:#4A6FA5!important;color:#FFFFFF!important}
+.app-main [role=tablist]>[role=tab][data-state=active],.app-main [role=tablist]>[role=tab][aria-selected=true]{background:#E2136E!important;color:#FFFFFF!important}
 
 /* --- cards: borderless everywhere --- */
 .app-main .bg-white[style*="border: 1px solid"],.app-main .bg-white.border,.app-main .rounded-xl[style*="border: 1px solid"]:not(button):not(a){
-  border-color:transparent!important;border-radius:20px!important;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.08)!important}
+  border-color:transparent!important;border-radius:20px!important;box-shadow:0 1px 2px rgba(40,16,27,.04),0 8px 24px -12px rgba(40,16,27,.08)!important}
 
 /* --- chips: filled, no outline --- */
 .app-main span[style*="height: 26px"][style*="border: 1px solid"],.app-main span[style*="line-height: 24px"][style*="border: 1px solid"]{border-color:transparent!important}
@@ -209,7 +209,7 @@ button,input,select,textarea{font-family:inherit}
 
 /* --- empty states: calm card instead of dashed box --- */
 .app-main div[style*="1px dashed"]:not(:has(input,select,button)){border:0!important;background:#FFFFFF!important;border-radius:20px!important;
-  box-shadow:0 1px 2px rgba(16,24,40,.04)!important;color:#7A7F8C!important}
+  box-shadow:0 1px 2px rgba(40,16,27,.04)!important;color:#7A7F8C!important}
 
 /* =====================================================================
    PAGE LAYOUTS
@@ -232,29 +232,29 @@ button,input,select,textarea{font-family:inherit}
 }
 
 /* --- Documents: filters as one toolbar card --- */
-.app-main div.flex-wrap.mb-4:has(> input + select){background:#FFFFFF;border-radius:16px;padding:10px;box-shadow:0 1px 2px rgba(16,24,40,.04);gap:8px!important}
+.app-main div.flex-wrap.mb-4:has(> input + select){background:#FFFFFF;border-radius:16px;padding:10px;box-shadow:0 1px 2px rgba(40,16,27,.04);gap:8px!important}
 .app-main div.flex-wrap.mb-4:has(> input + select) :is(input,select){background-color:#F3F5F8!important;box-shadow:none!important;height:36px}
 .app-main div.flex-wrap.mb-4:has(> input + select)>span:not([style*="position"]){margin-left:6px}
 
 /* --- tabs inside cards are quieter than page tabs --- */
 .app-main :is(section,.bg-white,[style*="background: rgb(255, 255, 255)"]:not(button):not(a)) [role=tablist]{background:#F2F4F7!important;box-shadow:none!important}
 .app-main :is(section,.bg-white,[style*="background: rgb(255, 255, 255)"]:not(button):not(a)) [role=tablist]>[role=tab][data-state=active],
-.app-main :is(section,.bg-white,[style*="background: rgb(255, 255, 255)"]:not(button):not(a)) [role=tablist]>[role=tab][aria-selected=true]{background:#FFFFFF!important;color:#0F0F12!important;box-shadow:0 1px 2px rgba(16,24,40,.08)!important}
+.app-main :is(section,.bg-white,[style*="background: rgb(255, 255, 255)"]:not(button):not(a)) [role=tablist]>[role=tab][aria-selected=true]{background:#FFFFFF!important;color:#0F0F12!important;box-shadow:0 1px 2px rgba(40,16,27,.08)!important}
 /* segmented toggles built from buttons inside cards (e.g. Timeline / Process map) */
-.app-main section [style*="background: rgb(74, 111, 165)"][style*="border-radius"]:is(button):not(.primary-action):not([type=submit]){}
+.app-main section [style*="background: rgb(226,19,110)"][style*="border-radius"]:is(button):not(.primary-action):not([type=submit]){}
 
 /* --- Form Builder: one tidy header row --- */
-.app-main .shrink-0 > div.flex-wrap[style*="border-radius: 14px"]{border-color:transparent!important;border-radius:18px!important;padding:12px 14px 12px 20px!important;box-shadow:0 1px 2px rgba(16,24,40,.04)!important}
+.app-main .shrink-0 > div.flex-wrap[style*="border-radius: 14px"]{border-color:transparent!important;border-radius:18px!important;padding:12px 14px 12px 20px!important;box-shadow:0 1px 2px rgba(40,16,27,.04)!important}
 .app-main div.flex-wrap[style*="flex: 1 1 220px"][style*="justify-content: flex-end"]{flex-wrap:nowrap!important;gap:8px!important}
 .app-main div.flex-wrap[style*="flex: 1 1 220px"][style*="justify-content: flex-end"]>button{white-space:nowrap}
 
 /* --- Submission status: approved steps as soft tinted tiles --- */
-.app-main div[style*="border: 1px solid rgb(187, 247, 208)"]{border-color:transparent!important;background:#F3FAF6!important;border-radius:14px!important}
-.app-main div[style*="border: 1px solid rgb(187, 247, 208)"] [style*="border-top"],.app-main div[style*="border: 1px solid rgb(187, 247, 208)"] [style*="border-bottom"]{border-color:rgba(31,107,71,.12)!important}
+.app-main div[style*="border: 1px solid rgb(209,225,214)"]{border-color:transparent!important;background:#F4F7F4!important;border-radius:14px!important}
+.app-main div[style*="border: 1px solid rgb(209,225,214)"] [style*="border-top"],.app-main div[style*="border: 1px solid rgb(209,225,214)"] [style*="border-bottom"]{border-color:rgba(55,83,64,.12)!important}
 .app-main div.flex.gap-2.mt-3.flex-wrap:has(> input + input + button)>input{flex:1 1 100%;min-width:0}
 
 /* --- small stat tiles (e.g. Email) as clean cards --- */
-.app-main div[style*="border-radius: 10px"][style*="border: 1px solid"]:not(:has(input,select,textarea,button)):not([style*="background: rgb(242"]){border-color:transparent!important;background:#FFFFFF;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.app-main div[style*="border-radius: 10px"][style*="border: 1px solid"]:not(:has(input,select,textarea,button)):not([style*="background: rgb(242"]){border-color:transparent!important;background:#FFFFFF;box-shadow:0 1px 2px rgba(40,16,27,.04)}
 .app-main :is(section,.bg-white) div[style*="border-radius: 10px"][style*="border: 1px solid"]:not(:has(input,select,textarea,button)){background:#F5F6F9!important;box-shadow:none}
 .app-main .shrink-0 > div.flex-wrap[style*="border-radius: 14px"] input:first-of-type{min-width:200px;flex:1 1 200px}
 
@@ -265,7 +265,7 @@ button,input,select,textarea{font-family:inherit}
 @media (max-width:999.98px){.deleg-row{grid-template-columns:1fr auto}.deleg-row>:nth-child(n+2):not(:last-child){display:none}.deleg-head{display:none}}
 .deleg-modal .deleg-label{font-size:12.5px;font-weight:500;color:#3F3F46}
 .deleg-modal :is(input:not([type=checkbox]):not([type=radio]),select,textarea){height:40px;border:0!important;border-radius:10px!important;background-color:#F3F5F8!important;box-shadow:none!important;padding:0 12px}
-.deleg-modal :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{background-color:#FFFFFF!important;box-shadow:0 0 0 3px rgba(74,111,165,.18),0 0 0 1px rgba(74,111,165,.45)!important;outline:none}
+.deleg-modal :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{background-color:#FFFFFF!important;box-shadow:0 0 0 3px rgba(226,19,110,.18),0 0 0 1px rgba(226,19,110,.45)!important;outline:none}
 /* leaver hand-over inside its modal: no inner card */
 .leaver-modal .bg-white.mt-8{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
 .leaver-modal .bg-white.mt-8>div:first-child,.leaver-modal .bg-white.mt-8>p{display:none}
@@ -287,7 +287,7 @@ button,input,select,textarea{font-family:inherit}
 .rd-overlay[data-state=open]{animation:rdFadeIn .2s ease-out both}
 .rd-overlay[data-state=closed]{animation:rdFadeOut .15s ease-in both}
 .rd-dialog{border:0!important;border-radius:20px!important;background:#FFFFFF;
-  box-shadow:0 0 0 1px rgba(16,24,40,.04),0 24px 64px -16px rgba(30,45,80,.28),0 4px 12px -4px rgba(30,45,80,.08)!important}
+  box-shadow:0 0 0 1px rgba(40,16,27,.04),0 24px 64px -16px rgba(80,30,52,.28),0 4px 12px -4px rgba(80,30,52,.08)!important}
 .rd-dialog[data-state=open]{animation:rdRise .24s cubic-bezier(.2,.8,.2,1) both}
 .rd-dialog[data-state=closed]{animation:rdSink .14s ease-in both}
 @keyframes rdFadeIn{from{opacity:0}to{opacity:1}}
@@ -296,7 +296,7 @@ button,input,select,textarea{font-family:inherit}
 @keyframes rdSink{from{opacity:1;transform:none}to{opacity:0;transform:translateY(6px) scale(.985)}}
 @media (prefers-reduced-motion:reduce){.rd-overlay,.rd-dialog{animation:none!important}}
 .rd-dialog :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){border:0!important;border-radius:10px!important;background-color:#F3F5F8!important;box-shadow:none!important;outline:none!important}
-.rd-dialog :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{background-color:#FFFFFF!important;box-shadow:0 0 0 3px rgba(74,111,165,.18),0 0 0 1px rgba(74,111,165,.45)!important}
+.rd-dialog :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{background-color:#FFFFFF!important;box-shadow:0 0 0 3px rgba(226,19,110,.18),0 0 0 1px rgba(226,19,110,.45)!important}
 .rd-dialog button:is([style*="border: 1px solid"],[class*="border"]):not([style*="background: rgb(74"]):not([style*="background: rgb(180"]):not([style*="background: rgb(185"]){border-color:transparent!important;background:#F2F4F7!important;border-radius:10px!important}
 .rd-dialog button{border-radius:10px!important;min-height:36px}
 
@@ -311,8 +311,8 @@ button,input,select,textarea{font-family:inherit}
 /* secondary buttons on the page canvas: white with a soft edge, so they read as buttons */
 .app-main :is(button,a)[style*="border: 1px solid"]:not([role=tab]):not(.primary-action):is([style*="background: rgb(255, 255, 255)"],[style*="background: white"]):not(:is(section,.bg-white,[style*="background: rgb(255, 255, 255)"]:not(button):not(a)) *){
   border-color:#E1E6EE!important}
-.rd-btn-secondary{background:#FFFFFF!important;color:#27272A!important;border:1px solid #DCE3EC!important;box-shadow:0 1px 2px rgba(16,24,40,.06)!important}
-.rd-btn-secondary:hover{background:#F7F9FC!important;border-color:#CBD5E1!important}
+.rd-btn-secondary{background:#FFFFFF!important;color:#27272A!important;border:1px solid #DCE3EC!important;box-shadow:0 1px 2px rgba(40,16,27,.06)!important}
+.rd-btn-secondary:hover{background:#F7F9FC!important;border-color:#E1CBD5!important}
 .rd-header-actions{margin-left:auto}
 
 /* ---------- dropdowns (native selects) ---------- */
@@ -330,17 +330,17 @@ button,input,select,textarea{font-family:inherit}
 /* ---------- menus, popovers, select lists ---------- */
 [role=menu],[role=listbox],[data-radix-popper-content-wrapper] > [role=dialog]{
   border:0!important;border-radius:14px!important;padding:6px!important;background:#FFFFFF!important;
-  box-shadow:0 0 0 1px rgba(16,24,40,.05),0 16px 40px -12px rgba(30,45,80,.24)!important;animation:rdPop .16s cubic-bezier(.2,.8,.2,1) both}
+  box-shadow:0 0 0 1px rgba(40,16,27,.05),0 16px 40px -12px rgba(80,30,52,.24)!important;animation:rdPop .16s cubic-bezier(.2,.8,.2,1) both}
 [role=menuitem],[role=option],[role=menuitemcheckbox],[role=menuitemradio]{border-radius:9px!important;padding:8px 10px!important;font-size:13.5px!important;color:#27272A!important;cursor:pointer}
 [role=menuitem]:is(:hover,[data-highlighted]),[role=option]:is(:hover,[data-highlighted]){background:#F2F4F7!important;color:#0F0F12!important}
 [role=menu] [role=separator]{background:#EEF0F4!important;margin:4px 2px!important}
 @keyframes rdPop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
 
 /* ---------- checkboxes, radios, toggles ---------- */
-:is(.app-main,.rd-dialog) input:is([type=checkbox],[type=radio]){accent-color:#4A6FA5;width:16px;height:16px;cursor:pointer}
+:is(.app-main,.rd-dialog) input:is([type=checkbox],[type=radio]){accent-color:#E2136E;width:16px;height:16px;cursor:pointer}
 
 /* ---------- toasts ---------- */
-[data-sonner-toast]{border:0!important;border-radius:14px!important;box-shadow:0 0 0 1px rgba(16,24,40,.05),0 16px 40px -12px rgba(30,45,80,.24)!important;font-family:var(--font-sans)!important}
+[data-sonner-toast]{border:0!important;border-radius:14px!important;box-shadow:0 0 0 1px rgba(40,16,27,.05),0 16px 40px -12px rgba(80,30,52,.24)!important;font-family:var(--font-sans)!important}
 
 /* ---------- notice form inside its modal ---------- */
 .notice-modal .max-w-2xl{max-width:none!important;padding:0!important;margin:0!important}
@@ -357,12 +357,12 @@ button,input,select,textarea{font-family:inherit}
 .pw-modal button[type=submit]{float:right}
 
 /* filter chips built from bordered pill buttons (e.g. Movement Orders) */
-.app-main button[style*="border-radius: 9999px"][style*="border: 1px solid"]{border-color:transparent!important;background:#FFFFFF!important;box-shadow:0 1px 2px rgba(16,24,40,.05);height:32px;padding:0 14px!important;font-size:13px!important;font-weight:500!important}
-.app-main button[style*="border-radius: 9999px"][style*="border: 1px solid rgb(15, 15, 18)"]{background:#4A6FA5!important;color:#FFFFFF!important}
+.app-main button[style*="border-radius: 9999px"][style*="border: 1px solid"]{border-color:transparent!important;background:#FFFFFF!important;box-shadow:0 1px 2px rgba(40,16,27,.05);height:32px;padding:0 14px!important;font-size:13px!important;font-weight:500!important}
+.app-main button[style*="border-radius: 9999px"][style*="border: 1px solid rgb(15, 15, 18)"]{background:#E2136E!important;color:#FFFFFF!important}
 .app-main button[style*="border-radius: 9999px"][style*="border: 1px solid rgb(15, 15, 18)"] span{color:rgba(255,255,255,.75)!important}
 /* inventory strip */
-.app-main div.rounded-lg[style*="background: rgb(239, 243, 249)"]{border:0!important;background:#FFFFFF!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(16,24,40,.04)}
-.app-main div.rounded-lg[style*="background: rgb(239, 243, 249)"] button{border:0!important;background:#F2F4F7!important;color:#27272A!important;border-radius:8px!important;padding:5px 12px!important;font-size:12.5px!important}
+.app-main div.rounded-lg[style*="background: rgb(238,244,251)"]{border:0!important;background:#FFFFFF!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(40,16,27,.04)}
+.app-main div.rounded-lg[style*="background: rgb(238,244,251)"] button{border:0!important;background:#F2F4F7!important;color:#27272A!important;border-radius:8px!important;padding:5px 12px!important;font-size:12.5px!important}
 .pw-modal div:has(> svg + span):not(:has(input)),.pw-modal div:has(> span > svg):not(:has(input)){display:none!important}
 .pw-modal [style*="border-bottom"]:not(:has(input)){display:none!important}
 .pw-modal [style*="padding"]:has(> label input),.pw-modal form > div{padding-left:0!important;padding-right:0!important}
@@ -380,14 +380,14 @@ a.rep-row:hover{background:#F7F8FA}
 
 /* ---------- Available Forms as a calm list ---------- */
 .app-main :has(> article.form-row){display:flex!important;flex-direction:column!important;gap:0!important;background:#FFFFFF;border-radius:20px;overflow:visible;
-  box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.08)}
+  box-shadow:0 1px 2px rgba(40,16,27,.04),0 8px 24px -12px rgba(40,16,27,.08)}
 .app-main article.form-row{flex-direction:row!important;align-items:center;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;overflow:visible!important;border-top:1px solid #EEF0F4!important;transition:background-color .12s}
 .app-main article.form-row:first-child{border-top:0!important;border-radius:20px 20px 0 0!important}
 .app-main article.form-row:last-child{border-radius:0 0 20px 20px!important}
 .app-main article.form-row:hover{background:#FAFBFC!important}
 .app-main article.form-row>div:first-child{flex-direction:row!important;align-items:center;padding:14px 20px!important;gap:16px!important;min-width:0}
 .app-main article.form-row>div:first-child>div:first-child{flex:1;min-width:0;align-items:center!important}
-.app-main article.form-row>div:first-child>div:first-child>span:first-child{width:38px!important;height:38px!important;border:0!important;background:#EFF3F9!important;color:#4A6FA5!important}
+.app-main article.form-row>div:first-child>div:first-child>span:first-child{width:38px!important;height:38px!important;border:0!important;background:#EEF4FB!important;color:#3F3F46!important}
 .app-main article.form-row h2{font-size:14.5px!important}
 .app-main article.form-row>div:first-child>div:nth-child(2):not(:last-child){display:none!important}  /* keywords */
 .app-main article.form-row>div:first-child>div:last-child:not(:first-child){display:none!important}    /* creator line */
@@ -401,14 +401,14 @@ a.rep-row:hover{background:#F7F8FA}
 .app-main article.form-row.form-row.form-row:last-child{border-radius:0 0 20px 20px!important}
 
 /* ---------- Analytics ---------- */
-.an-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding:8px;background:#FFFFFF;border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.an-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding:8px;background:#FFFFFF;border-radius:16px;box-shadow:0 1px 2px rgba(40,16,27,.04)}
 .an-toolbar [role=group][aria-label=Period]{border:0!important;box-shadow:none!important;background:#F2F4F7!important;padding:3px!important;border-radius:12px!important}
 .an-toolbar [role=group][aria-label=Period] button{height:32px!important;font-size:13.5px!important;border-radius:9px!important;color:#3F3F46!important;font-weight:500!important}
-.an-toolbar [role=group][aria-label=Period] button[aria-pressed=true]{background:#FFFFFF!important;color:#0F0F12!important;box-shadow:0 1px 2px rgba(16,24,40,.08),0 1px 6px -2px rgba(16,24,40,.08)}
+.an-toolbar [role=group][aria-label=Period] button[aria-pressed=true]{background:#FFFFFF!important;color:#0F0F12!important;box-shadow:0 1px 2px rgba(40,16,27,.08),0 1px 6px -2px rgba(40,16,27,.08)}
 .an-toolbar .an-selects select{min-width:190px;height:38px!important;background-color:#F3F5F8!important;box-shadow:none!important;border:0!important}
 .an-exports button{height:38px!important;border-radius:10px!important;border:1px solid #DCE3EC!important;background:#FFFFFF!important;padding:0 14px!important;font-size:13.5px!important;font-weight:500;color:#27272A!important}
 /* KPI tiles */
-.app-main [data-testid=kpis]>*{border:0!important;border-radius:18px!important;box-shadow:0 1px 2px rgba(16,24,40,.04)!important;padding:18px!important}
+.app-main [data-testid=kpis]>*{border:0!important;border-radius:18px!important;box-shadow:0 1px 2px rgba(40,16,27,.04)!important;padding:18px!important}
 /* charts: softer grid, thicker lines, rounded bars */
 .analytics-print svg line{stroke:#EEF0F4}
 .analytics-print svg path[fill=none]{stroke-width:2.25px;stroke-linejoin:round;stroke-linecap:round}
@@ -437,8 +437,8 @@ a.rep-row:hover{background:#F7F8FA}
 /* ---------- Documents: one-row toolbar + more filters ---------- */
 .app-main [data-testid=document-filters]{flex-wrap:wrap}
 .doc-more-btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border:0;border-radius:10px;background:#F2F4F7;color:#27272A;font-size:13px;font-weight:500;cursor:pointer;position:relative}
-.doc-more-btn[aria-expanded=true]{background:#E8EEF7;color:#34557F}
-.doc-more-dot{width:7px;height:7px;border-radius:50%;background:#4A6FA5;position:absolute;top:7px;right:7px}
+.doc-more-btn[aria-expanded=true]{background:#E7F0F9;color:#27272A}
+.doc-more-dot{width:7px;height:7px;border-radius:50%;background:#E2136E;position:absolute;top:7px;right:7px}
 .doc-more-row{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:8px;border-top:1px solid #EEF0F4;margin-top:2px}
 .app-main [data-testid=document-list] th{padding:12px 16px!important}
 .app-main [data-testid=document-list] td{padding:14px 16px!important}
@@ -449,22 +449,22 @@ a.rep-row:hover{background:#F7F8FA}
 .mfa-modal section>div:first-child:has(h2){display:none}
 .mfa-modal [role=radiogroup]{grid-template-columns:1fr!important;padding:0!important;gap:8px!important}
 .mfa-modal [role=radiogroup] label{border:0!important;background:#F5F6F9!important;border-radius:12px!important;padding:14px!important}
-.mfa-modal [role=radiogroup] label:has(input:checked){background:#EFF3F9!important;box-shadow:inset 0 0 0 1.5px #4A6FA5}
+.mfa-modal [role=radiogroup] label:has(input:checked){background:#EEF4FB!important;box-shadow:inset 0 0 0 1.5px #E2136E}
 
 /* ---------- Clearance: master / detail ---------- */
 .cl-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
-.cl-nav{display:flex;flex-direction:column;gap:2px;padding:8px;background:#FFFFFF;border-radius:18px;box-shadow:0 1px 2px rgba(16,24,40,.04);position:sticky;top:12px}
+.cl-nav{display:flex;flex-direction:column;gap:2px;padding:8px;background:#FFFFFF;border-radius:18px;box-shadow:0 1px 2px rgba(40,16,27,.04);position:sticky;top:12px}
 .cl-nav button{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border:0;border-radius:10px;background:transparent;font-size:13.5px;font-weight:500;color:#3F3F46;cursor:pointer;text-align:left}
 .cl-nav button:hover{background:#F2F4F7}
-.cl-nav button[data-active]{background:#4A6FA5;color:#FFFFFF}
+.cl-nav button[data-active]{background:#E2136E;color:#FFFFFF}
 .cl-nav-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cl-count{font-size:12px;padding:0 8px;line-height:20px;border-radius:999px;background:#EEF1F5;color:#6B6B76}
 .cl-nav button[data-active] .cl-count{background:rgba(255,255,255,.22);color:#FFFFFF}
-.cl-unsaved{width:7px;height:7px;border-radius:50%;background:#E3A23B}
+.cl-unsaved{width:7px;height:7px;border-radius:50%;background:#B1886D}
 .cl-layout>section{margin:0!important}
 .cl-layout>section>div:last-child>.flex-col>.flex.items-center:has(textarea){counter-increment:clitem;gap:8px!important;padding:4px 0}
 .cl-layout>section>div:last-child>.flex-col{counter-reset:clitem}
-.cl-layout>section>div:last-child>.flex-col>.flex.items-center:has(textarea)::before{content:counter(clitem);width:24px;height:24px;flex-shrink:0;border-radius:50%;background:#EFF3F9;color:#4A6FA5;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.cl-layout>section>div:last-child>.flex-col>.flex.items-center:has(textarea)::before{content:counter(clitem);width:24px;height:24px;flex-shrink:0;border-radius:50%;background:#EEF4FB;color:#3F3F46;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
 .cl-layout textarea{min-height:40px;padding:10px 12px!important}
 @media (max-width:899.98px){.cl-layout{grid-template-columns:1fr}.cl-nav{position:static;flex-direction:row;overflow-x:auto}}
 /* the form picker as a slim toolbar */
@@ -479,26 +479,26 @@ a.rep-row:hover{background:#F7F8FA}
 .app-main .lrow a.truncate{font-size:14.5px!important}
 .app-main .lrow>span:last-child a{border:0!important;background:#F2F4F7!important;border-radius:10px!important}
 .app-main .lrow>span:last-child button{border:0!important;background:#F2F4F7!important;border-radius:10px!important}
-.app-main .lrow[style*="border-left"],.app-main [style*="box-shadow: rgb(15, 15, 18) 3px 0px 0px inset"]{box-shadow:inset 3px 0 0 #E3A23B!important}
+.app-main .lrow[style*="border-left"],.app-main [style*="box-shadow: rgb(15, 15, 18) 3px 0px 0px inset"]{box-shadow:inset 3px 0 0 #B1886D!important}
 .app-main .c-top>div{border:0!important;border-radius:18px!important}
 
 /* ---------- Calendar: calmer days ---------- */
 .app-main button[style*="border-radius"][title*="/"],.app-main [data-testid*=calendar] button{border-color:transparent!important}
 
 /* ---------- Email ---------- */
-.app-main div.mb-4[style*="background: rgb(242, 244, 247)"]{background:#FFFFFF!important;border-radius:14px!important;font-size:13px!important;color:#6B6B76!important;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.app-main div.mb-4[style*="background: rgb(242, 244, 247)"]{background:#FFFFFF!important;border-radius:14px!important;font-size:13px!important;color:#6B6B76!important;box-shadow:0 1px 2px rgba(40,16,27,.04)}
 
 /* ---------- Calendar: borderless day cells ---------- */
 .app-main div.grid[style*="repeat(7, 1fr)"] > button{border:0!important;border-radius:8px!important;height:30px!important;font-size:12px!important;box-shadow:none!important}
 .app-main div.grid[style*="repeat(7, 1fr)"] > button[style*="background: rgb(255, 255, 255)"],.app-main div.grid[style*="repeat(7, 1fr)"] > button:not([style*="background"]){background:transparent!important}
-.app-main div.grid[style*="repeat(7, 1fr)"] > button[style*="dashed"]{border:0!important;box-shadow:inset 0 0 0 1px rgba(227,162,59,.5)!important}
-.app-main div.grid[style*="repeat(7, 1fr)"] > button:hover{background:#EFF3F9!important}
+.app-main div.grid[style*="repeat(7, 1fr)"] > button[style*="dashed"]{border:0!important;box-shadow:inset 0 0 0 1px rgba(177,136,109,.5)!important}
+.app-main div.grid[style*="repeat(7, 1fr)"] > button:hover{background:#EEF4FB!important}
 .app-main section.rounded-xl.bg-white:has(> div.grid[style*="repeat(7, 1fr)"]){border:0!important;border-radius:18px!important;padding:14px 14px 12px!important}
 .app-main div.grid.gap-3[style*="minmax(232px, 1fr)"]{gap:12px!important}
 
 /* ---------- Email: stats as one strip ---------- */
 .app-main div.flex.items-center.gap-2.flex-wrap.mb-3:has(> button.rounded-lg.text-left){gap:8px!important}
-.app-main div.flex.items-center.gap-2.flex-wrap.mb-3:has(> button.rounded-lg.text-left) > button.rounded-lg.text-left{background:#FFFFFF!important;box-shadow:0 1px 2px rgba(16,24,40,.04)!important;border-radius:14px!important}
+.app-main div.flex.items-center.gap-2.flex-wrap.mb-3:has(> button.rounded-lg.text-left) > button.rounded-lg.text-left{background:#FFFFFF!important;box-shadow:0 1px 2px rgba(40,16,27,.04)!important;border-radius:14px!important}
 .app-main button.rounded-lg.text-left[style*="min-width: 96px"]{border:0!important;border-radius:12px!important;padding:10px 18px!important;min-width:110px!important;box-shadow:none!important}
 .app-main button.rounded-lg.text-left[style*="min-width: 96px"]:hover{background:#F5F6F9!important}
 
@@ -506,7 +506,7 @@ a.rep-row:hover{background:#F7F8FA}
 
 /* ---------- Campaigns: keep flagged rows aligned ---------- */
 .app-main .lrow{padding-left:14px!important;padding-right:4px!important;margin-left:0!important;border-left:3px solid transparent!important}
-.app-main .lrow[style*="border-left"]:not([style*="border-left: medium"]){border-left-color:#E3A23B!important}
+.app-main .lrow[style*="border-left"]:not([style*="border-left: medium"]){border-left-color:#B1886D!important}
 .app-main .c-filters input,.app-main input[aria-label="Find a campaign"],.app-main label:has(> input[placeholder^="Find a campaign"]){min-width:220px}
 .app-main article.form-row:has([role=menu]){position:relative;z-index:30}
 .app-main article.form-row [role=menu]{z-index:40}
@@ -515,15 +515,15 @@ a.rep-row:hover{background:#F7F8FA}
 .app-main section:has(.lrow){background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;overflow:visible!important}
 .app-main div:has(> .lrow){display:flex;flex-direction:column;gap:10px}
 .app-main .lrow.lrow{background:#FFFFFF;border-radius:18px;border:0!important;border-bottom:0!important;padding:18px 20px 18px 22px!important;
-  box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 18px -10px rgba(16,24,40,.08);transition:box-shadow .15s,transform .15s;position:relative}
-.app-main .lrow.lrow:hover{box-shadow:0 1px 2px rgba(16,24,40,.05),0 12px 28px -12px rgba(16,24,40,.16)}
-.app-main .lrow.lrow[style*="border-left"]:not([style*="border-left: medium"]){border-left:0!important;box-shadow:inset 4px 0 0 #E3A23B,0 1px 2px rgba(16,24,40,.04),0 6px 18px -10px rgba(16,24,40,.08)}
+  box-shadow:0 1px 2px rgba(40,16,27,.04),0 6px 18px -10px rgba(40,16,27,.08);transition:box-shadow .15s,transform .15s;position:relative}
+.app-main .lrow.lrow:hover{box-shadow:0 1px 2px rgba(40,16,27,.05),0 12px 28px -12px rgba(40,16,27,.16)}
+.app-main .lrow.lrow[style*="border-left"]:not([style*="border-left: medium"]){border-left:0!important;box-shadow:inset 4px 0 0 #B1886D,0 1px 2px rgba(40,16,27,.04),0 6px 18px -10px rgba(40,16,27,.08)}
 .app-main .lrow>span:nth-child(2){gap:6px!important}
 .app-main .lrow>span:nth-child(2)>span.truncate{white-space:nowrap}
 .app-main .lrow.lrow{margin:0!important}
-.app-main .lrow.lrow[style*="inset"]{box-shadow:inset 4px 0 0 #E3A23B,0 1px 2px rgba(16,24,40,.04),0 6px 18px -10px rgba(16,24,40,.08)!important}
-.app-main .lrow.lrow:not([style*="inset"]){box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 18px -10px rgba(16,24,40,.08)!important}
-.app-main .lrow.lrow:not([style*="inset"]):hover{box-shadow:0 1px 2px rgba(16,24,40,.05),0 12px 28px -12px rgba(16,24,40,.16)!important}
+.app-main .lrow.lrow[style*="inset"]{box-shadow:inset 4px 0 0 #B1886D,0 1px 2px rgba(40,16,27,.04),0 6px 18px -10px rgba(40,16,27,.08)!important}
+.app-main .lrow.lrow:not([style*="inset"]){box-shadow:0 1px 2px rgba(40,16,27,.04),0 6px 18px -10px rgba(40,16,27,.08)!important}
+.app-main .lrow.lrow:not([style*="inset"]):hover{box-shadow:0 1px 2px rgba(40,16,27,.05),0 12px 28px -12px rgba(40,16,27,.16)!important}
 
 /* =====================================================================
    LESS TEXT: page subtitles and explanatory lines hidden
@@ -538,3 +538,33 @@ a.rep-row:hover{background:#F7F8FA}
 .rep-row:not(.rep-head) > span:first-child > span:last-child > span:last-child{display:none}
 .app-main section.role-card:not([data-open]) .role-head > span:first-child > span:last-child > span:last-child:not(:first-child){display:none}
 .app-main section.role-card .role-head > span:first-child{align-items:center!important}
+
+/* =====================================================================
+   COMPACT PINK BUTTONS (less colour on screen)
+   ===================================================================== */
+:is(.app-main,.rd-dialog,.app-topbar) :is(button,a):is(
+  [style*="background: rgb(226, 19, 110)"],[style*="background: linear-gradient(rgb(232, 64, 138)"],[style*="background: linear-gradient(180deg, rgb(232"],
+  [style*="background: rgb(199, 15, 96)"],[style*="background: rgb(232, 64, 138)"],.primary-action){
+  height:32px!important;min-height:32px!important;padding:0 12px!important;font-size:13px!important;border-radius:9px!important;gap:6px!important;
+  flex:none!important;width:auto!important;box-shadow:none!important}
+:is(.app-main,.rd-dialog,.app-topbar) :is(button,a):is([style*="background: rgb(226, 19, 110)"],.primary-action) svg{width:14px;height:14px}
+/* header actions a touch smaller too */
+.rd-header-actions :is(button,a),.an-exports button{height:34px!important;padding:0 12px!important;font-size:13px!important}
+/* repeated per-row actions: compact */
+.app-main article.form-row>div:last-child>a{height:32px!important;padding:0 12px!important;font-size:13px!important}
+.app-main .row-actions>button{height:32px!important;min-height:32px!important}
+#mock-bar>button{height:30px!important;padding:0 12px!important;font-size:12px!important}
+/* tabs keep their size */
+.app-main .approvals-tab,.app-main nav .approvals-tab,.app-main [role=tab],.app-main [aria-pressed]:not([aria-label$=" view"]):not(:has(> svg:only-child)),.cl-nav button{height:34px!important;padding:0 14px!important;font-size:13.5px!important;border-radius:10px!important}
+.app-main [role=group][aria-label=Period] button{height:32px!important}
+.cl-nav button{height:42px!important;padding:0 12px!important}
+/* admin sign-off buttons compact */
+.app-main section[aria-label="Needs an administrator"] button{height:32px!important;padding:0 12px!important;font-size:13px!important}
+
+/* light-blue tertiary: selection & focus rings (added after retint) */
+:focus-visible{outline:2px solid rgba(110,150,205,.6)!important}
+.app-main :is(input,select,textarea):not([type=checkbox]):not([type=radio]):focus,.rd-dialog :is(input,select,textarea):not([type=checkbox]):not([type=radio]):focus,.deleg-modal :is(input,select,textarea):focus{box-shadow:0 0 0 3px rgba(110,150,205,.2),0 0 0 1px rgba(110,150,205,.55)!important}
+.mfa-modal [role=radiogroup] label:has(input:checked){background:#EEF4FB!important;box-shadow:inset 0 0 0 1.5px #9DBCE3!important;border:0!important}
+.rd-dialog button[aria-label=Close],.rd-dialog button:has(> svg.lucide-x):focus{outline-color:rgba(110,150,205,.6)!important}
+:is(.app-main,.rd-dialog) [style*="1.5px solid"]:not(button){border-color:#9DBCE3!important}
+:root,.dark{--ring:#9DBCE3!important;--sidebar-ring:#9DBCE3!important}

@@ -10,7 +10,7 @@ export function NoFormChosen({ step }: { step: string }) {
   return (
     <div className="flex items-center justify-center" style={{ minHeight: "60vh", padding: 24 }}>
       <div className="text-center" style={{ maxWidth: 420 }}>
-        <div className="inline-flex items-center justify-center rounded-full mb-3" style={{ width: 44, height: 44, background: "#EFF3F9", color: "var(--color-brand-500)" }}>
+        <div className="inline-flex items-center justify-center rounded-full mb-3" style={{ width: 44, height: 44, background: "#EEF4FB", color: "var(--color-brand-500)" }}>
           <FileText size={20} />
         </div>
         <div style={{ fontSize: 16, fontWeight: 500, color: "#0F0F12" }}>Choose a form first</div>

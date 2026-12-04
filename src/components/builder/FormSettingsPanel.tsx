@@ -102,7 +102,7 @@ export function FormSettingsPanel({ templateId, readOnly }: { templateId: string
 
   return (
     <fieldset disabled={readOnly} className="flex flex-col" style={{ border: 0, margin: 0, padding: 16, gap: 20, minWidth: 0 }} data-testid="form-settings">
-      {saved && <span style={{ alignSelf: "flex-end", marginBottom: -12, fontSize: 12, color: "#1F6B47" }}>{saved}</span>}
+      {saved && <span style={{ alignSelf: "flex-end", marginBottom: -12, fontSize: 12, color: "#375340" }}>{saved}</span>}
 
       <div className="flex flex-col" style={{ gap: 8 }} data-testid="audience">
         <span style={label} title="Leave all unticked for everybody">Who can raise it</span>
@@ -171,7 +171,7 @@ export function FormSettingsPanel({ templateId, readOnly }: { templateId: string
 function Chip({ on, name, label, onToggle }: { on: boolean; name: string; label: string; onToggle: () => void }) {
   return (
     <label style={{ position: "relative", display: "inline-flex", alignItems: "center", height: 30, padding: "0 11px", borderRadius: 8, fontSize: 12.5, cursor: "pointer",
-                    ...(on ? { border: "1px solid #4A6FA5", background: "#4A6FA5", color: "#FFFFFF" } : { border: "1px solid #EAEAEC", background: "#FFFFFF", color: "#27272A" }) }}>
+                    ...(on ? { border: "1px solid #E2136E", background: "#E2136E", color: "#FFFFFF" } : { border: "1px solid #EAEAEC", background: "#FFFFFF", color: "#27272A" }) }}>
       <input type="checkbox" name={name} checked={on} onChange={onToggle} aria-label={label}
         style={{ position: "absolute", inset: 0, width: "100%", height: "100%", margin: 0, opacity: 0, cursor: "pointer" }} />
       {label}

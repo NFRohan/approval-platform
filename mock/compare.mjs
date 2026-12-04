@@ -28,7 +28,8 @@ const REPO = fileURLToPath(new URL('../', import.meta.url));
 const [dist, out, ...paths] = process.argv.slice(2);
 if (!dist || !out || !paths.length) { console.error('usage: node mock/compare.mjs <dist dir> <out dir> <path>...'); process.exit(2); }
 mkdirSync(out, { recursive: true });
-const DESIGN = pathToFileURL(join(REPO, 'dist-mock', 'AMS UPDATED.html')).href;
+// DESIGN_FILE: another design file to compare against (default: the first redesign).
+const DESIGN = pathToFileURL(process.env.DESIGN_FILE ? join(REPO, process.env.DESIGN_FILE) : join(REPO, 'dist-mock', 'AMS UPDATED.html')).href;
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm' };
 const srv = createServer(async (req, res) => {

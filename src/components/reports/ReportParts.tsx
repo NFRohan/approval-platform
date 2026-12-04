@@ -32,11 +32,11 @@ export function MultiSelect({ label, options, value, onChange, format = (s) => s
           type="button"
           aria-label={`Filter by ${label.toLowerCase()}`}
           className="inline-flex items-center gap-1.5"
-          style={{ ...control, cursor: "pointer", background: chosen.length ? "#EFF3F9" : "#fff", borderColor: chosen.length ? "#DCE5F2" : "#EAEAEC" }}
+          style={{ ...control, cursor: "pointer", background: chosen.length ? "#EEF4FB" : "#fff", borderColor: chosen.length ? "#D8E6F5" : "#EAEAEC" }}
         >
           <span style={{ color: "#6B6B76" }}>{label}</span>
           {chosen.length > 0 && (
-            <span style={{ fontWeight: 500, color: "#34557F" }}>
+            <span style={{ fontWeight: 500, color: "#27272A" }}>
               {chosen.length === 1 ? format(chosen[0]) : `${chosen.length} chosen`}
             </span>
           )}
@@ -58,7 +58,7 @@ export function MultiSelect({ label, options, value, onChange, format = (s) => s
                 className="flex items-center gap-2 w-full rounded-md text-left hover:bg-zinc-100"
                 style={{ padding: "6px 8px", fontSize: 12.5, border: "none", background: "transparent", cursor: "pointer" }}
               >
-                <span className="inline-flex items-center justify-center rounded" style={{ width: 15, height: 15, border: `1px solid ${on ? "#3F6399" : "#DCDCE0"}`, background: on ? "#3F6399" : "#fff" }}>
+                <span className="inline-flex items-center justify-center rounded" style={{ width: 15, height: 15, border: `1px solid ${on ? "#C70F60" : "#DCDCE0"}`, background: on ? "#C70F60" : "#fff" }}>
                   {on && <Check size={11} color="#fff" />}
                 </span>
                 {format(o)}
@@ -148,10 +148,10 @@ export function FilterBar({ dataset, filters, onChange, options }: {
 }
 
 const STATUS_TONE: Record<string, [string, string]> = {
-  completed: ["#F0FDF4", "#15803D"], approved: ["#F0FDF4", "#15803D"],
+  completed: ["#F2F6F2", "#3C5946"], approved: ["#F2F6F2", "#3C5946"],
   rejected: ["#FEF2F2", "#B91C1C"], cancelled: ["#F2F4F7", "#6B6B76"], skipped: ["#F2F4F7", "#6B6B76"],
-  pending: ["#FFFBEB", "#B45309"], clarification: ["#FFFBEB", "#B45309"], on_hold: ["#FFFBEB", "#B45309"],
-  in_progress: ["#EFF3F9", "#3F6399"], submitted: ["#EFF6FF", "#1D4ED8"], waiting: ["#F2F4F7", "#3F3F46"],
+  pending: ["#F8F3EF", "#956C50"], clarification: ["#F8F3EF", "#956C50"], on_hold: ["#F8F3EF", "#956C50"],
+  in_progress: ["#EEF4FB", "#C70F60"], submitted: ["#EEF4FB", "#D32272"], waiting: ["#F2F4F7", "#3F3F46"],
 };
 
 export function Cell({ value, type }: { value: unknown; type: ColumnType }) {
@@ -162,7 +162,7 @@ export function Cell({ value, type }: { value: unknown; type: ColumnType }) {
   }
   if (type === "bool") {
     const yes = value === true;
-    return <span style={{ color: yes ? "#15803D" : "#9A9AA3", fontWeight: 500 }}>{yes ? "Yes" : "No"}</span>;
+    return <span style={{ color: yes ? "#3C5946" : "#9A9AA3", fontWeight: 500 }}>{yes ? "Yes" : "No"}</span>;
   }
   return <>{formatValue(value, type)}</>;
 }
@@ -257,7 +257,7 @@ export function ColumnPicker({ dataset, value, onChange }: { dataset: Dataset; v
         <div style={{ fontSize: 11.5, fontWeight: 500, color: "#6B6B76", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.04em" }}>Shown, in order</div>
         <div className="flex flex-col gap-1">
           {chosen.map((k, i) => (
-            <div key={k} className="flex items-center gap-1.5 rounded-md" style={{ padding: "5px 8px", background: "#EFF3F9", border: "1px solid #DCE5F2", fontSize: 12.5 }}>
+            <div key={k} className="flex items-center gap-1.5 rounded-md" style={{ padding: "5px 8px", background: "#EEF4FB", border: "1px solid #D8E6F5", fontSize: 12.5 }}>
               <span style={{ flex: 1 }}>{label(k)}</span>
               <IconBtn label={`Move ${label(k)} up`} disabled={i === 0} onClick={() => move(i, -1)}><ChevronUp size={13} /></IconBtn>
               <IconBtn label={`Move ${label(k)} down`} disabled={i === chosen.length - 1} onClick={() => move(i, 1)}><ChevronDown size={13} /></IconBtn>
@@ -285,7 +285,7 @@ export function ColumnPicker({ dataset, value, onChange }: { dataset: Dataset; v
 function IconBtn({ children, onClick, disabled, label }: { children: ReactNode; onClick: () => void; disabled?: boolean; label: string }) {
   return (
     <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick}
-      style={{ border: "none", background: "transparent", padding: 2, cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.3 : 1, display: "inline-flex", color: "#3F6399" }}>
+      style={{ border: "none", background: "transparent", padding: 2, cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.3 : 1, display: "inline-flex", color: "#3F3F46" }}>
       {children}
     </button>
   );

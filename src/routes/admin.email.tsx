@@ -94,7 +94,7 @@ function Log() {
       <div className="flex items-center gap-2 flex-wrap mb-3">
         {(["sent", "captured", "queued", "failed", "skipped"] as const).map((s) => (
           <button key={s} type="button" onClick={() => setStatus(status === s ? "" : s)} data-testid={`count-${s}`}
-            className="rounded-lg text-left" style={{ padding: "8px 12px", minWidth: 96, border: `1px solid ${status === s ? "#DCE5F2" : "#EAEAEC"}`, background: status === s ? "#EFF3F9" : "#fff", cursor: "pointer" }}>
+            className="rounded-lg text-left" style={{ padding: "8px 12px", minWidth: 96, border: `1px solid ${status === s ? "#D8E6F5" : "#EAEAEC"}`, background: status === s ? "#EEF4FB" : "#fff", cursor: "pointer" }}>
             <div style={{ fontSize: 11.5, color: "#6B6B76" }}>{STATUS[s].word}</div>
             <div style={{ fontSize: 18, fontWeight: 500, color: "#0F0F12", fontVariantNumeric: "tabular-nums" }}>{counts[s] ?? 0}</div>
           </button>
@@ -119,7 +119,7 @@ function Log() {
             return (
               <button key={e.id} type="button" onClick={() => setSelected(e.id)}
                 className="w-full text-left" data-email-kind={e.kind}
-                style={{ display: "block", padding: "10px 14px", border: "none", borderBottom: "1px solid #F2F4F7", background: on ? "#F4F7FB" : "#fff", cursor: "pointer", borderLeft: `3px solid ${on ? "#3F6399" : "transparent"}` }}>
+                style={{ display: "block", padding: "10px 14px", border: "none", borderBottom: "1px solid #F2F4F7", background: on ? "#F5F9FD" : "#fff", cursor: "pointer", borderLeft: `3px solid ${on ? "#C70F60" : "transparent"}` }}>
                 <div className="flex items-center gap-2">
                   <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12", flex: 1, minWidth: 0 }} className="truncate">
                     {e.subject ?? e.title ?? kindLabel(e.kind)}
@@ -169,7 +169,7 @@ function Preview({ id, entry, canManage, onRetry }: { id: string | null; entry: 
         {canManage && entry.status === "failed" && (
           <div style={{ marginTop: 8 }}><Button small onClick={() => onRetry(entry.id)}><RotateCcw size={12} /> Try again</Button></div>
         )}
-        {entry.status === "queued" && <div style={{ marginTop: 8, fontSize: 12, color: "#B45309" }}>Not delivered yet — shown as it will be sent.</div>}
+        {entry.status === "queued" && <div style={{ marginTop: 8, fontSize: 12, color: "#956C50" }}>Not delivered yet — shown as it will be sent.</div>}
       </div>
       {mail ? (
         <iframe title="Email preview" sandbox="" srcDoc={mail.html} style={{ width: "100%", height: 560, border: "none", background: "#F2F4F7" }} />
@@ -203,7 +203,7 @@ function Templates({ canEdit }: { canEdit: boolean }) {
             {ts.map((x) => (
               <button key={x.kind} type="button" onClick={() => setKind(x.kind)}
                 className="w-full text-left flex items-center gap-2 rounded-md"
-                style={{ padding: "6px 8px", border: "none", background: x.kind === kind ? "#EFF3F9" : "transparent", cursor: "pointer", fontSize: 12.5, color: x.enabled ? "#0F0F12" : "#9A9AA3" }}>
+                style={{ padding: "6px 8px", border: "none", background: x.kind === kind ? "#EEF4FB" : "transparent", cursor: "pointer", fontSize: 12.5, color: x.enabled ? "#0F0F12" : "#9A9AA3" }}>
                 <span style={{ flex: 1 }}>{x.label}</span>
                 {(x.subject || x.body) && <Pill tone="brand">custom</Pill>}
                 {!x.enabled && <Pill>off</Pill>}

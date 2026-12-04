@@ -15,7 +15,7 @@ export function ApprovalsTabs({ active, count }: { active: "inbox" | "history"; 
         style={{
           display: "inline-flex", alignItems: "center", gap: 8, height: 34, padding: "0 14px", borderRadius: 10,
           fontSize: 13.5, fontWeight: 500, textDecoration: "none",
-          color: on ? "#FFFFFF" : "#3F3F46", background: on ? "#4A6FA5" : "transparent",
+          color: on ? "#FFFFFF" : "#3F3F46", background: on ? "#E2136E" : "transparent",
         }}
       >
         {label}
@@ -28,7 +28,7 @@ export function ApprovalsTabs({ active, count }: { active: "inbox" | "history"; 
     );
   };
   return (
-    <nav aria-label="Approvals" className="inline-flex" style={{ gap: 4, padding: 4, borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,24,40,.04)", marginTop: 14, alignSelf: "flex-start" }}>
+    <nav aria-label="Approvals" className="inline-flex" style={{ gap: 4, padding: 4, borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(40,16,27,.04)", marginTop: 14, alignSelf: "flex-start" }}>
       {tab("inbox", "/approvals", "Waiting on you", count)}
       {tab("history", "/approvals/history", "History", null)}
     </nav>

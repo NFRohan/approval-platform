@@ -452,7 +452,7 @@ function ApprovalsInbox() {
         {!loading && (overdueN > 0 || soonN > 0) && (
           <span className="flex items-center" style={{ gap: 12, fontSize: 12.5 }}>
             {overdueN > 0 && <span className="flex items-center" style={{ gap: 6, color: "#B4372D" }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#D2553F" }} />{overdueN} overdue</span>}
-            {soonN > 0 && <span className="flex items-center" style={{ gap: 6, color: "#8A5300" }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#D99A2B" }} />{soonN} due by tomorrow</span>}
+            {soonN > 0 && <span className="flex items-center" style={{ gap: 6, color: "#74543F" }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#A87A5C" }} />{soonN} due by tomorrow</span>}
           </span>
         )}
       </div>
@@ -470,7 +470,7 @@ function ApprovalsInbox() {
                 <div style={{ fontSize: 12.5, color: "#6B6B76" }}>
                   {nameFor(q.asked_by)} asked about{" "}
                   {q.subject_type === "form_submission" ? (
-                    <Link to="/status/$submissionId" params={{ submissionId: q.subject_id }} style={{ color: "#3F6399" }}>
+                    <Link to="/status/$submissionId" params={{ submissionId: q.subject_id }} style={{ color: "#3F3F46" }}>
                       {questionRefs[q.subject_id] || `AMS-${q.subject_id.slice(0, 8).toUpperCase()}`}
                     </Link>
                   ) : (
@@ -544,7 +544,7 @@ function ApprovalsInbox() {
                       )}
                       {r.flag && <span style={tag("#FCEFF6", "#A4245F")}>{r.flag}</span>}
                       {r.priority && r.priority !== "normal" && (
-                        <span style={r.priority === "urgent" ? tag("#FCEDEB", "#B4372D") : tag("#FDF4E3", "#8A5300")}>
+                        <span style={r.priority === "urgent" ? tag("#FCEDEB", "#B4372D") : tag("#F6EFE9", "#74543F")}>
                           {r.priority === "urgent" ? "Urgent" : "High"}
                         </span>
                       )}
@@ -556,11 +556,11 @@ function ApprovalsInbox() {
                         {r.submitterDept && <> · {r.submitterDept}</>}
                         {r.submittedAt && <> · Submitted {fmtDate(r.submittedAt)}</>}
                       </span>
-                      {r.actingFor && <span style={tag("#FDF4E3", "#8A5300")}>Acting for {r.actingFor}</span>}
+                      {r.actingFor && <span style={tag("#F6EFE9", "#74543F")}>Acting for {r.actingFor}</span>}
                       {/* Came by forwarding: from whom, and why if they said. */}
                       {r.reassigned_from && r.reassigned_from !== r.approver_user_id && (
                         <span data-testid="forwarded-from" className="inline-flex items-center flex-wrap" style={{ gap: 6 }}>
-                          <span style={tag("#EFF3F9", "#3F6399")}><CornerUpRight size={12} strokeWidth={1.7} /> Forwarded from {nameFor(r.reassigned_from)}</span>
+                          <span style={tag("#EEF4FB", "#C70F60")}><CornerUpRight size={12} strokeWidth={1.7} /> Forwarded from {nameFor(r.reassigned_from)}</span>
                           {r.comment && <span style={{ fontSize: 12.5, color: "#3F3F46" }}>“{r.comment}”</span>}
                         </span>
                       )}
@@ -569,7 +569,7 @@ function ApprovalsInbox() {
                   <div className="row-actions flex items-center flex-wrap md:flex-nowrap" style={{ gap: 8 }} onClick={(e) => e.stopPropagation()}>
                     {r.status === "clarification" ? (
                       <>
-                        <span style={{ ...tag("#FDF4E3", "#8A5300"), height: 28 }}>Awaiting clarification</span>
+                        <span style={{ ...tag("#F6EFE9", "#74543F"), height: 28 }}>Awaiting clarification</span>
                         <button onClick={() => void actions.resume(stepOf(r))} className="primary-action" style={{ ...chipBtn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500 }}>
                           Resume
                         </button>
@@ -581,9 +581,9 @@ function ApprovalsInbox() {
                           className="inline-flex items-center"
                           style={{
                             gap: 6, height: 28, padding: "0 9px", borderRadius: 7, fontSize: 12.5, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums",
-                            background: isOverdue ? "#FCEDEB" : soon ? "#FDF4E3" : "#F7F8FA",
-                            border: `1px solid ${isOverdue ? "#F3CFCA" : soon ? "#F3DFB5" : "#EAEAEC"}`,
-                            color: isOverdue ? "#B4372D" : soon ? "#8A5300" : "#3F3F46",
+                            background: isOverdue ? "#FCEDEB" : soon ? "#F6EFE9" : "#F7F8FA",
+                            border: `1px solid ${isOverdue ? "#F3CFCA" : soon ? "#E1D1C7" : "#EAEAEC"}`,
+                            color: isOverdue ? "#B4372D" : soon ? "#74543F" : "#3F3F46",
                           }}
                         >
                           <CalendarDays size={12} strokeWidth={1.6} />

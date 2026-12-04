@@ -48,9 +48,9 @@ export function AccessBanner({ access }: { access: BuilderAccess }) {
       className="flex items-center gap-2 shrink-0"
       style={{
         padding: "8px 20px", fontSize: 12.5,
-        background: settings ? "#EFF3F9" : "#F2F4F7",
-        color: settings ? "#34557F" : "#3F3F46",
-        borderBottom: `1px solid ${settings ? "#DCE5F2" : "#EAEAEC"}`,
+        background: settings ? "#EEF4FB" : "#F2F4F7",
+        color: settings ? "#27272A" : "#3F3F46",
+        borderBottom: `1px solid ${settings ? "#D8E6F5" : "#EAEAEC"}`,
       }}
     >
       {settings ? <SlidersHorizontal size={13} /> : <Eye size={13} />}

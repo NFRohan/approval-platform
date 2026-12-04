@@ -59,10 +59,10 @@ const ITEM_TYPES = ["Furniture", "IT Equipment", "Office Supplies", "Documents",
 const FLOORS = ["Ground Floor", "1st Floor", "2nd Floor", "3rd Floor", "4th Floor", "5th Floor", "6th Floor", "7th Floor", "8th Floor", "Basement"];
 
 const STATUS_LABELS: Record<string, { label: string; color: string; bg: string }> = {
-  submitted:    { label: "Submitted",    color: "#1D4ED8", bg: "#EFF6FF" },
-  approved:     { label: "Approved",     color: "#166534", bg: "#DCFCE7" },
-  in_transit:   { label: "In Transit",   color: "#92400E", bg: "#FEF3C7" },
-  completed:    { label: "Completed",    color: "#166534", bg: "#DCFCE7" },
+  submitted:    { label: "Submitted",    color: "#6C5461", bg: "#F4EFF2" },
+  approved:     { label: "Approved",     color: "#314A39", bg: "#E8F0EB" },
+  in_transit:   { label: "In Transit",   color: "#835E46", bg: "#EBE1DA" },
+  completed:    { label: "Completed",    color: "#314A39", bg: "#E8F0EB" },
   rejected:     { label: "Rejected",     color: "#B91C1C", bg: "#FEF2F2" },
   on_hold:      { label: "On Hold",      color: "#6B7280", bg: "#F3F4F6" },
 };
@@ -97,11 +97,11 @@ function AdminBar({ onNavigate }: { onNavigate: (v: View) => void }) {
 
   return (
     <div className="flex items-center gap-2 flex-wrap mb-5 rounded-lg"
-      style={{ padding: "8px 12px", background: "#EFF3F9", border: "1px solid #DCE5F2" }}>
-      <span style={{ fontSize: 11, fontWeight: 500, color: "#34557F", marginRight: 4 }}>Inventory</span>
+      style={{ padding: "8px 12px", background: "#EEF4FB", border: "1px solid #D8E6F5" }}>
+      <span style={{ fontSize: 11, fontWeight: 500, color: "#27272A", marginRight: 4 }}>Inventory</span>
       {navItems.map(({ label, view }) => (
         <button key={view} onClick={() => onNavigate(view)}
-          style={{ padding: "3px 10px", fontSize: 12, borderRadius: 4, border: "1px solid #DCE5F2", background: "#fff", color: "#3F6399", cursor: "pointer" }}>
+          style={{ padding: "3px 10px", fontSize: 12, borderRadius: 4, border: "1px solid #D8E6F5", background: "#fff", color: "#3F3F46", cursor: "pointer" }}>
           {label}
         </button>
       ))}
@@ -190,7 +190,7 @@ function ItemsView({ onBack }: { onBack: () => void }) {
           </div>
           <div className="flex gap-2 mt-3">
             <button onClick={saveItem} disabled={saving}
-              style={{ padding: "6px 14px", fontSize: 12, borderRadius: 6, background: "#4A6FA5", color: "#fff", border: "none", cursor: saving ? "not-allowed" : "pointer" }}>
+              style={{ padding: "6px 14px", fontSize: 12, borderRadius: 6, background: "#E2136E", color: "#fff", border: "none", cursor: saving ? "not-allowed" : "pointer" }}>
               {saving ? "Saving…" : editingId ? "Save Changes" : "Add Item"}
             </button>
             <button onClick={cancelForm} style={{ padding: "6px 12px", fontSize: 12, borderRadius: 6, background: "#fff", border: "1px solid #EAEAEC", color: "#3F3F46", cursor: "pointer" }}>
@@ -311,7 +311,7 @@ function VenuesView({ onBack }: { onBack: () => void }) {
           </div>
           <div className="flex gap-2 mt-3">
             <button onClick={saveVenue} disabled={saving}
-              style={{ padding: "6px 14px", fontSize: 12, borderRadius: 6, background: "#4A6FA5", color: "#fff", border: "none", cursor: saving ? "not-allowed" : "pointer" }}>
+              style={{ padding: "6px 14px", fontSize: 12, borderRadius: 6, background: "#E2136E", color: "#fff", border: "none", cursor: saving ? "not-allowed" : "pointer" }}>
               {saving ? "Saving…" : editingId ? "Save Changes" : "Add Venue"}
             </button>
             <button onClick={cancelForm} style={{ padding: "6px 12px", fontSize: 12, borderRadius: 6, background: "#fff", border: "1px solid #EAEAEC", color: "#3F3F46", cursor: "pointer" }}>
@@ -452,7 +452,7 @@ function StockGridView({ onBack }: { onBack: () => void }) {
                     const isLow = !!stock && available <= 0;
                     return (
                       <td key={venue.id}
-                        style={{ padding: "6px 10px", border: "1px solid #EAEAEC", textAlign: "center", background: isLow ? "#FEF3C7" : "#fff", cursor: "pointer", verticalAlign: "middle" }}
+                        style={{ padding: "6px 10px", border: "1px solid #EAEAEC", textAlign: "center", background: isLow ? "#EBE1DA" : "#fff", cursor: "pointer", verticalAlign: "middle" }}
                         onClick={() => !isEditing && startEdit(item.id, venue.id)}>
                         {isEditing ? (
                           <div className="flex items-center gap-1">
@@ -464,12 +464,12 @@ function StockGridView({ onBack }: { onBack: () => void }) {
                               onKeyDown={(e) => { if (e.key === "Enter") void saveCell(); if (e.key === "Escape") setEditingCell(null); }}
                             />
                             <button onClick={(e) => { e.stopPropagation(); void saveCell(); }} disabled={saving}
-                              style={{ padding: "3px 7px", fontSize: 11, borderRadius: 4, background: "#4A6FA5", color: "#fff", border: "none", cursor: "pointer" }}>
+                              style={{ padding: "3px 7px", fontSize: 11, borderRadius: 4, background: "#E2136E", color: "#fff", border: "none", cursor: "pointer" }}>
                               {saving ? "…" : "✓"}
                             </button>
                           </div>
                         ) : (
-                          <span style={{ fontSize: 12, color: isLow ? "#92400E" : "#27272A" }}>
+                          <span style={{ fontSize: 12, color: isLow ? "#835E46" : "#27272A" }}>
                             {stock ? `${stock.quantity} / ${stock.reserved_quantity}` : "—"}
                           </span>
                         )}
@@ -896,23 +896,23 @@ function OrderCard({
             </div>
           )}
           {order.admin_comment && (
-            <div className="rounded-md mb-4" style={{ padding: "10px 12px", background: "#FFF8F0", border: "1px solid #FED7AA", fontSize: 13, color: "#7C2D12" }}>
-              <span style={{ fontSize: 11, color: "#9A3412", display: "block", marginBottom: 3 }}>Admin Comment</span>
+            <div className="rounded-md mb-4" style={{ padding: "10px 12px", background: "#FFF8F0", border: "1px solid #E1D1C7", fontSize: 13, color: "#775640" }}>
+              <span style={{ fontSize: 11, color: "#8A644A", display: "block", marginBottom: 3 }}>Admin Comment</span>
               {order.admin_comment}
             </div>
           )}
 
           {isAdmin && order.status === "submitted" && stockInfo && (
             <div className="flex items-center gap-2 mb-3 rounded-md"
-              style={{ padding: "8px 12px", background: "#F0FDF4", border: "1px solid #BBF7D0" }}>
-              <Package size={13} style={{ color: "#16A34A", flexShrink: 0 }} />
-              <span style={{ fontSize: 12.5, color: "#15803D" }}>
+              style={{ padding: "8px 12px", background: "#F2F6F2", border: "1px solid #D1E1D6" }}>
+              <Package size={13} style={{ color: "#4A6F56", flexShrink: 0 }} />
+              <span style={{ fontSize: 12.5, color: "#3C5946" }}>
                 {order.item_name} @ {order.source_location}:{" "}
                 <strong>{stockInfo!.quantity} in stock</strong>
                 {othersReserved > 0 && <> · {othersReserved} other pending requests</>}
               </span>
               {isOverStock && (
-                <span style={{ marginLeft: 6, fontSize: 11.5, fontWeight: 500, color: "#92400E", background: "#FEF3C7", padding: "2px 7px", borderRadius: 4 }}>
+                <span style={{ marginLeft: 6, fontSize: 11.5, fontWeight: 500, color: "#835E46", background: "#EBE1DA", padding: "2px 7px", borderRadius: 4 }}>
                   ⚠ Low stock
                 </span>
               )}
@@ -971,7 +971,7 @@ function OrderCard({
               <div className="flex gap-2">
                 <button onClick={handleApprove} disabled={actioning || isOverStock || !quantityValid}
                   className="inline-flex items-center gap-1.5 rounded-md font-medium text-white"
-                  style={{ padding: "7px 14px", fontSize: 13, background: "#4A6FA5", border: "none", cursor: (actioning || isOverStock || !quantityValid) ? "not-allowed" : "pointer", opacity: (actioning || isOverStock || !quantityValid) ? 0.6 : 1 }}>
+                  style={{ padding: "7px 14px", fontSize: 13, background: "#E2136E", border: "none", cursor: (actioning || isOverStock || !quantityValid) ? "not-allowed" : "pointer", opacity: (actioning || isOverStock || !quantityValid) ? 0.6 : 1 }}>
                   <User size={13} /> Approve & Assign Mover
                 </button>
                 <button onClick={handleReject} disabled={actioning}
@@ -995,7 +995,7 @@ function OrderCard({
                 onClick={markInTransit}
                 disabled={actioning}
                 className="inline-flex items-center gap-1.5 rounded-md font-medium"
-                style={{ padding: "7px 14px", fontSize: 13, background: "#FEF3C7", color: "#92400E", border: "1px solid #FDE68A", cursor: actioning ? "not-allowed" : "pointer" }}
+                style={{ padding: "7px 14px", fontSize: 13, background: "#EBE1DA", color: "#835E46", border: "1px solid #D5C0B2", cursor: actioning ? "not-allowed" : "pointer" }}
               >
                 <Truck size={13} /> Mark In Transit
               </button>
@@ -1007,7 +1007,7 @@ function OrderCard({
                 onClick={markCompleted}
                 disabled={actioning}
                 className="inline-flex items-center gap-1.5 rounded-md font-medium text-white"
-                style={{ padding: "7px 14px", fontSize: 13, background: "#16A34A", border: "none", cursor: actioning ? "not-allowed" : "pointer", opacity: actioning ? 0.6 : 1 }}
+                style={{ padding: "7px 14px", fontSize: 13, background: "#4A6F56", border: "none", cursor: actioning ? "not-allowed" : "pointer", opacity: actioning ? 0.6 : 1 }}
               >
                 <CheckCircle2 size={13} /> Mark Delivered
               </button>
@@ -1127,7 +1127,7 @@ function NewOrderForm({ onCancel, onSaved }: { onCancel: () => void; onSaved: ()
         {/* Item details */}
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <Box size={14} style={{ color: "#3F6399" }} />
+            <Box size={14} style={{ color: "#3F3F46" }} />
             <span style={{ fontSize: 12, fontWeight: 500, color: "#27272A", letterSpacing: "0.04em", textTransform: "uppercase" }}>Item Details</span>
           </div>
           <div className="grid gap-4" style={{ gridTemplateColumns: "1fr 1fr" }}>
@@ -1151,7 +1151,7 @@ function NewOrderForm({ onCancel, onSaved }: { onCancel: () => void; onSaved: ()
         {/* Location */}
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <MapPin size={14} style={{ color: "#3F6399" }} />
+            <MapPin size={14} style={{ color: "#3F3F46" }} />
             <span style={{ fontSize: 12, fontWeight: 500, color: "#27272A", letterSpacing: "0.04em", textTransform: "uppercase" }}>Locations</span>
           </div>
           <div className="grid gap-4 items-start" style={{ gridTemplateColumns: "1fr auto 1fr" }}>
@@ -1193,9 +1193,9 @@ function NewOrderForm({ onCancel, onSaved }: { onCancel: () => void; onSaved: ()
             </div>
           )}
           {sourceStock !== null && sourceStock.quantity > 0 && parseInt(quantity) > sourceStock.quantity && (
-            <div className="rounded-md flex items-start gap-2 mt-3" style={{ padding: "9px 12px", background: "#FFFBEB", border: "1px solid #FDE68A" }}>
+            <div className="rounded-md flex items-start gap-2 mt-3" style={{ padding: "9px 12px", background: "#F8F3EF", border: "1px solid #D5C0B2" }}>
               <span style={{ fontSize: 13 }}>⚠️</span>
-              <p style={{ fontSize: 12.5, color: "#92400E", margin: 0 }}>
+              <p style={{ fontSize: 12.5, color: "#835E46", margin: 0 }}>
                 Only {sourceStock.quantity} in stock at this venue. Admin will review before approving.
               </p>
             </div>
@@ -1205,7 +1205,7 @@ function NewOrderForm({ onCancel, onSaved }: { onCancel: () => void; onSaved: ()
         {/* Additional details */}
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <ClipboardList size={14} style={{ color: "#3F6399" }} />
+            <ClipboardList size={14} style={{ color: "#3F3F46" }} />
             <span style={{ fontSize: 12, fontWeight: 500, color: "#27272A", letterSpacing: "0.04em", textTransform: "uppercase" }}>Additional Details</span>
           </div>
           <div className="flex flex-col gap-4">
@@ -1222,9 +1222,9 @@ function NewOrderForm({ onCancel, onSaved }: { onCancel: () => void; onSaved: ()
         </div>
 
         {/* Approval note */}
-        <div className="rounded-md flex items-start gap-2.5" style={{ padding: "10px 12px", background: "#F0FDF4", border: "1px solid #BBF7D0" }}>
-          <CheckCircle2 size={14} style={{ color: "#16A34A", marginTop: 1, flexShrink: 0 }} />
-          <p style={{ fontSize: 12.5, color: "#15803D", margin: 0 }}>
+        <div className="rounded-md flex items-start gap-2.5" style={{ padding: "10px 12px", background: "#F2F6F2", border: "1px solid #D1E1D6" }}>
+          <CheckCircle2 size={14} style={{ color: "#4A6F56", marginTop: 1, flexShrink: 0 }} />
+          <p style={{ fontSize: 12.5, color: "#3C5946", margin: 0 }}>
             This request will be reviewed by your supervisor. You'll be notified once approved and a mover is assigned.
           </p>
         </div>

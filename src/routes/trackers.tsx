@@ -268,7 +268,7 @@ function TrackersPage() {
 
         <section className="tr-stats grid" aria-label="Summary" style={{ gap: 12 }}>
           {stat("Requests", rows ? rows.length : "…")}
-          {stat("Open", counts.open, "#3F6399")}
+          {stat("Open", counts.open, "#C70F60")}
           {stat("Overdue", counts.overdue, counts.overdue ? "#B4372D" : undefined, counts.overdue ? "#FFFAFA" : undefined)}
           {stat("With your reminder", counts.reminders)}
         </section>
@@ -331,10 +331,10 @@ function TrackersPage() {
               )}
               <div className="flex" style={{ gap: 16, fontSize: 13, color: "#27272A" }}>
                 <label className="flex items-center" style={{ gap: 7 }}>
-                  <input type="checkbox" checked={!!filters.overdue} onChange={(e) => set({ overdue: e.target.checked || undefined })} style={{ accentColor: "#4A6FA5", margin: 0 }} />Overdue only
+                  <input type="checkbox" checked={!!filters.overdue} onChange={(e) => set({ overdue: e.target.checked || undefined })} style={{ accentColor: "#E2136E", margin: 0 }} />Overdue only
                 </label>
                 <label className="flex items-center" style={{ gap: 7 }}>
-                  <input type="checkbox" checked={!!filters.flagged} onChange={(e) => set({ flagged: e.target.checked || undefined })} style={{ accentColor: "#4A6FA5", margin: 0 }} />Flagged only
+                  <input type="checkbox" checked={!!filters.flagged} onChange={(e) => set({ flagged: e.target.checked || undefined })} style={{ accentColor: "#E2136E", margin: 0 }} />Flagged only
                 </label>
               </div>
               <div className="flex justify-between" style={{ gap: 8 }}>
@@ -363,7 +363,7 @@ function TrackersPage() {
                 {(rows ?? []).map((r) => (
                   <tr key={r.id} className="row">
                     <td style={{ ...td, whiteSpace: "nowrap", fontWeight: 500 }}>
-                      <Link to="/status/$submissionId" params={{ submissionId: r.id }} style={{ color: "#3F6399", fontVariantNumeric: "tabular-nums", textDecoration: "none" }}>{r.reference ?? "Open"}</Link>
+                      <Link to="/status/$submissionId" params={{ submissionId: r.id }} style={{ color: "#3F3F46", fontVariantNumeric: "tabular-nums", textDecoration: "none" }}>{r.reference ?? "Open"}</Link>
                     </td>
                     <td style={td}>{r.form}</td>
                     <td style={{ ...td, whiteSpace: "nowrap" }} title={r.department ?? undefined}>
@@ -407,7 +407,7 @@ function TrackersPage() {
                           aria-label={r.remind_on ? `Remind me — set for ${fmtDate(r.remind_on)}` : "Remind me"}
                           aria-pressed={!!r.remind_on}
                           style={{ height: 32, minWidth: 32, padding: r.remind_on ? "0 9px" : 0, borderRadius: 8, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, cursor: "pointer", fontSize: 12.5,
-                                   ...(r.remind_on ? { border: "1px solid #D3DEEF", background: "#EFF3F9", color: "#3F6399" } : { border: "1px solid transparent", background: "transparent", color: "#9A9AA3" }) }}
+                                   ...(r.remind_on ? { border: "1px solid #CFDFF1", background: "#EEF4FB", color: "#3F3F46" } : { border: "1px solid transparent", background: "transparent", color: "#9A9AA3" }) }}
                         >
                           <Bell size={15} />{r.remind_on ? fmtDate(r.remind_on) : null}
                         </button>

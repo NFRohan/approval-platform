@@ -11,10 +11,10 @@ import { fmtDate } from "@/lib/dates";
 type StatusKey = "draft" | "submitted" | "in_progress" | "on_hold" | "completed" | "rejected" | "cancelled";
 
 const STATUS_MAP: Record<StatusKey, { l: string; bg: string; fg: string; dot: string }> = {
-  submitted: { l: "Submitted", bg: "#EFF3F9", fg: "#3F6399", dot: "#5B80B6" },
-  in_progress: { l: "In Progress", bg: "#EFF3F9", fg: "#3F6399", dot: "#5B80B6" },
-  on_hold: { l: "On Hold", bg: "#FDF4E3", fg: "#8A5300", dot: "#D99A2B" },
-  completed: { l: "Completed", bg: "#EAF6EF", fg: "#1F6B47", dot: "#2F9E6B" },
+  submitted: { l: "Submitted", bg: "#F4EFF2", fg: "#6C5461", dot: "#A38A97" },
+  in_progress: { l: "In Progress", bg: "#F4EFF2", fg: "#6C5461", dot: "#A38A97" },
+  on_hold: { l: "On Hold", bg: "#F6EFE9", fg: "#74543F", dot: "#A87A5C" },
+  completed: { l: "Completed", bg: "#EEF3EF", fg: "#375340", dot: "#527B60" },
   cancelled: { l: "Cancelled", bg: "#F2F4F7", fg: "#3F3F46", dot: "#9A9AA3" },
   // Both are statuses a request can have — a follow-up starts as a draft —
   // and a dashboard that met one used to crash on it.
@@ -343,7 +343,7 @@ function PendingRow({ p, onDone }: { p: PendingItem; onDone: () => void }) {
 
   if (p.needsSignature) {
     return (
-      <Link to="/approvals" search={{ focus: p.subjectId ?? undefined }} style={{ ...plain, color: "#3F6399", textDecoration: "none" }}>
+      <Link to="/approvals" search={{ focus: p.subjectId ?? undefined }} style={{ ...plain, color: "#3F3F46", textDecoration: "none" }}>
         Sign in queue
       </Link>
     );
@@ -396,13 +396,13 @@ function PendingApprovals({
         return (
           <div key={p.id} className="flex items-center flex-wrap" style={{ gap: "10px 16px", padding: "14px 20px", borderTop: "1px solid #EEF0F4" }}>
             <div className="flex items-center" style={{ gap: 12, flex: "1 1 260px", minWidth: 0 }}>
-              <span style={{ width: 36, height: 36, borderRadius: "50%", background: "#E8EEF7", fontSize: 11.5, fontWeight: 500, color: "#27272A", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{p.initials}</span>
+              <span style={{ width: 36, height: 36, borderRadius: "50%", background: "#E7F0F9", fontSize: 11.5, fontWeight: 500, color: "#27272A", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{p.initials}</span>
               <span className="flex flex-col min-w-0" style={{ flex: 1 }}>
                 <span className="truncate" style={{ color: "#0F0F12", fontWeight: 500 }}>{p.who}</span>
                 <span className="truncate" style={{ fontSize: 12.5, color: "#6B6B76" }}>{p.what}</span>
               </span>
               <span style={{ fontSize: 12, fontWeight: 500, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", padding: "4px 10px", borderRadius: 999,
-                background: p.overdue ? "#FCEDEB" : hot ? "#E8EEF7" : "#F2F4F7", color: p.overdue ? "#B4372D" : hot ? "#34557F" : "#6B6B76" }}>
+                background: p.overdue ? "#FCEDEB" : hot ? "#E7F0F9" : "#F2F4F7", color: p.overdue ? "#B4372D" : hot ? "#27272A" : "#6B6B76" }}>
                 {p.overdue ? "Late · " : "Due "}{p.due === "Today" ? "today" : p.due}
               </span>
             </div>
@@ -571,9 +571,9 @@ function DashOnTime({ q }: { q: DashInsights | null }) {
       <div className="flex items-center flex-wrap" style={{ gap: 24, padding: "18px 20px 20px", flex: 1 }}>
         <div style={{ position: "relative", width: 92, height: 92, flexShrink: 0 }}>
           <svg width={92} height={92} viewBox="0 0 92 92" aria-hidden="true">
-            <circle cx={46} cy={46} r={R} fill="none" stroke="#E8EEF7" strokeWidth={8} />
+            <circle cx={46} cy={46} r={R} fill="none" stroke="#E7F0F9" strokeWidth={8} />
             {p !== null && (
-              <circle cx={46} cy={46} r={R} fill="none" stroke={p >= 80 ? "#4A6FA5" : p >= 60 ? "#C99A3E" : "#C2554A"} strokeWidth={8} strokeLinecap="round"
+              <circle cx={46} cy={46} r={R} fill="none" stroke={p >= 80 ? "#E2136E" : p >= 60 ? "#A97C5E" : "#C2554A"} strokeWidth={8} strokeLinecap="round"
                 strokeDasharray={`${(C * p) / 100} ${C}`} transform="rotate(-90 46 46)" style={{ transition: "stroke-dasharray .6s ease" }} />
             )}
           </svg>
@@ -599,7 +599,7 @@ function DashQueue({ q }: { q: DashInsights | null }) {
   const b = q.buckets;
   const chips = ([
     [b.late, "late", "#FCEDEB", "#B4372D"],
-    [b.today, "due today", "#E8EEF7", "#34557F"],
+    [b.today, "due today", "#E7F0F9", "#A80D51"],
     [b.week, "this week", "#F2F4F7", "#3F3F46"],
     [b.later, "later", "#F2F4F7", "#6B6B76"],
   ] as const).filter((c) => c[0] > 0);
@@ -631,7 +631,7 @@ function DashUpNext({ q }: { q: DashInsights | null }) {
       </div>
       {q.upNext.map((u) => (
         <div key={u.id} className="flex items-center" style={{ gap: 10, padding: "9px 0" }}>
-          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#A9BEDD", flexShrink: 0 }} />
+          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#B9D0EA", flexShrink: 0 }} />
           <span className="truncate" style={{ fontSize: 13.5, color: "#0F0F12", flex: "0 1 auto" }}>{u.what}</span>
           {u.who && <span className="truncate" style={{ fontSize: 12.5, color: "#9A9AA3" }}>· {u.who}</span>}
         </div>

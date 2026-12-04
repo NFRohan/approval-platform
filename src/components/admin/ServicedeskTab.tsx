@@ -144,7 +144,7 @@ export function ServicedeskTab() {
   return (
     <div style={{ marginTop: 14 }} data-testid="servicedesk">
       <div className="flex items-center gap-3 flex-wrap mb-3">
-        <span className="rounded-lg inline-flex items-center justify-center" style={{ width: 34, height: 34, background: "#EFF3F9", color: "#3F6399" }}><Plug size={16} /></span>
+        <span className="rounded-lg inline-flex items-center justify-center" style={{ width: 34, height: 34, background: "#EEF4FB", color: "#3F3F46" }}><Plug size={16} /></span>
         <div>
           <div style={{ fontSize: 15, fontWeight: 500, color: INK }}>ManageEngine ServiceDesk Plus</div>
           <div style={{ fontSize: 12.5, color: MUTED }}>
@@ -194,7 +194,7 @@ export function ServicedeskTab() {
                 </div>
                 <div className="rounded-lg" style={{ background: "#F7F8FA", border: "1px solid #F2F4F7", padding: "10px 12px", fontSize: 12.5, color: "#27272A", lineHeight: 1.55 }}>
                   {settings.oauth_signed_in
-                    ? <div className="flex items-center gap-2" style={{ color: "#14532D" }}><CheckCircle2 size={14} /> Signed in through {settings.oauth_accounts_url?.replace("https://", "")} as client {settings.oauth_client_id}. Sign in again below to replace it.</div>
+                    ? <div className="flex items-center gap-2" style={{ color: "#293E30" }}><CheckCircle2 size={14} /> Signed in through {settings.oauth_accounts_url?.replace("https://", "")} as client {settings.oauth_client_id}. Sign in again below to replace it.</div>
                     : <div>Sign in once, with a <strong>Self Client</strong>:</div>}
                   <ol style={{ margin: "6px 0 0", paddingLeft: 18 }}>
                     <li>Open <a href={dc.accounts.replace("accounts.", "api-console.")} target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>{dc.accounts.replace("https://accounts.", "api-console.")}</a> → <em>Get started</em> → <strong>Self Client</strong> → Create. Copy the client id and secret.</li>
@@ -218,7 +218,7 @@ export function ServicedeskTab() {
             </label>
             {test && (
               <div className="rounded-lg flex items-center gap-2" data-testid="servicedesk-test"
-                style={{ padding: "8px 12px", fontSize: 12.5, background: test.connected ? "#F0FDF4" : "#FEF2F2", color: test.connected ? "#14532D" : "#991B1B" }}>
+                style={{ padding: "8px 12px", fontSize: 12.5, background: test.connected ? "#F2F6F2" : "#FEF2F2", color: test.connected ? "#293E30" : "#991B1B" }}>
                 {test.connected ? <CheckCircle2 size={14} /> : <XCircle size={14} />}
                 <span>{test.message}{test.ms !== null ? ` · ${test.ms} ms` : ""}{test.tickets !== null ? ` · ${test.tickets.toLocaleString("en-US")} tickets` : ""}</span>
               </div>
@@ -289,7 +289,7 @@ export function ServicedeskTab() {
               </div>
             )}
           </div>
-          <details className="mt-2"><summary style={{ fontSize: 12, color: "#3F6399", cursor: "pointer" }}>What ServiceDesk sends, as a curl</summary>
+          <details className="mt-2"><summary style={{ fontSize: 12, color: "#3F3F46", cursor: "pointer" }}>What ServiceDesk sends, as a curl</summary>
             <pre className="rounded-lg" style={{ ...mono, background: "#0F0F12", color: "#EAEAEC", padding: 10, marginTop: 6, overflowX: "auto" }}>{curl}</pre>
           </details>
           <div style={{ fontSize: 13, color: "#27272A", marginTop: 12 }}>
@@ -329,7 +329,7 @@ export function ServicedeskTab() {
                 return (
                   <Fragment key={e.id}>
                     <tr style={{ borderTop: "1px solid #F2F4F7", cursor: "pointer" }} onClick={() => setOpen(open === e.id ? null : e.id)}>
-                      <td style={{ padding: "7px 8px", color: e.direction === "in" ? "#5b80b6" : "#e39572" }} title={e.direction === "in" ? "From ServiceDesk" : "To ServiceDesk"}>
+                      <td style={{ padding: "7px 8px", color: e.direction === "in" ? "#3f3f46" : "#c4a591" }} title={e.direction === "in" ? "From ServiceDesk" : "To ServiceDesk"}>
                         {e.direction === "in" ? <ArrowDownLeft size={14} aria-label="From ServiceDesk" /> : <ArrowUpRight size={14} aria-label="To ServiceDesk" />}
                       </td>
                       <td style={{ padding: "7px 8px", whiteSpace: "nowrap", color: "#27272A" }}>{fmtWhen(e.created_at)}</td>
@@ -337,7 +337,7 @@ export function ServicedeskTab() {
                       <td style={{ padding: "7px 8px" }}><code style={mono}>{e.ticket_id ? `#${e.ticket_id}` : "—"}</code></td>
                       <td style={{ padding: "7px 8px" }}>
                         {e.submission_id && e.reference
-                          ? <Link to="/status/$submissionId" params={{ submissionId: e.submission_id }} onClick={(ev) => ev.stopPropagation()} className="font-mono" style={{ fontSize: 11.5, color: "#3F6399" }}>{e.reference}</Link>
+                          ? <Link to="/status/$submissionId" params={{ submissionId: e.submission_id }} onClick={(ev) => ev.stopPropagation()} className="font-mono" style={{ fontSize: 11.5, color: "#3F3F46" }}>{e.reference}</Link>
                           : "—"}
                       </td>
                       <td style={{ padding: "7px 8px" }}>
@@ -410,8 +410,8 @@ function TryTicket({ forms, onDone }: { forms: FormMapRow[]; onDone: () => Promi
         {out && (
           <span style={{ fontSize: 12.5 }} data-testid="ticket-outcome">
             {out.outcome === "raised" && out.submission_id
-              ? <>Raised as <Link to="/status/$submissionId" params={{ submissionId: out.submission_id }} className="font-mono" style={{ color: "#3F6399" }}>{out.reference}</Link></>
-              : out.outcome === "duplicate" ? <>Already raised as {out.reference}</> : <span style={{ color: "#B45309" }}>{out.outcome === "ignored" ? "Left alone" : "Refused"}: {out.reason}</span>}
+              ? <>Raised as <Link to="/status/$submissionId" params={{ submissionId: out.submission_id }} className="font-mono" style={{ color: "#3F3F46" }}>{out.reference}</Link></>
+              : out.outcome === "duplicate" ? <>Already raised as {out.reference}</> : <span style={{ color: "#956C50" }}>{out.outcome === "ignored" ? "Left alone" : "Refused"}: {out.reason}</span>}
           </span>
         )}
       </div>
@@ -478,7 +478,7 @@ function ClearanceCard({ settings, forms, tasks, canManage, onSaved }: {
               <tr key={k.id} style={{ borderTop: "1px solid #F2F4F7" }}>
                 <td style={{ padding: "7px 8px", color: INK }}>{k.leaver ?? "—"}</td>
                 <td style={{ padding: "7px 8px" }}>
-                  <Link to="/status/$submissionId" params={{ submissionId: k.submission_id }} style={{ color: "#3F6399" }}>{k.reference ?? "Open"}</Link>
+                  <Link to="/status/$submissionId" params={{ submissionId: k.submission_id }} style={{ color: "#3F3F46" }}>{k.reference ?? "Open"}</Link>
                 </td>
                 <td style={{ padding: "7px 8px", ...mono }}>{k.ticket_id ? `#${k.ticket_id}` : "—"}</td>
                 <td style={{ padding: "7px 8px", color: MUTED }}>{k.ticket_status ?? "—"}</td>

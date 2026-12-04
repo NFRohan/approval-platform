@@ -351,7 +351,7 @@ function NotificationsStep({ templateId }: { templateId: string }) {
                     </label>
                   ))}
                   <button type="button" onClick={() => put({ condition: w.condition ? null : { field: fieldLabels[0] ?? "", op: "gt", value: "" } })}
-                    style={{ ...ctl, cursor: "pointer", color: w.condition ? "#3F6399" : "#6B6B76", background: w.condition ? "#EFF3F9" : "#fff" }}>
+                    style={{ ...ctl, cursor: "pointer", color: w.condition ? "#3F3F46" : "#6B6B76", background: w.condition ? "#EEF4FB" : "#fff" }}>
                     {w.condition ? "Only when…" : "Always"}
                   </button>
                   {w.condition && (

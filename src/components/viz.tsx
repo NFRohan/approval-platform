@@ -11,10 +11,10 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { BarChart3, Table2 } from "lucide-react";
 
-export const SERIES_1 = "#5b80b6";
-export const SERIES_2 = "#e39572";
-export const SERIES_3 = "#1baf7a";
-export const SERIES_4 = "#eda100";
+export const SERIES_1 = "#e8408a";
+export const SERIES_2 = "#c4a591";
+export const SERIES_3 = "#51795e";
+export const SERIES_4 = "#9a6f53";
 export const GRID = "#F1F1F3";
 export const AXIS = "#9A9AA3";
 export const INK = "#0F0F12";

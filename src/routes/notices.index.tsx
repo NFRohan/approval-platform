@@ -80,12 +80,12 @@ function NoticeBoardPage() {
                     to="/notices/$noticeId"
                     params={{ noticeId: n.id }}
                     className="flex items-center gap-3"
-                    style={{ padding: "12px 16px", background: "#F2F7FE", border: "1px solid #D3E3F8", borderRadius: 12, textDecoration: "none" }}
+                    style={{ padding: "12px 16px", background: "#F5F9FD", border: "1px solid #F8D3E4", borderRadius: 12, textDecoration: "none" }}
                   >
                     <Megaphone size={15} style={{ color: "#D9534A", flexShrink: 0 }} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 13.5, fontWeight: 500, color: "#0F0F12" }}>{n.title}</div>
-                      <div style={{ fontSize: 12.5, color: "#33557F", marginTop: 2 }}>Submitted {fmt(n.created_at)} · waiting for you</div>
+                      <div style={{ fontSize: 12.5, color: "#27272A", marginTop: 2 }}>Submitted {fmt(n.created_at)} · waiting for you</div>
                     </div>
                   </Link>
                 ))}
@@ -119,13 +119,13 @@ function NoticeBoardPage() {
                   className="flex items-start gap-3 bg-white"
                   style={{ padding: "16px 18px", border: "1px solid #EAEAEC", borderRadius: 16, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", textDecoration: "none" }}
                 >
-                  <span className="inline-flex items-center justify-center" style={{ width: 34, height: 34, borderRadius: 10, background: "#EFF3F9", color: "#3F6399", flexShrink: 0 }}>
+                  <span className="inline-flex items-center justify-center" style={{ width: 34, height: 34, borderRadius: 10, background: "#EEF4FB", color: "#3F3F46", flexShrink: 0 }}>
                     <Megaphone size={15} />
                   </span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="flex items-center gap-2">
                       <span style={{ fontSize: 14.5, fontWeight: 500, color: "#0F0F12", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.title}</span>
-                      {n.category && <span style={{ marginLeft: "auto", flexShrink: 0, padding: "0 8px", lineHeight: "22px", fontSize: 12, borderRadius: 6, background: "#EFF3F9", color: "#3F6399" }}>{n.category}</span>}
+                      {n.category && <span style={{ marginLeft: "auto", flexShrink: 0, padding: "0 8px", lineHeight: "22px", fontSize: 12, borderRadius: 6, background: "#EEF4FB", color: "#3F3F46" }}>{n.category}</span>}
                     </div>
                     <div style={{ fontSize: 13.5, color: "#6B6B76", marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.content}</div>
                     <div style={{ fontSize: 12, color: "#9A9AA3", marginTop: 6 }}>{fmt(n.created_at)}</div>

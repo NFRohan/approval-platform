@@ -21,7 +21,7 @@ type Actual = { id: string; on_date: string; cost: number; beneficiaries: number
 type Coupon = { code: string; wallet: string | null; amount: number | null; issued_at: string | null; redeemed_at: string | null; redeemed_via: string | null };
 type Extension = { id: string; submission_id: string | null; new_ends_on: string; added_budget: number; business_case: string | null; status: string; requested_by: string | null; created_at: string };
 
-const SPENT = "#7A9AC8";
+const SPENT = "#EF7AAB";
 
 function CampaignPage() {
   const { campaignId } = Route.useParams();
@@ -104,7 +104,7 @@ function CampaignPage() {
       <div className="flex flex-wrap items-center justify-between" style={{ gap: 14 }}>
         <div className="flex items-center min-w-0" style={{ gap: 14 }}>
           <span style={{ width: 52, height: 52, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-                         ...(c.status === "ongoing" ? { background: "#EFF3F9", color: "#3F6399" } : c.status === "upcoming" ? { background: "#EEF3F8", color: "#5B80B6" } : { background: "#F3F5F8", color: "#9A9AA3" }) }}>
+                         ...(c.status === "ongoing" ? { background: "#EEF4FB", color: "#3F3F46" } : c.status === "upcoming" ? { background: "#EEF4FB", color: "#3F3F46" } : { background: "#F3F5F8", color: "#9A9AA3" }) }}>
             <Megaphone size={22} />
           </span>
           <div className="flex flex-col min-w-0" style={{ gap: 5 }}>
@@ -118,7 +118,7 @@ function CampaignPage() {
             </div>
             <span style={{ fontSize: 13, color: "#6B6B76" }}>
               {c.team ? <>{c.team} · </> : null}{c.modality} for {c.partner ? `${c.partner} customers` : `${(c.audience ?? "").toLowerCase()}s`} · {c.product ? <>{c.product} · </> : null}{dmy(c.starts_on)} – {dmy(c.ends_on)}
-              {nfaRef && c.submission_id && <> · NFA <Link to="/status/$submissionId" params={{ submissionId: c.submission_id }} style={{ color: "#3F6399" }}>{nfaRef}</Link></>}
+              {nfaRef && c.submission_id && <> · NFA <Link to="/status/$submissionId" params={{ submissionId: c.submission_id }} style={{ color: "#3F3F46" }}>{nfaRef}</Link></>}
             </span>
             <span style={{ fontSize: 13, color: "#6B6B76" }}>
               Requested by <span style={{ color: "#0F0F12" }}>{nameOf(c.requester_id)}</span> · reviewed by <span style={{ color: "#0F0F12" }}>{nameOf(c.reviewer_id)}</span>
@@ -150,17 +150,17 @@ function CampaignPage() {
       {pending && (
         <Banner tone="blue">
           An extension to <span style={{ fontWeight: 500, color: "#0F0F12" }}>{dmy(pending.new_ends_on)}</span>{pending.added_budget ? <> with BDT {money(Number(pending.added_budget))} more</> : null} is waiting for approval.{" "}
-          {pending.submission_id && <Link to="/status/$submissionId" params={{ submissionId: pending.submission_id }} style={{ color: "#2C4F7C", fontWeight: 500 }}>See its approvals</Link>}
+          {pending.submission_id && <Link to="/status/$submissionId" params={{ submissionId: pending.submission_id }} style={{ color: "#27272A", fontWeight: 500 }}>See its approvals</Link>}
         </Banner>
       )}
 
       <section aria-label="Overview" style={{ ...CARD18, overflow: "hidden" }} data-testid="campaign-budget">
         <div className="ov grid">
           <Cell label="Budget" pre="BDT" value={lakh(c.budget)} post="lakh" sub="Approved in the NFA" />
-          <Cell label="Spent" warn={p.pct >= 95} pre="BDT" value={lakh(spent)} post="lakh" sub={`${Math.round(p.pct * 10) / 10}% of budget`} tone={p.pct >= 95 ? "#2C4F7C" : undefined} />
+          <Cell label="Spent" warn={p.pct >= 95} pre="BDT" value={lakh(spent)} post="lakh" sub={`${Math.round(p.pct * 10) / 10}% of budget`} tone={p.pct >= 95 ? "#7C2C50" : undefined} />
           <Cell label="Run rate" pre="BDT" value={Math.round(p.runRate).toLocaleString("en-US")} post="/ day" sub={`${p.elapsed} of ${p.length} days run`} />
           {c.status === "ongoing" && p.projected !== null
-            ? <Cell label="On pace for" warn={p.projected > 100} value={`${Math.round(p.projected)}%`} sub={`of budget by ${dmy(c.ends_on)}`} tone={p.projected > 100 ? "#2C4F7C" : undefined} />
+            ? <Cell label="On pace for" warn={p.projected > 100} value={`${Math.round(p.projected)}%`} sub={`of budget by ${dmy(c.ends_on)}`} tone={p.projected > 100 ? "#7C2C50" : undefined} />
             : <Cell label={c.status === "upcoming" ? "Starts" : "Budget used"} value={c.status === "upcoming" ? dmy(c.starts_on) : `${Math.round(p.pct)}%`}
                     sub={c.status === "upcoming" ? `${p.length} days, to ${dmy(c.ends_on)}` : `ended ${dmy(c.ends_on)}`} />}
         </div>
@@ -170,7 +170,7 @@ function CampaignPage() {
         <Card18 title="Spending against budget" aside={<span style={{ fontSize: 12.5, color: "#9A9AA3" }}>BDT lakh</span>}>
           <BudgetBar budget={c.budget} spent={spent} projected={projectedEnd} endsOn={c.ends_on} />
           <div className="flex flex-col" style={{ gap: 12, paddingTop: 18, borderTop: "1px solid #F2F4F7" }}>
-            <Compare label="Budget used" pct={p.pct} color="#5B80B6" />
+            <Compare label="Budget used" pct={p.pct} color="#3F3F46" />
             <Compare label="Time elapsed" pct={timeShare} color="#B9B9C0" />
             <span style={{ fontSize: 12.5, color: "#9A9AA3" }}>
               {c.status === "upcoming" ? "It has not started yet."
@@ -190,10 +190,10 @@ function CampaignPage() {
                 <div key={k.key} className="flex flex-col" style={{ gap: 7, padding: "12px 0", borderBottom: i < kpis.length - 1 ? "1px solid #F2F4F7" : 0 }}>
                   <div className="flex items-baseline justify-between" style={{ gap: 10 }}>
                     <span style={{ fontSize: 13, color: "#27272A" }}>{k.label}</span>
-                    <span style={{ fontSize: 13, fontWeight: 500, color: warnCost ? "#2C4F7C" : "#0F0F12", fontVariantNumeric: "tabular-nums" }}>{k.target ? `${Math.round(share)}%` : "—"}</span>
+                    <span style={{ fontSize: 13, fontWeight: 500, color: warnCost ? "#27272A" : "#0F0F12", fontVariantNumeric: "tabular-nums" }}>{k.target ? `${Math.round(share)}%` : "—"}</span>
                   </div>
                   <span style={{ height: 4, borderRadius: 2, background: "#EEF1F6", overflow: "hidden" }}>
-                    <span style={{ display: "block", width: `${Math.min(100, share)}%`, height: "100%", borderRadius: 2, background: warnCost ? "#A9BEDD" : "#5B80B6" }} />
+                    <span style={{ display: "block", width: `${Math.min(100, share)}%`, height: "100%", borderRadius: 2, background: warnCost ? "#B9D0EA" : "#E8408A" }} />
                   </span>
                   <span style={{ fontSize: 12, color: "#9A9AA3", fontVariantNumeric: "tabular-nums" }}>
                     <span style={{ color: "#3F3F46" }}>{k.fmt(k.actual)}</span> of {k.target ? k.fmt(k.target) : "no target set"}
@@ -229,7 +229,7 @@ function CampaignPage() {
         <Card18 pad="0" title={<>Actuals <span style={{ fontWeight: 400, color: "#9A9AA3" }}>({actuals.length})</span></>}
           aside={actuals.length > 5 ? (
             <button type="button" onClick={() => setAllActuals(!allActuals)} className="inline-flex items-center"
-                    style={{ gap: 4, fontSize: 12.5, color: "#3F6399", border: 0, background: "transparent", cursor: "pointer", padding: 0 }}>
+                    style={{ gap: 4, fontSize: 12.5, color: "#3F3F46", border: 0, background: "transparent", cursor: "pointer", padding: 0 }}>
               {allActuals ? "Show the latest 5" : "View all"}<ChevronRight size={13} />
             </button>) : undefined}>
           <div style={{ overflowX: "auto", marginTop: 10, maxHeight: allActuals ? 420 : undefined, overflowY: allActuals ? "auto" : undefined }}>
@@ -267,7 +267,7 @@ function CampaignPage() {
               <Chip tone={x.status === "approved" ? "green" : x.status === "rejected" ? "red" : "amber"}>{x.status}</Chip>
               <span>To <span style={{ fontWeight: 500 }}>{dmy(x.new_ends_on)}</span>{Number(x.added_budget) ? <>, BDT {money(Number(x.added_budget))} more</> : null}</span>
               <span style={{ color: "#6B6B76", flex: 1, minWidth: 200 }} className="truncate">{x.business_case}</span>
-              {x.submission_id && <Link to="/status/$submissionId" params={{ submissionId: x.submission_id }} style={{ color: "#3F6399", fontSize: 12.5 }}>Approvals</Link>}
+              {x.submission_id && <Link to="/status/$submissionId" params={{ submissionId: x.submission_id }} style={{ color: "#3F3F46", fontSize: 12.5 }}>Approvals</Link>}
             </div>
           ))}
         </Section>
@@ -285,7 +285,7 @@ const th: React.CSSProperties = { textAlign: "left", fontSize: 12.5, fontWeight:
 const td = (last: boolean): React.CSSProperties => ({ padding: "13px 22px", borderBottom: last ? 0 : "1px solid #F2F4F7", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" });
 
 function Banner({ tone, children }: { tone: "blue" | "red" | "zinc"; children: React.ReactNode }) {
-  const t = { blue: ["#D3E3F8", "#F2F7FE", "#33557F", "#D9534A"], red: ["#F3C9C4", "#FFF6F5", "#7A2A22", "#B4372D"], zinc: ["#EAEAEC", "#F7F8FA", "#3F3F46", "#9A9AA3"] }[tone];
+  const t = { blue: ["#F8D3E4", "#F5F9FD", "#7F3355", "#D9534A"], red: ["#F3C9C4", "#FFF6F5", "#7A2A22", "#B4372D"], zinc: ["#EAEAEC", "#F7F8FA", "#3F3F46", "#9A9AA3"] }[tone];
   return (
     <div className="flex items-center" style={{ gap: 10, padding: "12px 16px", border: `1px solid ${t[0]}`, borderRadius: 12, background: t[1], fontSize: 13, color: t[2] }}>
       <AlertTriangle size={15} style={{ color: t[3], flexShrink: 0 }} />
@@ -345,20 +345,20 @@ function BudgetBar({ budget, spent, projected, endsOn }: { budget: number; spent
   );
   // Labels too close together would overlap: the spent one gives way.
   const crowded = projected !== null && over > 0 && (projected - spent) / max < 0.12;
-  const hatch = "repeating-linear-gradient(135deg, #C9DCF5 0 6px, #E3EEFB 6px 12px)";
+  const hatch = "repeating-linear-gradient(135deg, #F5C9DD 0 6px, #E3EDF8 6px 12px)";
   return (
     <div className="flex flex-col" style={{ gap: 14 }}>
       <div className="flex flex-col" style={{ gap: 12 }}>
         <div style={{ position: "relative", height: 40 }}>
           {!crowded && label(spent, L(spent), "Spent", "#0F0F12", spent / max > 0.15 ? "end" : "start")}
-          {projected !== null && projected > spent && label(projected, L(projected), `Projected by ${dmy(endsOn).slice(0, 5)}`, projected > budget ? "#2C4F7C" : "#0F0F12", "end")}
+          {projected !== null && projected > spent && label(projected, L(projected), `Projected by ${dmy(endsOn).slice(0, 5)}`, projected > budget ? "#7C2C50" : "#0F0F12", "end")}
         </div>
         <div style={{ position: "relative" }}>
           <div role="img" data-testid="campaign-spending"
                aria-label={`Spent ${L(spent)} of ${L(budget)} lakh budget${projected !== null ? `; projected ${L(projected)} lakh${projected > budget ? `, ${L(projected - budget)} over budget` : ""}` : ""}`}
                className="flex" style={{ height: 20, borderRadius: 10, overflow: "hidden", background: "#F1F3F7" }}>
-            <span style={{ display: "block", height: "100%", width: at(spent), background: spent > budget ? "#2C4F7C" : "#5B80B6" }} />
-            {left > 0 && <span style={{ display: "block", height: "100%", width: at(left), background: "#C9D1F6" }} />}
+            <span style={{ display: "block", height: "100%", width: at(spent), background: spent > budget ? "#7C2C50" : "#E8408A" }} />
+            {left > 0 && <span style={{ display: "block", height: "100%", width: at(left), background: "#F6C9DD" }} />}
             {over > 0 && <span style={{ display: "block", height: "100%", width: at(over), background: hatch }} />}
           </div>
           <span style={{ position: "absolute", left: at(budget), top: -6, bottom: -6, width: 2, marginLeft: -1, borderRadius: 1, background: "#0F0F12" }} />
@@ -369,10 +369,10 @@ function BudgetBar({ budget, spent, projected, endsOn }: { budget: number; spent
         </div>
       </div>
       <div className="flex flex-wrap" style={{ gap: "8px 20px" }}>
-        <Key color="#5B80B6">Spent {L(spent)}</Key>
-        <Key color="#C9D1F6">Left in budget {L(left)}</Key>
+        <Key color="#3F3F46">Spent {L(spent)}</Key>
+        <Key color="#F6C9DD">Left in budget {L(left)}</Key>
         {over > 0 && <Key color={hatch}>Projected overspend {L((projected ?? 0) - budget)}</Key>}
-        {spent > budget && <Key color="#2C4F7C">Over budget {L(spent - budget)}</Key>}
+        {spent > budget && <Key color="#27272A">Over budget {L(spent - budget)}</Key>}
       </div>
     </div>
   );
@@ -449,11 +449,11 @@ function GoLive({ c, ticket, nfaRef, names }: { c: Campaign; ticket: { ref_numbe
   const steps: { done: boolean | "failed"; title: React.ReactNode; detail: React.ReactNode }[] = [];
   if (c.partner) {
     steps.push({ done: !!ticket, title: <>{c.partner}'s mail became ticket {ticket && c.request_id
-      ? <Link to="/status/$submissionId" params={{ submissionId: c.request_id }} style={{ color: "#3F6399" }}>{ticket.ref_number}</Link> : "—"}</>,
+      ? <Link to="/status/$submissionId" params={{ submissionId: c.request_id }} style={{ color: "#3F3F46" }}>{ticket.ref_number}</Link> : "—"}</>,
       detail: ticket ? `${when(ticket.submitted_at)} · checked by the telecom team` : null });
   }
   steps.push({ done: true, title: <>NFA {nfaRef && c.submission_id
-    ? <Link to="/status/$submissionId" params={{ submissionId: c.submission_id }} style={{ color: "#3F6399" }}>{nfaRef}</Link> : ""} approved</>,
+    ? <Link to="/status/$submissionId" params={{ submissionId: c.submission_id }} style={{ color: "#3F3F46" }}>{nfaRef}</Link> : ""} approved</>,
     detail: `Heads of department and the finance review${names[c.reviewer_id ?? ""] ? ` (${names[c.reviewer_id ?? ""]})` : ""}` });
   steps.push({ done: !!c.so_configured_at, title: c.so_configured_at ? "Configured by SO" : "Not configured by SO",
     detail: c.so_configured_at ? `${when(c.so_configured_at)}${c.so_configured_by ? ` · ${names[c.so_configured_by] ?? c.so_configured_by}` : ""}` : "Its NFA did not need SO configuration" });
@@ -471,7 +471,7 @@ function GoLive({ c, ticket, nfaRef, names }: { c: Campaign; ticket: { ref_numbe
       <ol className="grid" style={{ gap: 14, gridTemplateColumns: `repeat(auto-fit, minmax(200px, 1fr))`, listStyle: "none", margin: 0, padding: 0 }} data-testid="campaign-golive">
         {steps.map((s, i) => (
           <li key={i} className="flex" style={{ gap: 8, fontSize: 13 }}>
-            {s.done === true ? <CheckCircle2 size={16} style={{ color: "#2F9E6B", flexShrink: 0, marginTop: 1 }} />
+            {s.done === true ? <CheckCircle2 size={16} style={{ color: "#527B60", flexShrink: 0, marginTop: 1 }} />
               : s.done === "failed" ? <XCircle size={16} style={{ color: "#D9534A", flexShrink: 0, marginTop: 1 }} />
               : <Circle size={16} style={{ color: "#9A9AA3", flexShrink: 0, marginTop: 1 }} />}
             <div className="min-w-0">

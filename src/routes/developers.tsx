@@ -13,9 +13,9 @@ const INK = "#0F0F12";
 const MUTED = "#6B6B76";
 const mono: React.CSSProperties = { fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" };
 const METHOD: Record<string, { bg: string; fg: string }> = {
-  GET: { bg: "#EFF6FF", fg: "#1D4ED8" },
-  POST: { bg: "#F0FDF4", fg: "#15803D" },
-  PATCH: { bg: "#FFFBEB", fg: "#B45309" },
+  GET: { bg: "#EEF4FB", fg: "#27272A" },
+  POST: { bg: "#F2F6F2", fg: "#3C5946" },
+  PATCH: { bg: "#F8F3EF", fg: "#956C50" },
 };
 const GROUPS = ["Meta", "Requests", "Approvals", "Forms", "Reports", "Campaigns", "Audit"] as const;
 
@@ -72,7 +72,7 @@ function EndpointCard({ e, b }: { e: Endpoint; b: string }) {
         <span className="rounded" style={{ ...mono, fontSize: 11.5, fontWeight: 500, padding: "2px 7px", background: m.bg, color: m.fg }}>{e.method}</span>
         <code style={{ ...mono, fontSize: 14, fontWeight: 500, color: INK }}>{e.path}</code>
         <span style={{ fontSize: 13, color: MUTED }}>— {e.summary}</span>
-        {e.scope && <span className="rounded-full" style={{ marginLeft: "auto", fontSize: 11, padding: "1px 8px", background: "#EFF3F9", color: "#3F6399", border: "1px solid #DCE5F2", ...mono }}>{e.scope}</span>}
+        {e.scope && <span className="rounded-full" style={{ marginLeft: "auto", fontSize: 11, padding: "1px 8px", background: "#EEF4FB", color: "#3F3F46", border: "1px solid #D8E6F5", ...mono }}>{e.scope}</span>}
       </div>
       <p style={{ fontSize: 13.5, color: "#27272A", lineHeight: 1.6, margin: "10px 0 8px" }}>{e.description}</p>
       {e.params && e.params.length > 0 && (
@@ -88,7 +88,7 @@ function EndpointCard({ e, b }: { e: Endpoint; b: string }) {
         </table>
       )}
       <Code>{curlFor(e, b)}</Code>
-      <button type="button" onClick={() => setOpen(!open)} style={{ fontSize: 12.5, color: "#3F6399", background: "none", border: 0, padding: 0, cursor: "pointer" }}>
+      <button type="button" onClick={() => setOpen(!open)} style={{ fontSize: 12.5, color: "#3F3F46", background: "none", border: 0, padding: 0, cursor: "pointer" }}>
         {open ? "Hide" : "Show"} the response ({e.response.status})
       </button>
       {open && <Code>{JSON.stringify(e.response.example, null, 2)}</Code>}
@@ -155,23 +155,23 @@ function DevelopersPage() {
           {[["start", "Getting started"], ["auth", "Keys and scopes"], ...GROUPS.map((g) => [g.toLowerCase(), g === "Meta" ? "This key" : g]), ["webhooks", "Webhooks"], ["errors", "Errors"], ["tools", "Tableau, Power BI, Excel"]].map(([id, label]) => (
             <a key={id} href={`#${id}`} style={{ display: "block", padding: "4px 0", color: "#27272A" }}>{label}</a>
           ))}
-          <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1" style={{ marginTop: 12, color: "#3F6399", fontWeight: 500 }}>
+          <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1" style={{ marginTop: 12, color: "#3F3F46", fontWeight: 500 }}>
             openapi.json <ExternalLink size={12} />
           </a>
         </nav>
 
         <main style={{ minWidth: 0 }}>
-          <div className="rounded-2xl" style={{ padding: "26px 28px", background: "linear-gradient(135deg, #0F0F12, #2B4669)", color: "#fff" }}>
-            <div style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: "#DCE5F2", fontWeight: 500 }}>Open API · v1</div>
+          <div className="rounded-2xl" style={{ padding: "26px 28px", background: "linear-gradient(135deg, #0F0F12, #692B47)", color: "#fff" }}>
+            <div style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: "#D8E6F5", fontWeight: 500 }}>Open API · v1</div>
             <h1 style={{ fontSize: 30, fontWeight: 500, letterSpacing: "-0.02em", margin: "6px 0 8px" }}>Connect your ERP, Tableau and everything else</h1>
-            <p style={{ fontSize: 14.5, color: "#E5ECF6", lineHeight: 1.6, maxWidth: 700, margin: 0 }}>
+            <p style={{ fontSize: 14.5, color: "#E3EDF8", lineHeight: 1.6, maxWidth: 700, margin: 0 }}>
               Raise requests from the ERP and follow them through approval; approve from another system as the approver; pull reports as JSON or CSV
               into Tableau or Power BI; and be told the moment something happens, by signed webhook. REST and JSON, described in OpenAPI 3.1.
             </p>
             <div className="flex gap-2 flex-wrap mt-4">
               <code style={{ ...mono, fontSize: 13, background: "rgba(255,255,255,0.1)", padding: "6px 10px", borderRadius: 6 }}>{b}</code>
               {can("integrations.manage") && (
-                <Link to="/admin/integrations" className="inline-flex items-center gap-1.5 rounded-md" style={{ padding: "6px 12px", fontSize: 13, fontWeight: 500, background: "#fff", color: "#2B4669" }}>
+                <Link to="/admin/integrations" className="inline-flex items-center gap-1.5 rounded-md" style={{ padding: "6px 12px", fontSize: 13, fontWeight: 500, background: "#fff", color: "#27272A" }}>
                   <KeyRound size={14} /> Get a key
                 </Link>
               )}

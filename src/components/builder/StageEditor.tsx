@@ -84,7 +84,7 @@ export function StageEditor({
             <div className="flex items-center gap-2 mb-3">
               <span
                 className="inline-flex items-center justify-center rounded-full"
-                style={{ width: 22, height: 22, fontSize: 11, fontWeight: 500, background: "#EFF3F9", color: "#3F6399" }}
+                style={{ width: 22, height: 22, fontSize: 11, fontWeight: 500, background: "#EEF4FB", color: "#3F3F46" }}
               >
                 {si + 1}
               </span>
@@ -184,9 +184,9 @@ export function StageEditor({
                       className="inline-flex items-center gap-1 rounded-md"
                       style={{
                         padding: "5px 8px", fontSize: 11.5, cursor: "pointer",
-                        border: `1px solid ${a.condition ? "#DCE5F2" : "#EAEAEC"}`,
-                        background: a.condition ? "#EFF3F9" : "#fff",
-                        color: a.condition ? "#3F6399" : "#6B6B76",
+                        border: `1px solid ${a.condition ? "#D8E6F5" : "#EAEAEC"}`,
+                        background: a.condition ? "#EEF4FB" : "#fff",
+                        color: a.condition ? "#3F3F46" : "#6B6B76",
                       }}
                     >
                       <Filter size={11} /> {a.condition ? "Only when…" : "Always"}
@@ -200,9 +200,9 @@ export function StageEditor({
                       className="inline-flex items-center gap-1 rounded-md"
                       style={{
                         padding: "5px 8px", fontSize: 11.5, cursor: "pointer",
-                        border: `1px solid ${hasSla(a) ? "#DCE5F2" : "#EAEAEC"}`,
-                        background: hasSla(a) ? "#EFF3F9" : "#fff",
-                        color: hasSla(a) ? "#3F6399" : "#6B6B76",
+                        border: `1px solid ${hasSla(a) ? "#D8E6F5" : "#EAEAEC"}`,
+                        background: hasSla(a) ? "#EEF4FB" : "#fff",
+                        color: hasSla(a) ? "#3F3F46" : "#6B6B76",
                       }}
                     >
                       <AlarmClock size={11} /> SLA
@@ -345,7 +345,7 @@ export function StageEditor({
           disabled={fixed}
           onClick={() => onChange([...stages, { id: newId("st"), label: "", quorum: null, approvers: [newApprover()] }])}
           className="inline-flex items-center gap-1 rounded-md"
-          style={{ padding: "6px 12px", fontSize: 12.5, fontWeight: 500, border: "1px solid #DCE5F2", background: "#EFF3F9", color: "#3F6399", cursor: "pointer" }}
+          style={{ padding: "6px 12px", fontSize: 12.5, fontWeight: 500, border: "1px solid #D8E6F5", background: "#EEF4FB", color: "#3F3F46", cursor: "pointer" }}
         >
           <Plus size={13} /> Add a stage
         </button>

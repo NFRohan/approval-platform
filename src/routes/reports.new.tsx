@@ -58,9 +58,9 @@ function NewReport() {
               <button key={d} type="button" name={`dataset-${d}`}
                 onClick={() => { setDataset(d); setColumns(STARTERS[d]); setFilters({ period: filters.period }); }}
                 className="rounded-lg text-left"
-                style={{ padding: "12px 14px", border: `1.5px solid ${on ? "#3F6399" : "#EAEAEC"}`, background: on ? "#EFF3F9" : "#fff", cursor: "pointer" }}>
+                style={{ padding: "12px 14px", border: `1.5px solid ${on ? "#C70F60" : "#EAEAEC"}`, background: on ? "#EEF4FB" : "#fff", cursor: "pointer" }}>
                 <div className="flex items-center gap-1.5" style={{ fontSize: 13.5, fontWeight: 500, color: "#0F0F12" }}>
-                  {on && <Check size={14} style={{ color: "#3F6399" }} />}{DATASETS[d].label}
+                  {on && <Check size={14} style={{ color: "#3F3F46" }} />}{DATASETS[d].label}
                 </div>
                 <div style={{ fontSize: 12, color: "#6B6B76", marginTop: 3, lineHeight: 1.45 }}>{DATASETS[d].description}</div>
               </button>

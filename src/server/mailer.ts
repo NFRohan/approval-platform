@@ -167,7 +167,7 @@ function redirectNotice(built: BuiltEmail, to: string) {
   const note = `Demonstration delivery — this email was addressed to ${to}.`;
   built.text = `[${note}]\n\n${built.text}`;
   built.html = built.html.replace(/<body([^>]*)>/,
-    `<body$1><div style="background:#FEF3C7;color:#78350F;font:12.5px Inter,Segoe UI,Arial,sans-serif;padding:8px 14px;text-align:center">${esc(note)}</div>`);
+    `<body$1><div style="background:#EBE1DA;color:#72533E;font:12.5px Inter,Segoe UI,Arial,sans-serif;padding:8px 14px;text-align:center">${esc(note)}</div>`);
 }
 
 /**

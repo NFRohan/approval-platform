@@ -79,7 +79,25 @@ await page.route(BASE + '/**', async (route) => {
   if (res.headers.getSetCookie?.().length) headers['set-cookie'] = res.headers.getSetCookie().join(String.fromCharCode(10));
   await route.fulfill({ status: res.status, headers, body: Buffer.from(await res.arrayBuffer()) });
 });
-const settle = (ms = 1500) => page.waitForTimeout(ms);
+// The redesign folds each role's details away; a walk reads them as
+// somebody would, after opening the card.
+const settle = async (ms = 1500) => {
+  await page.waitForTimeout(ms);
+  if (typeof page !== 'undefined' && /\/admin\/roles/.test(page.url())) {
+    // The roles arrive after the page: wait for the cards before opening them.
+    await page.locator('[data-role-toggle]').first().waitFor({ timeout: 5000 }).catch(() => {});
+    // Not behind an open dialog: the click would wait out its timeout.
+    if (!(await page.locator('[role="dialog"]').count()))
+      // One at a time, from the top: each card that opens moves the ones below it.
+      for (let i = 0; i < 40; i++) {
+        const b = page.locator('[data-role-toggle][aria-expanded="false"]').first();
+        if (!(await b.count())) break;
+        await b.click({ timeout: 1500 }).catch(() => {});
+        await page.waitForTimeout(60);
+      }
+    await page.waitForTimeout(150);
+  }
+};
 const shot = (name) => page.screenshot({ path: new URL(`./${name}.png`, import.meta.url).pathname.replace(/^\//, ''), fullPage: true });
 const text = () => page.locator('body').innerText();
 

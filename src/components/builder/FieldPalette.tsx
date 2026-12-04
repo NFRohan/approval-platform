@@ -30,11 +30,11 @@ function LibraryItem({ item, accent, onAdd }: { item: PaletteItem; accent?: bool
                opacity: isDragging ? 0.4 : 1, touchAction: "none", boxSizing: "border-box" }}
     >
       <span style={{ width: 26, height: 26, borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-                     ...(accent || item.linked ? { background: "#EFF3F9", border: "1px solid #E5ECF6", color: "#3F6399" } : { background: "#F3F5F8", border: "1px solid #ECEEF2", color: "#3F3F46" }) }}>
+                     ...(accent || item.linked ? { background: "#EEF4FB", border: "1px solid #E3EDF8", color: "#3F3F46" } : { background: "#F3F5F8", border: "1px solid #ECEEF2", color: "#3F3F46" }) }}>
         <Icon size={13} />
       </span>
       <span className="truncate" style={{ flex: 1, minWidth: 0 }}>{item.label}</span>
-      {item.slab && <span style={{ fontSize: 11, color: "#3F6399", background: "#EFF3F9", borderRadius: 5, padding: "0 5px", lineHeight: "18px" }}>Slab</span>}
+      {item.slab && <span style={{ fontSize: 11, color: "#3F3F46", background: "#EEF4FB", borderRadius: 5, padding: "0 5px", lineHeight: "18px" }}>Slab</span>}
       <span className="lib-plus" style={{ color: "#9A9AA3", display: "flex" }}><Plus size={14} /></span>
     </div>
   );
@@ -68,7 +68,7 @@ export function FieldPalette({ onAdd }: { onAdd?: (kind: FieldKind) => void }) {
       <div className="scroll-thin flex-1 overflow-auto" style={{ padding: "0 8px 10px" }}>
         {sections.map((s) => (
           <div key={s.id} className="flex flex-col">
-            <span style={{ fontSize: 12, color: s.accent ? "#3F6399" : "#9A9AA3", padding: "10px 6px 4px" }}>{s.title}</span>
+            <span style={{ fontSize: 12, color: s.accent ? "#3F3F46" : "#9A9AA3", padding: "10px 6px 4px" }}>{s.title}</span>
             {s.items.map((item) => <LibraryItem key={item.kind} item={item} accent={s.accent} onAdd={onAdd} />)}
           </div>
         ))}

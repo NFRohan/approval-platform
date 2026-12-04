@@ -36,11 +36,11 @@ const STATE: Record<StepState, StateConfig> = {
   completed: {
     label: "Approved",
     Icon: Check,
-    nodeBg: "#16A34A",
+    nodeBg: "#4A6F56",
     nodeFg: "#fff",
-    chipBg: "#F0FDF4",
-    chipFg: "#15803D",
-    chipBorder: "#BBF7D0",
+    chipBg: "#F2F6F2",
+    chipFg: "#3C5946",
+    chipBorder: "#D1E1D6",
   },
   rejected: {
     label: "Rejected",
@@ -54,43 +54,43 @@ const STATE: Record<StepState, StateConfig> = {
   active: {
     label: "Pending",
     Icon: Clock,
-    nodeBg: "#FFFBEB",
-    nodeFg: "#B45309",
-    nodeBorder: "#D97706",
-    chipBg: "#FFFBEB",
-    chipFg: "#B45309",
-    chipBorder: "#FDE68A",
+    nodeBg: "#F8F3EF",
+    nodeFg: "#956C50",
+    nodeBorder: "#A67859",
+    chipBg: "#F8F3EF",
+    chipFg: "#956C50",
+    chipBorder: "#D5C0B2",
     pulse: true,
   },
   pending: {
     label: "Pending",
     Icon: Clock,
-    nodeBg: "#FFFBEB",
-    nodeFg: "#B45309",
-    nodeBorder: "#FDE68A",
-    chipBg: "#FFFBEB",
-    chipFg: "#B45309",
-    chipBorder: "#FDE68A",
+    nodeBg: "#F8F3EF",
+    nodeFg: "#956C50",
+    nodeBorder: "#D5C0B2",
+    chipBg: "#F8F3EF",
+    chipFg: "#956C50",
+    chipBorder: "#D5C0B2",
   },
   on_hold: {
     label: "On Hold",
     Icon: Pause,
-    nodeBg: "#FEF3C7",
-    nodeFg: "#9A3412",
-    nodeBorder: "#FB923C",
-    chipBg: "#FFF7ED",
-    chipFg: "#C2410C",
-    chipBorder: "#FED7AA",
+    nodeBg: "#EBE1DA",
+    nodeFg: "#8A644A",
+    nodeBorder: "#B9967E",
+    chipBg: "#F8F3EF",
+    chipFg: "#A07456",
+    chipBorder: "#E1D1C7",
   },
   clarification: {
     label: "Clarification requested",
     Icon: HelpCircle,
-    nodeBg: "#FFF7ED",
-    nodeFg: "#C2410C",
-    nodeBorder: "#FB923C",
-    chipBg: "#FFF7ED",
-    chipFg: "#C2410C",
-    chipBorder: "#FED7AA",
+    nodeBg: "#F8F3EF",
+    nodeFg: "#A07456",
+    nodeBorder: "#B9967E",
+    chipBg: "#F8F3EF",
+    chipFg: "#A07456",
+    chipBorder: "#E1D1C7",
   },
   locked: {
     label: "Locked",
@@ -301,22 +301,22 @@ function ApproverCard({ approver }: { approver: Approver }) {
           </div>
         )}
         {approver.took && (
-          <div data-testid="step-took" style={{ fontSize: 11, color: /with them/.test(approver.took) ? "#A16207" : "#6B6B76" }}>
+          <div data-testid="step-took" style={{ fontSize: 11, color: /with them/.test(approver.took) ? "#886249" : "#6B6B76" }}>
             {approver.took.charAt(0).toUpperCase() + approver.took.slice(1)}
           </div>
         )}
         {!approver.actionAt && approver.deadline && (
-          <div style={{ fontSize: 11, color: "#A16207", display: "flex", alignItems: "center", gap: 4 }}>
-            <Clock size={11} stroke="#A16207" /> Target {approver.deadline}
+          <div style={{ fontSize: 11, color: "#886249", display: "flex", alignItems: "center", gap: 4 }}>
+            <Clock size={11} stroke="#886249" /> Target {approver.deadline}
           </div>
         )}
         {approver.comment && (
           <div
             style={{
               fontSize: 11.5,
-              color: "#9A3412",
-              background: "#FFF7ED",
-              border: "1px solid #FED7AA",
+              color: "#8A644A",
+              background: "#F8F3EF",
+              border: "1px solid #E1D1C7",
               borderRadius: 6,
               padding: "6px 8px",
               lineHeight: 1.45,
@@ -335,10 +335,10 @@ function SingleBody({ step }: { step: SingleStep }) {
   const cfg = STATE[step.state];
   const commentBg =
     step.state === "completed"
-      ? { bg: "#F0FDF4", border: "#BBF7D0", color: "#166534" }
+      ? { bg: "#F2F6F2", border: "#D1E1D6", color: "#314A39" }
       : step.state === "rejected"
       ? { bg: "#FEF2F2", border: "#FECACA", color: "#991B1B" }
-      : { bg: "#FFF7ED", border: "#FED7AA", color: "#9A3412" };
+      : { bg: "#F8F3EF", border: "#E1D1C7", color: "#8A644A" };
 
   return (
     <div
@@ -398,7 +398,7 @@ function SingleBody({ step }: { step: SingleStep }) {
           {step.took && (
             <>
               {step.actionAt && <span style={{ color: "#9A9AA3" }}>·</span>}
-              <span data-testid="step-took" style={{ color: /with them/.test(step.took) ? "#A16207" : "#3F3F46" }}>
+              <span data-testid="step-took" style={{ color: /with them/.test(step.took) ? "#886249" : "#3F3F46" }}>
                 {step.took.charAt(0).toUpperCase() + step.took.slice(1)}
               </span>
             </>
@@ -450,29 +450,29 @@ function ParallelBody({ step }: { step: ParallelStep }) {
         className="flex items-center justify-between gap-3 flex-wrap"
         style={{
           padding: "10px 14px",
-          background: "#FFFBEB",
-          border: "1px solid #FDE68A",
+          background: "#F8F3EF",
+          border: "1px solid #D5C0B2",
           borderTopLeftRadius: 10,
           borderTopRightRadius: 10,
         }}
       >
         <div className="flex items-center gap-2">
-          <Users size={14} stroke="#B45309" />
-          <span style={{ fontSize: 12, fontWeight: 500, color: "#B45309", letterSpacing: "0.02em" }}>
+          <Users size={14} stroke="#956C50" />
+          <span style={{ fontSize: 12, fontWeight: 500, color: "#956C50", letterSpacing: "0.02em" }}>
             At the same time — {step.rule ?? "all must approve"}
           </span>
         </div>
-        <div className="flex items-center gap-3" style={{ fontSize: 11.5, color: "#92400E" }}>
+        <div className="flex items-center gap-3" style={{ fontSize: 11.5, color: "#835E46" }}>
           <span className="inline-flex items-center gap-1">
-            <span style={{ width: 6, height: 6, borderRadius: 9999, background: "#16A34A" }} />
+            <span style={{ width: 6, height: 6, borderRadius: 9999, background: "#4A6F56" }} />
             {progress.done} approved
           </span>
           <span className="inline-flex items-center gap-1">
-            <span style={{ width: 6, height: 6, borderRadius: 9999, background: "#FB923C" }} />
+            <span style={{ width: 6, height: 6, borderRadius: 9999, background: "#B9967E" }} />
             {progress.hold} on hold
           </span>
           <span className="inline-flex items-center gap-1">
-            <span style={{ width: 6, height: 6, borderRadius: 9999, background: "#D97706" }} />
+            <span style={{ width: 6, height: 6, borderRadius: 9999, background: "#A67859" }} />
             {progress.pending} pending
           </span>
         </div>
@@ -481,9 +481,9 @@ function ParallelBody({ step }: { step: ParallelStep }) {
       <div
         style={{
           height: 4,
-          background: "#FEF3C7",
-          borderLeft: "1px solid #FDE68A",
-          borderRight: "1px solid #FDE68A",
+          background: "#EBE1DA",
+          borderLeft: "1px solid #D5C0B2",
+          borderRight: "1px solid #D5C0B2",
           position: "relative",
         }}
       >
@@ -494,14 +494,14 @@ function ParallelBody({ step }: { step: ParallelStep }) {
             top: 0,
             bottom: 0,
             width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%`,
-            background: "#16A34A",
+            background: "#4A6F56",
           }}
         />
       </div>
 
       <div
         style={{
-          border: "1px solid #FDE68A",
+          border: "1px solid #D5C0B2",
           borderTop: "none",
           borderBottomLeftRadius: 10,
           borderBottomRightRadius: 10,
@@ -553,15 +553,15 @@ function TimelineStep({ step, isLast }: { step: Step; isLast: boolean }) {
             className="inline-flex items-center gap-1"
             style={{
               fontSize: 11,
-              color: "#B45309",
+              color: "#956C50",
               fontWeight: 500,
               padding: "2px 8px",
               borderRadius: 9999,
-              background: "#FFFBEB",
-              border: "1px solid #FDE68A",
+              background: "#F8F3EF",
+              border: "1px solid #D5C0B2",
             }}
           >
-            <Users size={11} stroke="#B45309" />
+            <Users size={11} stroke="#956C50" />
             {step.approvers.length} approvers
           </span>
         )}

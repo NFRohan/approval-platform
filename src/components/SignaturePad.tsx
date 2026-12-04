@@ -87,7 +87,7 @@ export function SignaturePad({ onChange, height = 140 }: { onChange: (dataUrl: s
       />
       <div className="flex justify-between items-center mt-1" style={{ fontSize: 11.5, color: "#6B6B76" }}>
         <span>{empty ? "Draw your signature above" : "Signed"}</span>
-        <button type="button" onClick={clear} style={{ color: "#3F6399" }}>Clear</button>
+        <button type="button" onClick={clear} style={{ color: "#3F3F46" }}>Clear</button>
       </div>
     </div>
   );

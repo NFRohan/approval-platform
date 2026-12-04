@@ -21,9 +21,9 @@ export type ChecklistTrack = {
 };
 
 const STATE: Record<ChecklistTrack["state"], { word: string; color: string; bg: string }> = {
-  open: { word: "With them now", color: "#92400E", bg: "#FEF3C7" },
+  open: { word: "With them now", color: "#835E46", bg: "#EBE1DA" },
   waiting: { word: "Not yet", color: "#3F3F46", bg: "#F2F4F7" },
-  cleared: { word: "Cleared", color: "#166534", bg: "#DCFCE7" },
+  cleared: { word: "Cleared", color: "#314A39", bg: "#E8F0EB" },
 };
 
 export function ClearanceChecklist({
@@ -79,7 +79,7 @@ export function ClearanceChecklist({
         return (
           <div key={t.track} className="rounded-lg bg-white" style={{ border: "1px solid #EAEAEC", padding: "10px 12px" }}>
             <div className="flex items-center gap-2" style={{ marginBottom: 6 }}>
-              <ListChecks size={14} style={{ color: "#3F6399" }} />
+              <ListChecks size={14} style={{ color: "#3F3F46" }} />
               <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>{t.track}</span>
               <span style={{ fontSize: 11.5, color: "#6B6B76" }}>{done} of {t.items.length} done</span>
               <span className="rounded-full" style={{ marginLeft: "auto", fontSize: 11, padding: "1px 8px", color: s.color, background: s.bg }}>
@@ -100,8 +100,8 @@ export function ClearanceChecklist({
                     title={t.can_tick ? (i.done ? "Untick" : "Tick it once it is done") : undefined}
                   >
                     {i.done
-                      ? <CheckSquare size={16} style={{ color: "#16A34A", flexShrink: 0, marginTop: 1 }} />
-                      : <Square size={16} style={{ color: t.can_tick ? "#3F6399" : "#9A9AA3", flexShrink: 0, marginTop: 1 }} />}
+                      ? <CheckSquare size={16} style={{ color: "#4A6F56", flexShrink: 0, marginTop: 1 }} />
+                      : <Square size={16} style={{ color: t.can_tick ? "#3F3F46" : "#9A9AA3", flexShrink: 0, marginTop: 1 }} />}
                     <span style={{ fontSize: 13, color: i.done ? "#27272A" : "#0F0F12" }}>
                       {i.item}
                       {i.done && (
@@ -125,7 +125,7 @@ export function ClearanceChecklist({
               })}
             </div>
             {t.can_tick && done < t.items.length && (
-              <div style={{ fontSize: 11.5, color: "#92400E", marginTop: 4 }}>
+              <div style={{ fontSize: 11.5, color: "#835E46", marginTop: 4 }}>
                 Tick each item before you approve this step.
               </div>
             )}

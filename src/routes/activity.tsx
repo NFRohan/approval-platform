@@ -221,10 +221,10 @@ function ActivityPage() {
       </div>
 
       {actor && (
-        <div className="flex items-center" style={{ gap: 12, padding: "10px 14px", background: "#EFF3F9", border: "1px solid #DCE5F2", borderRadius: 12 }}>
-          <span style={{ fontSize: 13, color: "#34557F" }}>Showing only what <span style={{ fontWeight: 500 }}>{actorName}</span> did.</span>
+        <div className="flex items-center" style={{ gap: 12, padding: "10px 14px", background: "#EEF4FB", border: "1px solid #D8E6F5", borderRadius: 12 }}>
+          <span style={{ fontSize: 13, color: "#27272A" }}>Showing only what <span style={{ fontWeight: 500 }}>{actorName}</span> did.</span>
           <button type="button" onClick={() => navigate({ to: "/activity", search: (prev) => ({ ...prev, actor: undefined }) })}
-                  style={{ marginLeft: "auto", height: 30, padding: "0 12px", fontSize: 12.5, color: "#34557F", border: "1px solid #DCE5F2", background: "#FFFFFF", borderRadius: 8, cursor: "pointer" }}>
+                  style={{ marginLeft: "auto", height: 30, padding: "0 12px", fontSize: 12.5, color: "#27272A", border: "1px solid #D8E6F5", background: "#FFFFFF", borderRadius: 8, cursor: "pointer" }}>
             Show everyone
           </button>
         </div>
@@ -239,7 +239,7 @@ function ActivityPage() {
                              ...(sel ? { background: "#FFFFFF", color: "#0F0F12", fontWeight: 500, boxShadow: "0 1px 2px rgba(16,16,24,0.10), 0 0 0 1px rgba(16,16,24,0.04)" } : { background: "transparent", color: "#6B6B76" }) }}>
               {t.label}
               <span style={{ marginLeft: 7, fontSize: 11.5, fontWeight: 500, borderRadius: 9, padding: "0 6px", lineHeight: "18px", fontVariantNumeric: "tabular-nums",
-                             ...(sel ? { background: "#EEF2FF", color: "#3F6399" } : { background: "rgba(255,255,255,0.7)", color: "#9A9AA3" }) }}>{count(t.id)}</span>
+                             ...(sel ? { background: "#EEF2FF", color: "#3F3F46" } : { background: "rgba(255,255,255,0.7)", color: "#9A9AA3" }) }}>{count(t.id)}</span>
             </button>
           );
         })}
@@ -304,9 +304,9 @@ function Entry({ it, open, onToggle }: { it: Item; open: boolean; onToggle: () =
   const r = it.rows[0];
   const isCfg = it.kind === "form_template";
   const isAccount = !["form_submission", "movement_order", "notice", "form_template"].includes(it.kind);
-  const tone = isCfg ? { dot: "#7A9AC8", bg: "#EEF3F8", fg: "#5B80B6" }
+  const tone = isCfg ? { dot: "#EF7AAB", bg: "#EEF4FB", fg: "#3F3F46" }
     : /reject|cancel/.test(r.action) ? { dot: "#D9534A", bg: "#FDEEEC", fg: "#A3352C" }
-    : { dot: "#5B80B6", bg: "#EFF3F9", fg: "#3F6399" };
+    : { dot: "#E8408A", bg: "#EEF4FB", fg: "#3F3F46" };
   const Icon = isCfg ? Settings : it.kind === "form_submission" ? FileText : it.kind === "notice" ? Megaphone : it.kind === "movement_order" ? Truck : User;
   const detail = plainDetail(r.action, r.detail);
   const added = it.changes.filter((c) => c.sign === "+").length;
@@ -341,7 +341,7 @@ function Entry({ it, open, onToggle }: { it: Item; open: boolean; onToggle: () =
               <>
                 {" "}
                 {r.subject.to
-                  ? <Link to={r.subject.to as never} style={{ color: "#3F6399", fontWeight: 500, borderBottom: "1px solid #D3DEEF", textDecoration: "none" }}>{r.subject.label}</Link>
+                  ? <Link to={r.subject.to as never} style={{ color: "#3F3F46", fontWeight: 500, borderBottom: "1px solid #CFDFF1", textDecoration: "none" }}>{r.subject.label}</Link>
                   : <span style={{ color: "#0F0F12", fontWeight: 500 }}>{r.subject.label}</span>}
                 {r.subject.sub && <span style={{ color: "#6B6B76" }}> · {r.subject.sub}</span>}
               </>
@@ -358,7 +358,7 @@ function Entry({ it, open, onToggle }: { it: Item; open: boolean; onToggle: () =
           <div className="flex items-center flex-wrap" style={{ gap: 10, paddingLeft: 38 }}>
             <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{summary || `${it.changes.length} change${it.changes.length === 1 ? "" : "s"}`}</span>
             <button type="button" onClick={onToggle} aria-expanded={open} className="hover:bg-[#F1F3F6]"
-                    style={{ height: 24, padding: "0 8px", border: 0, background: "transparent", borderRadius: 6, fontSize: 12.5, color: "#3F6399", cursor: "pointer" }}>
+                    style={{ height: 24, padding: "0 8px", border: 0, background: "transparent", borderRadius: 6, fontSize: 12.5, color: "#3F3F46", cursor: "pointer" }}>
               {open ? "Hide" : `Show ${it.changes.length} change${it.changes.length === 1 ? "" : "s"}`}
             </button>
           </div>
@@ -368,7 +368,7 @@ function Entry({ it, open, onToggle }: { it: Item; open: boolean; onToggle: () =
             {it.changes.map((c, i) => (
               <li key={i} className="flex items-center" style={{ gap: 10, padding: "7px 12px", fontSize: 13, color: "#27272A" }}>
                 <span style={{ width: 20, height: 20, borderRadius: 6, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 500, flexShrink: 0,
-                               ...(c.sign === "+" ? { background: "#EAF6EF", color: "#1F6B47" } : c.sign === "−" ? { background: "#FDEEEC", color: "#A3352C" } : { background: "#F3F5F8", color: "#6B6B76" }) }}>
+                               ...(c.sign === "+" ? { background: "#EEF3EF", color: "#375340" } : c.sign === "−" ? { background: "#FDEEEC", color: "#A3352C" } : { background: "#F3F5F8", color: "#6B6B76" }) }}>
                   {c.sign === "~" ? "•" : c.sign}
                 </span>
                 <span className="min-w-0">{c.text}{c.noun && <span style={{ color: "#9A9AA3" }}> · {c.noun}</span>}</span>

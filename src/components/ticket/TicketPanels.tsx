@@ -229,11 +229,11 @@ export function LinksPanel({
             <CornerDownRight size={13} style={{ color: "#9A9AA3" }} />
             <span style={{ color: "#6B6B76" }}>{l.kind}</span>
             {l.status === "draft" && l.kind === "Follow-up" ? (
-              <Link to="/forms/$formId" params={{ formId: l.form_template_id }} search={{ draft: l.id }} style={{ color: "#3F6399" }}>
+              <Link to="/forms/$formId" params={{ formId: l.form_template_id }} search={{ draft: l.id }} style={{ color: "#3F3F46" }}>
                 {l.name ?? "request"} — a draft ready to check and submit
               </Link>
             ) : (
-              <Link to="/status/$submissionId" params={{ submissionId: l.id }} style={{ color: "#3F6399" }}>
+              <Link to="/status/$submissionId" params={{ submissionId: l.id }} style={{ color: "#3F3F46" }}>
                 {l.ref_number ?? l.id.slice(0, 8)} · {l.name ?? "request"} · {String(l.status ?? "").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())}
               </Link>
             )}
@@ -321,14 +321,14 @@ export function DocumentsPanel({
                 <span className="text-[12px]" style={{ color: "#6B6B76", minWidth: 120 }}>{q}</span>
                 <AttachmentLink file={current} />
                 {current.tags.map((t) => (
-                  <span key={t} className="inline-flex items-center gap-1 rounded-full text-[11px]" style={{ padding: "1px 8px", background: "#ECFDF5", color: "#047857", border: "1px solid #A7F3D0" }}>
+                  <span key={t} className="inline-flex items-center gap-1 rounded-full text-[11px]" style={{ padding: "1px 8px", background: "#F2F6F2", color: "#324A3A", border: "1px solid #C3D7CA" }}>
                     <Tag size={10} />{t}
                   </span>
                 ))}
                 {canWrite && editing !== current.id && (
                   <button
                     onClick={() => { setEditing(current.id); setDesc(current.description ?? ""); setTags(current.tags.join(", ")); }}
-                    className="text-[12px]" style={{ color: "#3F6399" }}
+                    className="text-[12px]" style={{ color: "#3F3F46" }}
                   >
                     Describe / tag
                   </button>

@@ -304,7 +304,7 @@ function AbcPortal() {
   if (allowed === false) {
     return (
       <Page title="ABC Portal">
-        <Card><div style={{ fontSize: 13.5, color: "#3F3F46" }}>The ABC Portal is for Compliance and administrators. To declare a gift, hospitality or a donation, use <Link to="/forms" style={{ color: "#3F6399" }}>Available Forms</Link>.</div></Card>
+        <Card><div style={{ fontSize: 13.5, color: "#3F3F46" }}>The ABC Portal is for Compliance and administrators. To declare a gift, hospitality or a donation, use <Link to="/forms" style={{ color: "#3F3F46" }}>Available Forms</Link>.</div></Card>
       </Page>
     );
   }
@@ -354,10 +354,10 @@ function AbcPortal() {
       intro="Gift, hospitality and donation declarations, from clearance to approval.">
       <div data-testid="abc-portal" className="flex flex-col" style={{ gap: 16 }}>
         <section className="abc-stats grid" style={{ gap: 12 }} aria-label="Summary" data-testid="abc-stats">
-          {stat("Waiting on you", mine.length, mine.length ? "#D99A2B" : undefined, mine.length ? "#8A5300" : undefined)}
+          {stat("Waiting on you", mine.length, mine.length ? "#A87A5C" : undefined, mine.length ? "#74543F" : undefined)}
           {stat("Open declarations", counts.open)}
           {stat("Raised this month", counts.thisMonth)}
-          {stat("Approved", counts.approved, "#2F9E6B", "#1F7A4D")}
+          {stat("Approved", counts.approved, "#527B60", "#3D5C47")}
           {stat("Rejected", counts.rejected, "#D9534A", counts.rejected ? "#B4372D" : undefined)}
         </section>
 
@@ -431,7 +431,7 @@ function AbcPortal() {
                   <Link key={o.sub.id} to="/status/$submissionId" params={{ submissionId: o.sub.id }}
                         title={`Raised by ${nameOf(o.sub.submitted_by)}`}
                         style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 26, padding: "0 9px", border: "1px solid #EAEAEC", borderRadius: 7, background: "#FFFFFF", fontSize: 12.5, textDecoration: "none" }}>
-                    <span style={{ color: "#3F6399", fontVariantNumeric: "tabular-nums" }}>{o.sub.ref_number}</span>
+                    <span style={{ color: "#3F3F46", fontVariantNumeric: "tabular-nums" }}>{o.sub.ref_number}</span>
                     <span style={{ color: "#6B6B76" }}>with {o.withWhom.map((w) => nameOf(w).split(" ")[0]).join(", ")}</span>
                   </Link>
                 ))}
@@ -456,13 +456,13 @@ function AbcPortal() {
                         <Td tight last={last}>
                           <span className="inline-flex items-center" style={{ gap: 8 }} data-testid="abc-clearance-progress"
                                 title={`${c.cleared.length} of ${c.need} cleared`}>
-                            <span style={{ color: c.cleared.length ? "#3F3F46" : "#8A5300", fontVariantNumeric: "tabular-nums" }}>
+                            <span style={{ color: c.cleared.length ? "#3F3F46" : "#74543F", fontVariantNumeric: "tabular-nums" }}>
                               {c.cleared.length}/{c.need}<span className="sr-only"> cleared</span>
                             </span>
                             {c.cleared.map((r) => (
                               <span key={r.id} title={`Cleared ${fmtDate(r.acted_at)}`}
                                     style={{ display: "inline-flex", alignItems: "center", gap: 4, height: 24, padding: "0 8px", borderRadius: 6, border: "1px solid #EAEAEC", fontSize: 12.5 }}>
-                                <Check size={11} strokeWidth={2.6} color="#2F9E6B" aria-label="cleared" />{nameOf(r.approver_user_id).split(" ")[0]}
+                                <Check size={11} strokeWidth={2.6} color="#527B60" aria-label="cleared" />{nameOf(r.approver_user_id).split(" ")[0]}
                               </span>
                             ))}
                           </span>
@@ -541,7 +541,7 @@ function AbcPortal() {
                           {/* A download, not a page: it names who opened it for the access log. */}
                           <a href={`/files/${d.id}?by=${encodeURIComponent(me)}`} download={d.file_name} title={d.description ?? undefined}
                              style={{ display: "inline-flex", alignItems: "center", gap: 10, color: "#0F0F12", maxWidth: 380, textDecoration: "none" }}>
-                            <span style={{ width: 28, height: 28, borderRadius: 7, background: red ? "#FDF2F1" : "#EFF3F9", color: red ? "#B4372D" : "#3F6399", fontSize: 10, fontWeight: 500, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{ext || "FILE"}</span>
+                            <span style={{ width: 28, height: 28, borderRadius: 7, background: red ? "#FDF2F1" : "#EEF4FB", color: red ? "#B4372D" : "#3F3F46", fontSize: 10, fontWeight: 500, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{ext || "FILE"}</span>
                             <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{d.file_name}</span>
                           </a>
                         </Td>
@@ -583,7 +583,7 @@ function AbcPortal() {
                         <Td last={last}><span style={{ color: "#6B6B76" }}>{[...new Set(g.subs.map((x) => nameOf(x.submitted_by).split(" ")[0]))].slice(0, 4).join(", ")}</span></Td>
                         <Td last={last}><span onClick={(e) => e.stopPropagation()}><Ref id={g.subs[0].id} ref_number={g.subs[0].ref_number} /></span></Td>
                         <Td last={last}>
-                          <span style={{ display: "inline-flex", alignItems: "center", height: 24, padding: "0 8px", borderRadius: 6, background: many ? "#FDEEEC" : "#FFF5E5", fontSize: 12.5, color: many ? "#A3352C" : "#8A5300" }}>{g.subs.length} declarations</span>
+                          <span style={{ display: "inline-flex", alignItems: "center", height: 24, padding: "0 8px", borderRadius: 6, background: many ? "#FDEEEC" : "#F8F3EF", fontSize: 12.5, color: many ? "#A3352C" : "#74543F" }}>{g.subs.length} declarations</span>
                         </Td>
                         <Td last={last} right><span style={{ fontVariantNumeric: "tabular-nums" }}>{g.total > 0 ? `BDT ${g.total.toLocaleString("en-IN")}` : "—"}</span></Td>
                       </tr>
@@ -689,7 +689,7 @@ function Td({ children, last, strong, right, wrap, tight }: { children?: React.R
 function Ref({ id, ref_number }: { id: string; ref_number: string | null }) {
   return (
     <Link to="/status/$submissionId" params={{ submissionId: id }} onClick={(e) => e.stopPropagation()}
-          style={{ color: "#3F6399", fontVariantNumeric: "tabular-nums", textDecoration: "none" }}>{ref_number ?? "—"}</Link>
+          style={{ color: "#3F3F46", fontVariantNumeric: "tabular-nums", textDecoration: "none" }}>{ref_number ?? "—"}</Link>
   );
 }
 

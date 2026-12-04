@@ -137,7 +137,7 @@ function DocumentsPage() {
                   </div>
                 </td>
                 <td style={{ padding: "10px 8px", whiteSpace: "nowrap" }}>
-                  <Link to="/status/$submissionId" params={{ submissionId: d.submission_id }} style={{ color: "#3F6399", fontFamily: "var(--font-mono)", fontSize: 12 }}>
+                  <Link to="/status/$submissionId" params={{ submissionId: d.submission_id }} style={{ color: "#3F3F46", fontFamily: "var(--font-mono)", fontSize: 12 }}>
                     {d.ref_number ?? "Request"}
                   </Link>
                   <div style={{ fontSize: 12, color: "#3F3F46" }}>{d.form}</div>

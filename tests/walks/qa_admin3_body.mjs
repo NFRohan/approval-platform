@@ -218,8 +218,9 @@ ok('...and is recorded as a run', !!(await one(`select 1 x from public.system_ru
 
 // ------------------------------------------------- integrations, by permission
 await go('/admin/integrations', 'EMP-0830');
-ok('the auditor sees the API keys but cannot make or revoke them', (await text()).includes('Making and revoking keys needs the integrations.manage permission.')
-  && (await page.getByRole('button', { name: /New key/ }).count()) === 0 && (await page.locator('[data-testid="keys"]').getByRole('button', { name: 'Revoke' }).count()) === 0);
+ok('the auditor sees the API keys but cannot make or revoke them', (await page.locator('body').textContent()).includes('Making and revoking keys needs the integrations.manage permission.')
+  && (await page.getByRole('button', { name: /New key/ }).count()) === 0 && (await page.locator('[data-testid="keys"]').getByRole('button', { name: 'Revoke' }).count()) === 0,
+  JSON.stringify({ note: (await page.locator('body').textContent()).includes('Making and revoking keys'), newKey: await page.getByRole('button', { name: /New key/ }).count(), revoke: await page.locator('[data-testid="keys"]').getByRole('button', { name: 'Revoke' }).count(), url: page.url() }));
 await tab('Webhooks');
 ok('...nor add or change webhooks', (await page.getByRole('button', { name: /New webhook/ }).count()) === 0 && (await page.getByRole('button', { name: /Send a test/ }).count()) === 0);
 

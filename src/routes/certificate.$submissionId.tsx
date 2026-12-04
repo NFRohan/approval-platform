@@ -220,7 +220,7 @@ function CertificatePage() {
           }}
         >
           {/* Header stripe */}
-          <div style={{ background: "#4A6FA5", padding: "28px 40px 24px" }}>
+          <div style={{ background: "#E2136E", padding: "28px 40px 24px" }}>
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-white font-medium" style={{ fontSize: 22, letterSpacing: "-0.01em" }}>{org || "\u00a0"}</div>
@@ -245,11 +245,11 @@ function CertificatePage() {
           </div>
 
           {/* Employee card */}
-          <div style={{ margin: "28px 40px 0", padding: "20px 24px", background: "#F4F7FB", border: "1px solid #DCE5F2", borderRadius: 12 }}>
+          <div style={{ margin: "28px 40px 0", padding: "20px 24px", background: "#F5F9FD", border: "1px solid #D8E6F5", borderRadius: 12 }}>
             <div className="flex items-center gap-4">
               <div
                 className="flex items-center justify-center rounded-full font-medium text-white"
-                style={{ width: 52, height: 52, background: "#4A6FA5", fontSize: 18, flexShrink: 0 }}
+                style={{ width: 52, height: 52, background: "#E2136E", fontSize: 18, flexShrink: 0 }}
               >
                 {submitter ? initials(submitter.name) : "?"}
               </div>
@@ -294,7 +294,7 @@ function CertificatePage() {
                     <div key={appr.id} style={{ padding: "14px 16px", border: "1px solid #EAEAEC", borderRadius: 10, background: "#F7F8FA" }}>
                       <div
                         className="flex items-center justify-center rounded-full font-medium text-white mb-2"
-                        style={{ width: 32, height: 32, background: "#22C55E", fontSize: 12 }}
+                        style={{ width: 32, height: 32, background: "#5C8B6C", fontSize: 12 }}
                       >
                         ✓
                       </div>
@@ -321,7 +321,7 @@ function CertificatePage() {
                   <div style={{ height: 56, display: "flex", alignItems: "flex-end" }}>
                     {final.signature
                       ? <img src={final.signature} alt={`Signature of ${who?.name ?? "the signatory"}`} style={{ maxHeight: 56, maxWidth: 220 }} />
-                      : <span style={{ fontFamily: "'Brush Script MT', 'Segoe Script', cursive", fontSize: 28, color: "#223853" }}>{who?.name ?? ""}</span>}
+                      : <span style={{ fontFamily: "'Brush Script MT', 'Segoe Script', cursive", fontSize: 28, color: "#27272A" }}>{who?.name ?? ""}</span>}
                   </div>
                   <div style={{ borderTop: "1px solid #0F0F12", marginTop: 4, paddingTop: 6, width: 240 }}>
                     <div style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>{who?.name ?? final.approver_user_id}</div>
@@ -381,13 +381,13 @@ function Seal({ org, date }: { org: string; date: string }) {
       <defs>
         <path id="seal-ring" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
       </defs>
-      <circle cx="60" cy="60" r="57" fill="none" stroke="#3F6399" strokeWidth="2.5" />
-      <circle cx="60" cy="60" r="35" fill="none" stroke="#3F6399" strokeWidth="1.2" />
-      <text fontSize="9.5" fontWeight="700" letterSpacing="1.4" fill="#3F6399">
+      <circle cx="60" cy="60" r="57" fill="none" stroke="#C70F60" strokeWidth="2.5" />
+      <circle cx="60" cy="60" r="35" fill="none" stroke="#C70F60" strokeWidth="1.2" />
+      <text fontSize="9.5" fontWeight="700" letterSpacing="1.4" fill="#C70F60">
         <textPath href="#seal-ring" textLength="272" lengthAdjust="spacingAndGlyphs">{ring.repeat(Math.max(1, Math.ceil(28 / ring.length)))}</textPath>
       </text>
-      <text x="60" y="57" textAnchor="middle" fontSize="11" fontWeight="800" fill="#3F6399" letterSpacing="1">CLEARED</text>
-      <text x="60" y="71" textAnchor="middle" fontSize="8.5" fill="#3F6399">{date}</text>
+      <text x="60" y="57" textAnchor="middle" fontSize="11" fontWeight="800" fill="#C70F60" letterSpacing="1">CLEARED</text>
+      <text x="60" y="71" textAnchor="middle" fontSize="8.5" fill="#C70F60">{date}</text>
     </svg>
   );
 }

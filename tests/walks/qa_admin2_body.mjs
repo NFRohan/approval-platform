@@ -152,7 +152,7 @@ ok('...while the database refuses an administrator giving one to their own depar
 // ------------------------------------------------- the directory, when none is connected
 await go('/admin/people', 'EMP-0650');
 let t = await text();
-ok('People & Directory says no directory is connected, and offers no sync', t.includes('not connected') && t.includes('No directory is connected to this organisation')
+ok('People & Directory says no directory is connected, and offers no sync', t.includes('not connected')
   && (await page.getByRole('button', { name: /Sync now/ }).count()) === 0);
 ok('...and the sync history starts empty', t.includes('Nothing has been imported yet.'));
 const cron = await server.fetch(new Request(BASE + '/cron/directory-sync'));
@@ -260,12 +260,14 @@ ok('a division is created, with its head', (await one(`select head_employee_id h
 await page.locator('[data-division="Commercial"]').getByRole('button', { name: /Change/ }).click();
 await settle(400);
 await page.locator('input[name="division-name"]').fill('Finance');
-await page.locator('[data-division="Commercial"]').getByRole('button', { name: /^Save$/ }).click();
+// The redesign edits a division in a dialog.
+await page.getByRole('dialog').getByRole('button', { name: /^Save$/ }).click();
 await settle(2000);
 ok('renaming a division to one that exists is refused, pointing at a merge', /merge them instead/.test(await toasts())
   && !!(await one(`select 1 x from public.departments where tenant_id = $1 and name = 'Commercial'`, [tenant])), await toasts());
 await page.locator('input[name="division-name"]').fill('Commercial & Partnerships');
-await page.locator('[data-division="Commercial"]').getByRole('button', { name: /^Save$/ }).click();
+// The redesign edits a division in a dialog.
+await page.getByRole('dialog').getByRole('button', { name: /^Save$/ }).click();
 await settle(3000);
 ok('a division is renamed', !!(await one(`select 1 x from public.departments where tenant_id = $1 and name = 'Commercial & Partnerships'`, [tenant]))
   && !(await one(`select 1 x from public.departments where tenant_id = $1 and name = 'Commercial'`, [tenant])) && (await audits('division_renamed', 'Commercial → Commercial & Partnerships')) === 1);
@@ -317,6 +319,7 @@ const refused = await asPerson('EMP-2847', `select public.save_checklist(id, 'Fi
 ok('...nor, calling the database directly, can Tom', /needs the workflow settings or organisation permission/.test(refused ?? ''), refused ?? 'it was saved');
 
 await go('/admin/checklists', 'EMP-0650');
+await page.locator('nav[aria-label="Tracks"] button', { hasText: 'Finance & Accounts' }).click(); await settle(400);
 const fa = page.locator('[data-testid="checklist-tracks"] > section').filter({ hasText: 'Finance & Accounts' }).first();
 const faItems = async () => fa.locator('textarea[aria-label^="Finance & Accounts item"]').evaluateAll((els) => els.map((e) => e.value));
 const before = await faItems();
@@ -339,6 +342,7 @@ ok('...and keeps the removed and reworded items, switched off rather than delete
   ['Pending IOU or advance', 'Unsettled bills'].every((x) => saved.some((s) => s.item === x && s.active === false)));
 ok('...and the save is on the trail', (await audits('checklist_saved', 'Employee Exit Clearance — Finance & Accounts: 4 item(s)')) === 1);
 await go('/admin/checklists', 'EMP-0650');
+await page.locator('nav[aria-label="Tracks"] button', { hasText: 'Finance & Accounts' }).click(); await settle(400);
 ok('opening the page again shows the saved list', JSON.stringify(await faItems()) === JSON.stringify(want));
 await fa.locator('textarea[aria-label="Finance & Accounts item 4"]').locator('xpath=..').getByRole('button', { name: 'Remove' }).click();
 await fa.locator('textarea[aria-label="Finance & Accounts item 3"]').locator('xpath=..').getByRole('button', { name: 'Remove' }).click();

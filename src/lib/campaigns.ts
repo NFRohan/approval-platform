@@ -43,10 +43,10 @@ export function attainment(c: Campaign, got: Achieved, today = new Date()) {
 }
 
 export const STATUS_STYLE: Record<Campaign["status"], { label: string; bg: string; fg: string; bd: string; dot: string }> = {
-  upcoming:     { label: "Upcoming",     bg: "#EFF3F9", fg: "#3F6399", bd: "#E5ECF6", dot: "#5B80B6" },
-  ongoing:      { label: "Ongoing",      bg: "#EAF6EF", fg: "#1F6B47", bd: "#CDEBD9", dot: "#2F9E6B" },
+  upcoming:     { label: "Upcoming",     bg: "#EEF4FB", fg: "#3F3F46", bd: "#E3EDF8", dot: "#E8408A" },
+  ongoing:      { label: "Ongoing",      bg: "#EEF3EF", fg: "#375340", bd: "#D5E3DA", dot: "#527B60" },
   completed:    { label: "Completed",    bg: "#F1F3F6", fg: "#27272A", bd: "#EAEAEC", dot: "#71717A" },
-  discontinued: { label: "Discontinued", bg: "#EEF5FD", fg: "#2C4F7C", bd: "#D3E3F8", dot: "#A9BEDD" },
+  discontinued: { label: "Discontinued", bg: "#F5F9FD", fg: "#27272A", bd: "#F8D3E4", dot: "#B9D0EA" },
   discarded:    { label: "Discarded",    bg: "#FDEEEC", fg: "#A3352C", bd: "#F6D3CF", dot: "#D9534A" },
 };
 

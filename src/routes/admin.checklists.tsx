@@ -101,7 +101,7 @@ function ChecklistsPage() {
             return (
               <Card
                 key={t.track}
-                title={<span className="flex items-center gap-2"><ListChecks size={14} style={{ color: "#3F6399" }} /> {t.track}</span>}
+                title={<span className="flex items-center gap-2"><ListChecks size={14} style={{ color: "#3F3F46" }} /> {t.track}</span>}
                 aside={<Pill tone={t.items.length ? "brand" : "zinc"}>{t.items.length ? `${t.items.length} item${t.items.length === 1 ? "" : "s"}` : "None"}</Pill>}
                 style={{ marginBottom: 0 }}
               >

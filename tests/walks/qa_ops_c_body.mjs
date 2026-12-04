@@ -117,7 +117,7 @@ await go('/reports', LENA, 3000);
 await page.getByRole('link', { name: /Your organisation/ }).or(page.getByRole('tab', { name: /Your organisation/ })).or(page.getByRole('button', { name: /Your organisation/ })).first().click();
 await settle(800);
 const qaCard = page.locator('[data-testid="report-cards"] a', { hasText: 'QA every rejection' });
-ok('reports: the auditor sees it among the organisation\'s reports, marked monthly to one person', (await qaCard.count()) === 1 && /monthly on the 1st to 1 person/i.test(await qaCard.innerText()));
+ok('reports: the auditor sees it among the organisation\'s reports, marked monthly to one person', (await qaCard.count()) === 1 && /monthly on the 1st\W+(to )?1 person/i.test(await qaCard.innerText()), (await qaCard.count()) ? await qaCard.innerText() : (await page.locator('[data-testid="report-cards"]').innerText()).slice(0, 400));
 // The daily round queues a scheduled report that is due.
 await quiet();
 await rows(`update public.report_templates set last_sent_at = now() - interval '40 days' where id = $1`, [qa.id]);

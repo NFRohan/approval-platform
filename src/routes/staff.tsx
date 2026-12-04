@@ -15,8 +15,8 @@ export const Route = createFileRoute("/staff")({
 });
 
 const STATE: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  active:  { label: "Active",    color: "#166534", bg: "#DCFCE7", border: "#BBF7D0" },
-  expired: { label: "Expired",   color: "#92400E", bg: "#FEF3C7", border: "#FDE68A" },
+  active:  { label: "Active",    color: "#314A39", bg: "#E8F0EB", border: "#D1E1D6" },
+  expired: { label: "Expired",   color: "#835E46", bg: "#EBE1DA", border: "#D5C0B2" },
   revoked: { label: "Withdrawn", color: "#B91C1C", bg: "#FEF2F2", border: "#FECACA" },
 };
 
@@ -97,9 +97,9 @@ function StaffPage() {
       {issued && (
         <div
           className="rounded-lg mb-5"
-          style={{ padding: "14px 16px", background: "#EFF3F9", border: "1px solid #DCE5F2" }}
+          style={{ padding: "14px 16px", background: "#EEF4FB", border: "1px solid #D8E6F5" }}
         >
-          <div style={{ fontSize: 12.5, color: "#34557F", fontWeight: 500, marginBottom: 6 }}>
+          <div style={{ fontSize: 12.5, color: "#27272A", fontWeight: 500, marginBottom: 6 }}>
             Send these now — the password is not stored and cannot be shown again.
           </div>
           <div className="font-mono" style={{ fontSize: 13, color: "#0F0F12" }}>
@@ -108,7 +108,7 @@ function StaffPage() {
           <button
             onClick={() => setIssued(null)}
             className="cursor-pointer bg-white rounded-md"
-            style={{ marginTop: 10, padding: "4px 10px", fontSize: 11.5, color: "#34557F", border: "1px solid #DCE5F2" }}
+            style={{ marginTop: 10, padding: "4px 10px", fontSize: 11.5, color: "#27272A", border: "1px solid #D8E6F5" }}
           >
             I have copied it
           </button>
@@ -135,7 +135,7 @@ function StaffPage() {
         <button
           type="submit" disabled={busy}
           className="rounded-md text-white font-medium"
-          style={{ padding: "9px 15px", fontSize: 13.5, background: "#4A6FA5", border: "none", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}
+          style={{ padding: "9px 15px", fontSize: 13.5, background: "#E2136E", border: "none", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}
         >
           {busy ? "Issuing…" : "Issue evaluation"}
         </button>
@@ -172,7 +172,7 @@ function StaffPage() {
                   {state.label}
                 </span>
 
-                <div style={{ fontSize: 11.5, color: soon ? "#B45309" : "#6B6B76", width: 92, textAlign: "right" }}>
+                <div style={{ fontSize: 11.5, color: soon ? "#956C50" : "#6B6B76", width: 92, textAlign: "right" }}>
                   {r.state !== "active"
                     ? "—"
                     : r.daysLeft === 0 ? "expires today" : `${r.daysLeft} days left`}

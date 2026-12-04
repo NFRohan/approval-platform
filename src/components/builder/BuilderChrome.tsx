@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { type Step } from "./StepProgress";
 import { AccessBanner, useBuilderAccess } from "./access";
 
-const PRIMARY = "linear-gradient(180deg, #5B80B6 0%, #4A6FA5 100%)";
+const PRIMARY = "linear-gradient(180deg, #E8408A 0%, #E2136E 100%)";
 const STEPS: { n: Step; label: string }[] = [
   { n: 1, label: "Fields" },
   { n: 2, label: "Approvers" },
@@ -61,7 +61,7 @@ export function BuilderChrome({
               />
             </label>
             <span style={{ fontSize: 12, color: "#3F3F46", background: "#F1F3F6", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>Draft</span>
-            <span style={{ fontSize: 12, color: savedAgo === null ? "#8A5300" : "#9A9AA3", whiteSpace: "nowrap" }}>{savedAgo === null ? "Not saved yet" : `Saved ${savedAgo}`}</span>
+            <span style={{ fontSize: 12, color: savedAgo === null ? "#74543F" : "#9A9AA3", whiteSpace: "nowrap" }}>{savedAgo === null ? "Not saved yet" : `Saved ${savedAgo}`}</span>
           </div>
           <nav aria-label="Steps" className="flex items-center" style={{ gap: 4, padding: 4, background: "#F3F5F8", borderRadius: 11 }}>
             {STEPS.map((s) => {
@@ -71,7 +71,7 @@ export function BuilderChrome({
                       style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 32, padding: "0 12px 0 6px", borderRadius: 8, fontSize: 13,
                                ...(on ? { background: "#FFFFFF", color: "#0F0F12", fontWeight: 500, boxShadow: "0 1px 2px rgba(16,16,24,0.08)" } : { color: "#6B6B76" }) }}>
                   <span style={{ width: 20, height: 20, borderRadius: 6, fontSize: 11.5, display: "inline-flex", alignItems: "center", justifyContent: "center",
-                                 ...(on ? { background: PRIMARY, color: "#FFFFFF" } : done ? { background: "#EAF6EF", color: "#1F6B47" } : { background: "#FFFFFF", color: "#9A9AA3", border: "1px solid #EAEAEC" }) }}>
+                                 ...(on ? { background: PRIMARY, color: "#FFFFFF" } : done ? { background: "#EEF3EF", color: "#375340" } : { background: "#FFFFFF", color: "#9A9AA3", border: "1px solid #EAEAEC" }) }}>
                     {done ? "✓" : s.n}
                   </span>
                   {s.label}

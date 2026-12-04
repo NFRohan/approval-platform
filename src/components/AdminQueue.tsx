@@ -26,7 +26,7 @@ const KIND: Record<AdminItem["kind"], string> = {
 };
 
 function OpenLink({ item }: { item: AdminItem }) {
-  const style = { fontSize: 12.5, color: "#3F6399", textDecoration: "underline" } as const;
+  const style = { fontSize: 12.5, color: "#3F3F46", textDecoration: "underline" } as const;
   if (item.kind === "report") return <Link to="/reports/$reportId" params={{ reportId: item.id }} style={style}>Open the report</Link>;
   if (item.kind === "role") return <Link to="/admin/roles" style={style}>Open Roles</Link>;
   return <Link to="/admin/users" style={style}>Open Users</Link>;
@@ -68,9 +68,9 @@ export function AdminQueue({ employeeId, onCount }: { employeeId: string; onCoun
   return (
     <section className="rounded-xl bg-white mb-5" style={{ border: "1px solid #EAEAEC" }} aria-label="Needs an administrator">
       <div className="flex items-center gap-2" style={{ padding: "14px 18px", borderBottom: "1px solid #F2F4F7" }}>
-        <ShieldCheck size={16} style={{ color: "#3F6399" }} />
+        <ShieldCheck size={16} style={{ color: "#3F3F46" }} />
         <span style={{ fontSize: 14, fontWeight: 500, color: "#0F0F12" }}>Needs an administrator</span>
-        <span className="rounded-full" style={{ fontSize: 11.5, fontWeight: 500, padding: "1px 8px", background: "#EFF3F9", color: "#3F6399" }}>
+        <span className="rounded-full" style={{ fontSize: 11.5, fontWeight: 500, padding: "1px 8px", background: "#EEF4FB", color: "#3F3F46" }}>
           {items.length}
         </span>
       </div>
@@ -109,7 +109,7 @@ export function AdminQueue({ employeeId, onCount }: { employeeId: string; onCoun
                       disabled={busy === item.id + item.kind}
                       onClick={() => decide(item, true)}
                       className="rounded-md text-white font-medium"
-                      style={{ padding: "6px 12px", fontSize: 13, background: "#4A6FA5" }}
+                      style={{ padding: "6px 12px", fontSize: 13, background: "#E2136E" }}
                     >
                       Approve
                     </button>

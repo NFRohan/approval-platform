@@ -103,8 +103,8 @@ function AccountPage() {
 function PasswordLauncher({ username, onChanged }: { username: string; onChanged: () => Promise<void> }) {
   const [open, setOpen] = useState(false);
   return (
-    <section className="rd-row-card" style={{ background: "#FFFFFF", borderRadius: 20, padding: "18px 20px", display: "flex", alignItems: "center", gap: 14, boxShadow: "0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.08)" }}>
-      <span style={{ width: 40, height: 40, borderRadius: 12, background: "#EFF3F9", color: "#4A6FA5", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+    <section className="rd-row-card" style={{ background: "#FFFFFF", borderRadius: 20, padding: "18px 20px", display: "flex", alignItems: "center", gap: 14, boxShadow: "0 1px 2px rgba(40,16,27,.04),0 8px 24px -12px rgba(40,16,27,.08)" }}>
+      <span style={{ width: 40, height: 40, borderRadius: 12, background: "#EEF4FB", color: "#3F3F46", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
         <KeyRound size={18} />
       </span>
       <span className="flex flex-col" style={{ flex: 1, gap: 2 }}>

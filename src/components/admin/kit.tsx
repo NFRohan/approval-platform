@@ -61,7 +61,7 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 type Tone = "brand" | "plain" | "danger" | "good";
 
 /** The primary action's fill: slate-navy, as the design draws it. */
-export const PRIMARY = "linear-gradient(180deg, #5B80B6 0%, #4A6FA5 100%)";
+export const PRIMARY = "linear-gradient(180deg, #E8408A 0%, #E2136E 100%)";
 
 export function Button({
   children, onClick, tone = "plain", busy, disabled, type = "button", small, title, name,
@@ -73,7 +73,7 @@ export function Button({
     brand:  { background: PRIMARY, color: "#fff", border: "1px solid transparent" },
     plain:  { background: "#fff", color: "#27272A", border: "1px solid #EAEAEC" },
     danger: { background: "#fff", color: "#B4372D", border: "1px solid #EAEAEC" },
-    good:   { background: "#fff", color: "#1F6B47", border: "1px solid #EAEAEC" },
+    good:   { background: "#fff", color: "#375340", border: "1px solid #EAEAEC" },
   };
   const off = disabled || busy;
   return (
@@ -103,11 +103,11 @@ export function Button({
 
 // Status colours, as the design's pills: a tinted ground, its own ink, a dot.
 export const PILL: Record<string, { bg: string; fg: string; bd: string; dot: string }> = {
-  green:  { bg: "#EAF6EF", fg: "#1F6B47", bd: "#CDEBDB", dot: "#2F9E6B" },
-  amber:  { bg: "#FDF4E3", fg: "#8A5300", bd: "#F3DFB5", dot: "#D99A2B" },
+  green:  { bg: "#EEF3EF", fg: "#375340", bd: "#D5E3DA", dot: "#527B60" },
+  amber:  { bg: "#F6EFE9", fg: "#74543F", bd: "#E1D1C7", dot: "#A87A5C" },
   red:    { bg: "#FCEDEB", fg: "#B4372D", bd: "#F3CFCA", dot: "#D2553F" },
   zinc:   { bg: "#F2F4F7", fg: "#3F3F46", bd: "#EAEAEC", dot: "#9A9AA3" },
-  brand:  { bg: "#EFF3F9", fg: "#3F6399", bd: "#DCE5F2", dot: "#5B80B6" },
+  brand:  { bg: "#EEF4FB", fg: "#3F3F46", bd: "#D8E6F5", dot: "#E8408A" },
 };
 
 export function Pill({ children, tone = "zinc", title, dot }: { children: ReactNode; tone?: keyof typeof PILL; title?: string; dot?: boolean }) {
@@ -146,16 +146,16 @@ export function NoPermission({ need }: { need: string }) {
 /** Shown once: a password the server generated and does not keep. */
 export function OneTimeSecret({ label, value, onDone, note }: { label: string; value: string; onDone: () => void; note?: string }) {
   return (
-    <div className="rounded-lg mb-4" style={{ padding: "14px 16px", background: "#F0FDF4", border: "1px solid #BBF7D0" }}>
-      <div style={{ fontSize: 13, color: "#14532D", marginBottom: 8 }}>{label}</div>
+    <div className="rounded-lg mb-4" style={{ padding: "14px 16px", background: "#F2F6F2", border: "1px solid #D1E1D6" }}>
+      <div style={{ fontSize: 13, color: "#293E30", marginBottom: 8 }}>{label}</div>
       <div className="flex items-center gap-2 flex-wrap">
-        <code data-testid="one-time-secret" style={{ fontSize: 15, wordBreak: "break-all", padding: "6px 10px", background: "#fff", border: "1px solid #BBF7D0", borderRadius: 6, letterSpacing: "0.03em" }}>
+        <code data-testid="one-time-secret" style={{ fontSize: 15, wordBreak: "break-all", padding: "6px 10px", background: "#fff", border: "1px solid #D1E1D6", borderRadius: 6, letterSpacing: "0.03em" }}>
           {value}
         </code>
         <Button small onClick={() => void navigator.clipboard?.writeText(value)}>Copy</Button>
         <Button small onClick={onDone}>Done</Button>
       </div>
-      <div style={{ fontSize: 11.5, color: "#166534", marginTop: 8 }}>
+      <div style={{ fontSize: 11.5, color: "#314A39", marginTop: 8 }}>
         {note ?? "It is not stored and cannot be shown again. It must be changed at first sign-in."}
       </div>
     </div>

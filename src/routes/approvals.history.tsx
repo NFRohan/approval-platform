@@ -145,9 +145,9 @@ function histTime(iso: string | null) {
 }
 
 const DECISION: Record<string, { label: string; icon: typeof CircleCheck; fg: string; bg: string }> = {
-  approved: { label: "Approved", icon: CircleCheck, fg: "#1F6B47", bg: "#E9F5EE" },
+  approved: { label: "Approved", icon: CircleCheck, fg: "#375340", bg: "#EEF3EF" },
   rejected: { label: "Rejected", icon: CircleX, fg: "#B4372D", bg: "#FCEDEB" },
-  clarification: { label: "Asked to clarify", icon: CircleQuestionMark, fg: "#8A5300", bg: "#FBF1DE" },
+  clarification: { label: "Asked to clarify", icon: CircleQuestionMark, fg: "#74543F", bg: "#F5EEE8" },
 };
 
 const PAGE = 40;
@@ -179,10 +179,10 @@ function HistoryView({ rows, loading, onExport }: { rows: Row[]; loading: boolea
         type="button"
         onClick={() => { setFilter(k); setLimit(PAGE); }}
         aria-pressed={on}
-        style={{ display: "inline-flex", alignItems: "center", gap: 7, height: 32, padding: "0 12px", borderRadius: 999, border: 0, cursor: "pointer", fontSize: 13, fontWeight: 500, background: on ? "#E8EEF7" : "#FFFFFF", color: on ? "#34557F" : "#3F3F46", boxShadow: on ? "none" : "0 1px 2px rgba(16,24,40,.04)" }}
+        style={{ display: "inline-flex", alignItems: "center", gap: 7, height: 32, padding: "0 12px", borderRadius: 999, border: 0, cursor: "pointer", fontSize: 13, fontWeight: 500, background: on ? "#E7F0F9" : "#FFFFFF", color: on ? "#27272A" : "#3F3F46", boxShadow: on ? "none" : "0 1px 2px rgba(40,16,27,.04)" }}
       >
         {label}
-        <span style={{ fontSize: 12, color: on ? "#4A6FA5" : "#9A9AA3", fontVariantNumeric: "tabular-nums" }}>{count(k)}</span>
+        <span style={{ fontSize: 12, color: on ? "#3F3F46" : "#9A9AA3", fontVariantNumeric: "tabular-nums" }}>{count(k)}</span>
       </button>
     );
   };
@@ -208,7 +208,7 @@ function HistoryView({ rows, loading, onExport }: { rows: Row[]; loading: boolea
         </span>
         <span className="flex flex-col items-end" style={{ gap: 4, flexShrink: 0 }}>
           <span style={{ fontSize: 12.5, color: "#3F3F46", fontVariantNumeric: "tabular-nums" }} title={fmtDateTime(x.acted_at)}>{histTime(x.acted_at)}</span>
-          {late !== null && <span style={{ fontSize: 11.5, fontWeight: 500, color: late ? "#B4372D" : "#1F6B47" }}>{late ? "After deadline" : "On time"}</span>}
+          {late !== null && <span style={{ fontSize: 11.5, fontWeight: 500, color: late ? "#B4372D" : "#375340" }}>{late ? "After deadline" : "On time"}</span>}
         </span>
         <ChevronRight size={15} strokeWidth={1.6} style={{ color: x.submission_id ? "#B9B9C0" : "transparent", flexShrink: 0 }} />
       </>
@@ -238,7 +238,7 @@ function HistoryView({ rows, loading, onExport }: { rows: Row[]; loading: boolea
           <button
             onClick={onExport}
             className="inline-flex items-center"
-            style={{ gap: 7, height: 36, padding: "0 14px", borderRadius: 10, fontSize: 13, fontWeight: 500, background: "#FFFFFF", border: 0, color: "#3F3F46", cursor: "pointer", boxShadow: "0 1px 2px rgba(16,24,40,.04)" }}
+            style={{ gap: 7, height: 36, padding: "0 14px", borderRadius: 10, fontSize: 13, fontWeight: 500, background: "#FFFFFF", border: 0, color: "#3F3F46", cursor: "pointer", boxShadow: "0 1px 2px rgba(40,16,27,.04)" }}
           >
             <Download size={14} /> Export CSV
           </button>
@@ -252,7 +252,7 @@ function HistoryView({ rows, loading, onExport }: { rows: Row[]; loading: boolea
           {count("rejected") > 0 && chip("rejected", "Rejected")}
           {count("clarification") > 0 && chip("clarification", "Asked to clarify")}
         </div>
-        <label className="flex items-center" style={{ gap: 8, height: 36, padding: "0 12px", borderRadius: 10, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,24,40,.04)", flex: "0 1 320px", color: "#9A9AA3" }}>
+        <label className="flex items-center" style={{ gap: 8, height: 36, padding: "0 12px", borderRadius: 10, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(40,16,27,.04)", flex: "0 1 320px", color: "#9A9AA3" }}>
           <Search size={14} strokeWidth={1.8} />
           <input
             value={q}
@@ -268,7 +268,7 @@ function HistoryView({ rows, loading, onExport }: { rows: Row[]; loading: boolea
         <section style={{ ...CARD, padding: 24, fontSize: 13, color: "#9A9AA3" }}>Loading…</section>
       ) : list.length === 0 ? (
         <section className="flex flex-col items-center justify-center text-center" style={{ ...CARD, padding: "64px 20px", gap: 6 }}>
-          <span style={{ width: 56, height: 56, borderRadius: "50%", background: "#E8EEF7", color: "#4A6FA5", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 8 }}>
+          <span style={{ width: 56, height: 56, borderRadius: "50%", background: "#E7F0F9", color: "#3F3F46", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 8 }}>
             <CircleCheck size={26} />
           </span>
           <span style={{ fontSize: 15, fontWeight: 500, color: "#0F0F12" }}>{rows.length ? "Nothing matches" : "No decisions yet"}</span>
@@ -288,7 +288,7 @@ function HistoryView({ rows, loading, onExport }: { rows: Row[]; loading: boolea
             <button
               type="button"
               onClick={() => setLimit(limit + PAGE)}
-              style={{ width: "100%", height: 46, border: 0, borderTop: "1px solid #EEF0F4", background: "#FFFFFF", color: "#4A6FA5", fontSize: 13, fontWeight: 500, cursor: "pointer" }}
+              style={{ width: "100%", height: 46, border: 0, borderTop: "1px solid #EEF0F4", background: "#FFFFFF", color: "#3F3F46", fontSize: 13, fontWeight: 500, cursor: "pointer" }}
             >
               {`Show ${Math.min(PAGE, list.length - shown.length)} more`}
             </button>

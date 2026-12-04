@@ -129,7 +129,7 @@ function NoticeDetailPage() {
       <div className="bg-white" style={{ border: "1px solid #EAEAEC", borderRadius: 16, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", padding: 22 }}>
         <div className="flex items-center gap-2 mb-2">
           {notice.category && (
-            <span style={{ fontSize: 12, fontWeight: 500, color: "#3F6399", background: "#EFF3F9", borderRadius: 6, padding: "0 8px", lineHeight: "22px" }}>
+            <span style={{ fontSize: 12, fontWeight: 500, color: "#3F3F46", background: "#EEF4FB", borderRadius: 6, padding: "0 8px", lineHeight: "22px" }}>
               {notice.category}
             </span>
           )}
@@ -141,7 +141,7 @@ function NoticeDetailPage() {
 
         {canApprove && (
           <div className="flex gap-2 mt-5 pt-4" style={{ borderTop: "1px solid #F1F3F6" }}>
-            <button onClick={handleApprove} disabled={busy} style={{ height: 36, padding: "0 16px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "linear-gradient(180deg, #5B80B6 0%, #4A6FA5 100%)", color: "#fff", border: "none", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>
+            <button onClick={handleApprove} disabled={busy} style={{ height: 36, padding: "0 16px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "linear-gradient(180deg, #E8408A 0%, #E2136E 100%)", color: "#fff", border: "none", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>
               Approve
             </button>
             <button onClick={() => setRejectOpen(true)} style={{ height: 36, padding: "0 14px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "#fff", color: "#B4372D", border: "1px solid #EAEAEC", cursor: "pointer" }}>
@@ -175,7 +175,7 @@ function NoticeDetailPage() {
               style={{ flex: 1, minWidth: 0, height: 36, padding: "0 11px", fontSize: 13, border: "1px solid #EAEAEC", borderRadius: 9, color: "#0F0F12", boxSizing: "border-box" }}
               onKeyDown={(e) => { if (e.key === "Enter") handleComment(); }}
             />
-            <button onClick={handleComment} disabled={busy} style={{ height: 36, padding: "0 16px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "linear-gradient(180deg, #5B80B6 0%, #4A6FA5 100%)", color: "#fff", border: "none", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)", flexShrink: 0, cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>
+            <button onClick={handleComment} disabled={busy} style={{ height: 36, padding: "0 16px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "linear-gradient(180deg, #E8408A 0%, #E2136E 100%)", color: "#fff", border: "none", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)", flexShrink: 0, cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>
               Post
             </button>
           </div>

@@ -10,7 +10,7 @@ export function PasswordRules({ password, username }: { password: string; userna
         <li
           key={r.key}
           className="flex items-center gap-1.5"
-          style={{ fontSize: 11.5, color: r.ok ? "#15803D" : "#5D6878" }}
+          style={{ fontSize: 11.5, color: r.ok ? "#3C5946" : "#6B6B76" }}
           data-ok={r.ok ? "true" : "false"}
         >
           {r.ok ? <Check size={12} aria-hidden /> : <Circle size={10} aria-hidden />}

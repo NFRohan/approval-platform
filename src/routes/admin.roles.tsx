@@ -229,8 +229,8 @@ function RoleEditor({ open, title, initial, departments, onSave, onCancel }: {
             const on = permissions.includes(p);
             return (
               <label key={p} title={p} className="flex items-center" style={{ gap: 9, height: 36, padding: "0 11px", borderRadius: 9, fontSize: 13, cursor: "pointer",
-                border: on ? "1px solid #D3DEEF" : "1px solid #EAEAEC", background: on ? "#F4F7FB" : "#FFFFFF", color: on ? "#0F0F12" : "#27272A" }}>
-                <input type="checkbox" name={`perm-${p}`} checked={on} style={{ accentColor: "#4A6FA5", margin: 0 }}
+                border: on ? "1px solid #CFDFF1" : "1px solid #EAEAEC", background: on ? "#F5F9FD" : "#FFFFFF", color: on ? "#0F0F12" : "#27272A" }}>
+                <input type="checkbox" name={`perm-${p}`} checked={on} style={{ accentColor: "#E2136E", margin: 0 }}
                        onChange={() => setPermissions((ps) => ps.includes(p) ? ps.filter((x) => x !== p) : [...ps, p])} />
                 {PERMISSION_LABELS[p]}
               </label>
@@ -326,7 +326,7 @@ function RoleCard({ role: r, manage, assign, me, holders, employees, nameOf, act
       {open && <>
       <Line label="Scope & permissions">
         <span style={chip}>{r.scope_department ? `${r.scope_department} only` : "Whole organisation"}</span>
-        {r.permissions.map((p) => <span key={p} style={{ ...chip, background: "#EFF3F9", borderColor: "#E5ECF6", color: "#3F6399" }}>{PERMISSION_LABELS[p] ?? p}</span>)}
+        {r.permissions.map((p) => <span key={p} style={{ ...chip, background: "#EEF4FB", borderColor: "#E3EDF8", color: "#3F3F46" }}>{PERMISSION_LABELS[p] ?? p}</span>)}
         {r.permissions.length === 0 && <span style={none}>No permissions</span>}
       </Line>
 

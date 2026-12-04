@@ -114,7 +114,15 @@ body = await text();
 ok('notices: nobody is offered Approve on a rejected notice, and it takes no comments', !(await page.getByRole('button', { name: /^Approve$/ }).count()) && !/Ask a question/.test(body));
 
 // ---------------------------------------------------------------- approval history (Sam decided notices above)
-const histCount = async () => page.locator('.hist-row').count();
+// The redesign shows history 40 at a time: page through it all first.
+const histCount = async () => {
+  for (let i = 0; i < 20; i++) {
+    const more = page.getByRole('button', { name: /^Show \d+ more$/ });
+    if (!(await more.count())) break;
+    await more.click(); await page.waitForTimeout(300);
+  }
+  return page.locator('.hist-row').count();
+};
 await quiet();
 const samDecided = (await one(`select count(*)::int n from public.approval_requests where tenant_id = $1 and approver_user_id = $2 and status in ('approved','rejected','clarification')`, [tenant, SAM])).n;
 await go('/approvals/history', SAM, 3500);
@@ -132,7 +140,7 @@ ok('history: ...a notice decided there is named by its title, not as an anonymou
 await quiet();
 const tomDecided = (await one(`select count(*)::int n from public.approval_requests where tenant_id = $1 and approver_user_id = $2 and status in ('approved','rejected','clarification')`, [tenant, TOM])).n;
 await go('/approvals/history', TOM, 3500);
-ok('history: Tom\'s history matches what he decided', tomDecided === 0 ? /No approval history yet/.test(await text()) : (await histCount()) === tomDecided, `db ${tomDecided}`);
+ok('history: Tom\'s history matches what he decided', tomDecided === 0 ? /No decisions yet/.test(await text()) : (await histCount()) === tomDecided, `db ${tomDecided}`);
 
 // ---------------------------------------------------------------- movement orders
 const tabCount = async (label) => Number((/\((\d+)\)/.exec(await page.getByRole('button', { name: new RegExp('^' + label + '\\s*\\(') }).first().innerText()) ?? [])[1] ?? -1);

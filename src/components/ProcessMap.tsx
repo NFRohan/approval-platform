@@ -20,9 +20,9 @@ const ROW_H = 76;
 const PAD = 20;
 
 const COLOURS: Record<string, { fill: string; stroke: string; text: string; label: string }> = {
-  approved:      { fill: "#F0FDF4", stroke: "#16A34A", text: "#15803D", label: "Approved" },
-  pending:       { fill: "#FFFBEB", stroke: "#D97706", text: "#B45309", label: "With them now" },
-  clarification: { fill: "#FFF7ED", stroke: "#EA580C", text: "#C2410C", label: "On hold" },
+  approved:      { fill: "#F2F6F2", stroke: "#4A6F56", text: "#3C5946", label: "Approved" },
+  pending:       { fill: "#F8F3EF", stroke: "#A67859", text: "#956C50", label: "With them now" },
+  clarification: { fill: "#F8F3EF", stroke: "#A07456", text: "#A07456", label: "On hold" },
   rejected:      { fill: "#FEF2F2", stroke: "#DC2626", text: "#B91C1C", label: "Rejected" },
   skipped:       { fill: "#F7F8FA", stroke: "#DCDCE0", text: "#9A9AA3", label: "Not needed" },
   waiting:       { fill: "#FFFFFF", stroke: "#DCDCE0", text: "#3F3F46", label: "Waiting" },
@@ -74,8 +74,8 @@ export function ProcessMap({ rows, people }: { rows: ChainRow[]; people: Record<
   const startX = PAD + 14;
   nodes.push(
     <g key="start">
-      <circle cx={startX} cy={midY} r={12} fill="#EFF3F9" stroke="#5B80B6" />
-      <text x={startX} y={midY + 30} textAnchor="middle" fontSize={10.5} fill="#5B80B6">Raised</text>
+      <circle cx={startX} cy={midY} r={12} fill="#EEF4FB" stroke="#E8408A" />
+      <text x={startX} y={midY + 30} textAnchor="middle" fontSize={10.5} fill="#E8408A">Raised</text>
     </g>,
   );
 
@@ -129,8 +129,8 @@ export function ProcessMap({ rows, people }: { rows: ChainRow[]; people: Record<
   edges.push(`M ${prevJoin.x} ${prevJoin.y} L ${endX - 13} ${midY}`);
   nodes.push(
     <g key="end">
-      <circle cx={endX} cy={midY} r={12} fill={done ? "#F0FDF4" : "#FFFFFF"} stroke={done ? "#16A34A" : "#DCDCE0"} />
-      <text x={endX} y={midY + 30} textAnchor="middle" fontSize={10.5} fill={done ? "#15803D" : "#9A9AA3"}>Done</text>
+      <circle cx={endX} cy={midY} r={12} fill={done ? "#F2F6F2" : "#FFFFFF"} stroke={done ? "#4A6F56" : "#DCDCE0"} />
+      <text x={endX} y={midY + 30} textAnchor="middle" fontSize={10.5} fill={done ? "#3C5946" : "#9A9AA3"}>Done</text>
     </g>,
   );
 

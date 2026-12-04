@@ -162,7 +162,7 @@ export function RoleSwitcher() {
                   <div className="text-[13px] font-medium text-zinc-900 truncate">{u.name}</div>
                   <div className="text-[11px] text-zinc-500 truncate">{u.designation}</div>
                   {u.roles.length > 0 && (
-                    <div className="text-[10.5px] truncate" style={{ color: "#3F6399" }}>{u.roles.join(" · ")}</div>
+                    <div className="text-[10.5px] truncate" style={{ color: "#3F3F46" }}>{u.roles.join(" · ")}</div>
                   )}
                 </div>
                 {active && <Check size={14} style={{ color: "var(--color-brand-500)" }} />}
@@ -176,7 +176,7 @@ export function RoleSwitcher() {
           <div style={{ padding: "6px 10px 2px" }}>
             <button type="button" data-testid="persona-everyone"
               onClick={(e) => { e.preventDefault(); setEveryone(!everyone); setDept(""); }}
-              style={{ fontSize: 12, color: "#3F6399", background: "none", border: "none", padding: 0, cursor: "pointer" }}>
+              style={{ fontSize: 12, color: "#3F3F46", background: "none", border: "none", padding: 0, cursor: "pointer" }}>
               {everyone ? "Show the demo cast only" : `Show everyone (${people?.length ?? 0})`}
             </button>
           </div>

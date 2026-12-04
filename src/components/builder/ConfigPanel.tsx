@@ -13,7 +13,7 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
       role="switch"
       aria-checked={on}
       className="cursor-pointer relative shrink-0 rounded-full"
-      style={{ width: 32, height: 18, background: on ? "#4A6FA5" : "#DCDCE0", transition: "background 120ms", border: "none" }}
+      style={{ width: 32, height: 18, background: on ? "#E2136E" : "#DCDCE0", transition: "background 120ms", border: "none" }}
     >
       <span
         className="absolute rounded-full bg-white"
@@ -141,7 +141,7 @@ function FormulaEditor({
             <button
               key={fn}
               onClick={() => insertRaw(fn)}
-              style={{ padding: "3px 9px", fontSize: 11, borderRadius: 9999, border: "1px solid #DBEAFE", background: "#EFF6FF", color: "#1D4ED8", cursor: "pointer", fontFamily: "var(--font-mono, monospace)" }}
+              style={{ padding: "3px 9px", fontSize: 11, borderRadius: 9999, border: "1px solid #FADFEB", background: "#EEF4FB", color: "#27272A", cursor: "pointer", fontFamily: "var(--font-mono, monospace)" }}
             >
               {fn}
             </button>
@@ -156,7 +156,7 @@ function FormulaEditor({
             <button
               key={v}
               onClick={() => insertRaw(v)}
-              style={{ padding: "3px 9px", fontSize: 11, borderRadius: 9999, border: "1px solid #D1FAE5", background: "#ECFDF5", color: "#065F46", cursor: "pointer", fontFamily: "var(--font-mono, monospace)" }}
+              style={{ padding: "3px 9px", fontSize: 11, borderRadius: 9999, border: "1px solid #E0EBE4", background: "#F2F6F2", color: "#283D2F", cursor: "pointer", fontFamily: "var(--font-mono, monospace)" }}
             >
               {v}
             </button>
@@ -284,7 +284,7 @@ function FieldTab({ field, allFields, onChange, onDelete }: { field: PlacedField
                     fontWeight: active ? 600 : 400,
                     borderRadius: 6,
                     border: `1px solid ${active ? "var(--color-brand-500)" : "#EAEAEC"}`,
-                    background: active ? "#EFF3F9" : "#fff",
+                    background: active ? "#EEF4FB" : "#fff",
                     color: active ? "var(--color-brand-500)" : "#3F3F46",
                     cursor: "pointer",
                   }}
@@ -451,8 +451,8 @@ function RoutingTab({ field, formTemplateId }: { field: PlacedField; formTemplat
     return (
       <div>
         <div style={{ padding: "12px 16px 8px" }}>
-          <div className="rounded-md flex items-center gap-2" style={{ padding: "8px 10px", background: "#FFFBEB", border: "1px solid #FDE68A" }}>
-            <span style={{ fontSize: 11.5, color: "#92400E", lineHeight: 1.45 }}>
+          <div className="rounded-md flex items-center gap-2" style={{ padding: "8px 10px", background: "#F8F3EF", border: "1px solid #D5C0B2" }}>
+            <span style={{ fontSize: 11.5, color: "#835E46", lineHeight: 1.45 }}>
               The finance approver is selected automatically based on the amount the submitter enters.
             </span>
           </div>
@@ -555,7 +555,7 @@ export function ConfigPanel({
                   color: tab === t.id ? "#0F0F12" : "#6B6B76",
                   background: "transparent",
                   border: "none",
-                  borderBottom: `2px solid ${tab === t.id ? "#4A6FA5" : "transparent"}`,
+                  borderBottom: `2px solid ${tab === t.id ? "#E2136E" : "transparent"}`,
                   marginBottom: -1,
                 }}
               >

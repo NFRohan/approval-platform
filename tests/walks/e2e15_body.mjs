@@ -95,6 +95,8 @@ await page.goto(`${BASE}/admin/checklists?as=EMP-0201`);
 await settle(3000);
 body = await text();
 ok('the checklists page shows the exit clearance tracks', ['Own division', 'Finance & Accounts', 'Supply Chain', 'Administration', 'Product & Technology', 'Final settlement', 'Payroll settlement'].every((t) => body.includes(t)));
+// One track at a time now: choose it from the list.
+await page.locator('nav[aria-label="Tracks"] button', { hasText: 'Supply Chain' }).click(); await settle(400);
 const scm = page.locator('[data-testid="checklist-tracks"] > section').filter({ hasText: 'Supply Chain' }).first();
 await scm.getByRole('button', { name: /Add an item/ }).click();
 await scm.locator('textarea').last().fill('Toolkit returned');

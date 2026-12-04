@@ -48,9 +48,9 @@ function Chip({
   icon?: React.ComponentType<{ size?: number }>;
 }) {
   const palettes: Record<string, { bg: string; fg: string; bd: string }> = {
-    brand: { bg: "#EFF3F9", fg: "#3F6399", bd: "#A9BEDD" },
-    blue: { bg: "#EFF6FF", fg: "#1D4ED8", bd: "#BFDBFE" },
-    amber: { bg: "#FFFBEB", fg: "#B45309", bd: "#FDE68A" },
+    brand: { bg: "#EEF4FB", fg: "#3F3F46", bd: "#B9D0EA" },
+    blue: { bg: "#EEF4FB", fg: "#27272A", bd: "#F6C7DC" },
+    amber: { bg: "#F8F3EF", fg: "#956C50", bd: "#D5C0B2" },
     zinc: { bg: "#F2F4F7", fg: "#3F3F46", bd: "#EAEAEC" },
   };
   const p = palettes[color];
@@ -114,8 +114,8 @@ function SectionHeaderCard({
         style={{
           padding: "10px 14px",
           border: `1px solid ${selected ? "var(--color-brand-500)" : "#EAEAEC"}`,
-          background: selected ? "#F4F7FB" : "#F7F8FA",
-          boxShadow: selected ? "0 0 0 3px rgba(74,111,165,0.08)" : undefined,
+          background: selected ? "#F5F9FD" : "#F7F8FA",
+          boxShadow: selected ? "0 0 0 3px rgba(226,19,110,0.08)" : undefined,
         }}
       >
         <div style={{ flex: 1, height: 1, background: "#DCDCE0" }} />
@@ -184,10 +184,10 @@ function PlacedCard({
     transition,
     opacity: isDragging ? 0.5 : 1,
     background: "#FFFFFF",
-    border: selected ? "1.5px solid #7A9AC8" : `1px solid ${accent ? "#DCE5F2" : "#EAEAEC"}`,
+    border: selected ? "1.5px solid #EF7AAB" : `1px solid ${accent ? "#D8E6F5" : "#EAEAEC"}`,
     borderRadius: 12,
     padding: "14px 14px 16px",
-    boxShadow: selected ? "0 0 0 3px rgba(74,111,165,0.12)" : "0 1px 2px rgba(16,16,24,0.04)",
+    boxShadow: selected ? "0 0 0 3px rgba(226,19,110,0.12)" : "0 1px 2px rgba(16,16,24,0.04)",
     cursor: "pointer",
     position: "relative",
   };
@@ -208,7 +208,7 @@ function PlacedCard({
         {Icon && (
           <span
             className="inline-flex items-center justify-center shrink-0"
-            style={{ width: 26, height: 26, borderRadius: 7, background: accent ? "#EFF3F9" : "#F3F5F8", color: accent ? "#3F6399" : "#3F3F46" }}
+            style={{ width: 26, height: 26, borderRadius: 7, background: accent ? "#EEF4FB" : "#F3F5F8", color: accent ? "#3F3F46" : "#3F3F46" }}
           >
             <Icon size={13} />
           </span>
@@ -245,10 +245,10 @@ function PlacedCard({
       {isMoney && (
         <div
           className="mb-3 flex items-start gap-2 rounded-md"
-          style={{ padding: "8px 10px", background: "#FFFBEB", border: "1px solid #FDE68A" }}
+          style={{ padding: "8px 10px", background: "#F8F3EF", border: "1px solid #D5C0B2" }}
         >
-          <AlertTriangle size={13} style={{ color: "#B45309", marginTop: 1 }} />
-          <div style={{ fontSize: 11.5, color: "#92400E", lineHeight: 1.45 }}>
+          <AlertTriangle size={13} style={{ color: "#956C50", marginTop: 1 }} />
+          <div style={{ fontSize: 11.5, color: "#835E46", lineHeight: 1.45 }}>
             <strong>Slab routing active</strong> — Finance approver auto-added based on amount.
           </div>
         </div>
@@ -347,9 +347,9 @@ function renderPreview(field: PlacedField) {
                   fontSize: 11,
                   padding: "2px 8px",
                   borderRadius: 9999,
-                  background: i === 0 ? "#EFF3F9" : "#F2F4F7",
-                  color: i === 0 ? "#3F6399" : "#6B6B76",
-                  border: `1px solid ${i === 0 ? "#DCE5F2" : "#EAEAEC"}`,
+                  background: i === 0 ? "#EEF4FB" : "#F2F4F7",
+                  color: i === 0 ? "#3F3F46" : "#6B6B76",
+                  border: `1px solid ${i === 0 ? "#D8E6F5" : "#EAEAEC"}`,
                 }}
               >
                 {o}
@@ -385,8 +385,8 @@ function renderPreview(field: PlacedField) {
           <Star
             key={i}
             size={20}
-            style={{ color: i < 3 ? "#F59E0B" : "#DCDCE0" }}
-            fill={i < 3 ? "#F59E0B" : "none"}
+            style={{ color: i < 3 ? "#A6785A" : "#DCDCE0" }}
+            fill={i < 3 ? "#A6785A" : "none"}
           />
         ))}
         <span style={{ fontSize: 11, color: "#9A9AA3", marginLeft: 6 }}>3 / {maxStars}</span>
@@ -430,7 +430,7 @@ function renderPreview(field: PlacedField) {
       >
         <span
           className="inline-flex items-center justify-center rounded-full"
-          style={{ width: 28, height: 28, background: "#EFF3F9", color: "#3F6399" }}
+          style={{ width: 28, height: 28, background: "#EEF4FB", color: "#3F3F46" }}
         >
           <User size={13} />
         </span>
@@ -470,11 +470,11 @@ function renderPreview(field: PlacedField) {
       linked_asset_return: "Asset Return Form",
     };
     return (
-      <div className="rounded-lg" style={{ padding: "12px 14px", border: "1px dashed #DCE5F2", background: "#F4F7FB" }}>
+      <div className="rounded-lg" style={{ padding: "12px 14px", border: "1px dashed #D8E6F5", background: "#F5F9FD" }}>
         <div className="flex items-center gap-2.5">
           <span
             className="inline-flex items-center justify-center rounded-md"
-            style={{ width: 28, height: 28, background: "#fff", border: "1px solid #DCE5F2", color: "#3F6399" }}
+            style={{ width: 28, height: 28, background: "#fff", border: "1px solid #D8E6F5", color: "#3F3F46" }}
           >
             <Link2 size={13} />
           </span>
@@ -532,12 +532,12 @@ export function Canvas({
                 </span>
               )}
               {smartCount > 0 && (
-                <span style={{ fontSize: 10.5, padding: "1px 7px", borderRadius: 9999, background: "#EFF3F9", color: "#3F6399", border: "1px solid #A9BEDD" }}>
+                <span style={{ fontSize: 10.5, padding: "1px 7px", borderRadius: 9999, background: "#EEF4FB", color: "#3F3F46", border: "1px solid #B9D0EA" }}>
                   Smart: {smartCount}
                 </span>
               )}
               {embeddedCount > 0 && (
-                <span style={{ fontSize: 10.5, padding: "1px 7px", borderRadius: 9999, background: "#F4F7FB", color: "#3F6399", border: "1px solid #DCE5F2" }}>
+                <span style={{ fontSize: 10.5, padding: "1px 7px", borderRadius: 9999, background: "#F5F9FD", color: "#3F3F46", border: "1px solid #D8E6F5" }}>
                   Embedded: {embeddedCount}
                 </span>
               )}
@@ -571,9 +571,9 @@ export function Canvas({
               marginTop: 4,
               padding: "20px 14px",
               borderRadius: 12,
-              border: `1.5px dashed ${isOver ? "#7A9AC8" : "#D9D9DE"}`,
-              background: isOver ? "#F4F7FB" : "#F7F8FA",
-              color: isOver ? "#3F6399" : "#9A9AA3",
+              border: `1.5px dashed ${isOver ? "#EF7AAB" : "#D9D9DE"}`,
+              background: isOver ? "#F5F9FD" : "#F7F8FA",
+              color: isOver ? "#3F3F46" : "#9A9AA3",
               fontSize: 13,
               transition: "all 120ms",
             }}

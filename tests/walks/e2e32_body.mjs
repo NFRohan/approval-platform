@@ -69,6 +69,8 @@ ok('...or every working day', (await one(`select schedule from public.report_tem
 
 // ---------------------------------------------------------------- two-step sign-in policy
 await page.goto(`${BASE}/admin/users?as=${FARAH}`); await settle(3500);
+// The redesign keeps the policy in a dialog.
+await page.getByRole('button', { name: /^Two-step sign-in$/ }).click(); await settle(600);
 ok('Users shows the two-step sign-in policy', (await page.locator('[data-testid="mfa-policy"]').count()) === 1);
 await page.locator('[data-testid="mfa-policy"] input[value="admins"]').click(); await settle(2000);
 const pol = await one(`select require_admin_mfa, require_mfa_all from public.tenants where id = $1`, [tenant]);

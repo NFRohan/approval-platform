@@ -148,7 +148,7 @@ export function InboundTab({ canManage }: { canManage: boolean }) {
               </span>
               {e.attachments.length > 0 && <span style={{ fontSize: 12, color: "#6B6B76" }}>{e.attachments.length} attached</span>}
               {e.submission_id && (
-                <Link to="/status/$submissionId" params={{ submissionId: e.submission_id }} style={{ color: "#3F6399", fontSize: 12.5 }}>{e.reference}</Link>
+                <Link to="/status/$submissionId" params={{ submissionId: e.submission_id }} style={{ color: "#3F3F46", fontSize: 12.5 }}>{e.reference}</Link>
               )}
             </div>
           ))}

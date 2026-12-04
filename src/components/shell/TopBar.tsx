@@ -220,9 +220,9 @@ const DOT: Record<string, string> = {
   "request.cancelled": "var(--color-danger, #B91C1C)",
   "request.completed": "var(--color-success)",
   "request.followup": "var(--color-success)",
-  "approval.returned": "#D97706",
-  "question.asked": "#5B80B6",
-  "question.answered": "#5B80B6",
+  "approval.returned": "#A67859",
+  "question.asked": "#E8408A",
+  "question.answered": "#E8408A",
 };
 
 function ago(iso: string): string {
@@ -393,7 +393,7 @@ function AccountMenu() {
           className="hidden md:inline-flex items-center gap-1.5"
           style={{
             height: 34, padding: "0 11px", borderRadius: 9, fontSize: 12.5, fontWeight: 500,
-            color: "#3F6399", border: "1px solid #EAEAEC",
+            color: "#3F3F46", border: "1px solid #EAEAEC",
             background: "#fff", textDecoration: "none",
           }}
         >
@@ -504,7 +504,7 @@ export function TopBar() {
               minWidth: 17,
               height: 17,
               padding: unread > 9 ? "0 4px" : 0,
-              background: "#5B80B6",
+              background: "#E8408A",
               boxShadow: "0 0 0 2px #F2F4F7",
               fontSize: 10,
               fontWeight: 500,

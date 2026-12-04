@@ -16,6 +16,8 @@ import { IdleWatcher } from "@/components/shell/IdleWatcher";
 import { AppShell } from "@/components/shell/AppShell";
 import { Toaster } from "@/components/ui/sonner";
 import { PendingBar } from "@/components/shell/PendingBar";
+import { useEffect } from "react";
+import { installPinkRetint } from "@/lib/pink-retint";
 
 function NotFoundComponent() {
   return (
@@ -48,7 +50,7 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       // An app on a phone: installable, full screen, in the brand's colour.
-      { name: "theme-color", content: "#4A6FA5" },
+      { name: "theme-color", content: "#E2136E" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
@@ -139,6 +141,8 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
+  // AML V4: pink is the brand, so other pinks are turned neutral (see pink-retint.ts).
+  useEffect(() => { installPinkRetint(); }, []);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   // The page on screen, not the address: the address changes the moment a
   // link is clicked, while the old page stays until the new one has

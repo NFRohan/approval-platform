@@ -136,14 +136,14 @@ export function PeopleStep({
                     <div className="flex items-center gap-2 mt-1.5">
                       <span
                         className="inline-flex items-center rounded-full font-medium"
-                        style={{ padding: "0 8px", lineHeight: "20px", borderRadius: 6, fontSize: 12, background: "#EFF3F9", color: "#3F6399" }}
+                        style={{ padding: "0 8px", lineHeight: "20px", borderRadius: 6, fontSize: 12, background: "#EEF4FB", color: "#3F3F46" }}
                       >
                         Auto
                       </span>
                       {e.slab ? (
                         <span
                           className="inline-flex items-center gap-1 rounded-full font-medium"
-                          style={{ padding: "2px 8px", fontSize: 10.5, background: "#FFFBEB", color: "#B45309", border: "1px solid #FDE68A" }}
+                          style={{ padding: "2px 8px", fontSize: 10.5, background: "#F8F3EF", color: "#956C50", border: "1px solid #D5C0B2" }}
                         >
                           <DollarSign size={10} /> Slab routing
                         </span>
@@ -286,9 +286,9 @@ function Avatar({ name, slab }: { name: string; slab?: boolean }) {
         width: 32,
         height: 32,
         fontSize: slab ? 14 : 11.5,
-        background: slab ? "#FFFBEB" : "#F2F4F7",
-        color: slab ? "#B45309" : "#3F3F46",
-        border: `1px solid ${slab ? "#FDE68A" : "#EAEAEC"}`,
+        background: slab ? "#F8F3EF" : "#F2F4F7",
+        color: slab ? "#956C50" : "#3F3F46",
+        border: `1px solid ${slab ? "#D5C0B2" : "#EAEAEC"}`,
       }}
     >
       {initials}
