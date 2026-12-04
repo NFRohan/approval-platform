@@ -48,7 +48,7 @@ await page.goto(url);
 const booted = await page.waitForFunction(() => !document.getElementById('mock-boot'), null, { timeout: 60000 }).then(() => true, () => false);
 ok(`starts (${Date.now() - t0} ms)`, booted, booted ? '' : await page.textContent('#mock-boot-status'));
 await page.waitForTimeout(1500);
-ok('signed in as the administrator', /Farhana Sultana/.test(await main()) && /Administration/.test(await main()));
+ok('signed in as the administrator', /Farhana Sultana/.test(await main()) && /Administration/i.test(await main()));
 
 // ---- every screen in the menu
 const entries = await page.locator('#mock-list a').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href').slice(1)]));
@@ -57,7 +57,8 @@ for (const [label, path] of entries) {
   const before = errs.length;
   await go(path);
   const txt = await main();
-  const bad = /Something went wrong!|internal error|not signed in|Not available in the mock|Page not found|could not be loaded/i.exec(txt);
+  // The audit trail's staged API traffic logs a few "500 · internal error" calls on purpose.
+  const bad = (path === '/admin/audit' ? /Something went wrong!|not signed in|Not available in the mock|Page not found|could not be loaded/i : /Something went wrong!|internal error|not signed in|Not available in the mock|Page not found|could not be loaded/i).exec(txt);
   ok(`${label}  (${path})`, !bad && errs.length === before, (bad?.[0] ?? '') + ' ' + errs.slice(before).join(' | '));
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${label.replace(/\W+/g, '_')}.png` });
 }
