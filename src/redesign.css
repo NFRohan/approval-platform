@@ -577,3 +577,7 @@ a.rep-row:hover{background:#F7F8FA}
     [style*="background: rgb(199, 15, 96)"],[style*="background: rgb(232, 64, 138)"],.primary-action){
     height:auto!important;min-height:40px!important}
 }
+
+/* Ours: a menu item's keyboard ring sits inside the item. Drawn outside (the
+   global 2px offset), the persona list's scroll box cut it off at the sides. */
+:is([role=menuitem],[role=option],[role=menuitemcheckbox],[role=menuitemradio]):focus-visible{outline-offset:-2px!important}

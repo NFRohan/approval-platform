@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Megaphone } from "lucide-react";
-import { NoticeCreateButton } from "./notices.new";
+import { NoticeCreateButton } from "@/components/notices/NewNotice";
 import { db } from "@/lib/db";
 import { TabBar } from "@/components/admin/design";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";

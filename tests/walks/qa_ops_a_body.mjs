@@ -11,6 +11,17 @@ ok('notices: Tom sees the published notice on the board', body.includes('Quarter
 ok('notices: ...but not a notice still waiting for approval', !body.includes('Updated expense policy'));
 ok('notices: ...and is not offered "New Notice"', (await page.getByRole('button', { name: /New notice/i }).count()) === 0);
 
+// The administrator may post: the board opens (live 5 Dec: the split build's
+// "New notice" button pointed at a form left in another route's chunk, and
+// the board crashed for whoever was offered it) and the dialog holds the form.
+await go('/notices', FARAH);
+ok('notices: the board opens for the administrator', !/Something went wrong/i.test(await text()), (await text()).slice(0, 300));
+await page.getByRole('button', { name: /New notice/i }).click();
+await settle(800);
+ok('notices: ...whose "New notice" opens the form in a dialog',
+  (await page.getByRole('dialog').getByPlaceholder('e.g. Office closed for public holiday').count()) === 1);
+await page.keyboard.press('Escape');
+
 // Somebody who may not post notices opens the page by its address.
 // Notices are posted by leadership (decided 26 Nov): the page says so and
 // offers no form; the database refuses a post anyway.
