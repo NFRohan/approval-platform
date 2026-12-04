@@ -568,3 +568,12 @@ a.rep-row:hover{background:#F7F8FA}
 .rd-dialog button[aria-label=Close],.rd-dialog button:has(> svg.lucide-x):focus{outline-color:rgba(110,150,205,.6)!important}
 :is(.app-main,.rd-dialog) [style*="1.5px solid"]:not(button){border-color:#9DBCE3!important}
 :root,.dark{--ring:#9DBCE3!important;--sidebar-ring:#9DBCE3!important}
+
+/* Ours, not the designer's: on a phone the compact 32px pink buttons are too small
+   to tap reliably, so there they keep a 40px touch target. Desktop is as designed. */
+@media (max-width:767.98px){
+  :is(.app-main,.rd-dialog,.app-topbar) :is(button,a):is(
+    [style*="background: rgb(226, 19, 110)"],[style*="background: linear-gradient(rgb(232, 64, 138)"],[style*="background: linear-gradient(180deg, rgb(232"],
+    [style*="background: rgb(199, 15, 96)"],[style*="background: rgb(232, 64, 138)"],.primary-action){
+    height:auto!important;min-height:40px!important}
+}

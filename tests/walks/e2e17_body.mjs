@@ -54,7 +54,7 @@ const head = await page.evaluate(() => ({
   manifest: !!document.querySelector('link[rel="manifest"]'), apple: !!document.querySelector('link[rel="apple-touch-icon"]'),
   theme: document.querySelector('meta[name="theme-color"]')?.getAttribute('content'), viewport: document.querySelector('meta[name="viewport"]')?.getAttribute('content'),
 }));
-ok('the page links the manifest and the iPhone icon, in the brand colour, edge to edge', head.manifest && head.apple && head.theme === '#4A6FA5' && /viewport-fit=cover/.test(head.viewport ?? ''), JSON.stringify(head));
+ok('the page links the manifest and the iPhone icon, in the brand colour, edge to edge', head.manifest && head.apple && head.theme === '#E2136E' && /viewport-fit=cover/.test(head.viewport ?? ''), JSON.stringify(head));
 await page.goto(`${BASE}/account?as=EMP-2847`);
 await settle(3000);
 ok('the account page offers notifications on this device', /This phone or computer/.test(await text()));
