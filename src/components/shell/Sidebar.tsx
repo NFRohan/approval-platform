@@ -34,7 +34,7 @@ import { db } from "@/lib/db";
 export function BrandMark({ size = 34, style }: { size?: number; style?: SVGProps<SVGSVGElement>["style"] }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style={style} aria-label="Admin Services Portal">
-      <rect width="100" height="100" rx="22" fill="#3A4FC0"/>
+      <rect width="100" height="100" rx="22" fill="#C70F60"/>
       <path d="M28 52 L44 68 L74 32" fill="none" stroke="#fff"
             strokeWidth="11" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>

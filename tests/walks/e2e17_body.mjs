@@ -47,7 +47,7 @@ ok('...and a tap in it goes there and closes it', page.url().includes('/forms') 
 
 // The app itself.
 const man = await page.evaluate(async () => { const r = await fetch('/manifest.webmanifest'); return { status: r.status, json: await r.json() }; });
-ok('the manifest says it is an app: standalone, its icons, its colour', man.status === 200 && man.json.display === 'standalone' && man.json.icons.some((i) => i.purpose === 'maskable') && man.json.theme_color === '#4F46E5');
+ok('the manifest says it is an app: standalone, its icons, its colour', man.status === 200 && man.json.display === 'standalone' && man.json.icons.some((i) => i.purpose === 'maskable') && man.json.theme_color === '#E2136E');
 const sw = await page.evaluate(async () => { const r = await fetch('/sw.js'); return { status: r.status, text: await r.text() }; });
 ok('the service worker is served, with push and the offline page', sw.status === 200 && sw.text.includes("addEventListener('push'") && sw.text.includes('/offline.html'));
 const head = await page.evaluate(() => ({

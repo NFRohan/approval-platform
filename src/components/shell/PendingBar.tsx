@@ -20,7 +20,7 @@ export function PendingBar() {
         right: 0,
         height: 2,
         zIndex: 9999,
-        background: "linear-gradient(90deg, transparent, var(--color-brand-500, #3A4FC0), transparent)",
+        background: "linear-gradient(90deg, transparent, var(--color-brand-500, #C70F60), transparent)",
         backgroundSize: "200% 100%",
         animation: "page-nav-bar 1s linear infinite",
       }}
