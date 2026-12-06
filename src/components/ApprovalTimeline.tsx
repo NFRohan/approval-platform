@@ -128,6 +128,8 @@ export interface Approver {
   deadline?: string;
   /** A drawn signature, where the step asked for one. */
   signature?: string;
+  /** The approval_requests row it was drawn from. */
+  rowId?: string;
 }
 
 export interface SingleStep {

@@ -1,4 +1,4 @@
-import { useEffect, useState, type SVGProps } from "react";
+import { useEffect, useLayoutEffect, useState, type SVGProps } from "react";
 import { adminQueue } from "@/lib/admin-fn";
 import { ADMIN_QUEUE_CHANGED } from "@/components/AdminQueue";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
@@ -25,7 +25,7 @@ import {
   Mail,
   Megaphone as CampaignIcon,
   type LucideIcon,
- Plug, ScrollText, CalendarDays, ListChecks, ClipboardList, FolderSearch, Gift } from "lucide-react";
+ Plug, ScrollText, CalendarDays, ListChecks, ClipboardList, FolderSearch, Gift, ChevronRight, Star } from "lucide-react";
 import { useCurrentUser, type CurrentUser } from "@/contexts/CurrentUserContext";
 import { db } from "@/lib/db";
 
@@ -118,7 +118,46 @@ export function abcAllowed(user: CurrentUser, ctx: { abcDepartments?: string[] }
     || can("users.manage") || can("roles.manage");
 }
 
+/**
+ * The menu as the redesign lays it out: the four everyday pages on top
+ * with no heading, then Workspace, Insights and Setup. Who sees what is
+ * still decided by permittedNav; this only sorts what it allows. Anything
+ * a group does not name goes to the last group rather than vanishing.
+ */
+const GROUPS: [string, string[]][] = [
+  ["", ["/", "/approvals", "/submissions", "/forms"]],
+  ["Workspace", ["/campaigns", "/trackers", "/documents", "/abc", "/notices", "/movement-orders", "/approvals/delegate"]],
+  ["Insights", ["/analytics", "/reports"]],
+  ["Setup", ["/builder", "/admin/users", "/admin/roles", "/admin/people", "/admin/calendar", "/admin/checklists", "/admin/email", "/admin/integrations", "/admin/audit", "/activity"]],
+];
+
 function buildNav(user: CurrentUser, ctx: NavCtx): Section[] {
+  // One entry per page: a persona's branch and the guarantees can both
+  // offer /forms, and it should not be listed twice.
+  const all: Item[] = [];
+  const seen = new Set<string>();
+  for (const s of permittedNav(user, ctx)) for (const i of s.items) {
+    const key = i.to ?? i.id;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    all.push(i);
+  }
+  const used = new Set<Item>();
+  const out: Section[] = [];
+  for (const [section, tos] of GROUPS) {
+    const items = tos.map((t) => all.find((i) => i.to === t)).filter((i): i is Item => !!i);
+    items.forEach((i) => used.add(i));
+    if (items.length) out.push({ section, items });
+  }
+  const rest = all.filter((i) => !used.has(i));
+  if (rest.length) {
+    if (out.length) out[out.length - 1].items.push(...rest);
+    else out.push({ section: "", items: rest });
+  }
+  return out;
+}
+
+function permittedNav(user: CurrentUser, ctx: NavCtx): Section[] {
   let sections = buildNavFor(user, ctx);
 
   // Whoever the chain actually asks gets the screen that shows it.
@@ -307,6 +346,17 @@ function buildNavFor(user: CurrentUser, ctx: NavCtx): Section[] {
   ];
 }
 
+// Storage can be off (private windows, blocked site data); the menu works without it.
+function readStored(key: string, fallback: string): string {
+  try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+}
+function parseStored<T>(key: string, fallback: T): T {
+  try { return JSON.parse(readStored(key, "")) as T; } catch { return fallback; }
+}
+function writeStored(key: string, value: string) {
+  try { localStorage.setItem(key, value); } catch { /* not remembered, still works */ }
+}
+
 /** The list a request's page was last reached from, for the sidebar's highlight. */
 let lastList: "/approvals" | "/submissions" = "/submissions";
 
@@ -315,6 +365,32 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
   const [collapsedState, setCollapsed] = useState(defaultCollapsed);
   // In the phone's drawer the menu is always open, and fills it.
   const collapsed = mobile ? false : collapsedState;
+  // Remembered in this browser: the narrow rail, the folded sections, the
+  // starred pages. Read after the first render so the server's markup and
+  // the browser's agree.
+  const [shut, setShut] = useState<Record<string, boolean>>({});
+  const [favs, setFavs] = useState<string[]>([]);
+  useLayoutEffect(() => {
+    if (readStored("cu-side-min", "0") === "1") setCollapsed(true);
+    const s = parseStored<Record<string, boolean>>("cu-side-shut", {});
+    if (s && typeof s === "object" && !Array.isArray(s)) setShut(s);
+    const f = parseStored<string[]>("cu-side-fav", []);
+    if (Array.isArray(f)) setFavs(f.filter((x) => typeof x === "string"));
+  }, []);
+  const toggleCollapsed = () => {
+    writeStored("cu-side-min", collapsed ? "0" : "1");
+    setCollapsed(!collapsed);
+  };
+  const toggleSection = (name: string) => setShut((prev) => {
+    const next = { ...prev, [name]: !prev[name] };
+    writeStored("cu-side-shut", JSON.stringify(next));
+    return next;
+  });
+  const toggleFav = (id: string) => setFavs((prev) => {
+    const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+    writeStored("cu-side-fav", JSON.stringify(next));
+    return next;
+  });
   const [leaving, setLeaving] = useState(false);
   const { currentUser } = useCurrentUser();
   const navigate = useNavigate();
@@ -417,6 +493,14 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
   }, [currentUser.employee_id, decides]);
 
   const nav = buildNav(currentUser, { pendingCount: pendingCount + adminCount, isApprover: isApprover || adminCount > 0, campaignDepartments, abcDepartments });
+  // Starred pages get a group of their own under the top four, while the
+  // menu is wide enough to read it. A star for a page this person can no
+  // longer open finds nothing and is left out.
+  const everyItem = nav.flatMap((s) => s.items);
+  const starred = favs.map((id) => everyItem.find((i) => i.id === id)).filter((i): i is Item => !!i);
+  const shown: Section[] = starred.length && !collapsed
+    ? [nav[0], { section: "Favourites", items: starred }, ...nav.slice(1)]
+    : nav;
 
   if (pathname === "/approvals" || pathname.startsWith("/approvals/")) lastList = "/approvals";
   else if (pathname.startsWith("/submissions") || pathname === "/") lastList = "/submissions";
@@ -468,7 +552,7 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
         </div>
         {!mobile && (
           <button
-            onClick={() => setCollapsed(!collapsed)}
+            onClick={toggleCollapsed}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             className="inline-flex items-center justify-center cursor-pointer shrink-0 glass-btn"
@@ -481,20 +565,26 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
 
       {/* nav */}
       <nav className="scroll-thin flex-1 overflow-auto flex flex-col" style={{ gap: 18, margin: "0 -4px", padding: "0 4px" }} aria-label="Main">
-        {nav.map((sec) => (
-          <div key={sec.section} className="flex flex-col" style={{ gap: 1 }}>
-            {!collapsed && (
-              <div style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.06em", textTransform: "uppercase", color: "#8A8A94", padding: "0 10px 6px" }}>{sec.section}</div>
+        {shown.map((sec) => (
+          <div key={sec.section || "top"} className="flex flex-col cu-group" data-shut={sec.section && shut[sec.section] ? "" : undefined} style={{ gap: 1 }}>
+            {/* a section folds away under its heading; the top four have none */}
+            {!collapsed && sec.section && (
+              <button type="button" className="cu-sec" onClick={() => toggleSection(sec.section)} aria-expanded={!shut[sec.section]}>
+                <ChevronRight size={13} strokeWidth={2} className="cu-sec-chev" />
+                <span>{sec.section}</span>
+              </button>
             )}
-            {sec.items.map((it) => {
+            {(collapsed || !sec.section || !shut[sec.section]) && sec.items.map((it) => {
               const active = isActive(it.to);
-              const isHover = hover === it.id;
+              const rowKey = `${sec.section}:${it.id}`;
+              const isHover = hover === rowKey;
+              const fav = favs.includes(it.id);
               return (
                 <button
                   key={it.id}
                   title={collapsed ? it.label : undefined}
                   aria-current={active ? "page" : undefined}
-                  onMouseEnter={() => setHover(it.id)}
+                  onMouseEnter={() => setHover(rowKey)}
                   onMouseLeave={() => setHover(null)}
                   onClick={() => {
                     if (!it.to) return;
@@ -532,6 +622,23 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
                         : { minWidth: 20, height: 20, boxSizing: "border-box", padding: "0 6px", borderRadius: 10, background: "#3F3F46", color: "#FFFFFF", fontSize: 11.5, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center" }}
                     >
                       {collapsed ? null : it.badge}
+                    </span>
+                  )}
+                  {!collapsed && (
+                    // A span, as the design has it: a button may not hold a button.
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      className="cu-star"
+                      data-on={fav ? "" : undefined}
+                      title={fav ? "Remove from Favourites" : "Add to Favourites"}
+                      aria-label={fav ? "Remove from Favourites" : "Add to Favourites"}
+                      onClick={(e) => { e.stopPropagation(); toggleFav(it.id); }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); toggleFav(it.id); }
+                      }}
+                    >
+                      <Star size={13} strokeWidth={1.8} />
                     </span>
                   )}
                 </button>

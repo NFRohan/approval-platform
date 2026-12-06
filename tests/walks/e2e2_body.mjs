@@ -59,8 +59,8 @@ await page.keyboard.press('Escape');
 // A note from an approver tells everybody else on it.
 await page.goto(`${BASE}/status/${exitSub}?as=EMP-0312`);
 await settle(2500);
-await page.locator('input[aria-label="New note"]').fill('No IOUs outstanding — finance is clear.');
-await page.getByRole('button', { name: /^Add note$/ }).click();
+await page.locator('[aria-label="New note"]').fill('No IOUs outstanding — finance is clear.');
+await page.getByRole('button', { name: /^Comment$/ }).click();
 await settle(1800);
 ok('an approver adds a note, and the requester is told',
   (await rows(`select 1 from public.notifications where kind = 'note.added' and recipient_id = 'EMP-2847' and entity_id = $1`, [exitSub])).length >= 1);

@@ -1,5 +1,5 @@
 
-await page.goto(BASE + '/approvals?as=EMP-0445');
+await page.goto(BASE + '/approvals?view=coming&as=EMP-0445');
 await settle(4000);
 const box = page.locator('div', { hasText: /^Coming your way/ }).first();
 const items = await page.evaluate(() => {

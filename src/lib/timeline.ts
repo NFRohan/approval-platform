@@ -171,6 +171,7 @@ export function buildTimeline(rows: ChainRow[], people: Record<string, Person>, 
       actionLabel: actionLabel(state),
       comment: r.comment || undefined,
       signature: r.signature || undefined,
+      rowId: r.id,
     };
   };
 

@@ -12,7 +12,8 @@
 // Thirty seconds before the end it warns, with a way to stay.
 // =====================================================================
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import { activity } from "@/lib/activity";
 import { toast } from "sonner";
 import { currentSession, signOut } from "@/lib/auth-fn";
 
@@ -26,6 +27,8 @@ export function IdleWatcher({ idleSeconds }: { idleSeconds: number }) {
 
   useEffect(() => {
     const limit = idleSeconds * 1000;
+    activity.limitMs = limit;
+    activity.last = last.current;
     // Often enough that the server's clock never runs out while somebody
     // is using the page; only background polling does not count there.
     const pingEvery = Math.min(60_000, limit / 4);
@@ -46,6 +49,7 @@ export function IdleWatcher({ idleSeconds }: { idleSeconds: number }) {
         if (first) return;
       }
       last.current = Date.now();
+      activity.last = last.current;
       if (warned.current !== null) {
         toast.dismiss(warned.current);
         warned.current = null;
