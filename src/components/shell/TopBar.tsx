@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCrumbLabel } from "@/lib/crumb";
 import { BrandMark } from "./Sidebar";
-import { Bell, HelpCircle, KeyRound, LogOut } from "lucide-react";
+import { Bell, KeyRound, LogOut } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { RoleSwitcher } from "./RoleSwitcher";
 import { GlobalSearch } from "./GlobalSearch";
@@ -512,13 +512,6 @@ export function TopBar() {
           >
             {unread > 99 ? "99+" : unread}
           </span>}
-        </button>
-        <button
-          aria-label="Help"
-          className="hidden md:inline-flex items-center justify-center cursor-pointer hover:bg-[#F3F5F8]"
-          style={{ width: 34, height: 34, borderRadius: 9, border: "1px solid #EAEAEC", background: "#FFFFFF", color: "#6B6B76" }}
-        >
-          <HelpCircle size={15} strokeWidth={1.5} />
         </button>
         <RoleSwitcher />
         <AccountMenu />
