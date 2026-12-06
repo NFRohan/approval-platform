@@ -132,24 +132,24 @@ export function SlabBreakdown({ formTemplateId }: { formTemplateId?: string | nu
   const { slabs, loading } = useSlabs(formTemplateId);
 
   return (
-    <div className="rounded-lg overflow-hidden mt-3" style={{ border: "1px solid #D5C0B2", background: "#F8F3EF" }}>
-      <div className="flex items-center gap-2" style={{ padding: "8px 12px", borderBottom: "1px solid #D5C0B2" }}>
-        <DollarSign size={12} style={{ color: "#956C50" }} />
-        <span style={{ fontSize: 11, fontWeight: 500, color: "#956C50", letterSpacing: "0.04em" }}>
+    <div className="rounded-lg overflow-hidden mt-3" style={{ border: "1px solid #FAC38D", background: "#FFF6E8" }}>
+      <div className="flex items-center gap-2" style={{ padding: "8px 12px", borderBottom: "1px solid #FAC38D" }}>
+        <DollarSign size={12} style={{ color: "#B45E09" }} />
+        <span style={{ fontSize: 11, fontWeight: 500, color: "#B45E09", letterSpacing: "0.04em" }}>
           AMOUNT BANDS
         </span>
       </div>
       <div style={{ padding: "8px 12px" }}>
         {loading ? (
-          <div style={{ fontSize: 11, color: "#956C50" }}>Loading…</div>
+          <div style={{ fontSize: 11, color: "#B45E09" }}>Loading…</div>
         ) : slabs.length === 0 ? (
-          <div style={{ fontSize: 11, color: "#956C50" }}>None configured for this form.</div>
+          <div style={{ fontSize: 11, color: "#B45E09" }}>None configured for this form.</div>
         ) : (
           slabs.map((s) => (
             <div
               key={s.order_index}
               className="flex items-baseline justify-between gap-3"
-              style={{ fontSize: 11, color: "#72533E", padding: "3px 0" }}
+              style={{ fontSize: 11, color: "#78440F", padding: "3px 0" }}
             >
               <span className="font-mono">
                 {money(s.min_amount)} and above

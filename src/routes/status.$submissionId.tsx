@@ -651,13 +651,13 @@ function StatusPage() {
                 <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#0F0F12", letterSpacing: "-0.01em" }}>{form?.name || "Submission"}</h1>
                 <StatusBadge status={overall} size="sm" />
                 {myOpenStep && (
-                  <span style={myOpenStep.status === "clarification" ? pill("#F6EFE9", "#74543F") : pill("#FDF4E3", "#8A5300")} data-testid="waiting-on-you">
+                  <span style={myOpenStep.status === "clarification" ? pill("#FEF3E2", "#844506") : pill("#FDF4E3", "#8A5300")} data-testid="waiting-on-you">
                     <Clock size={12} strokeWidth={1.7} /> {myOpenStep.status === "clarification" ? "On hold with you" : "Waiting on you"}
                   </span>
                 )}
                 {submission.flag && <span style={pill("#FCEFF6", "#A4245F")}>{submission.flag}</span>}
                 {submission.priority && submission.priority !== "normal" && (
-                  <span style={submission.priority === "urgent" ? pill("#FCEDEB", "#B4372D") : pill("#F6EFE9", "#74543F")}>
+                  <span style={submission.priority === "urgent" ? pill("#FCEDEB", "#B4372D") : pill("#FEF3E2", "#844506")}>
                     {submission.priority === "urgent" ? "Urgent" : "High priority"}
                   </span>
                 )}
@@ -731,22 +731,22 @@ function StatusPage() {
               record — the "PDF copy of the approved request" the scope asks
               for, which is also emailed to the requester. */}
           {overall === "completed" && (isClearance ? (
-            <Link to="/certificate/$submissionId" params={{ submissionId }} style={banner("#EEF3EF", "#D5E3DA")}>
-              <Award size={18} style={{ color: "#375340", flexShrink: 0 }} />
+            <Link to="/certificate/$submissionId" params={{ submissionId }} style={banner("#E7F6EC", "#C9EFD9")}>
+              <Award size={18} style={{ color: "#1F6B3F", flexShrink: 0 }} />
               <div className="flex-1 min-w-0">
-                <div style={{ fontSize: 13.5, fontWeight: 500, color: "#375340" }}>Clearance complete</div>
-                <div style={{ fontSize: 12.5, color: "#3E5D48" }}>Every department has cleared it — the clearance certificate is ready to view and print</div>
+                <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1F6B3F" }}>Clearance complete</div>
+                <div style={{ fontSize: 12.5, color: "#237846" }}>Every department has cleared it — the clearance certificate is ready to view and print</div>
               </div>
-              <span className="shrink-0" style={{ fontSize: 13, fontWeight: 500, color: "#375340" }}>View certificate →</span>
+              <span className="shrink-0" style={{ fontSize: 13, fontWeight: 500, color: "#1F6B3F" }}>View certificate →</span>
             </Link>
           ) : (
-            <a href={`/records/${submissionId}`} style={banner("#EEF3EF", "#D5E3DA")}>
-              <Award size={18} style={{ color: "#375340", flexShrink: 0 }} />
+            <a href={`/records/${submissionId}`} style={banner("#E7F6EC", "#C9EFD9")}>
+              <Award size={18} style={{ color: "#1F6B3F", flexShrink: 0 }} />
               <div className="flex-1 min-w-0">
-                <div style={{ fontSize: 13.5, fontWeight: 500, color: "#375340" }}>All approvals complete</div>
-                <div style={{ fontSize: 12.5, color: "#3E5D48" }}>The approval record — who approved it and when — is ready, and was emailed to the requester</div>
+                <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1F6B3F" }}>All approvals complete</div>
+                <div style={{ fontSize: 12.5, color: "#237846" }}>The approval record — who approved it and when — is ready, and was emailed to the requester</div>
               </div>
-              <span className="shrink-0" style={{ fontSize: 13, fontWeight: 500, color: "#375340" }}>Approval record (PDF) →</span>
+              <span className="shrink-0" style={{ fontSize: 13, fontWeight: 500, color: "#1F6B3F" }}>Approval record (PDF) →</span>
             </a>
           ))}
 
@@ -867,7 +867,7 @@ function StatusPage() {
                         </button>
                       </div>
                     ) : (
-                      <div style={{ fontSize: 12.5, marginTop: 6, color: "#74543F" }}>Waiting for an answer</div>
+                      <div style={{ fontSize: 12.5, marginTop: 6, color: "#844506" }}>Waiting for an answer</div>
                     )}
                   </div>
                 ))}

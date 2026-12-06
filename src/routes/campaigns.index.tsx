@@ -198,7 +198,7 @@ function CampaignsPage() {
           </Stat>
           {top ? (
             <div data-testid="campaign-attention" className="flex flex-col"
-                 style={{ border: "1px solid #F8D3E4", borderRadius: 16, background: "#F5F9FD", padding: 18, gap: 10, minWidth: 0 }}>
+                 style={{ border: "1px solid #D3E3F8", borderRadius: 16, background: "#F5F9FD", padding: 18, gap: 10, minWidth: 0 }}>
               <span className="flex items-center justify-between" style={{ gap: 8 }}>
                 <span className="inline-flex items-center" style={{ gap: 6, fontSize: 12.5, color: "#27272A" }}>
                   <AlertTriangle size={14} style={{ color: "#D9534A" }} />Needs attention
@@ -351,9 +351,9 @@ function CampaignsPage() {
                           {live ? "Live" : s.label}
                         </span>
                       </span>
-                      <Fig label="Spent" value={lakh(g.cost)} unit="lakh" tone={warn && p.pct >= 95 ? "#7C2C50" : undefined} />
+                      <Fig label="Spent" value={lakh(g.cost)} unit="lakh" tone={warn && p.pct >= 95 ? "#242427" : undefined} />
                       <Fig label="Budget" value={lakh(c.budget)} unit="lakh" />
-                      <Fig label={lp.label} value={lp.value} tone={warn ? "#7C2C50" : undefined} />
+                      <Fig label={lp.label} value={lp.value} tone={warn ? "#242427" : undefined} />
                       <RowActions c={c} />
                     </div>
                   );
@@ -516,12 +516,12 @@ function Spread({ rows, onPick, picked }: { rows: { label: string; budget: numbe
             </span>
           </div>
           <div style={{ height: 6, width: `${Math.max(4, (r.budget / max) * 100)}%`, background: "#F1F3F6", borderRadius: 3 }}>
-            <div style={{ height: 6, width: `${Math.min(100, r.budget ? (r.spent / r.budget) * 100 : 0)}%`, background: "#EF7AAB", borderRadius: 3 }} />
+            <div style={{ height: 6, width: `${Math.min(100, r.budget ? (r.spent / r.budget) * 100 : 0)}%`, background: "#71717A", borderRadius: 3 }} />
           </div>
         </button>
       ))}
       <div className="flex items-center" style={{ gap: 12, fontSize: 12, color: "#6B6B76", marginTop: 2 }}>
-        <span className="inline-flex items-center" style={{ gap: 6 }}><span style={{ width: 10, height: 6, background: "#EF7AAB", borderRadius: 2, display: "inline-block" }} /> Spent</span>
+        <span className="inline-flex items-center" style={{ gap: 6 }}><span style={{ width: 10, height: 6, background: "#71717A", borderRadius: 2, display: "inline-block" }} /> Spent</span>
         <span className="inline-flex items-center" style={{ gap: 6 }}><span style={{ width: 10, height: 6, background: "#F1F3F6", borderRadius: 2, display: "inline-block" }} /> Budget</span>
         <span style={{ marginLeft: "auto" }}>BDT · campaigns</span>
       </div>
@@ -533,8 +533,8 @@ function Spread({ rows, onPick, picked }: { rows: { label: string; budget: numbe
 function Track({ pct: p, mark, label }: { pct: number; mark: number; label: string }) {
   return (
     <div style={{ position: "relative", height: 5, background: "#F1F3F6", borderRadius: 3 }} title={label} aria-label={label} role="img">
-      <div style={{ width: `${Math.min(100, p)}%`, height: 5, background: "#EF7AAB", borderRadius: 3 }} />
-      <div style={{ position: "absolute", left: `${Math.min(100, mark)}%`, top: -3, bottom: -3, width: 2, background: "#E2136E" }} />
+      <div style={{ width: `${Math.min(100, p)}%`, height: 5, background: "#71717A", borderRadius: 3 }} />
+      <div style={{ position: "absolute", left: `${Math.min(100, mark)}%`, top: -3, bottom: -3, width: 2, background: "#1F1F22" }} />
     </div>
   );
 }

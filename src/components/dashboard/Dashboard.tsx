@@ -13,8 +13,8 @@ type StatusKey = "draft" | "submitted" | "in_progress" | "on_hold" | "completed"
 const STATUS_MAP: Record<StatusKey, { l: string; bg: string; fg: string; dot: string }> = {
   submitted: { l: "Submitted", bg: "#F4EFF2", fg: "#6C5461", dot: "#A38A97" },
   in_progress: { l: "In Progress", bg: "#F4EFF2", fg: "#6C5461", dot: "#A38A97" },
-  on_hold: { l: "On Hold", bg: "#F6EFE9", fg: "#74543F", dot: "#A87A5C" },
-  completed: { l: "Completed", bg: "#EEF3EF", fg: "#375340", dot: "#527B60" },
+  on_hold: { l: "On Hold", bg: "#FEF3E2", fg: "#844506", dot: "#E08224" },
+  completed: { l: "Completed", bg: "#E7F6EC", fg: "#1F6B3F", dot: "#2E9F5D" },
   cancelled: { l: "Cancelled", bg: "#F2F4F7", fg: "#3F3F46", dot: "#9A9AA3" },
   // Both are statuses a request can have — a follow-up starts as a draft —
   // and a dashboard that met one used to crash on it.
@@ -592,7 +592,7 @@ function DashOnTime({ q }: { q: DashInsights | null }) {
           <svg width={92} height={92} viewBox="0 0 92 92" aria-hidden="true">
             <circle cx={46} cy={46} r={R} fill="none" stroke="#E7F0F9" strokeWidth={8} />
             {p !== null && (
-              <circle cx={46} cy={46} r={R} fill="none" stroke={p >= 80 ? "#E2136E" : p >= 60 ? "#A97C5E" : "#C2554A"} strokeWidth={8} strokeLinecap="round"
+              <circle cx={46} cy={46} r={R} fill="none" stroke={p >= 80 ? "#1F1F22" : p >= 60 ? "#E08427" : "#C2554A"} strokeWidth={8} strokeLinecap="round"
                 strokeDasharray={`${(C * p) / 100} ${C}`} transform="rotate(-90 46 46)" style={{ transition: "stroke-dasharray .6s ease" }} />
             )}
           </svg>
@@ -618,7 +618,7 @@ function DashQueue({ q }: { q: DashInsights | null }) {
   const b = q.buckets;
   const chips = ([
     [b.late, "late", "#FCEDEB", "#B4372D"],
-    [b.today, "due today", "#E7F0F9", "#A80D51"],
+    [b.today, "due today", "#E7F0F9", "#0F0F12"],
     [b.week, "this week", "#F2F4F7", "#3F3F46"],
     [b.later, "later", "#F2F4F7", "#6B6B76"],
   ] as const).filter((c) => c[0] > 0);

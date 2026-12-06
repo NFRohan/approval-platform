@@ -21,9 +21,9 @@ export type ChecklistTrack = {
 };
 
 const STATE: Record<ChecklistTrack["state"], { word: string; color: string; bg: string }> = {
-  open: { word: "With them now", color: "#835E46", bg: "#EBE1DA" },
+  open: { word: "With them now", color: "#92500E", bg: "#F2E2D3" },
   waiting: { word: "Not yet", color: "#3F3F46", bg: "#F2F4F7" },
-  cleared: { word: "Cleared", color: "#314A39", bg: "#E8F0EB" },
+  cleared: { word: "Cleared", color: "#166537", bg: "#E3F5EB" },
 };
 
 export function ClearanceChecklist({
@@ -100,7 +100,7 @@ export function ClearanceChecklist({
                     title={t.can_tick ? (i.done ? "Untick" : "Tick it once it is done") : undefined}
                   >
                     {i.done
-                      ? <CheckSquare size={16} style={{ color: "#4A6F56", flexShrink: 0, marginTop: 1 }} />
+                      ? <CheckSquare size={16} style={{ color: "#1E9B52", flexShrink: 0, marginTop: 1 }} />
                       : <Square size={16} style={{ color: t.can_tick ? "#3F3F46" : "#9A9AA3", flexShrink: 0, marginTop: 1 }} />}
                     <span style={{ fontSize: 13, color: i.done ? "#27272A" : "#0F0F12" }}>
                       {i.item}
@@ -125,7 +125,7 @@ export function ClearanceChecklist({
               })}
             </div>
             {t.can_tick && done < t.items.length && (
-              <div style={{ fontSize: 11.5, color: "#835E46", marginTop: 4 }}>
+              <div style={{ fontSize: 11.5, color: "#92500E", marginTop: 4 }}>
                 Tick each item before you approve this step.
               </div>
             )}

@@ -268,7 +268,7 @@ function TrackersPage() {
 
         <section className="tr-stats grid" aria-label="Summary" style={{ gap: 12 }}>
           {stat("Requests", rows ? rows.length : "…")}
-          {stat("Open", counts.open, "#C70F60")}
+          {stat("Open", counts.open, "#0F0F12")}
           {stat("Overdue", counts.overdue, counts.overdue ? "#B4372D" : undefined, counts.overdue ? "#FFFAFA" : undefined)}
           {stat("With your reminder", counts.reminders)}
         </section>
@@ -331,10 +331,10 @@ function TrackersPage() {
               )}
               <div className="flex" style={{ gap: 16, fontSize: 13, color: "#27272A" }}>
                 <label className="flex items-center" style={{ gap: 7 }}>
-                  <input type="checkbox" checked={!!filters.overdue} onChange={(e) => set({ overdue: e.target.checked || undefined })} style={{ accentColor: "#E2136E", margin: 0 }} />Overdue only
+                  <input type="checkbox" checked={!!filters.overdue} onChange={(e) => set({ overdue: e.target.checked || undefined })} style={{ accentColor: "#1F1F22", margin: 0 }} />Overdue only
                 </label>
                 <label className="flex items-center" style={{ gap: 7 }}>
-                  <input type="checkbox" checked={!!filters.flagged} onChange={(e) => set({ flagged: e.target.checked || undefined })} style={{ accentColor: "#E2136E", margin: 0 }} />Flagged only
+                  <input type="checkbox" checked={!!filters.flagged} onChange={(e) => set({ flagged: e.target.checked || undefined })} style={{ accentColor: "#1F1F22", margin: 0 }} />Flagged only
                 </label>
               </div>
               <div className="flex justify-between" style={{ gap: 8 }}>

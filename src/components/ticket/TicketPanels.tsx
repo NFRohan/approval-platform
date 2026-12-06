@@ -321,7 +321,7 @@ export function DocumentsPanel({
                 <span className="text-[12px]" style={{ color: "#6B6B76", minWidth: 120 }}>{q}</span>
                 <AttachmentLink file={current} />
                 {current.tags.map((t) => (
-                  <span key={t} className="inline-flex items-center gap-1 rounded-full text-[11px]" style={{ padding: "1px 8px", background: "#F2F6F2", color: "#324A3A", border: "1px solid #C3D7CA" }}>
+                  <span key={t} className="inline-flex items-center gap-1 rounded-full text-[11px]" style={{ padding: "1px 8px", background: "#EDFAF1", color: "#146837", border: "1px solid #ABEFC7" }}>
                     <Tag size={10} />{t}
                   </span>
                 ))}

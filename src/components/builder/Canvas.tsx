@@ -49,8 +49,8 @@ function Chip({
 }) {
   const palettes: Record<string, { bg: string; fg: string; bd: string }> = {
     brand: { bg: "#EEF4FB", fg: "#3F3F46", bd: "#B9D0EA" },
-    blue: { bg: "#EEF4FB", fg: "#27272A", bd: "#F6C7DC" },
-    amber: { bg: "#F8F3EF", fg: "#956C50", bd: "#D5C0B2" },
+    blue: { bg: "#EEF4FB", fg: "#27272A", bd: "#BFDBFE" },
+    amber: { bg: "#FFF6E8", fg: "#B45E09", bd: "#FAC38D" },
     zinc: { bg: "#F2F4F7", fg: "#3F3F46", bd: "#EAEAEC" },
   };
   const p = palettes[color];
@@ -115,7 +115,7 @@ function SectionHeaderCard({
           padding: "10px 14px",
           border: `1px solid ${selected ? "var(--color-brand-500)" : "#EAEAEC"}`,
           background: selected ? "#F5F9FD" : "#F7F8FA",
-          boxShadow: selected ? "0 0 0 3px rgba(226,19,110,0.08)" : undefined,
+          boxShadow: selected ? "0 0 0 3px rgba(31,31,34,0.08)" : undefined,
         }}
       >
         <div style={{ flex: 1, height: 1, background: "#DCDCE0" }} />
@@ -184,10 +184,10 @@ function PlacedCard({
     transition,
     opacity: isDragging ? 0.5 : 1,
     background: "#FFFFFF",
-    border: selected ? "1.5px solid #EF7AAB" : `1px solid ${accent ? "#D8E6F5" : "#EAEAEC"}`,
+    border: selected ? "1.5px solid #71717A" : `1px solid ${accent ? "#D8E6F5" : "#EAEAEC"}`,
     borderRadius: 12,
     padding: "14px 14px 16px",
-    boxShadow: selected ? "0 0 0 3px rgba(226,19,110,0.12)" : "0 1px 2px rgba(16,16,24,0.04)",
+    boxShadow: selected ? "0 0 0 3px rgba(31,31,34,0.12)" : "0 1px 2px rgba(16,16,24,0.04)",
     cursor: "pointer",
     position: "relative",
   };
@@ -245,10 +245,10 @@ function PlacedCard({
       {isMoney && (
         <div
           className="mb-3 flex items-start gap-2 rounded-md"
-          style={{ padding: "8px 10px", background: "#F8F3EF", border: "1px solid #D5C0B2" }}
+          style={{ padding: "8px 10px", background: "#FFF6E8", border: "1px solid #FAC38D" }}
         >
-          <AlertTriangle size={13} style={{ color: "#956C50", marginTop: 1 }} />
-          <div style={{ fontSize: 11.5, color: "#835E46", lineHeight: 1.45 }}>
+          <AlertTriangle size={13} style={{ color: "#B45E09", marginTop: 1 }} />
+          <div style={{ fontSize: 11.5, color: "#92500E", lineHeight: 1.45 }}>
             <strong>Slab routing active</strong> — Finance approver auto-added based on amount.
           </div>
         </div>
@@ -385,8 +385,8 @@ function renderPreview(field: PlacedField) {
           <Star
             key={i}
             size={20}
-            style={{ color: i < 3 ? "#A6785A" : "#DCDCE0" }}
-            fill={i < 3 ? "#A6785A" : "none"}
+            style={{ color: i < 3 ? "#F5800B" : "#DCDCE0" }}
+            fill={i < 3 ? "#F5800B" : "none"}
           />
         ))}
         <span style={{ fontSize: 11, color: "#9A9AA3", marginLeft: 6 }}>3 / {maxStars}</span>
@@ -571,7 +571,7 @@ export function Canvas({
               marginTop: 4,
               padding: "20px 14px",
               borderRadius: 12,
-              border: `1.5px dashed ${isOver ? "#EF7AAB" : "#D9D9DE"}`,
+              border: `1.5px dashed ${isOver ? "#71717A" : "#D9D9DE"}`,
               background: isOver ? "#F5F9FD" : "#F7F8FA",
               color: isOver ? "#3F3F46" : "#9A9AA3",
               fontSize: 13,

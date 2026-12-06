@@ -109,7 +109,7 @@ export function WordImport({ templateId, formId, showSample, onApply }: {
               {found.ex.cases.map((c, i) => (
                 <button key={i} type="button" role="tab" aria-selected={i === caseIdx} onClick={() => setCaseIdx(i)}
                   style={{ padding: "4px 10px", fontSize: 12, borderRadius: 999, cursor: "pointer",
-                    border: `1px solid ${i === caseIdx ? "#C70F60" : "#EAEAEC"}`, background: i === caseIdx ? "#C70F60" : "#fff", color: i === caseIdx ? "#fff" : "#27272A" }}>
+                    border: `1px solid ${i === caseIdx ? "#0F0F12" : "#EAEAEC"}`, background: i === caseIdx ? "#0F0F12" : "#fff", color: i === caseIdx ? "#fff" : "#27272A" }}>
                   {c.title || `Case ${i + 1}`}
                 </button>
               ))}
@@ -119,7 +119,7 @@ export function WordImport({ templateId, formId, showSample, onApply }: {
             {merged(found.ex, caseIdx).map((m, i) => (
               <div key={m.fieldId} className="grid items-baseline gap-3"
                 style={{ gridTemplateColumns: "16px 150px minmax(0,1fr) auto", fontSize: 12.5, padding: "6px 10px", borderTop: i ? "1px solid #EEF4FB" : undefined }}>
-                <Check size={12} style={{ color: "#3C5946" }} />
+                <Check size={12} style={{ color: "#187D42" }} />
                 <span style={{ color: "#6B6B76" }}>{m.fieldLabel}</span>
                 <span style={{ color: "#0F0F12", fontWeight: 500, whiteSpace: "pre-line" }}>{display(m)}</span>
                 <span title="What the document called it" style={{ fontSize: 11, color: "#9A9AA3", whiteSpace: "nowrap" }}>

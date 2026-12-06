@@ -180,7 +180,7 @@ function DelegationPage() {
           <button
             onClick={() => setShowForm(true)}
             className="primary-action inline-flex items-center"
-            style={{ gap: 7, height: 38, padding: "0 16px", borderRadius: 10, fontSize: 13.5, fontWeight: 500, background: "#E2136E", color: "#fff", border: "none", cursor: "pointer" }}
+            style={{ gap: 7, height: 38, padding: "0 16px", borderRadius: 10, fontSize: 13.5, fontWeight: 500, background: "#1F1F22", color: "#fff", border: "none", cursor: "pointer" }}
           >
             <Plus size={15} /> New delegation
           </button>
@@ -207,7 +207,7 @@ function DelegationPage() {
         canHand={can("org.manage")}
         count={loading ? null : delegations.length}
         mine={
-          <section aria-label="Your delegations" style={{ background: "#FFFFFF", borderRadius: 20, boxShadow: "0 1px 2px rgba(40,16,27,.04),0 8px 24px -12px rgba(40,16,27,.08)", overflow: "hidden" }}>
+          <section aria-label="Your delegations" style={{ background: "#FFFFFF", borderRadius: 20, boxShadow: "0 1px 2px rgba(12,12,13,.04),0 8px 24px -12px rgba(12,12,13,.08)", overflow: "hidden" }}>
             <div className="flex items-center" style={{ gap: 8, padding: "16px 20px" }}>
               <h2 style={{ margin: 0 }}>Your delegations</h2>
               {!loading && (
@@ -260,7 +260,7 @@ function DelegationPage() {
                       </span>
                       <span className="truncate" style={{ fontSize: 13, color: "#6B6B76" }}>{d.reason || "—"}</span>
                       <span>
-                        <span style={{ fontSize: 12, fontWeight: 500, padding: "3px 10px", borderRadius: 999, background: active ? "#EEF3EF" : ended ? "#F2F4F7" : "#E7F0F9", color: active ? "#375340" : ended ? "#6B6B76" : "#27272A" }}>
+                        <span style={{ fontSize: 12, fontWeight: 500, padding: "3px 10px", borderRadius: 999, background: active ? "#E7F6EC" : ended ? "#F2F4F7" : "#E7F0F9", color: active ? "#1F6B3F" : ended ? "#6B6B76" : "#27272A" }}>
                           {active ? "Active" : ended ? "Ended" : "Scheduled"}
                         </span>
                       </span>
@@ -342,7 +342,7 @@ function DelegationPage() {
                         type="button"
                         aria-pressed={checked}
                         onClick={() => setSelectedFormIds((ids) => checked ? ids.filter((id) => id !== f.id) : [...ids, f.id])}
-                        style={{ height: 30, padding: "0 12px", borderRadius: 999, border: 0, cursor: "pointer", fontSize: 12.5, fontWeight: 500, background: checked ? "#E2136E" : "#F2F4F7", color: checked ? "#FFFFFF" : "#3F3F46" }}
+                        style={{ height: 30, padding: "0 12px", borderRadius: 999, border: 0, cursor: "pointer", fontSize: 12.5, fontWeight: 500, background: checked ? "#1F1F22" : "#F2F4F7", color: checked ? "#FFFFFF" : "#3F3F46" }}
                       >
                         {f.name}
                       </button>
@@ -360,7 +360,7 @@ function DelegationPage() {
               onClick={handleSave}
               disabled={saving}
               className="primary-action"
-              style={{ height: 38, padding: "0 18px", borderRadius: 10, fontSize: 13.5, fontWeight: 500, background: "#E2136E", color: "#fff", border: "none", cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.6 : 1 }}
+              style={{ height: 38, padding: "0 18px", borderRadius: 10, fontSize: 13.5, fontWeight: 500, background: "#1F1F22", color: "#fff", border: "none", cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.6 : 1 }}
             >
               {saving ? "Saving…" : "Save delegation"}
             </button>
@@ -392,7 +392,7 @@ function DelegSwitch({ canHand, count, mine }: { canHand: boolean; count: number
         onClick={() => setView(id)}
         data-active={on ? "true" : undefined}
         className="approvals-tab"
-        style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 34, padding: "0 14px", borderRadius: 10, fontSize: 13.5, fontWeight: 500, border: 0, cursor: "pointer", color: on ? "#FFFFFF" : "#3F3F46", background: on ? "#E2136E" : "transparent" }}
+        style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 34, padding: "0 14px", borderRadius: 10, fontSize: 13.5, fontWeight: 500, border: 0, cursor: "pointer", color: on ? "#FFFFFF" : "#3F3F46", background: on ? "#1F1F22" : "transparent" }}
       >
         {label}
         {c != null && <span style={{ fontSize: 12, padding: "0 7px", lineHeight: "18px", borderRadius: 999, background: on ? "rgba(255,255,255,.22)" : "#F1F3F6", color: on ? "#FFFFFF" : "#6B6B76" }}>{c}</span>}
@@ -402,7 +402,7 @@ function DelegSwitch({ canHand, count, mine }: { canHand: boolean; count: number
   return (
     <>
       {canHand && (
-        <nav aria-label="Delegation views" className="inline-flex" style={{ gap: 4, padding: 4, borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(40,16,27,.04)", alignSelf: "flex-start" }}>
+        <nav aria-label="Delegation views" className="inline-flex" style={{ gap: 4, padding: 4, borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(12,12,13,.04)", alignSelf: "flex-start" }}>
           {tab("mine", "Your delegations", count)}
           {tab("hand", "Hand-overs", handN)}
         </nav>
@@ -447,7 +447,7 @@ function HandOverHistory({ onCount }: { onCount?: (n: number) => void }) {
   }, [tick]);
 
   return (
-    <section aria-label="Hand-overs" style={{ background: "#FFFFFF", borderRadius: 20, boxShadow: "0 1px 2px rgba(40,16,27,.04),0 8px 24px -12px rgba(40,16,27,.08)", overflow: "hidden" }}>
+    <section aria-label="Hand-overs" style={{ background: "#FFFFFF", borderRadius: 20, boxShadow: "0 1px 2px rgba(12,12,13,.04),0 8px 24px -12px rgba(12,12,13,.08)", overflow: "hidden" }}>
       <div className="flex items-center" style={{ gap: 8, padding: "16px 20px" }}>
         <h2 style={{ margin: 0 }}>Hand-overs</h2>
         {rows && <span style={{ fontSize: 12, padding: "0 8px", lineHeight: "20px", borderRadius: 999, background: "#F1F3F6", color: "#6B6B76" }}>{rows.length}</span>}
@@ -475,7 +475,7 @@ function HandOverHistory({ onCount }: { onCount?: (n: number) => void }) {
               <span className="truncate" style={{ fontSize: 13, color: "#6B6B76" }}>{q.by}</span>
               <span style={{ fontSize: 13, color: "#3F3F46", fontVariantNumeric: "tabular-nums" }}>{q.at ? fmtDate(q.at) : "—"}</span>
               <span>
-                <span style={{ fontSize: 12, fontWeight: 500, padding: "3px 10px", borderRadius: 999, background: "#EEF3EF", color: "#375340" }}>Completed</span>
+                <span style={{ fontSize: 12, fontWeight: 500, padding: "3px 10px", borderRadius: 999, background: "#E7F6EC", color: "#1F6B3F" }}>Completed</span>
               </span>
             </div>
           ))}
@@ -557,7 +557,7 @@ function LeaverHandOver({ actor }: { actor: string }) {
   if (done) {
     return (
       <div className="leaver-done flex flex-col items-center text-center" style={{ gap: 8, padding: "8px 0 4px" }}>
-        <span style={{ width: 56, height: 56, borderRadius: "50%", background: "#EEF3EF", color: "#375340", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 4 }}>
+        <span style={{ width: 56, height: 56, borderRadius: "50%", background: "#E7F6EC", color: "#1F6B3F", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 4 }}>
           <CircleCheck size={28} />
         </span>
         <span style={{ fontSize: 17, fontWeight: 600, color: "#0F0F12" }}>Hand-over complete</span>
