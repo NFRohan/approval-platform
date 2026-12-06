@@ -89,34 +89,37 @@ function useLiveStats(employeeId: string, department: string | null, seesAllForm
 
 // One of the four figures across the top: a label, the number, and what
 // it counts. Each opens the list it counts.
+//
+// The card is the same panel as before, inside a plain link: the design's
+// rules restyle a bordered white link as a secondary button (and a bordered
+// panel as its borderless card), so the link carries no border or fill of
+// its own and the panel inside gets the panels' look.
 function DashMini({ label, value, sub, loading, link }: {
   label: string; value: number; sub: string; loading?: boolean;
-  /** The list behind the figure: given the card's look and contents, returns it wrapped in a link. */
-  link: (props: { className: string; style: React.CSSProperties; "aria-label": string; children: React.ReactNode }) => React.ReactNode;
+  /** The list behind the figure: given the link's props, returns it as a router link. */
+  link: (props: { className: string; style: React.CSSProperties; "aria-label": string; "data-mini": string; children: React.ReactNode }) => React.ReactNode;
 }) {
   return link({
     className: "dash-mini group",
+    "data-mini": label,
     "aria-label": `${label}: ${loading ? "loading" : value}, ${sub}. Open the list`,
-    style: { ...PANEL, padding: "18px 20px", display: "flex", flexDirection: "column", gap: 12, minWidth: 0, textDecoration: "none", cursor: "pointer", transition: "box-shadow .15s, transform .15s" },
-    children: <DashMiniBody label={label} value={value} sub={sub} loading={loading} />,
-  });
-}
-
-function DashMiniBody({ label, value, sub, loading }: { label: string; value: number; sub: string; loading?: boolean }) {
-  return (
-    <span data-mini={label} style={{ display: "contents" }}>
-      <span className="flex items-center justify-between" style={{ gap: 8 }}>
-        <span style={{ fontSize: 13, color: "#6B6B76" }}>{label}</span>
-        <ChevronRight size={14} strokeWidth={1.6} className="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity" style={{ color: "#9A9AA3" }} aria-hidden />
-      </span>
-      <span className="flex items-end justify-between" style={{ gap: 10 }}>
-        <span data-mini-value style={{ fontSize: 32, lineHeight: 1, fontWeight: 500, letterSpacing: "-0.035em", color: "#0F0F12", fontVariantNumeric: "tabular-nums" }}>
-          {loading ? "–" : value}
+    // No radius here: the design greys a bordered box inside a 20px-rounded one.
+    style: { display: "flex", minWidth: 0, textDecoration: "none", color: "inherit" },
+    children: (
+      <div style={{ ...PANEL, flex: 1, padding: "18px 20px", display: "flex", flexDirection: "column", gap: 12, minWidth: 0, transition: "box-shadow .15s, transform .15s" }}>
+        <span className="flex items-center justify-between" style={{ gap: 8 }}>
+          <span style={{ fontSize: 13, color: "#6B6B76" }}>{label}</span>
+          <ChevronRight size={14} strokeWidth={1.6} className="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity" style={{ color: "#9A9AA3" }} aria-hidden />
         </span>
-      </span>
-      <span style={{ fontSize: 12, color: "#9A9AA3" }}>{sub}</span>
-    </span>
-  );
+        <span className="flex items-end justify-between" style={{ gap: 10 }}>
+          <span data-mini-value style={{ fontSize: 32, lineHeight: 1, fontWeight: 500, letterSpacing: "-0.035em", color: "#0F0F12", fontVariantNumeric: "tabular-nums" }}>
+            {loading ? "–" : value}
+          </span>
+        </span>
+        <span style={{ fontSize: 12, color: "#9A9AA3" }}>{sub}</span>
+      </div>
+    ),
+  });
 }
 
 type Recent = { id: string; form: string; sub: string | null; date: string; status: StatusKey; next: string };
