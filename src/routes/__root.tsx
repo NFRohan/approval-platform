@@ -1,3 +1,4 @@
+import { looksIdle } from "@/lib/activity";
 import {
   Outlet,
   Link,
@@ -95,6 +96,8 @@ export const Route = createRootRoute({
     let session = await currentSession();
 
     if (!session && !onLogin) {
+      // In the browser, gone after the idle limit without use: say so on the sign-in page.
+      if (typeof window !== "undefined" && looksIdle()) throw redirect({ to: "/login", search: { idle: 1 } as never });
       throw redirect({ to: "/login" });
     }
     if (session && onLogin) {

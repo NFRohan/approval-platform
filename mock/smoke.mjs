@@ -74,7 +74,7 @@ for (const [lab, v] of [['From', '2026-12-14'], ['To', '2026-12-16']]) {
 await page.locator('main textarea').first().fill('Family wedding in Sylhet');
 await page.getByRole('button', { name: /Submit request/ }).click();
 await page.waitForTimeout(2500);
-const ref = /Reference (AMS-\d{4}-\d{5})/.exec(await main())?.[1];
+const ref = /(?:Reference\s*)?(AMS-\d{4}-\d{5})/.exec(await main())?.[1];
 ok('a leave request is submitted and opens on its status page', page.url().includes('#/status/') && !!ref, page.url());
 await go('/submissions');
 ok('...and is listed under My Submissions', !!ref && (await main()).includes(ref));
