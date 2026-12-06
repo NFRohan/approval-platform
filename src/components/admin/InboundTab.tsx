@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Inbox, Paperclip, Send } from "lucide-react";
+import { db } from "@/lib/db";
 import { inboundOverview, saveInboundSettings, simulateInbound, type InboundOverview } from "@/lib/inbound-fn";
 import { Button, Card, Field, Notice, Pill, fmtWhen, inputStyle } from "@/components/admin/kit";
 
@@ -35,9 +36,14 @@ export function InboundTab({ canManage }: { canManage: boolean }) {
     setForm(r.overview.form ?? "");
   }, []);
   useEffect(() => { void load(); }, [load]);
+  // A running campaign, for the "more budget" sample.
+  const [running, setRunning] = useState<string | null>(null);
+  useEffect(() => {
+    void db.rpc("sample_running_campaign", {}).then(({ data }) => setRunning(typeof data === "string" ? data : null));
+  }, []);
 
   if (!o) return <div style={{ padding: 20, color: "#9A9AA3", fontSize: 13 }}>Loading…</div>;
-  const lastTicket = o.entries.find((e) => e.outcome === "ticket" && e.reference);
+  const lastTicket = o.entries.find((e) => e.outcome === "ticket" && e.reference && e.reason !== "campaign extension");
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
   return (
@@ -105,6 +111,23 @@ export function InboundTab({ canManage }: { canManage: boolean }) {
                 "Ayesha",
               ].join("\n"));
             }}>A partner's request</Button>
+            {running && <Button small onClick={() => {
+              setFrom(`Ayesha Siddiqua <ayesha.siddiqua@${o.domains[0] ?? "grameenphone.com"}>`);
+              setSubject(`Budget top-up: ${running}`);
+              // A running campaign asking for more: an Extension request for its approvals.
+              setBody([
+                "Dear bKash team,",
+                "",
+                "The campaign is running well ahead of target and the budget will run out before the end date.",
+                "We would like to add budget so it can run its full period.",
+                "",
+                `Campaign:          ${running}`,
+                "Additional budget: BDT 5 lakh",
+                "",
+                "Regards,",
+                "Ayesha",
+              ].join("\n"));
+            }}>More budget for {running}</Button>}
             {lastTicket && <Button small onClick={() => {
               setFrom("so.configuration@bkash.example");
               setSubject(`UAT passed — ${lastTicket.reference}`);
@@ -128,7 +151,7 @@ export function InboundTab({ canManage }: { canManage: boolean }) {
               setBusy(false);
               if (!r.ok) return void toast.error(r.error);
               const res = r.result;
-              toast.success(res.outcome === "ticket" ? `Ticket ${res.reference} raised` : res.outcome === "note" ? `Added to ${res.reference}` : `Not taken in: ${res.reason}`);
+              toast.success(res.outcome === "ticket" && res.reason === "campaign extension" ? `Extension request ${res.reference} raised` : res.outcome === "ticket" ? `Ticket ${res.reference} raised` : res.outcome === "note" ? `Added to ${res.reference}` : `Not taken in: ${res.reason}`);
               setFile(null); await load();
             }}><Send size={13} /> Send it in</Button></div>
             {!canManage && <Notice tone="zinc">Sending mail in needs the notifications.manage permission.</Notice>}

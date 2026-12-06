@@ -112,6 +112,12 @@ check('15 lakh is 1,500,000', readAmount('Tk 15 lakh'), 1500000);
 check('a date written December 5th, 2026', readDate('December 5th, 2026'), '2026-12-05');
 check('a labelled bKash cost wins over nothing', readCampaignMail('x', 'bKash cost: BDT 8,00,000')['Total cost'], '800000');
 check('mail with no labelled lines gives only a name', Object.keys(readCampaignMail('Hello', 'Please call me about a campaign.')), ['Campaign name']);
+// A running campaign asking for more (db/017): money under its own label, not the campaign's budget.
+const topup = readCampaignMail('Budget top-up: GP x bKash Winter Data Cashback', 'Additional budget: BDT 5 lakh' + NL + 'Extend to: 15 January 2027');
+check('a top-up mail gives the additional budget, not the total cost', [topup['Additional budget'], topup['Total cost']], ['500000', undefined]);
+check('...the new end date', topup['New end date'], '2027-01-15');
+check('...and the campaign named in its subject', topup['Campaign name'], 'GP x bKash Winter Data Cashback');
+check('a subject that only starts like a prefix keeps its name', readCampaignMail('Requesting partners', 'Offer: x')['Campaign name'], 'Requesting partners');
 
 await vite.close();
 if (failures.length) { console.log(`${NL}${failures.length} UNIT CHECK(S) FAILED`); process.exit(1); }

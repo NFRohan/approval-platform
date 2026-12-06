@@ -19,7 +19,7 @@ export const Route = createFileRoute("/campaigns/$campaignId")({
 
 type Actual = { id: string; on_date: string; cost: number; beneficiaries: number | null; transactions: number | null; volume: number | null; note: string | null; recorded_by: string | null };
 type Coupon = { code: string; wallet: string | null; amount: number | null; issued_at: string | null; redeemed_at: string | null; redeemed_via: string | null };
-type Extension = { id: string; submission_id: string | null; new_ends_on: string; added_budget: number; business_case: string | null; status: string; requested_by: string | null; created_at: string };
+type Extension = { id: string; submission_id: string | null; new_ends_on: string | null; added_budget: number; business_case: string | null; status: string; requested_by: string | null; created_at: string };
 
 const SPENT = "#EF7AAB";
 
@@ -127,7 +127,7 @@ function CampaignPage() {
         </div>
         {mine && (
           <div className="flex flex-wrap" style={{ gap: 8 }}>
-            {live && !pending && <button type="button" name="extend" style={btn} onClick={() => setPanel("extend")}><CalendarPlus size={14} />Extend</button>}
+            {live && !pending && <button type="button" name="extend" style={btn} onClick={() => setPanel("extend")}><CalendarPlus size={14} />Extend or add budget</button>}
             {c.coupon && <button type="button" style={btn} onClick={() => setPanel("coupons")}><Ticket size={14} />Import coupons</button>}
             {live && <button type="button" style={btn} onClick={() => setPanel("status")}><PauseCircle size={14} />Status</button>}
             {c.status !== "upcoming" && c.status !== "discarded" && (
@@ -149,7 +149,7 @@ function CampaignPage() {
       {c.status_note && <Banner tone="zinc">{c.status_note}</Banner>}
       {pending && (
         <Banner tone="blue">
-          An extension to <span style={{ fontWeight: 500, color: "#0F0F12" }}>{dmy(pending.new_ends_on)}</span>{pending.added_budget ? <> with BDT {money(Number(pending.added_budget))} more</> : null} is waiting for approval.{" "}
+          An extension (<span style={{ fontWeight: 500, color: "#0F0F12" }}>{extensionWords(pending)}</span>) is waiting for approval.{" "}
           {pending.submission_id && <Link to="/status/$submissionId" params={{ submissionId: pending.submission_id }} style={{ color: "#27272A", fontWeight: 500 }}>See its approvals</Link>}
         </Banner>
       )}
@@ -265,7 +265,7 @@ function CampaignPage() {
           {exts.map((x, i) => (
             <div key={x.id} className="flex items-center flex-wrap" style={{ gap: 12, fontSize: 13, padding: "10px 0", borderTop: i ? "1px solid #F2F4F7" : undefined }}>
               <Chip tone={x.status === "approved" ? "green" : x.status === "rejected" ? "red" : "amber"}>{x.status}</Chip>
-              <span>To <span style={{ fontWeight: 500 }}>{dmy(x.new_ends_on)}</span>{Number(x.added_budget) ? <>, BDT {money(Number(x.added_budget))} more</> : null}</span>
+              <span style={{ fontWeight: 500 }}>{extensionWords(x)}</span>
               <span style={{ color: "#6B6B76", flex: 1, minWidth: 200 }} className="truncate">{x.business_case}</span>
               {x.submission_id && <Link to="/status/$submissionId" params={{ submissionId: x.submission_id }} style={{ color: "#3F3F46", fontSize: 12.5 }}>Approvals</Link>}
             </div>
@@ -274,7 +274,7 @@ function CampaignPage() {
       )}
 
       <Modal open={panel === "actuals"} onClose={() => setPanel("none")} title="Record actuals" sub={c.name}><ActualsForm campaign={c} onDone={done} onCancel={() => setPanel("none")} /></Modal>
-      <Modal open={panel === "extend"} onClose={() => setPanel("none")} title="Extend this campaign" sub={c.name}><ExtendForm campaign={c} onDone={done} onCancel={() => setPanel("none")} /></Modal>
+      <Modal open={panel === "extend"} onClose={() => setPanel("none")} title="Extend or add budget" sub={c.name}><ExtendForm campaign={c} onDone={done} onCancel={() => setPanel("none")} /></Modal>
       <Modal open={panel === "status"} onClose={() => setPanel("none")} title="Change its status" sub={c.name}><StatusForm campaign={c} onDone={done} onCancel={() => setPanel("none")} /></Modal>
       <Modal open={panel === "coupons"} onClose={() => setPanel("none")} title="Import coupon records" sub={c.name}><CouponImport campaign={c} onDone={done} /></Modal>
     </div>
@@ -566,22 +566,30 @@ function ActualsForm({ campaign, onDone, onCancel }: { campaign: Campaign; onDon
   );
 }
 
+// What an extension changes: more budget, a later end date, or both.
+function extensionWords(x: { new_ends_on: string | null; added_budget: number }) {
+  const add = Number(x.added_budget) || 0;
+  return [add ? `BDT ${money(add)} more budget` : null, x.new_ends_on ? `to ${dmy(x.new_ends_on)}` : null].filter(Boolean).join(", ") || "No change";
+}
+
 function ExtendForm({ campaign, onDone, onCancel }: { campaign: Campaign; onDone: () => Promise<void>; onCancel: () => void }) {
   const [end, setEnd] = useState("");
   const [budget, setBudget] = useState("");
   const [caseText, setCaseText] = useState("");
   const [route, setRoute] = useState("Regular");
   const [busy, setBusy] = useState(false);
-  const off = busy || !end || !caseText.trim();
+  const added = Number(budget.replace(/,/g, "")) || 0;
+  // More budget, a later end date, or both; and the case for it.
+  const off = busy || (!end && added <= 0) || !caseText.trim();
   return (
     <>
       <div className="rec-grid grid" style={{ padding: "18px 20px", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 14 }}>
         <p style={{ gridColumn: "1 / -1", fontSize: 13, color: "#3F3F46", margin: 0, lineHeight: 1.5 }}>
-          An extension keeps the modality it was approved with ({campaign.modality}). The updated business case goes to the finance review, and the
-          extension follows the regular or the exceptional approval route like the original.
+          Give the campaign more budget, more time, or both. It keeps the modality it was approved with ({campaign.modality}). The updated business case
+          goes to the finance review, and the request follows the regular or the exceptional approval route like the original.
         </p>
-        <F label={`New end date (now ${dmy(campaign.ends_on)})`}><DateInput name="extend-end" style={fieldInput} min={campaign.ends_on} value={end} onChange={(iso) => setEnd(iso)} /></F>
-        <F label="Additional budget" optional><Bdt><input name="extend-budget" inputMode="decimal" placeholder="0" style={{ ...fieldInput, paddingLeft: 46 }} value={budget} onChange={(e) => setBudget(e.target.value)} /></Bdt></F>
+        <F label={`New end date (now ${dmy(campaign.ends_on)})`} optional><DateInput name="extend-end" style={fieldInput} min={campaign.ends_on} value={end} onChange={(iso) => setEnd(iso)} /></F>
+        <F label={`Additional budget (now BDT ${money(Number(campaign.budget) || 0)})`} optional><Bdt><input name="extend-budget" inputMode="decimal" placeholder="0" style={{ ...fieldInput, paddingLeft: 46 }} value={budget} onChange={(e) => setBudget(e.target.value)} /></Bdt></F>
         <F label="Approval route" wide>
           <select style={fieldInput} value={route} onChange={(e) => setRoute(e.target.value)}><option>Regular</option><option>Exceptional</option></select>
         </F>
@@ -594,11 +602,11 @@ function ExtendForm({ campaign, onDone, onCancel }: { campaign: Campaign; onDone
         <button type="button" name="send-extension" disabled={off} style={darkBtn(off)} onClick={async () => {
           setBusy(true);
           const { error } = await db.rpc("request_campaign_extension", {
-            p_campaign: campaign.id, p_new_ends_on: end, p_added_budget: Number(budget.replace(/,/g, "")) || 0, p_business_case: caseText, p_route: route,
+            p_campaign: campaign.id, p_new_ends_on: end || null, p_added_budget: added, p_business_case: caseText, p_route: route,
           });
           setBusy(false);
           if (error) return void toast.error(error.message);
-          toast.success("Extension sent for approval");
+          toast.success(end ? "Extension sent for approval" : "Budget request sent for approval");
           await onDone();
         }}>{busy ? "Sending…" : "Send for approval"}</button>
       </Foot>

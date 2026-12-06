@@ -10,6 +10,7 @@ import { evaluateFormula } from "@/lib/formula";
 import { toast } from "sonner";
 import { FieldRenderer } from "@/components/builder/FieldRenderer";
 import { WordImport } from "@/components/WordImport";
+import { CampaignMatchBanner, campaignProblem, useCampaignMatch } from "@/components/campaigns/CampaignMatch";
 import type { FieldKind, PlacedField } from "@/components/builder/types";
 import { DEFAULT_LABELS, isEmbedded, isLayout, isPermission } from "@/components/builder/palette";
 import { type ApprovalSlab } from "@/lib/approvalSlabs";
@@ -156,6 +157,8 @@ function FillFormPage() {
   // "line manager" is their own, and the form's creator may be watching.
   const [lineManager, setLineManager] = useState<string | null>(null);
   const [formCreator, setFormCreator] = useState<string | null>(null);
+  // What approving it does: "campaign_extension" changes the campaign it names.
+  const [onApproval, setOnApproval] = useState<string | null>(null);
 
   useEffect(() => {
     let cancel = false;
@@ -163,7 +166,7 @@ function FillFormPage() {
       setLoading(true);
       const [{ data: tpl }, { data: rows }, { data: aRules }, { data: nRules }, { data: slabRows }] =
         await Promise.all([
-          db.from("form_templates").select("name, created_by").eq("id", formId).maybeSingle(),
+          db.from("form_templates").select("name, created_by, on_approval").eq("id", formId).maybeSingle(),
           db.from("form_fields").select("*").eq("form_template_id", formId).order("order_index"),
           // In chain order — the engine walks rules by step_index.
           db.from("approval_rules").select("*").eq("form_template_id", formId).order("step_index"),
@@ -174,6 +177,7 @@ function FillFormPage() {
 
       if (tpl?.name) setFormName(tpl.name);
       setFormCreator((tpl as { created_by?: string | null } | null)?.created_by ?? null);
+      setOnApproval((tpl as { on_approval?: string | null } | null)?.on_approval ?? null);
       setSlabs((slabRows ?? []) as ApprovalSlab[]);
 
       const placed: PlacedField[] = (rows ?? []).map((row) => {
@@ -507,6 +511,23 @@ function FillFormPage() {
     }
   }
 
+  // A Campaign Extension request: which campaign its "Campaign" answer names.
+  const isExtension = onApproval === "campaign_extension";
+  const campaignField = fields.find((f) => f.label === "Campaign");
+  const campaignText = isExtension && campaignField ? String(values[campaignField.id] ?? "") : "";
+  const campaignMatch = useCampaignMatch(campaignText);
+  // What the campaign already has fills the answers left blank.
+  useEffect(() => {
+    if (!campaignMatch) return;
+    const fill: Record<string, unknown> = {};
+    for (const [label, v] of [["Current end date", campaignMatch.ends_on], ["Modality", campaignMatch.modality]] as const) {
+      const f = fields.find((x) => x.label === label);
+      if (f && v && !values[f.id]) fill[f.id] = v;
+    }
+    if (Object.keys(fill).length) setValues((cur) => ({ ...cur, ...fill }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [campaignMatch]);
+
   async function handleSubmit() {
     // Every field, not the current step's. handleNext only ever checked
     // the step being left, so the last step was never checked at all —
@@ -519,6 +540,12 @@ function FillFormPage() {
       if (at >= 0) document.getElementById(`form-section-${at}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
       toast.error(problemWith(firstBad)!);
       return;
+    }
+    // A campaign extension changes the campaign it names: one that exists,
+    // is running, and has none waiting already.
+    if (isExtension) {
+      const problem = campaignProblem(campaignText, campaignMatch);
+      if (problem) { toast.error(problem); return; }
     }
 
     setSubmitting(true);
@@ -714,6 +741,8 @@ function FillFormPage() {
               onApply={(found) => setValues((v) => ({ ...v, ...Object.fromEntries(found.map((m) => [m.fieldId, m.value])) }))}
             />
           )}
+
+          {isExtension && <CampaignMatchBanner text={campaignText} match={campaignMatch} />}
 
           {sections.map((sec, si) => (
             <section key={si} id={`form-section-${si}`} style={cardStyle} data-testid="form-section">

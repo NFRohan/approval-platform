@@ -23,7 +23,9 @@
 
 export type CampaignFields = Partial<Record<
   | "Campaign name" | "Start date" | "End date" | "Offer" | "Cap per customer" | "Channels"
-  | "Target customers" | "Target transactions" | "Estimated volume" | "Cost sharing" | "Total cost" | "Communication",
+  | "Target customers" | "Target transactions" | "Estimated volume" | "Cost sharing" | "Total cost" | "Communication"
+  // A running campaign asking for more: money, time, or both.
+  | "Additional budget" | "New end date",
   string>>;
 
 const MONTHS: Record<string, number> = {
@@ -97,6 +99,9 @@ const norm = (label: string) => label.toLowerCase().replace(/[^a-z]/g, "");
 /** Which field a label means. */
 function fieldFor(label: string): keyof CampaignFields | "period" | "target" | null {
   const l = norm(label);
+  // Before "budget" and "end date" below: more for a campaign that is running.
+  if (/^(additionalbudget|extrabudget|morebudget|topup|topupamount|budgettopup|budgetincrease|increase|additionalamount|additionalcost)$/.test(l)) return "Additional budget";
+  if (/^(newenddate|newend|extendto|extendtill|extenduntil|extendeduntil|extendedto|extension|extensionto|extendedenddate|revisedenddate)$/.test(l)) return "New end date";
   if (/^(campaign|campaignname|name|campaigntitle|title)$/.test(l)) return "Campaign name";
   if (/^(period|campaignperiod|duration|dates|validity|campaignduration|timeline)$/.test(l)) return "period";
   if (/^(start|startdate|golive|golivedate|launch|launchdate|from)$/.test(l)) return "Start date";
@@ -138,7 +143,8 @@ export function readCampaignMail(subject: string, text: string): CampaignFields 
     const k = fieldFor(label);
     if (!k) continue;
     if (k === "period") { const p = readPeriod(value); set("Start date", p.start); set("End date", p.end); }
-    else if (k === "Start date" || k === "End date") set(k, readDate(value));
+    else if (k === "Start date" || k === "End date" || k === "New end date") set(k, readDate(value));
+    else if (k === "Additional budget") set(k, readAmount(value));
     else if (k === "target") {
       set("Target customers", countOf(value, /(customers?|users?|subscribers?|beneficiar(?:y|ies))/));
       set("Target transactions", countOf(value, /(transactions?|txns?)/));
@@ -155,7 +161,7 @@ export function readCampaignMail(subject: string, text: string): CampaignFields 
   }
   // The campaign's name from the subject when the mail does not label it.
   if (!f["Campaign name"]) {
-    const s = subject.replace(/^\s*((re|fw|fwd)\s*:\s*)*/i, "").replace(/^(campaign\s+request|new\s+campaign|request)\s*[:\-–]\s*/i, "").trim();
+    const s = subject.replace(/^\s*((re|fw|fwd)\s*:\s*)*/i, "").replace(/^(campaign\s+request|new\s+campaign|request|(additional\s+|more\s+)?budget(\s+(top[- ]?up|increase|request|extension))?|top[- ]?up(\s+request)?|(campaign\s+)?extension(\s+request)?)(\s*[:\-–]\s*(for\s+)?|\s+for\s+)/i, "").trim();
     if (s) f["Campaign name"] = s.slice(0, 200);
   }
   return f;

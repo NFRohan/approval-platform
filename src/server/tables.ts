@@ -388,6 +388,8 @@ export const RPCS: Record<string, readonly string[]> = {
   required_fields_enforced:   [],
   copy_form:                  ['p_form', 'p_name'],
   request_campaign_extension: ['p_campaign', 'p_new_ends_on', 'p_added_budget', 'p_business_case', 'p_route'],
+  match_campaign:             ['p_text'],
+  sample_running_campaign:    [],
   rename_department:          ['p_from', 'p_into'],
   // The working calendar.
   save_holiday:               ['p_on', 'p_name', 'p_kind', 'p_provisional', 'p_moved_from'],

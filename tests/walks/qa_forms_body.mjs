@@ -35,7 +35,8 @@ const deptHead = async (d) => (await one(`select head_employee_id h from public.
 function defaultValue(f) {
   const o = f.field_config?.options ?? [];
   switch (f.field_type) {
-    case 'text': return `QA ${f.field_name}`;
+    // A Campaign Extension names a campaign that is running (db/017).
+    case 'text': return f.field_name === 'Campaign' ? 'Merchant QR Activation Drive' : `QA ${f.field_name}`;
     case 'textarea': return `QA ${f.field_name}: written by the walk`;
     case 'email': return 'partner@example.com';
     case 'phone': return '01711000000';
