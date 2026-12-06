@@ -5,7 +5,7 @@ const WHO = 'EMP-0410';
 const tile = async (l) => Number(await page.evaluate((l) => document.querySelector(`[data-mini="${l}"] [data-mini-value]`)?.textContent.trim(), l));
 const chipCount = async (name) => Number(((await page.getByRole('button', { name: new RegExp(`^${name}\\s*\\d+$`) }).innerText().catch(() => '')).match(/(\d+)\s*$/) ?? [])[1] ?? NaN);
 const toDash = async () => { await page.goto(`${BASE}/?as=${WHO}`); await settle(4000); };
-const open = async (l) => { await page.locator(`a.dash-mini:has([data-mini="${l}"])`).click(); await settle(3500); };
+const open = async (l) => { await page.locator(`a.dash-mini[data-mini="${l}"]`).click(); await settle(3500); };
 
 await toDash();
 ok('the four cards are links', (await page.locator('a.dash-mini').count()) === 4);
@@ -42,6 +42,17 @@ const coming = await tile('Coming your way');
 await open('Coming your way');
 ok('Coming your way opens Approvals at that list', page.url().includes('/approvals') && page.url().endsWith('#coming-your-way')
   && (coming === 0 || (await page.locator('#coming-your-way').count()) === 1), page.url());
+
+// Reached from another page, the design's rules see the cards' styles as the
+// browser writes them (6 Dec: the card links were drawn as grey buttons, and
+// inner tiles): a card looks like the queue panel beside it.
+await page.goto(`${BASE}/forms?as=${WHO}`); await settle(2500);
+await page.locator('a[href="/"]:visible').first().click(); await settle(3500);
+const looks = await page.evaluate(() => {
+  const f = (el) => { if (!el) return null; const s = getComputedStyle(el); return [s.backgroundColor, s.borderTopColor, s.borderRadius].join(' | '); };
+  return { card: f(document.querySelector('a.dash-mini > div')), queue: f([...document.querySelectorAll('h2')].find((h) => /Your queue/.test(h.textContent))?.closest('section')) };
+});
+ok('reached from another page, a card looks like the panels beside it', looks.card && looks.card === looks.queue && looks.card.startsWith('rgb(255, 255, 255)'), JSON.stringify(looks));
 
 ok('no page errors', pageErrors.length === 0, pageErrors.slice(0, 3).join(' | '));
 await browser.close(); await local.stop();
