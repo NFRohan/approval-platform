@@ -15,7 +15,11 @@ import { TabBar, Tag, btn } from "@/components/admin/design";
 import { CARD16 } from "@/components/campaigns/Bits";
 
 export const Route = createFileRoute("/submissions")({
-  validateSearch: (s: Record<string, unknown>): { archived?: number } => (Number(s.archived) === 1 ? { archived: 1 } : {}),
+  // ?status=open is the dashboard's "In progress": submitted, in progress or on hold.
+  validateSearch: (s: Record<string, unknown>): { archived?: number; status?: string } => ({
+    ...(Number(s.archived) === 1 ? { archived: 1 } : {}),
+    ...(typeof s.status === "string" && /^(open|draft|submitted|in_progress|on_hold|completed|rejected|cancelled)$/.test(s.status) ? { status: s.status } : {}),
+  }),
   head: () => ({
     meta: [{ title: "My Submissions · Admin Services Portal" }],
   }),
@@ -58,7 +62,7 @@ function SubmissionsPage() {
   const [loading, setLoading] = useState(true);
   // Find a record by its reference, its form, or when it was raised.
   const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(search.status ?? "");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   // When it was raised, as one dropdown: a range by name, or a custom one.
@@ -136,7 +140,7 @@ function SubmissionsPage() {
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return rows.filter((r) => {
-      if (status && r.status !== status) return false;
+      if (status === "open" ? !["submitted", "in_progress", "on_hold"].includes(r.status ?? "") : status && r.status !== status) return false;
       // Dates are compared on Dhaka's calendar, as they are written.
       const day = r.submitted_at ? todayInOrg(new Date(r.submitted_at)) : "";
       if (from && day < from) return false;
@@ -226,6 +230,7 @@ function SubmissionsPage() {
           </label>
           <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" style={ctl}>
             <option value="">Any status</option>
+            <option value="open">Open (not yet decided)</option>
             {["draft", "submitted", "in_progress", "on_hold", "completed", "rejected", "cancelled"].map((s) => (
               <option key={s} value={s}>{s === "in_progress" ? "In progress" : s === "on_hold" ? "On hold" : s[0].toUpperCase() + s.slice(1)}</option>
             ))}

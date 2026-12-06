@@ -8,7 +8,14 @@ import { CARD } from "@/components/admin/kit";
 import { toCsv, downloadCsv } from "@/lib/csv";
 import { fmtDateTime } from "@/lib/dates";
 
+// The dashboard's figures open this list already narrowed: ?filter=approved
+// or ?filter=late, and ?days=90 for the window the figure counts.
+type HistorySearch = { filter?: "approved" | "rejected" | "clarification" | "late"; days?: number };
 export const Route = createFileRoute("/approvals/history")({
+  validateSearch: (s: Record<string, unknown>): HistorySearch => ({
+    filter: ["approved", "rejected", "clarification", "late"].includes(String(s.filter)) ? (s.filter as HistorySearch["filter"]) : undefined,
+    days: Number(s.days) > 0 ? Math.min(Number(s.days), 3650) : undefined,
+  }),
   head: () => ({
     meta: [{ title: "Approval History · Admin Services Portal" }],
   }),
@@ -29,8 +36,18 @@ type Row = {
 
 function HistoryPage() {
   const { currentUser } = useCurrentUser();
+  const search = Route.useSearch();
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
+  // Steps still waiting on me past their deadline: the dashboard's "Missed
+  // deadline" counts them too, and they are not history yet.
+  const [overdueNow, setOverdueNow] = useState(0);
+  useEffect(() => {
+    void db.from("approval_requests").select("id, deadline_at").eq("approver_user_id", currentUser.employee_id)
+      .in("status", ["pending", "clarification"])
+      .then(({ data }) => setOverdueNow(((data ?? []) as { deadline_at: string | null }[])
+        .filter((r) => r.deadline_at && new Date(r.deadline_at).getTime() < Date.now()).length));
+  }, [currentUser.employee_id]);
 
   useEffect(() => {
     let active = true;
@@ -119,7 +136,7 @@ function HistoryPage() {
     downloadCsv(`approval-history-${new Date().toISOString().slice(0, 10)}.csv`, csv);
   }
 
-  return <HistoryView rows={rows} loading={loading} onExport={handleExportCsv} />;
+  return <HistoryView rows={rows} loading={loading} onExport={handleExportCsv} initialFilter={search.filter} initialDays={search.days} overdueNow={overdueNow} />;
 }
 
 // Day buckets for the list, as the designer grouped it.
@@ -152,14 +169,23 @@ const DECISION: Record<string, { label: string; icon: typeof CircleCheck; fg: st
 
 const PAGE = 40;
 
-function HistoryView({ rows, loading, onExport }: { rows: Row[]; loading: boolean; onExport: () => void }) {
-  const [filter, setFilter] = useState("all");
+function HistoryView({ rows: allRows, loading, onExport, initialFilter, initialDays, overdueNow = 0 }: {
+  rows: Row[]; loading: boolean; onExport: () => void; initialFilter?: string; initialDays?: number; overdueNow?: number;
+}) {
+  const [filter, setFilter] = useState(initialFilter ?? "all");
+  // A window of days, from the dashboard; cleared with its pill.
+  const [days, setDays] = useState<number | undefined>(initialDays);
+  const rows = days ? allRows.filter((x) => x.acted_at && new Date(x.acted_at).getTime() >= Date.now() - days * 864e5) : allRows;
   const [q, setQ] = useState("");
   const [limit, setLimit] = useState(PAGE);
 
-  const count = (k: string) => rows.filter((x) => k === "all" || x.status === k).length;
+  // Decided after the step's deadline? Null when either date is missing.
+  const lateOf = (x: Row) => (x.deadline_at && x.acted_at ? new Date(x.acted_at).getTime() > new Date(x.deadline_at).getTime() : null);
+  // "After deadline": a decision made late (asking to clarify is not one).
+  const matches = (x: Row, k: string) => k === "all" || (k === "late" ? lateOf(x) === true && x.status !== "clarification" : x.status === k);
+  const count = (k: string) => rows.filter((x) => matches(x, k)).length;
   const needle = q.trim().toLowerCase();
-  const list = rows.filter((x) => (filter === "all" || x.status === filter)
+  const list = rows.filter((x) => matches(x, filter)
     && (!needle || [x.formName, x.submitterName, x.reference, x.comment].some((v) => v && String(v).toLowerCase().includes(needle))));
   const shown = list.slice(0, limit);
   const groups: { g: string; items: Row[] }[] = [];
@@ -168,9 +194,6 @@ function HistoryView({ rows, loading, onExport }: { rows: Row[]; loading: boolea
     if (groups.length && groups[groups.length - 1].g === g) groups[groups.length - 1].items.push(x);
     else groups.push({ g, items: [x] });
   });
-  // Decided after the step's deadline? Null when either date is missing.
-  const lateOf = (x: Row) => (x.deadline_at && x.acted_at ? new Date(x.acted_at).getTime() > new Date(x.deadline_at).getTime() : null);
-
   const chip = (k: string, label: string) => {
     const on = filter === k;
     return (
@@ -251,6 +274,13 @@ function HistoryView({ rows, loading, onExport }: { rows: Row[]; loading: boolea
           {count("approved") > 0 && chip("approved", "Approved")}
           {count("rejected") > 0 && chip("rejected", "Rejected")}
           {count("clarification") > 0 && chip("clarification", "Asked to clarify")}
+          {(count("late") > 0 || filter === "late") && chip("late", "After deadline")}
+          {days && (
+            <button type="button" onClick={() => { setDays(undefined); setLimit(PAGE); }} aria-label={`Show all, not only the last ${days} days`}
+              style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 32, padding: "0 12px", borderRadius: 999, border: "1px dashed #D4D4DA", background: "transparent", cursor: "pointer", fontSize: 13, color: "#3F3F46" }}>
+              Last {days} days <span aria-hidden style={{ color: "#9A9AA3" }}>×</span>
+            </button>
+          )}
         </div>
         <label className="flex items-center" style={{ gap: 8, height: 36, padding: "0 12px", borderRadius: 10, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(40,16,27,.04)", flex: "0 1 320px", color: "#9A9AA3" }}>
           <Search size={14} strokeWidth={1.8} />
@@ -263,6 +293,13 @@ function HistoryView({ rows, loading, onExport }: { rows: Row[]; loading: boolea
           />
         </label>
       </div>
+
+      {filter === "late" && overdueNow > 0 && (
+        <div data-testid="overdue-now" style={{ padding: "10px 14px", borderRadius: 12, background: "#FBF3EC", border: "1px solid #EFDCCB", fontSize: 13, color: "#74543F" }}>
+          {overdueNow} {overdueNow === 1 ? "request is" : "requests are"} still waiting on you past {overdueNow === 1 ? "its" : "their"} deadline.{" "}
+          <Link to="/approvals" style={{ color: "inherit", fontWeight: 500 }}>Open Approvals</Link>
+        </div>
+      )}
 
       {loading ? (
         <section style={{ ...CARD, padding: 24, fontSize: 13, color: "#9A9AA3" }}>Loading…</section>

@@ -88,18 +88,34 @@ function useLiveStats(employeeId: string, department: string | null, seesAllForm
 }
 
 // One of the four figures across the top: a label, the number, and what
-// it counts.
-function DashMini({ label, value, sub, loading }: { label: string; value: number; sub: string; loading?: boolean }) {
+// it counts. Each opens the list it counts.
+function DashMini({ label, value, sub, loading, link }: {
+  label: string; value: number; sub: string; loading?: boolean;
+  /** The list behind the figure: given the card's look and contents, returns it wrapped in a link. */
+  link: (props: { className: string; style: React.CSSProperties; "aria-label": string; children: React.ReactNode }) => React.ReactNode;
+}) {
+  return link({
+    className: "dash-mini group",
+    "aria-label": `${label}: ${loading ? "loading" : value}, ${sub}. Open the list`,
+    style: { ...PANEL, padding: "18px 20px", display: "flex", flexDirection: "column", gap: 12, minWidth: 0, textDecoration: "none", cursor: "pointer", transition: "box-shadow .15s, transform .15s" },
+    children: <DashMiniBody label={label} value={value} sub={sub} loading={loading} />,
+  });
+}
+
+function DashMiniBody({ label, value, sub, loading }: { label: string; value: number; sub: string; loading?: boolean }) {
   return (
-    <div data-mini={label} style={{ ...PANEL, padding: "18px 20px", display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
-      <span style={{ fontSize: 13, color: "#6B6B76" }}>{label}</span>
+    <span data-mini={label} style={{ display: "contents" }}>
+      <span className="flex items-center justify-between" style={{ gap: 8 }}>
+        <span style={{ fontSize: 13, color: "#6B6B76" }}>{label}</span>
+        <ChevronRight size={14} strokeWidth={1.6} className="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity" style={{ color: "#9A9AA3" }} aria-hidden />
+      </span>
       <span className="flex items-end justify-between" style={{ gap: 10 }}>
         <span data-mini-value style={{ fontSize: 32, lineHeight: 1, fontWeight: 500, letterSpacing: "-0.035em", color: "#0F0F12", fontVariantNumeric: "tabular-nums" }}>
           {loading ? "–" : value}
         </span>
       </span>
       <span style={{ fontSize: 12, color: "#9A9AA3" }}>{sub}</span>
-    </div>
+    </span>
   );
 }
 
@@ -672,10 +688,14 @@ export function Dashboard() {
       </div>
 
       <section aria-label="Summary" className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
-        <DashMini label="Coming your way" value={ins?.coming.value ?? 0} sub="After earlier approvers" loading={ins === null} />
-        <DashMini label="In progress" value={ins?.progress.value ?? 0} sub="Your open requests" loading={ins === null} />
-        <DashMini label="Missed deadline" value={ins?.missed.value ?? 0} sub="Last 90 days" loading={ins === null} />
-        <DashMini label="Approved" value={ins?.approved.value ?? 0} sub="By you · last 90 days" loading={ins === null} />
+        <DashMini label="Coming your way" value={ins?.coming.value ?? 0} sub="After earlier approvers" loading={ins === null}
+          link={(p) => <Link to="/approvals" hash="coming-your-way" {...p} />} />
+        <DashMini label="In progress" value={ins?.progress.value ?? 0} sub="Your open requests" loading={ins === null}
+          link={(p) => <Link to="/submissions" search={{ status: "open" }} {...p} />} />
+        <DashMini label="Missed deadline" value={ins?.missed.value ?? 0} sub="Last 90 days" loading={ins === null}
+          link={(p) => <Link to="/approvals/history" search={{ filter: "late", days: 90 }} {...p} />} />
+        <DashMini label="Approved" value={ins?.approved.value ?? 0} sub="By you · last 90 days" loading={ins === null}
+          link={(p) => <Link to="/approvals/history" search={{ filter: "approved", days: 90 }} {...p} />} />
       </section>
 
       <div className="flex flex-wrap items-stretch" style={{ gap: 16 }}>

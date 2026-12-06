@@ -103,6 +103,11 @@ function ApprovalsInbox() {
   >([]);
   const [qAnswers, setQAnswers] = useState<Record<string, string>>({});
   const [upcoming, setUpcoming] = useState<{ id: string; submissionId: string | null; label: string; href: string | null }[]>([]);
+  // Opened from the dashboard's "Coming your way": show that list once it is there.
+  useEffect(() => {
+    if (upcoming.length && typeof window !== "undefined" && window.location.hash === "#coming-your-way")
+      document.getElementById("coming-your-way")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [upcoming.length]);
   const load = useCallback(async () => {
     setLoading(true);
 
@@ -633,7 +638,7 @@ function ApprovalsInbox() {
       )}
 
       {upcoming.length > 0 && (
-        <section style={{ ...PANEL, overflow: "hidden" }} data-testid="coming-your-way">
+        <section id="coming-your-way" style={{ ...PANEL, overflow: "hidden", scrollMarginTop: 16 }} data-testid="coming-your-way">
           <div className="flex items-center justify-between" style={{ gap: 12, padding: "14px 20px", borderBottom: "1px solid #EEF0F4" }}>
             <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>Coming your way</h2>
           </div>

@@ -581,3 +581,8 @@ a.rep-row:hover{background:#F7F8FA}
 /* Ours: a menu item's keyboard ring sits inside the item. Drawn outside (the
    global 2px offset), the persona list's scroll box cut it off at the sides. */
 :is([role=menuitem],[role=option],[role=menuitemcheckbox],[role=menuitemradio]):focus-visible{outline-offset:-2px!important}
+
+/* Ours: the dashboard's four figures open their lists. */
+.dash-mini{color:inherit}
+.dash-mini:hover{box-shadow:0 1px 2px rgba(16,16,24,.04),0 6px 18px rgba(16,16,24,.07)!important;transform:translateY(-1px)}
+.dash-mini:focus-visible{outline-offset:2px!important}
