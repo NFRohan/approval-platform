@@ -1,36 +1,45 @@
 import { Link } from "@tanstack/react-router";
 
-// The two halves of Approvals: what waits on you, and what you have
-// decided. The sidebar has one "Approvals" entry now, so these tabs are
-// how the approver moves between /approvals and /approvals/history.
-// Hover for the inactive tab comes from .approvals-tab in redesign.css.
-export function ApprovalsTabs({ active, count }: { active: "inbox" | "history"; count: number | null }) {
-  const tab = (id: "inbox" | "history", to: "/approvals" | "/approvals/history", label: string, n: number | null) => {
-    const on = active === id;
-    return (
-      <Link
-        to={to}
-        data-active={on ? "true" : undefined}
-        className="approvals-tab"
-        style={{
-          display: "inline-flex", alignItems: "center", gap: 8, height: 34, padding: "0 14px", borderRadius: 10,
-          fontSize: 13.5, fontWeight: 500, textDecoration: "none",
-          color: on ? "#FFFFFF" : "#3F3F46", background: on ? "#1F1F22" : "transparent",
-        }}
-      >
-        {label}
-        {n != null && (
-          <span style={{ fontSize: 12, fontVariantNumeric: "tabular-nums", padding: "0 7px", lineHeight: "18px", borderRadius: 999, background: on ? "rgba(255,255,255,.22)" : "#F1F3F6", color: on ? "#FFFFFF" : "#6B6B76" }}>
-            {n}
-          </span>
-        )}
+export type ApprovalsView = "wait" | "coming";
+
+// The views of Approvals: what waits on you, what is coming your way, and
+// what you have decided. The sidebar has one "Approvals" entry, so these
+// tabs are how the approver moves between them. On /approvals itself the
+// first two switch the view in place (setView); from History they are links
+// back with ?view. Their look is .cu-appr-tabs in redesign.css.
+export function ApprovalsTabs({ active, count, coming, view, setView }: {
+  active: "inbox" | "history";
+  count: number | null;
+  coming?: number | null;
+  view?: ApprovalsView;
+  setView?: (v: ApprovalsView) => void;
+}) {
+  const on = (id: ApprovalsView | "history") => (id === "history" ? active === "history" : active === "inbox" && (view ?? "wait") === id);
+  const inner = (label: string, n: number | null | undefined) => (
+    <>
+      {label}
+      {n != null && n > 0 && <span>{n}</span>}
+    </>
+  );
+  const tab = (id: ApprovalsView, label: string, n: number | null | undefined) =>
+    setView ? (
+      <button type="button" onClick={() => setView(id)} data-active={on(id) ? "true" : undefined}
+        aria-current={on(id) ? "page" : undefined} className="approvals-tab">
+        {inner(label, n)}
+      </button>
+    ) : (
+      <Link to="/approvals" search={id === "coming" ? { view: "coming" } : {}} data-active={on(id) ? "true" : undefined} className="approvals-tab">
+        {inner(label, n)}
       </Link>
     );
-  };
   return (
-    <nav aria-label="Approvals" className="inline-flex" style={{ gap: 4, padding: 4, borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(12,12,13,.04)", marginTop: 14, alignSelf: "flex-start" }}>
-      {tab("inbox", "/approvals", "Waiting on you", count)}
-      {tab("history", "/approvals/history", "History", null)}
+    <nav aria-label="Approvals" className="cu-appr-tabs">
+      {tab("wait", "Waiting on you", count)}
+      {tab("coming", "Coming your way", coming)}
+      <Link to="/approvals/history" data-active={on("history") ? "true" : undefined}
+        aria-current={on("history") ? "page" : undefined} className="approvals-tab">
+        {inner("History", null)}
+      </Link>
     </nav>
   );
 }

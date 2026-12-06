@@ -56,6 +56,8 @@ const live = async (sub) => (await rows(
 const browser = BROWSER === 'firefox' ? await firefox.launch()
   : await chromium.launch(BROWSER === 'msedge' ? { channel: 'msedge' } : {});
 const ctx = await browser.newContext();
+// The redesign opens a request as a panel over the list; the walks follow requests by their address, so it is off for them (e2e38 walks the panel).
+await ctx.addInitScript(() => { try { if (!globalThis.__cuPanel) localStorage.setItem('cu-no-taskmodal', '1'); } catch {} });
 const page = await ctx.newPage();
 const pageErrors = [];
 page.on('pageerror', (e) => pageErrors.push(String(e)));

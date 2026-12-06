@@ -105,8 +105,8 @@ await page.locator('input[aria-label="Document file"]').setInputFiles({ name: 'a
 await page.locator('input[aria-label="New document description"]').fill('Invitation letter from Apex');
 await page.getByRole('button', { name: /^Attach$/ }).click();
 await settle(2000);
-await page.locator('input[aria-label="New note"]').fill('Invitation letter attached. No open tender with Apex.');
-await page.getByRole('button', { name: /^Add note$/ }).click();
+await page.locator('[aria-label="New note"]').fill('Invitation letter attached. No open tender with Apex.');
+await page.getByRole('button', { name: /^Comment$/ }).click();
 await settle(2000);
 ok('ABC clarify: Tom\'s answer and letter are on the request', (await one(`select count(*)::int n from public.attachments where submission_id = $1 and file_name = 'apex-invitation.pdf'`, [sub])).n === 1
   && (await told('EMP-0830', 'note.added', sub)) >= 1);

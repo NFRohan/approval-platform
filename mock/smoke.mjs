@@ -48,7 +48,7 @@ await page.goto(url);
 const booted = await page.waitForFunction(() => !document.getElementById('mock-boot'), null, { timeout: 60000 }).then(() => true, () => false);
 ok(`starts (${Date.now() - t0} ms)`, booted, booted ? '' : await page.textContent('#mock-boot-status'));
 await page.waitForTimeout(1500);
-ok('signed in as the administrator', /Farhana Sultana/.test(await main()) && /Administration/i.test(await main()));
+ok('signed in as the administrator', /Farhana Sultana/.test(await main()) && /Setup|Administration/i.test(await main()));
 
 // ---- every screen in the menu
 const entries = await page.locator('#mock-list a').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href').slice(1)]));

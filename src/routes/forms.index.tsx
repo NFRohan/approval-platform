@@ -299,7 +299,7 @@ function FormCard({
               {form.classification ? ` · ${CLASS_WORD[form.classification] ?? form.classification}` : ""}
             </span>
           </div>
-          <span className="inline-flex items-center" style={{ gap: 5, height: 22, padding: "0 8px", borderRadius: 6, fontSize: 12, flexShrink: 0,
+          <span data-st={form.status} className="inline-flex items-center cu-form-st" style={{ gap: 5, height: 22, padding: "0 8px", borderRadius: 6, fontSize: 12, flexShrink: 0,
             ...(form.status === "published" ? { background: "#E7F6EC", color: "#1F6B3F" } : { background: "#F2F4F7", color: "#3F3F46" }) }}>
             <span style={{ width: 6, height: 6, borderRadius: "50%", background: form.status === "published" ? "#2E9F5D" : "#9A9AA3" }} />
             {form.status === "published" ? "Published" : "Draft"}
