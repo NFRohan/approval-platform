@@ -244,9 +244,11 @@ function NotificationsStep({ templateId }: { templateId: string }) {
     return [...kept, ...added, ...slabs.filter((sl) => !people.has(sl.user_id))];
   })();
 
-  async function handlePublish() {
+  // Next saves who is told; the Review step then shows the whole form and
+  // publishes it. Somebody who may only read it just moves on.
+  async function handleNext() {
     if (access !== "full") {
-      navigate({ to: "/forms" });
+      navigate({ to: "/builder/review", search: { templateId } });
       return;
     }
     setPublishing(true);
@@ -281,18 +283,8 @@ function NotificationsStep({ templateId }: { templateId: string }) {
         return;
       }
 
-      const { error: pubErr } = await db
-        .from("form_templates")
-        .update({ status: "published" })
-        .eq("id", templateId);
-      if (pubErr) {
-        toast.error("Failed to publish form: " + pubErr.message);
-        return;
-      }
-
       setSavedAgo("just now");
-      toast.success("Form published. Employees can now submit.");
-      navigate({ to: "/forms" });
+      navigate({ to: "/builder/review", search: { templateId } });
     } finally {
       setPublishing(false);
     }
@@ -310,8 +302,8 @@ function NotificationsStep({ templateId }: { templateId: string }) {
       rightActions={
         <>
           <SecondaryButton onClick={handleBack}>← Back</SecondaryButton>
-          <PrimaryButton onClick={handlePublish} disabled={publishing}>
-            {publishing ? "Publishing…" : access === "full" ? "Publish Form" : "Done"}
+          <PrimaryButton onClick={handleNext} disabled={publishing}>
+            {publishing ? "Saving…" : "Next →"}
           </PrimaryButton>
         </>
       }

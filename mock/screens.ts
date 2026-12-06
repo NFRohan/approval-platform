@@ -53,6 +53,7 @@ export async function installScreens(tenant: string, navigate: (path: string) =>
       i.capexForm ? { label: 'Fields (Capital Expenditure)', path: `/builder?templateId=${i.capexForm}` } : null,
       i.capexForm ? { label: 'Approvers (Capital Expenditure)', path: `/builder/approvers?templateId=${i.capexForm}` } : null,
       i.capexForm ? { label: 'Notifications (Capital Expenditure)', path: `/builder/notifications?templateId=${i.capexForm}` } : null,
+      i.capexForm ? { label: 'Review (Capital Expenditure)', path: `/builder/review?templateId=${i.capexForm}` } : null,
     ]],
     ['Operations', [
       { label: 'Movement orders', path: '/movement-orders' },

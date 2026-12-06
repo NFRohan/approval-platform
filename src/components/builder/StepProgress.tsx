@@ -1,11 +1,12 @@
 import { Check } from "lucide-react";
 
-export type Step = 1 | 2 | 3;
+export type Step = 1 | 2 | 3 | 4;
 
 const STEPS: { n: Step; label: string }[] = [
   { n: 1, label: "Fields" },
   { n: 2, label: "Approvers" },
   { n: 3, label: "Notifications" },
+  { n: 4, label: "Review" },
 ];
 
 export function StepProgress({ current }: { current: Step }) {

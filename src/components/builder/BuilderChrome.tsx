@@ -7,6 +7,7 @@ const STEPS: { n: Step; label: string }[] = [
   { n: 1, label: "Fields" },
   { n: 2, label: "Approvers" },
   { n: 3, label: "Notifications" },
+  { n: 4, label: "Review" },
 ];
 
 type Props = {
@@ -25,7 +26,7 @@ type Props = {
 
 /**
  * The Form Builder's frame, as the design lays it out inside the app: one
- * card with the form's name and state, the three steps, and the step's
+ * card with the form's name and state, the four steps, and the step's
  * actions; under it the step's own columns, each a card.
  */
 export function BuilderChrome({

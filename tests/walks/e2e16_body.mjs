@@ -55,6 +55,9 @@ ok('the builder shows when the CFO is told: approved, above an amount',
   (await w.count()) === 1 && await w.getByLabel(/: Approved$/).isChecked() && !(await w.getByLabel(/: Raised$/).isChecked())
   && (await w.getByLabel(/condition value/).inputValue()) === '1000000');
 await w.getByLabel(/: Rejected$/).check();
+await page.getByRole('button', { name: /Next/ }).click();
+await page.waitForURL(/builder\/review/, { timeout: 15000 });
+await settle(2500);
 await page.getByRole('button', { name: /Publish Form/ }).click();
 await settle(3000);
 await page.goto('about:blank');

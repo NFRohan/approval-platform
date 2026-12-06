@@ -97,6 +97,15 @@ const settle = async (ms = 1500) => {
       }
     await page.waitForTimeout(150);
   }
+  // A request's answers are folded by default (6 Dec); open them, as a reader
+  // would, so the checks can read them. globalThis.KEEP_FOLDED leaves them be.
+  if (typeof page !== 'undefined' && !globalThis.KEEP_FOLDED && /\/status\//.test(page.url())) {
+    const d = page.locator('[data-testid="submission-details"][data-open="false"] > button');
+    if (await d.count() && !(await page.locator('[role="dialog"]').count())) {
+      await d.first().click({ timeout: 1500 }).catch(() => {});
+      await page.waitForTimeout(100);
+    }
+  }
 };
 const shot = (name) => page.screenshot({ path: new URL(`./${name}.png`, import.meta.url).pathname.replace(/^\//, ''), fullPage: true });
 const text = () => page.locator('body').innerText();

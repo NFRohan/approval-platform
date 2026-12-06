@@ -142,6 +142,16 @@ await settle(500);
 const am = page.locator('[data-watcher="role:approver_manager"]');
 await am.getByLabel(/: Raised$/).uncheck();
 await am.getByLabel(/: Rejected$/).check();
+// Next saves who is told and opens the Review step, which publishes.
+await page.getByRole('button', { name: /Next/ }).click();
+await page.waitForURL(/builder\/review/, { timeout: 15000 });
+await settle(3000);
+const rv = async (id) => page.locator(`[data-testid="${id}"]`).innerText().catch(() => '');
+ok('Review: the last step shows the fields, the approvers and who is told',
+  /Unit cost/.test(await rv('review-fields')) && /Stage 1/.test(await rv('review-approvals'))
+  && /The approver's line manager/.test(await rv('review-notifications')),
+  [await rv('review-fields'), await rv('review-approvals'), await rv('review-notifications')].join(' | ').slice(0, 500));
+ok('Review: ...and the form is not published until Publish is pressed', (await one(`select status from public.form_templates where id = $1`, [tid]))?.status !== 'published');
 await page.getByRole('button', { name: /Publish Form/ }).click();
 await page.waitForURL((u) => u.pathname === '/forms', { timeout: 15000 });
 await settle(2500);
@@ -284,6 +294,9 @@ const sel = page.locator('[data-stage="0"] select[aria-label="Approver"]');
 ok('Read-only: approvers cannot be changed', (await sel.count()) === 1 && !(await sel.isEnabled()), `approver select enabled: ${await sel.isEnabled().catch(() => 'n/a')}`);
 await page.getByRole('button', { name: /Next/ }).click();
 await page.waitForURL(/builder\/notifications/, { timeout: 15000 });
+await settle(3000);
+await page.getByRole('button', { name: /Next/ }).click();
+await page.waitForURL(/builder\/review/, { timeout: 15000 });
 await settle(3000);
 ok('Read-only: the last step offers Done, not Publish', (await page.getByRole('button', { name: /^Done$/ }).count()) === 1 && (await page.getByRole('button', { name: /Publish Form/ }).count()) === 0);
 const rulesFinal = await rows(`select id, approver_user_id, label from public.approval_rules where form_template_id = $1 order by step_index, position`, [tid]);

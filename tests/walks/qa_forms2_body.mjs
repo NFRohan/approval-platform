@@ -265,8 +265,17 @@ if (night) {
   const row = page.locator(`#approval-${await stepOf(night, 'EMP-1134')}`);
   await row.click();
   await page.waitForURL(/\/status\//, { timeout: 10000 }).catch(() => {});
+  // The answers open folded (6 Dec), and open on a click.
+  globalThis.KEEP_FOLDED = true;
   await settle(3000);
-  const rt = await page.locator('[data-testid="submission-details"]').innerText();
+  const card = page.locator('[data-testid="submission-details"]');
+  const folded = (await card.getAttribute('data-open')) === 'false' && !(await card.getByText('Total allowance').isVisible());
+  await card.getByRole('button', { name: /Details/ }).click();
+  await settle(500);
+  ok('Night Allowance: the answers open folded, with a count, and unfold on a click',
+    folded && /\d+ answers/.test(await card.innerText()) && await card.getByText('Total allowance').isVisible());
+  globalThis.KEEP_FOLDED = false;
+  const rt = await card.innerText();
   ok('Night Allowance: the approver sees the total, the period as dates, and the nights',
     /Total allowance\s+6,000/.test(rt) && /Period\s+02\/11\/2026\s+–\s+05\/11\/2026/.test(rt) && /Nights worked\s+4/.test(rt), rt.slice(0, 500));
 }

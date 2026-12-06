@@ -35,6 +35,7 @@ import { Route as ApprovalsHistoryRouteImport } from './routes/approvals.history
 import { Route as BuilderIndexRouteImport } from './routes/builder.index'
 import { Route as BuilderApproversRouteImport } from './routes/builder.approvers'
 import { Route as BuilderNotificationsRouteImport } from './routes/builder.notifications'
+import { Route as BuilderReviewRouteImport } from './routes/builder.review'
 import { Route as CampaignsIndexRouteImport } from './routes/campaigns.index'
 import { Route as CampaignsCampaignIdRouteImport } from './routes/campaigns.$campaignId'
 import { Route as CertificateSubmissionIdRouteImport } from './routes/certificate.$submissionId'
@@ -192,6 +193,11 @@ const BuilderApproversRoute = BuilderApproversRouteImport.update({
 const BuilderNotificationsRoute = BuilderNotificationsRouteImport.update({
   id: '/builder/notifications',
   path: '/builder/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BuilderReviewRoute = BuilderReviewRouteImport.update({
+  id: '/builder/review',
+  path: '/builder/review',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CampaignsIndexRoute = CampaignsIndexRouteImport.update({
@@ -362,6 +368,7 @@ export interface FileRoutesByFullPath {
   '/approvals/history': typeof ApprovalsHistoryRoute
   '/builder/approvers': typeof BuilderApproversRoute
   '/builder/notifications': typeof BuilderNotificationsRoute
+  '/builder/review': typeof BuilderReviewRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/certificate/$submissionId': typeof CertificateSubmissionIdRoute
   '/cron/daily': typeof CronDailyRoute
@@ -418,6 +425,7 @@ export interface FileRoutesByTo {
   '/approvals/history': typeof ApprovalsHistoryRoute
   '/builder/approvers': typeof BuilderApproversRoute
   '/builder/notifications': typeof BuilderNotificationsRoute
+  '/builder/review': typeof BuilderReviewRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/certificate/$submissionId': typeof CertificateSubmissionIdRoute
   '/cron/daily': typeof CronDailyRoute
@@ -475,6 +483,7 @@ export interface FileRoutesById {
   '/approvals/history': typeof ApprovalsHistoryRoute
   '/builder/approvers': typeof BuilderApproversRoute
   '/builder/notifications': typeof BuilderNotificationsRoute
+  '/builder/review': typeof BuilderReviewRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/certificate/$submissionId': typeof CertificateSubmissionIdRoute
   '/cron/daily': typeof CronDailyRoute
@@ -533,6 +542,7 @@ export interface FileRouteTypes {
     | '/approvals/history'
     | '/builder/approvers'
     | '/builder/notifications'
+    | '/builder/review'
     | '/campaigns/$campaignId'
     | '/certificate/$submissionId'
     | '/cron/daily'
@@ -589,6 +599,7 @@ export interface FileRouteTypes {
     | '/approvals/history'
     | '/builder/approvers'
     | '/builder/notifications'
+    | '/builder/review'
     | '/campaigns/$campaignId'
     | '/certificate/$submissionId'
     | '/cron/daily'
@@ -645,6 +656,7 @@ export interface FileRouteTypes {
     | '/approvals/history'
     | '/builder/approvers'
     | '/builder/notifications'
+    | '/builder/review'
     | '/campaigns/$campaignId'
     | '/certificate/$submissionId'
     | '/cron/daily'
@@ -700,6 +712,7 @@ export interface RootRouteChildren {
   AdminUsersRoute: typeof AdminUsersRoute
   BuilderApproversRoute: typeof BuilderApproversRoute
   BuilderNotificationsRoute: typeof BuilderNotificationsRoute
+  BuilderReviewRoute: typeof BuilderReviewRoute
   CampaignsCampaignIdRoute: typeof CampaignsCampaignIdRoute
   CertificateSubmissionIdRoute: typeof CertificateSubmissionIdRoute
   CronDailyRoute: typeof CronDailyRoute
@@ -913,6 +926,13 @@ declare module '@tanstack/react-router' {
       path: '/builder/notifications'
       fullPath: '/builder/notifications'
       preLoaderRoute: typeof BuilderNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/builder/review': {
+      id: '/builder/review'
+      path: '/builder/review'
+      fullPath: '/builder/review'
+      preLoaderRoute: typeof BuilderReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/campaigns/': {
@@ -1152,6 +1172,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminUsersRoute: AdminUsersRoute,
   BuilderApproversRoute: BuilderApproversRoute,
   BuilderNotificationsRoute: BuilderNotificationsRoute,
+  BuilderReviewRoute: BuilderReviewRoute,
   CampaignsCampaignIdRoute: CampaignsCampaignIdRoute,
   CertificateSubmissionIdRoute: CertificateSubmissionIdRoute,
   CronDailyRoute: CronDailyRoute,
