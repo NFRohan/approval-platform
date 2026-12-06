@@ -137,3 +137,18 @@ export function CuStatus({ status, label }: { status: string; label?: string }) 
     </span>
   );
 }
+
+/**
+ * Open a request as a task panel over the current page (CuTaskHost, in the
+ * app shell, listens for this). With the panel switched off — the browser
+ * walks set localStorage "cu-no-taskmodal" to "1" — the host navigates to
+ * the request's page instead.
+ */
+export function openTask(submissionId: string) {
+  window.dispatchEvent(new CustomEvent("cu-open-task", { detail: submissionId }));
+}
+
+/** Tell the shell a task panel changed something, so the page under it reloads its data. */
+export function taskDone() {
+  window.dispatchEvent(new Event("cu-task-done"));
+}
