@@ -22,7 +22,11 @@ const head: React.CSSProperties = { fontSize: 12.5, fontWeight: 500, color: "#0F
 const note: React.CSSProperties = { fontSize: 11.5, color: "#6B6B76", margin: "2px 0 8px", lineHeight: 1.45 };
 const ctl: React.CSSProperties = { padding: "6px 9px", fontSize: 12.5, border: "1px solid #EAEAEC", borderRadius: 6, background: "#fff", width: "100%" };
 
-export function FormSettingsPanel({ templateId, readOnly }: { templateId: string | null; readOnly: boolean }) {
+export function FormSettingsPanel({ templateId, readOnly, onSaveDraft, saving }: {
+  templateId: string | null; readOnly: boolean;
+  /** A new form has no record to keep settings in until its draft is saved. */
+  onSaveDraft?: () => void; saving?: boolean;
+}) {
   const [s, setS] = useState<Settings | null>(null);
   const [departments, setDepartments] = useState<string[]>([]);
   const [roles, setRoles] = useState<{ id: string; name: string }[]>([]);
@@ -87,8 +91,22 @@ export function FormSettingsPanel({ templateId, readOnly }: { templateId: string
   };
 
   if (!templateId) {
+    // A new form: nothing is saved until its designer saves it (opening the
+    // builder must not leave a draft behind), and the settings save into
+    // that draft. Say so, and offer the save here.
     return (
-      <div style={{ padding: 16, fontSize: 13, color: "#6B6B76", lineHeight: 1.5 }} />
+      <div data-testid="form-settings-unsaved" style={{ padding: "18px 16px", fontSize: 13, color: "#6B6B76", lineHeight: 1.5 }}>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12", marginBottom: 4 }}>Save the draft to set up this form</div>
+        Who may raise it, what follows its approval, its classification and keywords are kept with the form, so they open once it is saved as a draft.
+        {onSaveDraft && !readOnly && (
+          <div style={{ marginTop: 12 }}>
+            <button type="button" onClick={onSaveDraft} disabled={saving}
+              style={{ height: 32, padding: "0 14px", borderRadius: 8, fontSize: 13, fontWeight: 500, background: "#FFFFFF", color: "#27272A", border: "1px solid #EAEAEC", cursor: saving ? "default" : "pointer", opacity: saving ? 0.6 : 1 }}>
+              {saving ? "Saving…" : "Save draft"}
+            </button>
+          </div>
+        )}
+      </div>
     );
   }
   if (!s) return <div style={{ padding: 16, fontSize: 13, color: "#9A9AA3" }}>Loading form settings…</div>;

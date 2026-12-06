@@ -36,7 +36,7 @@ await settle(4000);
 ok('Builder: opening it saves no form, and says the new one is not saved yet',
   (await templateCount()) === countBefore && /Not saved yet/.test(await text()), `${await templateCount()} vs ${countBefore}`);
 await page.getByLabel('Form name').fill(FORM);
-await page.getByRole('button', { name: 'Save draft' }).click();
+await page.getByRole('button', { name: 'Save draft' }).first().click();
 await settle(2500);
 const tpl = (await one(`select id, name, status from public.form_templates where tenant_id = $1 and created_by = 'EMP-0445' order by created_at desc limit 1`, [tenant]));
 ok('Builder: Save draft makes it a draft owned by its designer, under the name given', (await templateCount()) === countBefore + 1 && tpl?.status === 'draft' && tpl?.name === FORM && page.url().includes(tpl?.id), JSON.stringify(tpl));

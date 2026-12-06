@@ -590,7 +590,7 @@ function BuilderEditor() {
               allFields={fields}
               formTemplateId={templateId}
               readOnly={readOnly}
-              emptyState={<FormSettingsPanel templateId={templateId} readOnly={readOnly} />}
+              emptyState={<FormSettingsPanel templateId={templateId} readOnly={readOnly} saving={saving} onSaveDraft={() => void saveDraft()} />}
               onDeselect={() => setSelectedId(null)}
             />
           </>
