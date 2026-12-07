@@ -9,7 +9,7 @@ export const CARD16: CSSProperties = { border: "1px solid #EAEAEC", borderRadius
 export function Bar({ pct, height = 5, budget = true, color }: { pct: number; height?: number; budget?: boolean; color?: string }) {
   // Spending turns amber at 95% and red past 100%; progress towards a
   // target is good news and stays one colour.
-  const fill = color ?? (!budget ? "#EF7AAB" : pct >= 100 ? "#D9534A" : pct >= 95 ? "#B0876C" : "#EF7AAB");
+  const fill = color ?? (!budget ? "#71717A" : pct >= 100 ? "#D9534A" : pct >= 95 ? "#E38E39" : "#71717A");
   return (
     <span style={{ display: "block", flex: 1, height, borderRadius: height, background: "#F1F3F6", overflow: "hidden" }}>
       <span style={{ display: "block", width: `${Math.max(0, Math.min(100, pct))}%`, height: "100%", borderRadius: height, background: fill }} />
@@ -56,8 +56,8 @@ export function StatusPill({ status, small }: { status: Campaign["status"]; smal
 
 export function Chip({ children, tone = "zinc", title }: { children: ReactNode; tone?: "amber" | "red" | "zinc" | "pink" | "indigo" | "green" | "blue"; title?: string }) {
   const t = {
-    amber: ["#F1E9E4", "#74543F"], red: ["#FDEEEC", "#A3352C"], zinc: ["#F3F5F8", "#3F3F46"],
-    pink: ["#FCEEF4", "#A3335F"], indigo: ["#EEF4FB", "#C70F60"], green: ["#EEF3EF", "#375340"], blue: ["#E3EDF8", "#242427"],
+    amber: ["#F6EBDF", "#844506"], red: ["#FDEEEC", "#A3352C"], zinc: ["#F3F5F8", "#3F3F46"],
+    pink: ["#EEF4FB", "#3F3F46"], indigo: ["#EEF4FB", "#0F0F12"], green: ["#E7F6EC", "#1F6B3F"], blue: ["#E3EDF8", "#242427"],
   }[tone];
   return (
     <span title={title} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, color: t[1], background: t[0], borderRadius: 6, padding: "0 8px", lineHeight: "22px", whiteSpace: "nowrap" }}>{children}</span>
@@ -89,9 +89,9 @@ export function Avatar({ name, size = 28 }: { name: string; size?: number }) {
 }
 
 /** A card with a title row, as the design draws its sections. */
-export function Section({ title, aside, children, testid, style, pad = true }: { title: ReactNode; aside?: ReactNode; children: ReactNode; testid?: string; style?: CSSProperties; pad?: boolean }) {
+export function Section({ title, aside, children, testid, style, pad = true, hidden }: { title: ReactNode; aside?: ReactNode; children: ReactNode; testid?: string; style?: CSSProperties; pad?: boolean; hidden?: boolean }) {
   return (
-    <section style={{ ...CARD16, overflow: "hidden", minWidth: 0, ...style }} data-testid={testid}>
+    <section style={{ ...CARD16, overflow: "hidden", minWidth: 0, ...style }} data-testid={testid} hidden={hidden}>
       <div className="flex flex-wrap items-center justify-between" style={{ gap: 10, padding: "16px 20px 0" }}>
         <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>{title}</h2>
         {aside}
@@ -103,7 +103,7 @@ export function Section({ title, aside, children, testid, style, pad = true }: {
 
 /** A partner's campaign's UAT, as mailed back onto its ticket. */
 export function Uat({ c }: { c: Campaign }) {
-  if (c.uat_result === "passed") return <span className="inline-flex items-center gap-1" style={{ fontSize: 12, color: "#375340" }}><CheckCircle2 size={12} /> UAT passed {dmy(isoDay(c.uat_at))}</span>;
+  if (c.uat_result === "passed") return <span className="inline-flex items-center gap-1" style={{ fontSize: 12, color: "#1F6B3F" }}><CheckCircle2 size={12} /> UAT passed {dmy(isoDay(c.uat_at))}</span>;
   if (c.uat_result === "failed") return <span className="inline-flex items-center gap-1" style={{ fontSize: 12, color: "#B4372D" }}><XCircle size={12} /> UAT failed {dmy(isoDay(c.uat_at))}</span>;
   return <span style={{ fontSize: 12, color: "#9A9AA3" }}>UAT awaited</span>;
 }

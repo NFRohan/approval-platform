@@ -22,7 +22,7 @@ type Actual = { id: string; on_date: string; cost: number; beneficiaries: number
 type Coupon = { code: string; wallet: string | null; amount: number | null; issued_at: string | null; redeemed_at: string | null; redeemed_via: string | null };
 type Extension = { id: string; submission_id: string | null; new_ends_on: string | null; added_budget: number; business_case: string | null; status: string; requested_by: string | null; created_at: string };
 
-const SPENT = "#EF7AAB";
+const SPENT = "#71717A";
 
 function CampaignPage() {
   const { campaignId } = Route.useParams();
@@ -169,7 +169,7 @@ function CampaignPage() {
                     <span style={{ fontSize: 13, fontWeight: 500, color: warnCost ? "#27272A" : "#0F0F12", fontVariantNumeric: "tabular-nums" }}>{k.target ? `${Math.round(share)}%` : "—"}</span>
                   </div>
                   <span style={{ height: 4, borderRadius: 2, background: "#EEF1F6", overflow: "hidden" }}>
-                    <span style={{ display: "block", width: `${Math.min(100, share)}%`, height: "100%", borderRadius: 2, background: warnCost ? "#B9D0EA" : "#E8408A" }} />
+                    <span style={{ display: "block", width: `${Math.min(100, share)}%`, height: "100%", borderRadius: 2, background: warnCost ? "#B9D0EA" : "#3F3F46" }} />
                   </span>
                   <span style={{ fontSize: 12, color: "#9A9AA3", fontVariantNumeric: "tabular-nums" }}>
                     <span style={{ color: "#3F3F46" }}>{k.fmt(k.actual)}</span> of {k.target ? k.fmt(k.target) : "no target set"}
@@ -333,7 +333,7 @@ function BudgetBar({ budget, spent, projected, endsOn }: { budget: number; spent
           <div role="img" data-testid="campaign-spending"
                aria-label={`Spent ${L(spent)} of ${L(budget)} lakh budget${projected !== null ? `; projected ${L(projected)} lakh${projected > budget ? `, ${L(projected - budget)} over budget` : ""}` : ""}`}
                className="flex" style={{ height: 20, borderRadius: 10, overflow: "hidden", background: "#F1F3F7" }}>
-            <span style={{ display: "block", height: "100%", width: at(spent), background: spent > budget ? "#242427" : "#E8408A" }} />
+            <span style={{ display: "block", height: "100%", width: at(spent), background: spent > budget ? "#242427" : "#3F3F46" }} />
             {left > 0 && <span style={{ display: "block", height: "100%", width: at(left), background: "#C9D1F6" }} />}
             {over > 0 && <span style={{ display: "block", height: "100%", width: at(over), background: hatch }} />}
           </div>
@@ -447,7 +447,7 @@ function GoLive({ c, ticket, nfaRef, names }: { c: Campaign; ticket: { ref_numbe
       <ol className="grid" style={{ gap: 14, gridTemplateColumns: `repeat(auto-fit, minmax(200px, 1fr))`, listStyle: "none", margin: 0, padding: 0 }} data-testid="campaign-golive">
         {steps.map((s, i) => (
           <li key={i} className="flex" style={{ gap: 8, fontSize: 13 }}>
-            {s.done === true ? <CheckCircle2 size={16} style={{ color: "#527B60", flexShrink: 0, marginTop: 1 }} />
+            {s.done === true ? <CheckCircle2 size={16} style={{ color: "#2E9F5D", flexShrink: 0, marginTop: 1 }} />
               : s.done === "failed" ? <XCircle size={16} style={{ color: "#D9534A", flexShrink: 0, marginTop: 1 }} />
               : <Circle size={16} style={{ color: "#9A9AA3", flexShrink: 0, marginTop: 1 }} />}
             <div className="min-w-0">

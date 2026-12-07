@@ -14,8 +14,8 @@ const MUTED = "#6B6B76";
 const mono: React.CSSProperties = { fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" };
 const METHOD: Record<string, { bg: string; fg: string }> = {
   GET: { bg: "#EEF4FB", fg: "#27272A" },
-  POST: { bg: "#F2F6F2", fg: "#3C5946" },
-  PATCH: { bg: "#F8F3EF", fg: "#956C50" },
+  POST: { bg: "#EDFAF1", fg: "#187D42" },
+  PATCH: { bg: "#FFF6E8", fg: "#B45E09" },
 };
 const GROUPS = ["Meta", "Requests", "Approvals", "Forms", "Reports", "Campaigns", "Audit"] as const;
 

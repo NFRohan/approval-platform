@@ -10,8 +10,8 @@ export const field: React.CSSProperties = { height: 38, boxSizing: "border-box",
 export const dashed: React.CSSProperties = { height: 24, padding: "0 8px", border: "1px dashed #D9D9DE", background: "transparent", borderRadius: 6, fontSize: 12, color: "#6B6B76", cursor: "pointer" };
 
 const TONES = {
-  green: ["#EEF3EF", "#375340"], blue: ["#F5F9FD", "#242427"], indigo: ["#EEF4FB", "#C70F60"], zinc: ["#F1F3F6", "#3F3F46"],
-  amber: ["#F8F3EF", "#74543F"], red: ["#FDEEEC", "#A3352C"],
+  green: ["#E7F6EC", "#1F6B3F"], blue: ["#F5F9FD", "#242427"], indigo: ["#EEF4FB", "#0F0F12"], zinc: ["#F1F3F6", "#3F3F46"],
+  amber: ["#FFF4E5", "#844506"], red: ["#FDEEEC", "#A3352C"],
 } as const;
 export function Tag({ children, tone = "zinc", title }: { children: React.ReactNode; tone?: keyof typeof TONES; title?: string }) {
   return <span title={title} style={{ fontSize: 12, borderRadius: 6, padding: "0 8px", lineHeight: "24px", whiteSpace: "nowrap", background: TONES[tone][0], color: TONES[tone][1] }}>{children}</span>;

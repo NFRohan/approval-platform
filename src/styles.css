@@ -87,7 +87,7 @@
   --popover-foreground: #0F0F12;
 
   /* brand indigo #3A4FC0 as primary */
-  --primary: #E2136E;
+  --primary: #1F1F22;
   --primary-foreground: oklch(1 0 0);
 
   --secondary: #F2F4F7;
@@ -102,19 +102,19 @@
 
   --border: #EAEAEC;
   --input: #EAEAEC;
-  --ring: #E8408A;
+  --ring: #3F3F46;
 
   /* brand scale */
   --brand-50: #EEF4FB;
   --brand-100: #E3EDF8;
   --brand-200: #CFDFF1;
   --brand-300: #B9D0EA;
-  --brand-400: #EF7AAB;
-  --brand-500: #E8408A;
-  --brand-600: #C70F60;
-  --brand-700: #A80D51;
-  --brand-800: #692B47;
-  --brand-900: #532238;
+  --brand-400: #71717A;
+  --brand-500: #3F3F46;
+  --brand-600: #0F0F12;
+  --brand-700: #000000;
+  --brand-800: #202023;
+  --brand-900: #19191B;
 
   /* semantic feedback */
   --success: oklch(0.62 0.18 145);
@@ -137,12 +137,12 @@
 
   --sidebar: #0F0F12;
   --sidebar-foreground: oklch(1 0 0);
-  --sidebar-primary: #EF7AAB;
+  --sidebar-primary: #71717A;
   --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-accent: rgba(255,255,255,0.10);
   --sidebar-accent-foreground: oklch(1 0 0);
   --sidebar-border: rgba(255,255,255,0.08);
-  --sidebar-ring: #EF7AAB;
+  --sidebar-ring: #71717A;
 }
 
 .dark {
@@ -152,7 +152,7 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.21 0.006 285.9);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: #E2136E;
+  --primary: #1F1F22;
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.27 0.01 286);
   --secondary-foreground: oklch(0.985 0 0);
@@ -164,7 +164,7 @@
   --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(0.27 0.01 286);
   --input: oklch(0.27 0.01 286);
-  --ring: #E2136E;
+  --ring: #1F1F22;
 }
 
 @layer base {
@@ -323,9 +323,9 @@ select:not([multiple]):not([style*="appearance"]) {
   cursor: pointer;
 }
 select:not([multiple]):disabled { cursor: default; opacity: 0.6; }
-select:focus-visible { outline: 2px solid var(--color-brand-500, #C70F60); outline-offset: 1px; }
+select:focus-visible { outline: 2px solid var(--color-brand-500, #0F0F12); outline-offset: 1px; }
 input[type="checkbox"], input[type="radio"] {
-  accent-color: var(--color-brand-500, #C70F60);
+  accent-color: var(--color-brand-500, #0F0F12);
   width: 15px;
   height: 15px;
   cursor: pointer;
@@ -414,9 +414,9 @@ input[type="checkbox"], input[type="radio"] {
 /* Form settings: a checkbox drawn as the design's switch. */
 .fs-switch { appearance: none; -webkit-appearance: none; position: relative; width: 36px; height: 20px; border-radius: 10px; background: #D4DBE5; cursor: pointer; flex-shrink: 0; margin: 0; transition: background 120ms; }
 .fs-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2); transition: left 120ms; }
-.fs-switch:checked { background: #E2136E; }
+.fs-switch:checked { background: #1F1F22; }
 .fs-switch:checked::after { left: 18px; }
-.fs-switch:focus-visible { outline: 2px solid #E6659F; outline-offset: 2px; }
+.fs-switch:focus-visible { outline: 2px solid #A2A2A9; outline-offset: 2px; }
 
 /* Activity log: time, the line with its dot, then the card. */
 .tl-row { grid-template-columns: 52px 24px minmax(0, 1fr); }

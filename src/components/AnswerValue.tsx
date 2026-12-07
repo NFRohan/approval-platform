@@ -21,7 +21,7 @@ export function formatValue(raw: string | null): ReactNode {
     return (
       <span
         className="inline-flex items-center gap-1 font-medium"
-        style={{ color: "#4A6F56", fontSize: 13 }}
+        style={{ color: "#1E9B52", fontSize: 13 }}
       >
         <span style={{ fontSize: 15 }}>✓</span> Yes
       </span>

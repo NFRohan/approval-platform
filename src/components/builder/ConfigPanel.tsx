@@ -13,7 +13,7 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
       role="switch"
       aria-checked={on}
       className="cursor-pointer relative shrink-0 rounded-full"
-      style={{ width: 32, height: 18, background: on ? "#E2136E" : "#DCDCE0", transition: "background 120ms", border: "none" }}
+      style={{ width: 32, height: 18, background: on ? "#1F1F22" : "#DCDCE0", transition: "background 120ms", border: "none" }}
     >
       <span
         className="absolute rounded-full bg-white"
@@ -156,7 +156,7 @@ function FormulaEditor({
             <button
               key={v}
               onClick={() => insertRaw(v)}
-              style={{ padding: "3px 9px", fontSize: 11, borderRadius: 9999, border: "1px solid #E0EBE4", background: "#F2F6F2", color: "#283D2F", cursor: "pointer", fontFamily: "var(--font-mono, monospace)" }}
+              style={{ padding: "3px 9px", fontSize: 11, borderRadius: 9999, border: "1px solid #DAF1E4", background: "#EDFAF1", color: "#10552D", cursor: "pointer", fontFamily: "var(--font-mono, monospace)" }}
             >
               {v}
             </button>
@@ -451,8 +451,8 @@ function RoutingTab({ field, formTemplateId }: { field: PlacedField; formTemplat
     return (
       <div>
         <div style={{ padding: "12px 16px 8px" }}>
-          <div className="rounded-md flex items-center gap-2" style={{ padding: "8px 10px", background: "#F8F3EF", border: "1px solid #D5C0B2" }}>
-            <span style={{ fontSize: 11.5, color: "#835E46", lineHeight: 1.45 }}>
+          <div className="rounded-md flex items-center gap-2" style={{ padding: "8px 10px", background: "#FFF6E8", border: "1px solid #FAC38D" }}>
+            <span style={{ fontSize: 11.5, color: "#92500E", lineHeight: 1.45 }}>
               The finance approver is selected automatically based on the amount the submitter enters.
             </span>
           </div>
@@ -555,7 +555,7 @@ export function ConfigPanel({
                   color: tab === t.id ? "#0F0F12" : "#6B6B76",
                   background: "transparent",
                   border: "none",
-                  borderBottom: `2px solid ${tab === t.id ? "#E2136E" : "transparent"}`,
+                  borderBottom: `2px solid ${tab === t.id ? "#1F1F22" : "transparent"}`,
                   marginBottom: -1,
                 }}
               >

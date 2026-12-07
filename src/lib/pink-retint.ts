@@ -1,7 +1,7 @@
 // =====================================================================
 // The V4 (bKash) retint's rule for pink, as the designer shipped it.
 //
-// Pink is now the brand (#E2136E): filled buttons, the logo, badges. Every
+// Pink is now the brand (#1F1F22): filled buttons, the logo, badges. Every
 // other pink the app already used — the "Exceptional" chip, pink tones in
 // the campaign and report tables, pink text and borders — would read as a
 // second, competing brand colour, so the design turns them neutral:

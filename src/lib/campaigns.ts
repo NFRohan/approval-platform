@@ -43,8 +43,8 @@ export function attainment(c: Campaign, got: Achieved, today = new Date()) {
 }
 
 export const STATUS_STYLE: Record<Campaign["status"], { label: string; bg: string; fg: string; bd: string; dot: string }> = {
-  upcoming:     { label: "Upcoming",     bg: "#EEF4FB", fg: "#3F3F46", bd: "#E3EDF8", dot: "#E8408A" },
-  ongoing:      { label: "Ongoing",      bg: "#EEF3EF", fg: "#375340", bd: "#D5E3DA", dot: "#527B60" },
+  upcoming:     { label: "Upcoming",     bg: "#EEF4FB", fg: "#3F3F46", bd: "#E3EDF8", dot: "#3F3F46" },
+  ongoing:      { label: "Ongoing",      bg: "#E7F6EC", fg: "#1F6B3F", bd: "#C9EFD9", dot: "#2E9F5D" },
   completed:    { label: "Completed",    bg: "#F1F3F6", fg: "#27272A", bd: "#EAEAEC", dot: "#71717A" },
   discontinued: { label: "Discontinued", bg: "#F5F9FD", fg: "#27272A", bd: "#D3E3F8", dot: "#B9D0EA" },
   discarded:    { label: "Discarded",    bg: "#FDEEEC", fg: "#A3352C", bd: "#F6D3CF", dot: "#D9534A" },

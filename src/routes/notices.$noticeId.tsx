@@ -143,7 +143,7 @@ function NoticeDetailPage() {
 
         {canApprove && (
           <div className="flex gap-2 mt-5 pt-4" style={{ borderTop: "1px solid #F1F3F6" }}>
-            <button onClick={handleApprove} disabled={busy} style={{ height: 36, padding: "0 16px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "linear-gradient(180deg, #E8408A 0%, #E2136E 100%)", color: "#fff", border: "none", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>
+            <button onClick={handleApprove} disabled={busy} style={{ height: 36, padding: "0 16px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "linear-gradient(180deg, #3F3F46 0%, #1F1F22 100%)", color: "#fff", border: "none", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>
               Approve
             </button>
             <button onClick={() => setRejectOpen(true)} style={{ height: 36, padding: "0 14px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "#fff", color: "#B4372D", border: "1px solid #EAEAEC", cursor: "pointer" }}>
@@ -177,7 +177,7 @@ function NoticeDetailPage() {
               style={{ flex: 1, minWidth: 0, height: 36, padding: "0 11px", fontSize: 13, border: "1px solid #EAEAEC", borderRadius: 9, color: "#0F0F12", boxSizing: "border-box" }}
               onKeyDown={(e) => { if (e.key === "Enter") handleComment(); }}
             />
-            <button onClick={handleComment} disabled={busy} style={{ height: 36, padding: "0 16px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "linear-gradient(180deg, #E8408A 0%, #E2136E 100%)", color: "#fff", border: "none", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)", flexShrink: 0, cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>
+            <button onClick={handleComment} disabled={busy} style={{ height: 36, padding: "0 16px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "linear-gradient(180deg, #3F3F46 0%, #1F1F22 100%)", color: "#fff", border: "none", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)", flexShrink: 0, cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>
               Post
             </button>
           </div>
