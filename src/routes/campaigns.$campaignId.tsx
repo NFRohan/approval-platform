@@ -3,12 +3,13 @@ import { setCrumbLabel } from "@/lib/crumb";
 import { DateInput } from "@/components/DateInput";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, ArrowLeft, CalendarPlus, CheckCircle2, ChevronRight, Circle, FileSpreadsheet, Handshake, Megaphone, PauseCircle, Plus, Ticket, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CalendarPlus, CheckCircle2, ChevronRight, Circle, FileSpreadsheet, Handshake, PauseCircle, Plus, Ticket, XCircle } from "lucide-react";
 import { db } from "@/lib/db";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
-import { STATUS_STYLE, dmy, isoDay, lakh, money, pace, type Campaign } from "@/lib/campaigns";
+import { dmy, isoDay, lakh, money, pace, type Campaign } from "@/lib/campaigns";
 import { parseCsv } from "@/lib/hr-file";
 import { CARD16, Chip, Section } from "@/components/campaigns/Bits";
+import { CuCampHead } from "@/components/campaigns/Cu";
 import { PRIMARY } from "@/components/admin/kit";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
@@ -101,31 +102,7 @@ function CampaignPage() {
         <ArrowLeft size={14} /> Campaigns
       </Link>
 
-      <div className="flex flex-wrap items-center justify-between" style={{ gap: 14 }}>
-        <div className="flex items-center min-w-0" style={{ gap: 14 }}>
-          <span style={{ width: 52, height: 52, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-                         ...(c.status === "ongoing" ? { background: "#EEF4FB", color: "#3F3F46" } : c.status === "upcoming" ? { background: "#EEF4FB", color: "#3F3F46" } : { background: "#F3F5F8", color: "#9A9AA3" }) }}>
-            <Megaphone size={22} />
-          </span>
-          <div className="flex flex-col min-w-0" style={{ gap: 5 }}>
-            <div className="flex flex-wrap items-center" style={{ gap: 10 }}>
-              <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#0F0F12" }} data-testid="campaign-name">{c.name}</h1>
-              <span data-testid="campaign-status" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, borderRadius: 7, padding: "0 9px", lineHeight: "24px", background: STATUS_STYLE[c.status].bg, color: STATUS_STYLE[c.status].fg }}>
-                <span style={{ width: 6, height: 6, borderRadius: "50%", background: STATUS_STYLE[c.status].dot }} />{c.status === "ongoing" ? "Live" : STATUS_STYLE[c.status].label}
-              </span>
-              {c.exceptional && <Chip tone="pink" title="Approved on the exceptional route, CXO first">Exceptional approval</Chip>}
-              {c.partner && <Chip tone="indigo"><Handshake size={11} />{c.partner}</Chip>}
-            </div>
-            <span style={{ fontSize: 13, color: "#6B6B76" }}>
-              {c.team ? <>{c.team} · </> : null}{c.modality} for {c.partner ? `${c.partner} customers` : `${(c.audience ?? "").toLowerCase()}s`} · {c.product ? <>{c.product} · </> : null}{dmy(c.starts_on)} – {dmy(c.ends_on)}
-              {nfaRef && c.submission_id && <> · NFA <Link to="/status/$submissionId" params={{ submissionId: c.submission_id }} style={{ color: "#3F3F46" }}>{nfaRef}</Link></>}
-            </span>
-            <span style={{ fontSize: 13, color: "#6B6B76" }}>
-              Requested by <span style={{ color: "#0F0F12" }}>{nameOf(c.requester_id)}</span> · reviewed by <span style={{ color: "#0F0F12" }}>{nameOf(c.reviewer_id)}</span>
-            </span>
-          </div>
-        </div>
-        {mine && (
+      <CuCampHead c={c} nfa={nfaRef} who={nameOf} actions={mine && (
           <div className="flex flex-wrap" style={{ gap: 8 }}>
             {live && !pending && <button type="button" name="extend" style={btn} onClick={() => setPanel("extend")}><CalendarPlus size={14} />Extend or add budget</button>}
             {c.coupon && <button type="button" style={btn} onClick={() => setPanel("coupons")}><Ticket size={14} />Import coupons</button>}
@@ -137,8 +114,7 @@ function CampaignPage() {
               </button>
             )}
           </div>
-        )}
-      </div>
+        )} />
 
       {p.pct >= 95 && (
         <Banner tone={p.pct >= 100 ? "red" : "blue"}>

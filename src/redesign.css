@@ -19,9 +19,9 @@ button,input,select,textarea{font-family:inherit}
 /* ---------- canvas behind everything (gives the glass something to blur) ---------- */
 .app-shell{
   background:
-    radial-gradient(38% 46% at 0% 0%, rgba(222,147,181,.34) 0%, rgba(222,147,181,0) 70%),
-    radial-gradient(30% 40% at 4% 100%, rgba(178,203,186,.28) 0%, rgba(178,203,186,0) 70%),
-    radial-gradient(40% 50% at 100% 0%, rgba(232,190,209,.18) 0%, rgba(232,190,209,0) 70%),
+    radial-gradient(38% 46% at 0% 0%, rgba(182,182,187,.34) 0%, rgba(182,182,187,0) 70%),
+    radial-gradient(30% 40% at 4% 100%, rgba(155,226,185,.28) 0%, rgba(155,226,185,0) 70%),
+    radial-gradient(40% 50% at 100% 0%, rgba(190,208,232,.18) 0%, rgba(190,208,232,0) 70%),
     var(--rd-canvas);
 }
 
@@ -100,7 +100,7 @@ button,input,select,textarea{font-family:inherit}
 [role="dialog"],[role="menu"],[data-radix-popper-content-wrapper]>div{border-radius:16px}
 
 /* ---------- focus ---------- */
-:focus-visible{outline:2px solid rgba(226,19,110,.5);outline-offset:2px}
+:focus-visible{outline:2px solid rgba(31,31,34,.5);outline-offset:2px}
 
 /* ---------- scrollbars ---------- */
 .scroll-thin{scrollbar-width:thin;scrollbar-color:#DCDCE0 transparent}
@@ -175,7 +175,7 @@ button,input,select,textarea{font-family:inherit}
   box-shadow:0 1px 2px rgba(40,16,27,.05)!important;transition:box-shadow .15s,background-color .15s}
 .app-main :is(section,.bg-white,[style*="background: rgb(255, 255, 255)"]:not(button):not(a),.rd-toolbar,[role=dialog]) :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([style*="background: transparent"]):not(.bg-transparent):not([style*="dashed"]){
   background-color:#F3F5F8!important;box-shadow:none!important}
-.app-main :is(input,select,textarea):not([type=checkbox]):not([type=radio]):focus{background-color:#FFFFFF!important;box-shadow:0 0 0 3px rgba(226,19,110,.18),0 0 0 1px rgba(226,19,110,.45)!important;outline:none!important}
+.app-main :is(input,select,textarea):not([type=checkbox]):not([type=radio]):focus{background-color:#FFFFFF!important;box-shadow:0 0 0 3px rgba(31,31,34,.18),0 0 0 1px rgba(31,31,34,.45)!important;outline:none!important}
 .app-main select[style*="dashed"]{border-color:#CFDFF1!important;color:#3F3F46!important;background-color:#F5F9FD!important}
 /* search boxes built as a wrapper + bare input */
 .app-main :is(div,label):has(> input[style*="background: transparent"],> input.bg-transparent)[style*="border: 1px solid"]{
@@ -241,7 +241,7 @@ button,input,select,textarea{font-family:inherit}
 .app-main :is(section,.bg-white,[style*="background: rgb(255, 255, 255)"]:not(button):not(a)) [role=tablist]>[role=tab][data-state=active],
 .app-main :is(section,.bg-white,[style*="background: rgb(255, 255, 255)"]:not(button):not(a)) [role=tablist]>[role=tab][aria-selected=true]{background:#FFFFFF!important;color:#0F0F12!important;box-shadow:0 1px 2px rgba(40,16,27,.08)!important}
 /* segmented toggles built from buttons inside cards (e.g. Timeline / Process map) */
-.app-main section [style*="background: rgb(226,19,110)"][style*="border-radius"]:is(button):not(.primary-action):not([type=submit]){}
+.app-main section [style*="background: rgb(31,31,34)"][style*="border-radius"]:is(button):not(.primary-action):not([type=submit]){}
 
 /* --- Form Builder: one tidy header row --- */
 .app-main .shrink-0 > div.flex-wrap[style*="border-radius: 14px"]{border-color:transparent!important;border-radius:18px!important;padding:12px 14px 12px 20px!important;box-shadow:0 1px 2px rgba(40,16,27,.04)!important}
@@ -249,8 +249,8 @@ button,input,select,textarea{font-family:inherit}
 .app-main div.flex-wrap[style*="flex: 1 1 220px"][style*="justify-content: flex-end"]>button{white-space:nowrap}
 
 /* --- Submission status: approved steps as soft tinted tiles --- */
-.app-main div[style*="border: 1px solid rgb(209,225,214)"]{border-color:transparent!important;background:#F4F7F4!important;border-radius:14px!important}
-.app-main div[style*="border: 1px solid rgb(209,225,214)"] [style*="border-top"],.app-main div[style*="border: 1px solid rgb(209,225,214)"] [style*="border-bottom"]{border-color:rgba(55,83,64,.12)!important}
+.app-main div[style*="border: 1px solid rgb(191,243,213)"]{border-color:transparent!important;background:#F0F9F3!important;border-radius:14px!important}
+.app-main div[style*="border: 1px solid rgb(191,243,213)"] [style*="border-top"],.app-main div[style*="border: 1px solid rgb(191,243,213)"] [style*="border-bottom"]{border-color:rgba(31,107,63,.12)!important}
 .app-main div.flex.gap-2.mt-3.flex-wrap:has(> input + input + button)>input{flex:1 1 100%;min-width:0}
 
 /* --- small stat tiles (e.g. Email) as clean cards --- */
@@ -265,7 +265,7 @@ button,input,select,textarea{font-family:inherit}
 @media (max-width:999.98px){.deleg-row{grid-template-columns:1fr auto}.deleg-row>:nth-child(n+2):not(:last-child){display:none}.deleg-head{display:none}}
 .deleg-modal .deleg-label{font-size:12.5px;font-weight:500;color:#3F3F46}
 .deleg-modal :is(input:not([type=checkbox]):not([type=radio]),select,textarea){height:40px;border:0!important;border-radius:10px!important;background-color:#F3F5F8!important;box-shadow:none!important;padding:0 12px}
-.deleg-modal :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{background-color:#FFFFFF!important;box-shadow:0 0 0 3px rgba(226,19,110,.18),0 0 0 1px rgba(226,19,110,.45)!important;outline:none}
+.deleg-modal :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{background-color:#FFFFFF!important;box-shadow:0 0 0 3px rgba(31,31,34,.18),0 0 0 1px rgba(31,31,34,.45)!important;outline:none}
 /* leaver hand-over inside its modal: no inner card */
 .leaver-modal .bg-white.mt-8{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
 .leaver-modal .bg-white.mt-8>div:first-child,.leaver-modal .bg-white.mt-8>p{display:none}
@@ -287,7 +287,7 @@ button,input,select,textarea{font-family:inherit}
 .rd-overlay[data-state=open]{animation:rdFadeIn .2s ease-out both}
 .rd-overlay[data-state=closed]{animation:rdFadeOut .15s ease-in both}
 .rd-dialog{border:0!important;border-radius:20px!important;background:#FFFFFF;
-  box-shadow:0 0 0 1px rgba(40,16,27,.04),0 24px 64px -16px rgba(80,30,52,.28),0 4px 12px -4px rgba(80,30,52,.08)!important}
+  box-shadow:0 0 0 1px rgba(40,16,27,.04),0 24px 64px -16px rgba(24,24,26,.28),0 4px 12px -4px rgba(24,24,26,.08)!important}
 .rd-dialog[data-state=open]{animation:rdRise .24s cubic-bezier(.2,.8,.2,1) both}
 .rd-dialog[data-state=closed]{animation:rdSink .14s ease-in both}
 @keyframes rdFadeIn{from{opacity:0}to{opacity:1}}
@@ -296,8 +296,8 @@ button,input,select,textarea{font-family:inherit}
 @keyframes rdSink{from{opacity:1;transform:none}to{opacity:0;transform:translateY(6px) scale(.985)}}
 @media (prefers-reduced-motion:reduce){.rd-overlay,.rd-dialog{animation:none!important}}
 .rd-dialog :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){border:0!important;border-radius:10px!important;background-color:#F3F5F8!important;box-shadow:none!important;outline:none!important}
-.rd-dialog :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{background-color:#FFFFFF!important;box-shadow:0 0 0 3px rgba(226,19,110,.18),0 0 0 1px rgba(226,19,110,.45)!important}
-.rd-dialog button:is([style*="border: 1px solid"],[class*="border"]):not([style*="background: rgb(74"]):not([style*="background: rgb(180"]):not([style*="background: rgb(185"]){border-color:transparent!important;background:#F2F4F7!important;border-radius:10px!important}
+.rd-dialog :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{background-color:#FFFFFF!important;box-shadow:0 0 0 3px rgba(31,31,34,.18),0 0 0 1px rgba(31,31,34,.45)!important}
+.rd-dialog button:is([style*="border: 1px solid"],[class*="border"]):not([style*="background: rgb(74"]):not([style*="background: rgb(180"]):not([style*="background: rgb(185"]){border-color:transparent!important;background:#FFFFFF!important;border:1px solid #E3E4E8!important;border-radius:8px!important}
 .rd-dialog button{border-radius:10px!important;min-height:36px}
 
 /* =====================================================================
@@ -312,7 +312,7 @@ button,input,select,textarea{font-family:inherit}
 .app-main :is(button,a)[style*="border: 1px solid"]:not([role=tab]):not(.primary-action):is([style*="background: rgb(255, 255, 255)"],[style*="background: white"]):not(:is(section,.bg-white,[style*="background: rgb(255, 255, 255)"]:not(button):not(a)) *){
   border-color:#E1E6EE!important}
 .rd-btn-secondary{background:#FFFFFF!important;color:#27272A!important;border:1px solid #DCE3EC!important;box-shadow:0 1px 2px rgba(40,16,27,.06)!important}
-.rd-btn-secondary:hover{background:#F7F9FC!important;border-color:#E1CBD5!important}
+.rd-btn-secondary:hover{background:#F7F9FC!important;border-color:#CBD5E1!important}
 .rd-header-actions{margin-left:auto}
 
 /* ---------- dropdowns (native selects) ---------- */
@@ -330,7 +330,7 @@ button,input,select,textarea{font-family:inherit}
 /* ---------- menus, popovers, select lists ---------- */
 [role=menu],[role=listbox],[data-radix-popper-content-wrapper] > [role=dialog]{
   border:0!important;border-radius:14px!important;padding:6px!important;background:#FFFFFF!important;
-  box-shadow:0 0 0 1px rgba(40,16,27,.05),0 16px 40px -12px rgba(80,30,52,.24)!important;animation:rdPop .16s cubic-bezier(.2,.8,.2,1) both}
+  box-shadow:0 0 0 1px rgba(40,16,27,.05),0 16px 40px -12px rgba(24,24,26,.24)!important;animation:rdPop .16s cubic-bezier(.2,.8,.2,1) both}
 [role=menuitem],[role=option],[role=menuitemcheckbox],[role=menuitemradio]{border-radius:9px!important;padding:8px 10px!important;font-size:13.5px!important;color:#27272A!important;cursor:pointer}
 [role=menuitem]:is(:hover,[data-highlighted]),[role=option]:is(:hover,[data-highlighted]){background:#F2F4F7!important;color:#0F0F12!important}
 [role=menu] [role=separator]{background:#EEF0F4!important;margin:4px 2px!important}
@@ -340,7 +340,7 @@ button,input,select,textarea{font-family:inherit}
 :is(.app-main,.rd-dialog) input:is([type=checkbox],[type=radio]){accent-color:#E2136E;width:16px;height:16px;cursor:pointer}
 
 /* ---------- toasts ---------- */
-[data-sonner-toast]{border:0!important;border-radius:14px!important;box-shadow:0 0 0 1px rgba(40,16,27,.05),0 16px 40px -12px rgba(80,30,52,.24)!important;font-family:var(--font-sans)!important}
+[data-sonner-toast]{border:0!important;border-radius:14px!important;box-shadow:0 0 0 1px rgba(40,16,27,.05),0 16px 40px -12px rgba(24,24,26,.24)!important;font-family:var(--font-sans)!important}
 
 /* ---------- notice form inside its modal ---------- */
 .notice-modal .max-w-2xl{max-width:none!important;padding:0!important;margin:0!important}
@@ -394,7 +394,7 @@ a.rep-row:hover{background:#F7F8FA}
 .app-main article.form-row>div:first-child>div:first-child>span:last-child{background:transparent!important;padding:0!important;color:#6B6B76!important}
 .app-main article.form-row>div:last-child{border-top:0!important;background:transparent!important;padding:0 20px 0 0!important;flex-shrink:0;gap:8px!important}
 .app-main article.form-row>div:last-child>a{flex:none!important;padding:0 18px!important;height:36px!important;border-radius:10px!important}
-.app-main article.form-row>div:last-child button[aria-haspopup]{border:0!important;background:#F2F4F7!important;border-radius:10px!important;height:36px!important;width:36px!important}
+.app-main article.form-row>div:last-child button[aria-haspopup]{border:0!important;background:#FFFFFF!important;border:1px solid #E3E4E8!important;border-radius:8px!important;height:36px!important;width:36px!important}
 .app-main article.form-row [role=menu]{bottom:auto!important;top:42px!important}
 .app-main article.form-row.form-row.form-row{box-shadow:none!important;border-radius:0!important}
 .app-main article.form-row.form-row.form-row:first-child{border-radius:20px 20px 0 0!important}
@@ -460,7 +460,7 @@ a.rep-row:hover{background:#F7F8FA}
 .cl-nav-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cl-count{font-size:12px;padding:0 8px;line-height:20px;border-radius:999px;background:#EEF1F5;color:#6B6B76}
 .cl-nav button[data-active] .cl-count{background:rgba(255,255,255,.22);color:#FFFFFF}
-.cl-unsaved{width:7px;height:7px;border-radius:50%;background:#B1886D}
+.cl-unsaved{width:7px;height:7px;border-radius:50%;background:#E38F3B}
 .cl-layout>section{margin:0!important}
 .cl-layout>section>div:last-child>.flex-col>.flex.items-center:has(textarea){counter-increment:clitem;gap:8px!important;padding:4px 0}
 .cl-layout>section>div:last-child>.flex-col{counter-reset:clitem}
@@ -477,9 +477,9 @@ a.rep-row:hover{background:#F7F8FA}
 .app-main .lrow>span:nth-child(3){flex-direction:row!important;align-items:center!important;flex-wrap:wrap;gap:6px!important}
 .app-main .lrow>span:nth-child(3)>span{border-radius:999px!important;line-height:24px!important}
 .app-main .lrow a.truncate{font-size:14.5px!important}
-.app-main .lrow>span:last-child a{border:0!important;background:#F2F4F7!important;border-radius:10px!important}
-.app-main .lrow>span:last-child button{border:0!important;background:#F2F4F7!important;border-radius:10px!important}
-.app-main .lrow[style*="border-left"],.app-main [style*="box-shadow: rgb(15, 15, 18) 3px 0px 0px inset"]{box-shadow:inset 3px 0 0 #B1886D!important}
+.app-main .lrow>span:last-child a{border:0!important;background:#FFFFFF!important;border:1px solid #E3E4E8!important;border-radius:8px!important}
+.app-main .lrow>span:last-child button{border:0!important;background:#FFFFFF!important;border:1px solid #E3E4E8!important;border-radius:8px!important}
+.app-main .lrow[style*="border-left"],.app-main [style*="box-shadow: rgb(15, 15, 18) 3px 0px 0px inset"]{box-shadow:inset 3px 0 0 #E38F3B!important}
 .app-main .c-top>div{border:0!important;border-radius:18px!important}
 
 /* ---------- Calendar: calmer days ---------- */
@@ -491,7 +491,7 @@ a.rep-row:hover{background:#F7F8FA}
 /* ---------- Calendar: borderless day cells ---------- */
 .app-main div.grid[style*="repeat(7, 1fr)"] > button{border:0!important;border-radius:8px!important;height:30px!important;font-size:12px!important;box-shadow:none!important}
 .app-main div.grid[style*="repeat(7, 1fr)"] > button[style*="background: rgb(255, 255, 255)"],.app-main div.grid[style*="repeat(7, 1fr)"] > button:not([style*="background"]){background:transparent!important}
-.app-main div.grid[style*="repeat(7, 1fr)"] > button[style*="dashed"]{border:0!important;box-shadow:inset 0 0 0 1px rgba(177,136,109,.5)!important}
+.app-main div.grid[style*="repeat(7, 1fr)"] > button[style*="dashed"]{border:0!important;box-shadow:inset 0 0 0 1px rgba(227,143,59,.5)!important}
 .app-main div.grid[style*="repeat(7, 1fr)"] > button:hover{background:#EEF4FB!important}
 .app-main section.rounded-xl.bg-white:has(> div.grid[style*="repeat(7, 1fr)"]){border:0!important;border-radius:18px!important;padding:14px 14px 12px!important}
 .app-main div.grid.gap-3[style*="minmax(232px, 1fr)"]{gap:12px!important}
@@ -506,7 +506,7 @@ a.rep-row:hover{background:#F7F8FA}
 
 /* ---------- Campaigns: keep flagged rows aligned ---------- */
 .app-main .lrow{padding-left:14px!important;padding-right:4px!important;margin-left:0!important;border-left:3px solid transparent!important}
-.app-main .lrow[style*="border-left"]:not([style*="border-left: medium"]){border-left-color:#B1886D!important}
+.app-main .lrow[style*="border-left"]:not([style*="border-left: medium"]){border-left-color:#E38F3B!important}
 .app-main .c-filters input,.app-main input[aria-label="Find a campaign"],.app-main label:has(> input[placeholder^="Find a campaign"]){min-width:220px}
 .app-main article.form-row:has([role=menu]){position:relative;z-index:30}
 .app-main article.form-row [role=menu]{z-index:40}
@@ -517,11 +517,11 @@ a.rep-row:hover{background:#F7F8FA}
 .app-main .lrow.lrow{background:#FFFFFF;border-radius:18px;border:0!important;border-bottom:0!important;padding:18px 20px 18px 22px!important;
   box-shadow:0 1px 2px rgba(40,16,27,.04),0 6px 18px -10px rgba(40,16,27,.08);transition:box-shadow .15s,transform .15s;position:relative}
 .app-main .lrow.lrow:hover{box-shadow:0 1px 2px rgba(40,16,27,.05),0 12px 28px -12px rgba(40,16,27,.16)}
-.app-main .lrow.lrow[style*="border-left"]:not([style*="border-left: medium"]){border-left:0!important;box-shadow:inset 4px 0 0 #B1886D,0 1px 2px rgba(40,16,27,.04),0 6px 18px -10px rgba(40,16,27,.08)}
+.app-main .lrow.lrow[style*="border-left"]:not([style*="border-left: medium"]){border-left:0!important;box-shadow:inset 4px 0 0 #E38F3B,0 1px 2px rgba(40,16,27,.04),0 6px 18px -10px rgba(40,16,27,.08)}
 .app-main .lrow>span:nth-child(2){gap:6px!important}
 .app-main .lrow>span:nth-child(2)>span.truncate{white-space:nowrap}
 .app-main .lrow.lrow{margin:0!important}
-.app-main .lrow.lrow[style*="inset"]{box-shadow:inset 4px 0 0 #B1886D,0 1px 2px rgba(40,16,27,.04),0 6px 18px -10px rgba(40,16,27,.08)!important}
+.app-main .lrow.lrow[style*="inset"]{box-shadow:inset 4px 0 0 #E38F3B,0 1px 2px rgba(40,16,27,.04),0 6px 18px -10px rgba(40,16,27,.08)!important}
 .app-main .lrow.lrow:not([style*="inset"]){box-shadow:0 1px 2px rgba(40,16,27,.04),0 6px 18px -10px rgba(40,16,27,.08)!important}
 .app-main .lrow.lrow:not([style*="inset"]):hover{box-shadow:0 1px 2px rgba(40,16,27,.05),0 12px 28px -12px rgba(40,16,27,.16)!important}
 
@@ -543,11 +543,11 @@ a.rep-row:hover{background:#F7F8FA}
    COMPACT PINK BUTTONS (less colour on screen)
    ===================================================================== */
 :is(.app-main,.rd-dialog,.app-topbar) :is(button,a):is(
-  [style*="background: rgb(226, 19, 110)"],[style*="background: linear-gradient(rgb(232, 64, 138)"],[style*="background: linear-gradient(180deg, rgb(232"],
+  [style*="background: rgb(31, 31, 34)"],[style*="background: linear-gradient(rgb(232, 64, 138)"],[style*="background: linear-gradient(180deg, rgb(232"],
   [style*="background: rgb(199, 15, 96)"],[style*="background: rgb(232, 64, 138)"],.primary-action){
   height:32px!important;min-height:32px!important;padding:0 12px!important;font-size:13px!important;border-radius:9px!important;gap:6px!important;
   flex:none!important;width:auto!important;box-shadow:none!important}
-:is(.app-main,.rd-dialog,.app-topbar) :is(button,a):is([style*="background: rgb(226, 19, 110)"],.primary-action) svg{width:14px;height:14px}
+:is(.app-main,.rd-dialog,.app-topbar) :is(button,a):is([style*="background: rgb(31, 31, 34)"],.primary-action) svg{width:14px;height:14px}
 /* header actions a touch smaller too */
 .rd-header-actions :is(button,a),.an-exports button{height:34px!important;padding:0 12px!important;font-size:13px!important}
 /* repeated per-row actions: compact */
@@ -561,6 +561,435 @@ a.rep-row:hover{background:#F7F8FA}
 /* admin sign-off buttons compact */
 .app-main section[aria-label="Needs an administrator"] button{height:32px!important;padding:0 12px!important;font-size:13px!important}
 
+/* =====================================================================
+   CLICKUP LAYER v2 — ClickUp structure & sizing, our own colours, radius and (no) strokes
+   ===================================================================== */
+:root{--font-sans:Inter,"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--default-font-family:Inter,"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cu-ink:#202020;--cu-ink2:#5F6672;--cu-mute:#3F3F45;--cu-soft:rgba(40,16,27,.06)}
+html,body{font-family:var(--font-sans);font-size:14px}
+
+/* sidebar: same glass, ClickUp density + behaviour */
+html body .glass-sidebar nav{gap:14px!important}
+html body .glass-sidebar nav button:not(.cu-sec){height:32px!important;font-size:14px!important}
+html body .glass-sidebar nav button:not(.cu-sec) .cu-star{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;
+  color:#9AA1AD;opacity:0;transition:opacity .12s,background .12s;flex-shrink:0}
+html body .glass-sidebar nav button:not(.cu-sec):hover .cu-star,html body .glass-sidebar nav .cu-star:focus-visible{opacity:1}
+html body .glass-sidebar nav .cu-star:hover{background:rgba(15,15,18,.06);color:#3F3F46}
+html body .glass-sidebar nav .cu-star[data-on]{color:#E38E38}
+html body .glass-sidebar nav .cu-star[data-on] svg{fill:currentColor}
+html body .glass-sidebar nav button:not(.cu-sec):has(.cu-star) > span.truncate{flex:1}
+.cu-sec{display:flex;align-items:center;gap:6px;height:28px;width:100%;padding:0 8px;border:0;background:transparent!important;cursor:pointer;
+  font-size:13px!important;font-weight:500;color:#6B6F76!important;border-radius:6px;text-align:left;box-shadow:none!important}
+.cu-sec:hover{background:rgba(15,15,18,.04)!important;color:#27272A!important}
+.cu-sec-chev{transform:rotate(90deg);transition:transform .15s;color:#9AA1AD;opacity:.0}
+.cu-sec:hover .cu-sec-chev,.cu-group[data-shut] .cu-sec-chev{opacity:1}
+.cu-group[data-shut] .cu-sec-chev{transform:rotate(0)}
+
+/* type, ClickUp scale */
+html body .app-main h1{font-size:20px!important;font-weight:600!important;letter-spacing:-.01em!important}
+html body .app-main h2{font-size:15px!important;font-weight:600!important}
+
+/* compact controls: 32px, sizes only (colours/radius stay ours) */
+html body :is(.app-main,.rd-dialog) :is(button,a):is(.primary-action,[style*="background: rgb(31, 31, 34)"]){height:32px!important;font-size:13.5px!important;font-weight:500!important;padding:0 12px!important}
+html body .rd-btn-secondary,html body .an-exports button,html body .doc-more-btn{height:32px!important;font-size:13.5px!important}
+html body :is(.app-main,.rd-dialog) select:not([multiple]){min-height:32px!important;height:32px;font-size:13.5px}
+
+/* page tabs: ClickUp underline views */
+html body .app-main nav:has(> .approvals-tab),html body .app-main > div > div > [role=tablist]:not(section [role=tablist]),html body .app-main .page-enter [role=tablist][aria-label=View]{
+  display:flex!important;width:100%;background:transparent!important;padding:0!important;border-radius:0!important;gap:18px!important;border:0!important;border-bottom:1px solid rgba(40,16,27,.08)!important;box-shadow:none!important}
+html body .app-main .approvals-tab,html body .app-main .page-enter [role=tablist][aria-label=View] > [role=tab]{background:transparent!important;color:var(--cu-ink2)!important;border-radius:0!important;height:38px!important;padding:0 2px!important;
+  box-shadow:inset 0 -2px 0 transparent!important;font-weight:500!important}
+html body .app-main .approvals-tab[data-active],html body .app-main .page-enter [role=tablist][aria-label=View] > [role=tab]:is([aria-selected=true],[data-state=active]){color:var(--cu-ink)!important;box-shadow:inset 0 -2px 0 #E2136E!important;background:transparent!important}
+html body .app-main .approvals-tab span{background:rgba(40,16,27,.06)!important;color:var(--cu-ink2)!important}
+
+/* List / Board switch */
+.cu-viewtabs{display:flex;gap:18px;border-bottom:1px solid rgba(40,16,27,.08);margin:-4px 0 4px}
+.cu-viewtab{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 2px;border:0;background:transparent;color:var(--cu-ink2);font-size:14px;font-weight:500;cursor:pointer}
+#root .app-main .cu-viewtabs{background:transparent!important;padding:0!important;border-radius:0!important;border:0!important;border-bottom:1px solid rgba(40,16,27,.08)!important;box-shadow:none!important}
+#root .app-main .cu-viewtabs .cu-viewtab{background:transparent!important;color:var(--cu-ink2)!important;box-shadow:inset 0 -2px 0 transparent!important;height:36px!important;padding:0 2px!important;border-radius:0!important;border:0!important}
+#root .app-main .cu-viewtabs .cu-viewtab[data-active]{color:var(--cu-ink)!important;box-shadow:inset 0 -2px 0 #E2136E!important}
+#root .app-main .cu-viewtabs .cu-viewtab:hover{color:var(--cu-ink)!important}
+
+/* board — tinted lanes on our canvas, white borderless cards */
+.cu-board{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;align-items:flex-start}
+#root .cu-col{flex:0 0 280px;background:rgba(255,255,255,.5)!important;border:0!important;border-radius:20px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)!important;
+  padding:10px;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 260px)}
+.cu-col-head{display:flex;align-items:center;gap:8px;padding:4px 4px 2px}
+.cu-col-count{font-size:13px;color:var(--cu-mute);font-weight:500}
+.cu-col-body{display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+#root .cu-card{display:flex;flex-direction:column;gap:6px;padding:14px;background:#FFFFFF;border:0!important;border-radius:14px!important;text-decoration:none;color:var(--cu-ink);
+  box-shadow:0 1px 2px rgba(40,16,27,.04),0 8px 24px -12px rgba(40,16,27,.08)!important;transition:box-shadow .15s,transform .15s}
+#root .cu-card:hover{box-shadow:0 2px 4px rgba(40,16,27,.05),0 14px 28px -12px rgba(40,16,27,.16)!important;transform:translateY(-1px)}
+.cu-card-title{font-size:14px;font-weight:500;line-height:1.35}
+.cu-card-ref{font-size:12.5px;color:var(--cu-mute);font-variant-numeric:tabular-nums}
+.cu-card-meta{display:flex;align-items:center;gap:8px;margin-top:2px;font-size:12.5px;color:var(--cu-ink2)}
+.cu-card-date{display:inline-flex;align-items:center;gap:4px}
+.cu-card-prio{padding:1px 7px;border-radius:6px;background:#F5F0EC;color:#AA6118;font-weight:500}
+.cu-card-prio[data-p=urgent]{background:#FEF2F2;color:#B91C1C}
+.cu-card-who{margin-left:auto;width:24px;height:24px;border-radius:50%;background:#EEF4FB;color:var(--cu-ink2);font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.cu-col-empty{font-size:12.5px;color:var(--cu-mute);padding:10px 6px}
+
+/* request page as a task: activity rail is its own card */
+@media (min-width:1024px){
+  html body .cu-task-grid{grid-template-columns:minmax(0,1fr) 400px!important;gap:20px!important}
+  html body .cu-activity{position:sticky;top:0;align-self:start;max-height:calc(100vh - 96px)}
+}
+#root .cu-activity{display:flex;flex-direction:column;background:#FFFFFF;border-radius:20px;padding:18px 20px;
+  box-shadow:0 1px 2px rgba(40,16,27,.04),0 8px 24px -12px rgba(40,16,27,.08)}
+#root .app-main .cu-activity > section{border:0!important;border-radius:0!important;margin:0!important;background:transparent!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+#root .cu-activity > section[data-testid=activity-feed]{flex:1;overflow-y:auto}
+#root .cu-activity > section[data-testid=activity-feed] > div:first-child{padding:0 0 12px!important;border:0!important;font-size:15px!important;font-weight:600!important}
+#root .cu-activity > section[data-testid=activity-feed] li{padding:10px 0!important;border-top:0!important;font-size:13.5px}
+#root .cu-activity > section[data-testid=activity-feed] li > div{flex-wrap:nowrap!important;align-items:flex-start!important}
+#root .cu-activity > section[data-testid=activity-feed] li > div > span{font-size:12px!important;white-space:nowrap;padding-top:2px}
+#root .cu-activity > section[data-testid=activity-feed] li > div > div > span:nth-child(2){display:none}
+.cu-sec{padding:0 10px!important;justify-content:space-between}
+.cu-sec .cu-sec-chev{order:2}
+
+/* =====================================================================
+   TASK VIEW — a request reads like a ClickUp task (our colours)
+   ===================================================================== */
+.cu-av{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:600;letter-spacing:.02em;flex-shrink:0;box-shadow:0 0 0 2px #fff;line-height:1}
+.cu-av-dot{position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.cu-av-more{background:#E4E7EC!important;color:#EC5E9A!important;font-size:11px}
+.cu-stack{display:inline-flex;align-items:center}
+.cu-stack > .cu-av + .cu-av{margin-left:-6px}
+.cu-sub{font-size:12.5px;color:#7A7F8C;line-height:1.35}
+
+#root .cu-th{background:#FFFFFF;border-radius:20px;padding:20px 24px 18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(40,16,27,.04),0 8px 24px -12px rgba(40,16,27,.08)!important;border:0!important}
+.cu-th-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:32px}
+.cu-th-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;background:#F2F4F7;color:#3F3F46;font-size:13px;font-weight:500}
+.cu-th-ref{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:#7A7F8C;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#root .app-main h1.cu-th-title{font-size:26px!important;font-weight:600!important;letter-spacing:-.02em!important;line-height:1.25!important;margin:14px 0 16px!important;color:#0F0F12!important}
+.cu-th-tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:6px;font-size:12.5px;background:#F5F0EC;color:#985716}
+.cu-props{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;row-gap:2px}
+@media (max-width:900px){.cu-props{grid-template-columns:1fr}}
+.cu-prop{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;min-height:40px;font-size:14px;color:#18181B}
+.cu-prop-k{display:inline-flex;align-items:center;gap:9px;color:#7A7F8C;font-size:13.5px}
+.cu-prop-k svg{color:#9AA1AD}
+.cu-prop-v{min-width:0}
+
+/* approval steps as subtasks */
+#root section[data-testid=approval-progress] > div:last-child{padding:0!important}
+.cu-steps-sum{display:flex;align-items:center;gap:12px;padding:12px 18px 4px;font-size:13px;color:#7A7F8C}
+.cu-steps-bar{width:120px;height:5px;border-radius:99px;background:#EEF1F5;overflow:hidden}
+.cu-steps-bar i{display:block;height:100%;background:#3C5946;border-radius:99px}
+.cu-steps-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) 118px 150px;align-items:center;gap:14px;padding:10px 18px;font-size:14px;color:#18181B}
+.cu-steps-head{font-size:12.5px;color:#9A9AA3;padding-top:10px;padding-bottom:8px}
+.cu-steps-item{border-top:1px solid #F1F3F6}
+.cu-steps-item:hover{background:#FAFBFC}
+.cu-steps-name{display:flex;align-items:center;gap:10px;min-width:0}
+.cu-steps-note{margin:-4px 18px 10px 45px;font-size:13px;color:#EC5E9A;background:#F5F7FA;border-radius:8px;padding:7px 10px}
+@media (max-width:900px){.cu-steps-row{grid-template-columns:1fr 1fr}.cu-steps-head{display:none}}
+
+/* activity stream + comments */
+@media (min-width:1024px){#root .cu-activity{max-height:calc(100vh - 120px)}}
+#root .cu-activity{padding:16px 18px 14px!important}
+#root .cu-activity > section[data-testid=activity-feed]{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden!important}
+#root .cu-activity > section[data-testid=activity-feed] > div:first-child{padding:0 0 6px!important}
+.cu-feed{overflow-y:auto;flex:1;min-height:120px;padding-right:2px}
+.cu-feed-day{display:flex;align-items:center;gap:10px;margin:14px 0 6px;font-size:12.5px;color:#EC5E9A;font-weight:500}
+.cu-feed-day::before,.cu-feed-day::after{content:"";flex:1;height:1px;background:#EEF0F4}
+.cu-feed-day span{padding:3px 10px;border-radius:99px;background:#F5F7FA}
+.cu-feed-act{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;font-size:13.5px;color:#EC5E9A;line-height:1.45}
+.cu-feed-act b,.cu-feed-meta b{font-weight:500;color:#18181B}
+.cu-feed-time{font-size:12px;color:#9A9AA3;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cu-feed-note{display:flex;gap:10px;padding:8px 0}
+.cu-feed-meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#9A9AA3}
+.cu-feed-bubble{margin-top:4px;padding:9px 12px;border-radius:4px 12px 12px 12px;background:#EEF4FB;font-size:13.5px;color:#18181B;white-space:pre-wrap;line-height:1.45}
+#root .cu-composer{margin-top:10px;border-radius:14px;background:#F5F7FA;padding:10px 10px 8px;border:0!important;box-shadow:none!important}
+#root .cu-composer textarea{width:100%;resize:none;border:0!important;background:transparent!important;box-shadow:none!important;outline:none;font-size:14px;padding:2px 4px!important;min-height:40px;color:#18181B}
+.cu-composer-bar{display:flex;justify-content:flex-end}
+#root .cu-composer-send{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:8px;border:0;background:#E2136E;color:#fff;font-size:13px;font-weight:500;cursor:pointer}
+#root .cu-composer-send:disabled{opacity:.45;cursor:default}
+
+/* task modal (ClickUp opens tasks over the list) */
+.cu-tm-overlay{position:fixed;inset:0;z-index:45;background:rgba(226,231,238,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:cuFade .18s ease-out}
+.cu-taskmodal{position:absolute;inset:20px 28px;margin:0 auto;max-width:1400px;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;
+  background:linear-gradient(180deg,#EDF0F5 0%,#F2F4F7 220px,#F3F4F7 100%);box-shadow:0 2px 6px rgba(40,16,27,.06),0 30px 80px -24px rgba(40,16,27,.28);animation:cuRise .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes cuFade{from{opacity:0}to{opacity:1}}
+@keyframes cuRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cu-tm-bar{display:flex;align-items:center;gap:6px;height:52px;padding:0 14px;background:rgba(255,255,255,.75);border-bottom:1px solid rgba(40,16,27,.06);flex-shrink:0}
+.cu-tm-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:32px;height:32px;border-radius:8px;border:0;background:transparent;color:#3F3F46;cursor:pointer;font-size:13.5px}
+.cu-tm-btn:hover:not(:disabled){background:rgba(15,15,18,.06)}
+.cu-tm-btn:disabled{opacity:.35;cursor:default}
+.cu-tm-wide{width:auto;padding:0 10px}
+.cu-tm-pos{font-size:13px;color:#7A7F8C;margin-left:4px;font-variant-numeric:tabular-nums}
+.cu-tm-body{flex:1;overflow:auto}
+.cu-taskmodal .cu-back{display:none!important}
+.cu-taskmodal .cu-activity{top:16px!important}
+@media (min-width:1024px){.cu-taskmodal .cu-activity{max-height:calc(100vh - 140px)!important}}
+#root h1.cu-th-title,html body .app-main h1.cu-th-title{font-size:26px!important;font-weight:600!important;letter-spacing:-.02em!important;line-height:1.25!important;margin:14px 0 16px!important;color:#0F0F12!important}
+.cu-taskmodal .cu-tm-body.app-main{background:transparent!important}
+
+/* =====================================================================
+   CLICKUP V3 — flat frame, ClickUp sidebar & top bar, black accent, 28px buttons
+   ===================================================================== */
+#root .app-shell{background:#F7F7F7!important;background-image:none!important}
+#root .app-shell::before,#root .app-shell::after{display:none!important}
+/* sidebar: flat, part of the frame */
+#root .glass-sidebar{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;margin:0!important;padding:10px 8px 10px 10px!important}
+#root .glass-sidebar > div:first-child{padding:4px 6px 10px!important}
+#root .glass-sidebar nav{gap:12px!important;margin:0!important}
+#root .glass-sidebar nav button:not(.cu-sec){height:30px!important;border-radius:6px!important;font-size:14px!important;color:#3B3B40!important;background:transparent!important;box-shadow:none!important;border:0!important;padding:0 8px!important}
+#root .glass-sidebar nav button:not(.cu-sec):hover{background:rgba(0,0,0,.045)!important}
+#root .glass-sidebar nav button:not(.cu-sec)[aria-current=page],#root .glass-sidebar nav button:not(.cu-sec)[data-active],#root .glass-sidebar nav button:not(.cu-sec).active{background:#EBEBEB!important;color:#111!important;font-weight:500!important}
+#root .glass-sidebar nav button svg{color:#6B6B72!important}
+#root .glass-sidebar nav button > span:last-child:not(.cu-star):not(.truncate){background:transparent!important;color:#7A7A80!important;font-size:12.5px!important;font-weight:500!important;min-width:0!important;padding:0!important;box-shadow:none!important}
+#root .glass-sidebar .cu-sec{font-size:12.5px!important;color:#7A7A80!important;height:26px!important;padding:0 8px!important}
+#root .glass-sidebar > div:last-child{background:transparent!important;box-shadow:none!important;border:0!important;border-top:1px solid #E8E8E8!important;border-radius:0!important;padding-top:10px!important}
+/* main column: one white-framed panel like ClickUp */
+#root .app-shell > div.flex-1{margin:8px 8px 8px 0!important;border-radius:12px!important;background:#F5F6F8!important;border:1px solid #E6E6E8!important;box-shadow:none!important;overflow:hidden}
+#root .app-topbar{height:48px!important;min-height:48px!important;background:#FFFFFF!important;border-bottom:1px solid #ECECEE!important;padding:0 16px!important;box-shadow:none!important;border-radius:0!important}
+#root .app-topbar a.hover\:underline,#root .app-topbar nav{font-size:14px!important}
+#root .app-topbar :has(> input[placeholder^="Search"]){height:32px!important;background:#F4F4F5!important;border:1px solid transparent!important;border-radius:8px!important;box-shadow:none!important}
+#root .app-topbar :has(> input[placeholder^="Search"]):focus-within{background:#fff!important;border-color:#D4D4D8!important}
+#root .app-topbar input{font-size:13.5px!important}
+#root .app-topbar button,#root .app-topbar > div > a,#root .app-topbar a[href*="account"]{height:30px!important;min-height:30px!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:6px!important}
+#root .app-topbar button{width:30px!important}
+#root .app-topbar button:hover,#root .app-topbar a:hover{background:rgba(0,0,0,.05)!important}
+#root .app-topbar kbd{background:#fff!important;border:1px solid #E4E4E7!important;font-size:11px!important}
+#root .app-main{padding-top:0!important}
+
+/* buttons: ClickUp size */
+#root :is(.app-main,.cu-taskmodal,.rd-dialog,[role=dialog]) :is(button,a):is([style*="height: 30px"],[style*="height: 32px"],[style*="height: 34px"],[style*="height: 36px"],[style*="height: 38px"],[style*="height: 40px"]):not([role=tab]):not(.approvals-tab):not(.cu-viewtab):not(.text-left),
+#root :is(.app-main,.cu-taskmodal) :is(.primary-action,.rd-btn-secondary,.doc-more-btn),
+html body :is(.rd-dialog,[role=dialog]) :is(button.rounded-md,.primary-action,.rd-btn-secondary),
+#root :is(.app-main,.cu-taskmodal) button.rounded-md:not(.text-left):not([role=tab]){
+  height:28px!important;min-height:28px!important;font-size:13px!important;padding-top:0!important;padding-bottom:0!important;padding-left:10px!important;padding-right:10px!important;border-radius:6px!important;gap:6px!important}
+#root :is(.app-main,.cu-taskmodal,.rd-dialog,[role=dialog]) :is(button,a):is([style*="width: 30px"],[style*="width: 32px"],[style*="width: 34px"],[style*="width: 36px"]){width:28px!important;min-width:28px!important;padding:0!important}
+#root :is(.app-main,.cu-taskmodal) :is(button,a) svg{max-width:15px;max-height:15px}
+#root :is(.app-main,.cu-taskmodal) select:not([multiple]),#root :is(.app-main,.cu-taskmodal) input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.cu-composer *){min-height:30px!important}
+/* page tabs a touch tighter */
+#root .app-main .approvals-tab,#root .app-main .page-enter [role=tablist][aria-label=View] > [role=tab]{height:34px!important;font-size:14px!important}
+#root .app-main .approvals-tab[data-active],#root .app-main .page-enter [role=tablist][aria-label=View] > [role=tab]:is([aria-selected=true],[data-state=active]),#root .app-main .cu-viewtabs .cu-viewtab[data-active]{box-shadow:inset 0 -2px 0 #E2136E!important}
+.cu-tm-btn{width:28px;height:28px}
+#root .cu-composer-send{height:28px}
+html body #root :is(.app-main,.cu-taskmodal,.rd-dialog,[role=dialog]) :is(button,a):is([style*="width: 30px"],[style*="width: 32px"],[style*="width: 34px"],[style*="width: 36px"]):not(.cu-x1):not(.cu-x2):not(.cu-x3):not(.cu-x4):not(.cu-x5):not(.cu-x6){width:28px!important;min-width:28px!important;padding:0!important}
+
+/* ===== v27: approvals list (ClickUp list), approvers popover, steps spacing, dashboard ===== */
+.cu-appr-tabs{display:flex;gap:20px;border-bottom:1px solid rgba(40,16,27,.08);margin-top:14px;width:100%}
+#root .app-main .cu-appr-tabs .approvals-tab{display:inline-flex!important;align-items:center;gap:7px;height:36px!important;padding:0 2px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#5F6672!important;font-size:14px!important;font-weight:500!important;text-decoration:none;cursor:pointer;box-shadow:inset 0 -2px 0 transparent!important}
+#root .app-main .cu-appr-tabs .approvals-tab[data-active]{color:#111!important;box-shadow:inset 0 -2px 0 #E2136E!important}
+#root .app-main .cu-appr-tabs .approvals-tab span{font-size:12px;padding:0 7px;line-height:18px;border-radius:99px;background:#ECEDF0!important;color:#EC5E9A!important}
+/* coming your way: no longer pinned to the side */
+@media (min-width:1px){html body .app-main div:has(> section[data-testid="coming-your-way"]){display:flex!important;flex-direction:column!important}
+ html body .app-main section[data-testid="coming-your-way"]{grid-column:auto!important;grid-row:auto!important;position:static!important;order:0!important}
+ html body .app-main div:has(> section[data-testid="coming-your-way"])>*{order:0!important}}
+.cu-empty{padding:40px 0;text-align:center;font-size:14px;color:#7A7F8C}
+
+#root .cu-list{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(40,16,27,.04),0 8px 24px -12px rgba(40,16,27,.08);padding:4px 0 10px;overflow:hidden}
+.cu-list-row{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(0,1.4fr) 104px 104px 100px 236px;align-items:center;gap:14px;padding:0 20px}
+.cu-list-head{height:40px;font-size:12.5px;color:#8A8F99;border-bottom:1px solid #F0F1F4}
+.cu-list-group{padding-top:6px}
+.cu-list-gh{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:0;background:transparent;cursor:pointer}
+.cu-list-caret{color:#71717A;transition:transform .15s}
+.cu-pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:5px;color:#fff;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.cu-list-count{font-size:13px;color:#8A8F99}
+.cu-list-item{min-height:46px;border-bottom:1px solid #F2F3F6;cursor:pointer;transition:opacity .32s,transform .32s,background .12s;font-size:14px;color:#18181B}
+.cu-list-item:hover{background:#FAFAFB}
+.cu-list-name{display:flex;align-items:center;gap:10px;min-width:0;padding-left:20px}
+.cu-ring{width:14px;height:14px;border-radius:50%;border:2.5px solid;flex-shrink:0}
+#root .cu-list-title{font-weight:500;color:#18181B!important;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#root .cu-list-title:hover{text-decoration:underline}
+.cu-list-ref{font-size:12.5px;color:#9A9AA3;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cu-tag{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:5px;background:#F2F3F5;color:#EC5E9A;font-size:12px;white-space:nowrap}
+.cu-list-who{display:flex;align-items:center;gap:8px;min-width:0;font-size:13.5px}
+.cu-list-dim{font-size:13.5px;color:#EC5E9A;font-variant-numeric:tabular-nums}
+.cu-list-acts{display:flex;justify-content:flex-end;gap:6px}
+#root .cu-btn{display:inline-flex;align-items:center;justify-content:center;height:28px!important;padding:0 11px!important;border-radius:6px!important;font-size:13px!important;font-weight:500;border:1px solid #E4E4E7!important;background:#fff!important;color:#27272A!important;cursor:pointer;white-space:nowrap}
+#root .cu-btn:hover{background:#F6F6F7!important}
+#root .cu-btn-reject{color:#B4372D!important}
+#root .cu-btn-dark{background:#E2136E!important;border-color:#E2136E!important;color:#fff!important}
+#root .cu-btn-dark:hover{background:#000!important}
+#root .cu-btn-icon{width:28px!important;padding:0!important}
+@media (max-width:1100px){.cu-list-row{grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) 236px}.cu-list-row > :nth-child(3),.cu-list-row > :nth-child(4),.cu-list-row > :nth-child(5){display:none}}
+/* admin queue rows aligned with the list */
+#root .app-main section[aria-label="Needs an administrator"]{border:0!important;border-radius:14px!important;background:#fff!important;box-shadow:0 1px 2px rgba(40,16,27,.04),0 8px 24px -12px rgba(40,16,27,.08)!important;margin-bottom:0!important;overflow:hidden}
+#root .app-main section[aria-label="Needs an administrator"] > div:first-child{padding:10px 20px!important;border-bottom:1px solid #F0F1F4!important}
+#root .app-main section[aria-label="Needs an administrator"] [data-admin-item]{padding:12px 20px!important;border-top:0!important;border-bottom:1px solid #F2F3F6}
+#root .app-main section[aria-label="Needs an administrator"] [data-admin-item] > div:first-child > div:last-child{width:236px;justify-content:flex-end}
+#root .app-main section[aria-label="Needs an administrator"] [data-admin-item] button{height:28px!important;padding:0 11px!important;font-size:13px!important;border-radius:6px!important}
+#root .app-main section[aria-label="Needs an administrator"] [data-admin-item] button:not(.text-white){border:1px solid #E4E4E7!important;color:#B4372D!important}
+
+/* approvers popover */
+.cu-apv{position:relative;display:inline-flex}
+.cu-apv-btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 8px 0 2px;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#EC5E9A;font-size:13px}
+.cu-apv-btn:hover{background:#F4F5F7}
+.cu-apv-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:340px;max-height:360px;overflow:auto;background:#fff;border-radius:12px;padding:8px;box-shadow:0 4px 10px rgba(40,16,27,.06),0 18px 40px -12px rgba(40,16,27,.22);border:1px solid #EEF0F3;animation:cuRise .16s ease-out}
+.cu-apv-h{font-size:12.5px;color:#8A8F99;padding:6px 8px 4px}
+.cu-apv-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px}
+.cu-apv-row:hover{background:#F7F8FA}
+/* steps spacing */
+.cu-steps{padding:4px 0 10px}
+.cu-steps-sum{padding:14px 18px 8px!important}
+.cu-steps-row{padding:12px 18px!important}
+.cu-steps-head{padding-top:8px!important;padding-bottom:8px!important}
+#root section[data-testid=approval-progress] > div:first-child{padding:14px 18px!important}
+/* dashboard: up next card */
+.dash-upnext{flex-shrink:0}
+#root .app-main section[aria-label="Needs an administrator"] [data-admin-item] > div:first-child > div:last-child{width:236px;padding-right:34px;box-sizing:border-box}
+#root .cu-list-title{flex-shrink:0;max-width:70%}
+.cu-list-ref{overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body .app-main div:has(> section[data-testid="coming-your-way"]){width:100%!important;align-items:stretch!important}
+html body .app-main div:has(> section[data-testid="coming-your-way"]) > *{align-self:stretch!important;width:auto!important;max-width:none!important}
+html body .app-main section[data-testid="coming-your-way"] > div:first-child{display:none!important}
+html body .app-main section[data-testid="coming-your-way"]{border-radius:14px!important;padding:6px 0!important}
+html body .app-main section[data-testid="coming-your-way"] > a,html body .app-main section[data-testid="coming-your-way"] > div{min-height:46px;padding:0 20px!important;border-top:0!important;border-bottom:1px solid #F2F3F6}
+/* v28: timeline / process map keep their padding; only the Steps table is flush */
+#root section[data-testid=approval-progress] > div:last-child{padding:18px 22px 20px!important}
+#root section[data-testid=approval-progress] > div:last-child:has(> .cu-steps){padding:0!important}
+/* group-by chip, ClickUp toolbar style */
+.cu-list-tools{display:flex;align-items:center;gap:8px}
+#root .cu-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:6px;border:1px solid #E4E4E7;background:#fff;color:#3F3F46;font-size:13px;font-weight:500;cursor:pointer}
+#root .cu-chip:hover{background:#F6F6F7}
+#root .cu-chip[data-on]{background:#EEF4FB;border-color:#C9DAEE;color:#252528}
+.cu-gh-plain{font-size:13.5px;font-weight:600;color:#18181B}
+/* v29: flat approvals list with a status column */
+.cu-list-row{grid-template-columns:minmax(0,2.4fr) minmax(0,1.3fr) 100px 100px 96px 132px 236px!important}
+.cu-list-head + .cu-list-group{padding-top:0}
+@media (max-width:1200px){.cu-list-row{grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) 100px 132px 236px!important}.cu-list-row > :nth-child(3),.cu-list-row > :nth-child(5){display:none}}
+.cu-list-row{grid-template-columns:minmax(0,2.4fr) minmax(0,1.5fr) 92px 92px 88px 112px 220px!important;gap:12px!important}
+.cu-list-tt{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+#root .cu-list-tt .cu-list-title{max-width:none;flex-shrink:1}
+.cu-list-tt .cu-list-ref{font-size:12px}
+.cu-list-item{min-height:52px}
+
+/* ===== v30: Campaigns, ClickUp style ===== */
+.cu-pill-out{background:transparent!important;color:#71717A!important;box-shadow:inset 0 0 0 1px #D4D4D8}
+.cu-tag-warn[data-tone=amber]{background:#F8F3EF;color:#956C50}
+.cu-tag-warn[data-tone=red]{background:#FEF2F2;color:#B91C1C}
+/* summary strip: one calm card */
+/* status tabs -> underline */
+#root .app-main [role=tablist][aria-label=Status]{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;gap:18px!important;border-bottom:1px solid rgba(40,16,27,.08)!important}
+#root .app-main [role=tablist][aria-label=Status] > button{background:transparent!important;color:#5F6672!important;height:34px!important;padding:0 2px!important;border-radius:0!important;font-weight:500!important;box-shadow:inset 0 -2px 0 transparent}
+#root .app-main [role=tablist][aria-label=Status] > button[aria-selected=true]{color:#111!important;box-shadow:inset 0 -2px 0 #E2136E!important}
+#root .app-main [role=tablist][aria-label=Status] > button span{color:#9A9AA3!important}
+/* toolbar */
+#root .app-main div[role=search] :is(select,input,button){height:30px!important;min-height:30px!important;border-radius:6px!important;font-size:13px!important}
+#root .app-main div[role=search] > div[role=group]{padding:2px!important;border-radius:8px!important;height:30px;align-items:center}
+#root .app-main div[role=search] .cu-vbtn{height:24px!important;border-radius:6px!important;font-size:13px!important;width:auto!important;padding:0 9px!important;display:inline-flex!important}
+/* list */
+.cu-camp .cu-list-row{grid-template-columns:minmax(0,2.6fr) 110px 104px minmax(150px,1.2fr) 150px minmax(0,1fr) 170px!important}
+.cu-camp .cu-list-item{min-height:58px}
+.cu-camp .cu-list-name{padding-left:0}
+.cu-camp .cu-list-title{max-width:60%}
+.cu-spend{display:flex;flex-direction:column;gap:5px;min-width:0;padding-right:8px}
+.cu-spend-top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#18181B;font-variant-numeric:tabular-nums}
+.cu-spend-of{color:#9A9AA3}
+.cu-spend-pct{font-size:12px;color:#71717A;font-weight:500}
+.cu-spend-bar{height:5px;border-radius:99px;background:#EEF1F5;overflow:hidden}
+.cu-spend-bar i{display:block;height:100%;border-radius:99px}
+#root .cu-camp .cu-list-item > span:last-child a{height:28px!important;padding:0 11px!important;border-radius:6px!important;font-size:13px!important;display:inline-flex;align-items:center}
+#root .cu-camp .cu-list-item > span:last-child button{height:28px!important;width:28px!important;border-radius:6px!important}
+@media (max-width:1250px){.cu-camp .cu-list-row{grid-template-columns:minmax(0,2fr) 110px minmax(140px,1fr) 170px!important}.cu-camp .cu-list-row > :nth-child(3),.cu-camp .cu-list-row > :nth-child(5),.cu-camp .cu-list-row > :nth-child(6){display:none}}
+/* board */
+.cu-camp-board .cu-col{flex:0 0 300px}
+.cu-camp-board .cu-card{gap:10px!important}
+/* detail page */
+#root .app-main section[data-testid=campaign-head]{margin-bottom:0}
+#root .app-main div:has(> section[data-testid=campaign-head]) > a[href$="/campaigns"]{display:none!important}
+#root .app-main section[data-testid=campaign-head] .cu-th-top button{height:28px!important;padding:0 11px!important;border-radius:6px!important;font-size:13px!important;gap:6px}
+#root .app-main section[data-testid=campaign-budget],#root .app-main div:has(> section[data-testid=campaign-head]) > section:not(.cu-th){border-radius:16px!important}
+.cu-camp .cu-list-row{grid-template-columns:minmax(0,2.5fr) 104px 100px minmax(150px,1.1fr) 140px minmax(130px,.9fr) 150px!important}
+#root .cu-camp .cu-list-title{max-width:100%!important;display:block}
+.cu-camp-sub{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;white-space:nowrap;margin-top:2px}
+.cu-camp-sub .cu-list-ref{flex-shrink:0}
+.cu-camp-sub > *,.cu-card .flex.flex-wrap > *{white-space:nowrap;flex-shrink:0}
+.cu-camp-sub .inline-flex,.cu-card .inline-flex{white-space:nowrap}
+.cu-camp-sub .cu-tag{height:18px;font-size:11.5px}
+#root .app-main div[role=search]{flex:1 1 auto!important;justify-content:flex-end}
+#root .app-main div[role=search] > label{flex:0 1 300px!important;min-width:180px!important}
+#root .app-main div[role=search] > label svg{top:8px!important}
+
+/* =====================================================================
+   v31 CONSISTENCY LAYER — one style for tabs, tables, cards and lists
+   ===================================================================== */
+:root{--cu-card-r:14px;--cu-card-sh:0 1px 2px rgba(40,16,27,.04),0 8px 24px -12px rgba(40,16,27,.08)}
+/* cards: one radius everywhere */
+#root .app-main :is([style*="border-radius: 22px"],[style*="border-radius: 20px"],[style*="border-radius: 18px"],[style*="border-radius: 16px"]):not(.cu-av):not(button):not(a.cu-btn),
+#root .app-main :is(.rounded-2xl,.rounded-xl,.role-card,.form-row):not(button){border-radius:var(--cu-card-r)!important}
+#root .cu-th,#root .cu-activity,#root .cu-list,#root .dash-upnext{border-radius:var(--cu-card-r)!important}
+
+/* page-level tabs: underline (same as Approvals / Submissions) */
+#root .app-main [role=tablist]:not(section [role=tablist]):not(.cu-viewtabs):not([aria-label=Layout]):not([aria-label="Route view"]),
+#root .app-main .flex.gap-1.flex-wrap.mb-5{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:20px!important;width:100%;height:auto!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;border-bottom:1px solid rgba(40,16,27,.08)!important;margin-bottom:4px}
+#root .app-main [role=tablist]:not(section [role=tablist]):not(.cu-viewtabs):not([aria-label=Layout]):not([aria-label="Route view"]) > [role=tab],
+#root .app-main .flex.gap-1.flex-wrap.mb-5 > button{flex-shrink:0;display:inline-flex!important;align-items:center;gap:7px!important;height:36px!important;padding:0 2px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#5F6672!important;font-size:14px!important;font-weight:500!important;box-shadow:inset 0 -2px 0 transparent!important;white-space:nowrap}
+#root .app-main [role=tablist]:not(section [role=tablist]):not(.cu-viewtabs):not([aria-label=Layout]):not([aria-label="Route view"]) > [role=tab]:is([aria-selected=true],[data-state=active]),
+#root .app-main .flex.gap-1.flex-wrap.mb-5 > button:is([style*="background: rgb(31, 31, 34)"],[style*="background-color: rgb(31, 31, 34)"],.bg-zinc-900,.text-white){color:#111!important;box-shadow:inset 0 -2px 0 #E2136E!important}
+#root .app-main [role=tablist]:not(section [role=tablist]):not(.cu-viewtabs) > [role=tab] span:not(:first-child),
+#root .app-main [role=tablist]:not(section [role=tablist]):not(.cu-viewtabs) > [role=tab] > span:last-child:not(:only-child){font-size:12px!important;font-weight:400!important;color:#8A8F99!important;background:#ECEDF0!important;border-radius:99px!important;padding:0 7px!important;line-height:18px!important}
+#root .app-main .flex.gap-1.flex-wrap.mb-5 > button *{color:inherit!important}
+
+/* in-card switches & time ranges: neutral segmented control */
+#root .app-main section [role=tablist],#root .app-main :is(.inline-flex.rounded-md):has(> button[aria-pressed]),#root .app-main [role=group]:has(> button[aria-pressed]){display:inline-flex!important;gap:2px!important;padding:2px!important;background:#EEF0F3!important;border:0!important;border-radius:8px!important;box-shadow:none!important;height:auto!important}
+#root .app-main section [role=tablist] > [role=tab],#root .app-main :is(.inline-flex.rounded-md,[role=group]):has(> button[aria-pressed]) > button{height:26px!important;padding:0 10px!important;border:0!important;border-radius:6px!important;background:transparent!important;color:#5F6672!important;font-size:13px!important;font-weight:500!important;box-shadow:none!important}
+#root .app-main section [role=tablist] > [role=tab]:is([aria-selected=true],[data-state=active]),#root .app-main :is(.inline-flex.rounded-md,[role=group]):has(> button[aria-pressed]) > button[aria-pressed=true]{background:#fff!important;color:#111!important;box-shadow:0 1px 2px rgba(40,16,27,.08)!important}
+
+/* tables: normal-case headers, roomy rows */
+#root :is(.app-main,.cu-taskmodal) th{text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important;font-weight:500!important;color:#8A8F99!important;background:transparent!important}
+#root :is(.app-main,.cu-taskmodal) thead tr{background:transparent!important}
+#root :is(.app-main,.cu-taskmodal) thead{border-bottom:1px solid #F0F1F4}
+#root :is(.app-main,.cu-taskmodal) td{border-color:#F2F3F6!important}
+#root :is(.app-main,.cu-taskmodal) tbody tr:hover{background:#FAFAFB}
+
+/* stacked card lists -> one list card (Roles, Movement Orders, Notices) */
+#root .app-main :is([data-testid=roles],.flex.flex-col.gap-3:has(> .rounded-xl.bg-white),.flex.flex-col.gap-3:has(> a.bg-white)){gap:0!important;background:#fff;border-radius:var(--cu-card-r);box-shadow:var(--cu-card-sh);overflow:hidden}
+#root .app-main :is([data-testid=roles] > section.role-card,.flex.flex-col.gap-3 > .rounded-xl.bg-white,.flex.flex-col.gap-3 > a.bg-white){border-radius:0!important;box-shadow:none!important;border:0!important;border-bottom:1px solid #F2F3F6!important;margin:0!important}
+#root .app-main :is([data-testid=roles] > section.role-card,.flex.flex-col.gap-3 > .rounded-xl.bg-white,.flex.flex-col.gap-3 > a.bg-white):last-child{border-bottom:0!important}
+#root .app-main :is(.flex.flex-col.gap-3 > .rounded-xl.bg-white,.flex.flex-col.gap-3 > a.bg-white):hover{background:#FAFAFB!important}
+
+/* side navs inside pages (clearance tracks): grey selection like the sidebar */
+#root .app-main .cl-nav button{background:transparent!important;color:#3F3F46!important;border-radius:6px!important;box-shadow:none!important}
+#root .app-main .cl-nav button[data-active]{background:#EBEBEB!important;color:#111!important}
+#root .app-main .cl-nav button span{background:transparent!important;color:#8A8F99!important}
+
+/* campaign list: lighter */
+.cu-camp .cu-list-row{grid-template-columns:minmax(0,3fr) 120px minmax(170px,1.3fr) 160px 64px 44px!important;gap:20px!important}
+.cu-camp .cu-list-item{min-height:62px}
+#root .cu-camp .cu-list-item > span:last-child a{display:none!important}
+#root .cu-camp .cu-list-item > span:last-child{justify-content:flex-end}
+@media (max-width:1250px){.cu-camp .cu-list-row{grid-template-columns:minmax(0,2fr) 110px minmax(150px,1.2fr) 44px!important}.cu-camp .cu-list-row > :nth-child(4),.cu-camp .cu-list-row > :nth-child(5){display:none}}
+/* small-caps labels -> normal case everywhere (status pills keep their caps) */
+#root :is(.app-main,.cu-taskmodal) [style*="text-transform: uppercase"]:not([style*="font-weight: 600"]),
+#root :is(.app-main,.cu-taskmodal) .uppercase:not(.cu-pill){text-transform:none!important;letter-spacing:0!important}
+/* radix tab lists: left aligned like the rest */
+#root .app-main [role=tablist]:not(section [role=tablist]){justify-content:flex-start!important}
+
+/* ===== v32 ===== */
+/* dashboard: everything clickable */
+#root .app-main a.dash-mini{transition:box-shadow .15s,transform .15s;cursor:pointer}
+#root .app-main a.dash-mini:hover{box-shadow:0 2px 4px rgba(40,16,27,.05),0 14px 28px -12px rgba(40,16,27,.16)!important;transform:translateY(-1px)}
+.cu-click{cursor:pointer;border-radius:8px;transition:background .12s}
+.cu-click:hover{background:#F6F7F9}
+.cu-click:focus-visible{outline:2px solid #BDBDC3;outline-offset:1px}
+/* view button sits with the filters */
+#root .app-main .cu-viewchip{height:30px!important;gap:6px;color:#3F3F46!important;background:#fff!important;border:1px solid #E4E4E7!important;border-radius:6px!important;padding:0 10px!important;flex-shrink:0}
+#root .app-main .cu-viewchip svg:last-child{color:#9A9AA3}
+
+/* Available Forms = the Approvals / My Submissions list */
+#root .app-main .form-row,#root .app-main article.form-row.form-row.form-row,#root .app-main article.form-row.form-row.form-row:first-child,#root .app-main article.form-row.form-row.form-row:last-child{border-radius:0!important}
+#root .app-main :has(> article.form-row){border-radius:var(--cu-card-r)!important;box-shadow:var(--cu-card-sh)!important;border:0!important;position:relative;padding-top:40px!important;overflow:hidden}
+#root .app-main :has(> article.form-row)::before{content:"Name";position:absolute;top:0;left:0;right:0;height:40px;line-height:40px;padding:0 20px;font-size:12.5px;color:#8A8F99;border-bottom:1px solid #F0F1F4}
+#root .app-main :has(> article.form-row)::after{content:"Status";position:absolute;top:0;right:166px;height:40px;line-height:40px;font-size:12.5px;color:#8A8F99;width:96px}
+#root .app-main article.form-row{border-top:0!important;border-bottom:1px solid #F2F3F6!important;min-height:56px}
+#root .app-main article.form-row:last-child{border-bottom:0!important}
+#root .app-main article.form-row>div:first-child{padding:10px 20px!important}
+#root .app-main article.form-row>div:first-child>div:first-child>span:first-child{width:28px!important;height:28px!important;border-radius:7px!important;background:#F2F4F7!important;color:#EC5E9A!important}
+#root .app-main article.form-row>div:first-child>div:first-child>span:first-child svg{width:15px;height:15px}
+#root .app-main article.form-row h2{font-size:14px!important;font-weight:500!important}
+#root .app-main article.form-row .cu-form-st{width:96px;justify-content:flex-start;padding:0!important;background:transparent!important;height:auto!important}
+#root .app-main article.form-row .cu-form-st > span:first-child{display:none!important}
+#root .app-main article.form-row .cu-form-st{font-size:0!important}
+#root .app-main article.form-row .cu-form-st::after{content:"PUBLISHED";display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:5px;font-size:11.5px;font-weight:600;letter-spacing:.04em;color:#fff;background:#3C5946}
+#root .app-main article.form-row .cu-form-st[data-st=draft]::after{content:"DRAFT";background:transparent;color:#71717A;box-shadow:inset 0 0 0 1px #D4D4D8}
+#root .app-main article.form-row .cu-form-st[data-st=archived]::after{content:"ARCHIVED";background:transparent;color:#71717A;box-shadow:inset 0 0 0 1px #D4D4D8}
+#root .app-main article.form-row>div:last-child{width:146px;justify-content:flex-end;padding-right:20px!important}
+#root .app-main article.form-row>div:last-child>a{height:28px!important;padding:0 11px!important;border-radius:6px!important;font-size:13px!important}
+#root .app-main article.form-row>div:last-child button[aria-haspopup]{height:28px!important;width:28px!important;border-radius:6px!important}
+#root .app-main [role=tablist]:not(section [role=tablist]) > [role=tab] > span:not(:first-child){color:#8A8F99!important;opacity:1!important}
+
 /* light-blue tertiary: selection & focus rings (added after retint) */
 :focus-visible{outline:2px solid rgba(110,150,205,.6)!important}
 .app-main :is(input,select,textarea):not([type=checkbox]):not([type=radio]):focus,.rd-dialog :is(input,select,textarea):not([type=checkbox]):not([type=radio]):focus,.deleg-modal :is(input,select,textarea):focus{box-shadow:0 0 0 3px rgba(110,150,205,.2),0 0 0 1px rgba(110,150,205,.55)!important}
@@ -569,12 +998,12 @@ a.rep-row:hover{background:#F7F8FA}
 :is(.app-main,.rd-dialog) [style*="1.5px solid"]:not(button){border-color:#9DBCE3!important}
 :root,.dark{--ring:#9DBCE3!important;--sidebar-ring:#9DBCE3!important}
 
-/* Ours, not the designer's: on a phone the compact 32px pink buttons are too small
+/* Ours, not the designer's: on a phone the compact 32px primary buttons are too small
    to tap reliably, so there they keep a 40px touch target. Desktop is as designed. */
 @media (max-width:767.98px){
   :is(.app-main,.rd-dialog,.app-topbar) :is(button,a):is(
-    [style*="background: rgb(226, 19, 110)"],[style*="background: linear-gradient(rgb(232, 64, 138)"],[style*="background: linear-gradient(180deg, rgb(232"],
-    [style*="background: rgb(199, 15, 96)"],[style*="background: rgb(232, 64, 138)"],.primary-action){
+    [style*="background: rgb(31, 31, 34)"],[style*="background: linear-gradient(rgb(63, 63, 70)"],[style*="background: linear-gradient(180deg, rgb(63"],
+    [style*="background: rgb(15, 15, 18)"],[style*="background: rgb(63, 63, 70)"],.primary-action){
     height:auto!important;min-height:40px!important}
 }
 
@@ -586,3 +1015,6 @@ a.rep-row:hover{background:#F7F8FA}
 .dash-mini{color:inherit;border-radius:20px}
 .dash-mini:hover>div{box-shadow:0 1px 2px rgba(40,16,27,.04),0 10px 26px -10px rgba(40,16,27,.14)!important;transform:translateY(-1px)}
 .dash-mini:focus-visible{outline-offset:2px!important}
+
+/* Ours (option A, master's colours): pills tinted, in sentence case, as master's status badges. */
+.cu-pill{text-transform:none!important;letter-spacing:0!important;font-weight:500!important;font-size:12.5px!important}

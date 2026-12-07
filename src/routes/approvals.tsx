@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
-import { CalendarDays, ChevronRight, CornerUpRight, Inbox, MoreHorizontal } from "lucide-react";
+import { ChevronRight, CornerUpRight, Inbox, MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { db } from "@/lib/db";
 import { OPEN_STATUSES, answerQuestion, askQuestion, returnToApprover } from "@/lib/chain";
@@ -24,14 +24,18 @@ import { AdminQueue } from "@/components/AdminQueue";
 import { CARD as PANEL, PRIMARY } from "@/components/admin/kit";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { StepMenuItems, useStepActions, type StepRef } from "@/components/StepActions";
-import { ApprovalsTabs } from "@/components/ApprovalsTabs";
+import { ApprovalsTabs, type ApprovalsView } from "@/components/ApprovalsTabs";
+import { CuAvatar, CuFlag, cuTint } from "@/components/cu";
 
 export const Route = createFileRoute("/approvals")({
   // A notification that says your approval is needed can name which
   // request it means, so the queue opens on that one rather than leaving
   // somebody to find it among the others.
-  validateSearch: (search: Record<string, unknown>): { focus?: string } => ({
+  // `view` picks the list: what waits on you (the default) or what is
+  // coming your way behind somebody else.
+  validateSearch: (search: Record<string, unknown>): { focus?: string; view?: ApprovalsView } => ({
     focus: typeof search.focus === "string" ? search.focus : undefined,
+    view: search.view === "coming" || search.view === "wait" ? search.view : undefined,
   }),
   head: () => ({
     meta: [{ title: "Approvals · Admin Services Portal" }],
@@ -92,8 +96,20 @@ function ApprovalsInbox() {
   const [adminCount, setAdminCount] = useState(0);
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
-  const { focus } = Route.useSearch();
+  const { focus, view: viewParam } = Route.useSearch();
   const [focused, setFocused] = useState(false);
+  // The view in hand when the URL does not name one: links from before
+  // ?view existed set sessionStorage "cu-appr-view" or the hash
+  // #coming-your-way. Read after mount, as the server has neither.
+  const [localView, setLocalView] = useState<ApprovalsView | null>(null);
+  useEffect(() => {
+    if (viewParam) return;
+    let v: string | null = null;
+    try { v = sessionStorage.getItem("cu-appr-view"); sessionStorage.removeItem("cu-appr-view"); } catch { /* private mode */ }
+    if (v === "coming" || window.location.hash === "#coming-your-way") setLocalView("coming");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const view: ApprovalsView = viewParam ?? localView ?? "wait";
   const [removing, setRemoving] = useState<Set<string>>(new Set());
 
   // Questions other approvers have asked me, waiting for an answer.
@@ -363,8 +379,18 @@ function ApprovalsInbox() {
   useEffect(() => {
     load();
   }, [load]);
+  // A decision taken in the request panel over this page changes the queue.
+  useEffect(() => {
+    const h = () => void load();
+    window.addEventListener("cu-task-done", h);
+    return () => window.removeEventListener("cu-task-done", h);
+  }, [load]);
 
   const navigate = useNavigate();
+  const setView = (v: ApprovalsView) => {
+    setLocalView(v);
+    void navigate({ to: "/approvals", search: (s) => ({ ...s, view: v === "coming" ? "coming" : undefined }), replace: true });
+  };
   // A request opens on its own page: everything about it, and the same
   // decisions as here. The queue keeps the quick ones on the row.
   const openRow = (row: Row) => {
@@ -440,19 +466,19 @@ function ApprovalsInbox() {
   const soonN = rows.filter((r) => r.status !== "clarification" && r.deadline_at && new Date(r.deadline_at).getTime() >= Date.now()
     && [todayDhaka, tomorrowDhaka].includes(dayOf(r.deadline_at) ?? "")).length;
   const chipBtn: React.CSSProperties = { height: 34, padding: "0 14px", borderRadius: 8, fontSize: 13.5, display: "inline-flex", alignItems: "center", justifyContent: "center", whiteSpace: "nowrap" };
-  const tag = (bg: string, fg: string): React.CSSProperties => ({ display: "inline-flex", alignItems: "center", gap: 5, height: 22, padding: "0 8px", borderRadius: 6, fontSize: 12.5, background: bg, color: fg, whiteSpace: "nowrap" });
 
   return (
     <div className="mx-auto flex flex-col" style={{ padding: "18px 28px 40px", gap: 16, maxWidth: 1480 }}>
       <div className="flex items-end justify-between flex-wrap" style={{ gap: 12, padding: "4px 2px 0" }}>
-        <div className="flex flex-col" style={{ gap: 3 }}>
+        <div className="flex flex-col" style={{ gap: 3, flex: "1 1 520px" }}>
           <div className="flex items-center" style={{ gap: 8 }}>
             <h1 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "#0F0F12", letterSpacing: "-0.01em" }}>Approvals</h1>
           </div>
           <p style={{ margin: 0, fontSize: 13.5, color: "#6B6B76" }}>Decide what is waiting on you, and look back at what you have decided.</p>
-          {/* The pending count rides on the "Waiting on you" tab; History is
-              the other tab, since the sidebar has one Approvals entry. */}
-          <ApprovalsTabs active="inbox" count={loading ? null : rows.length} />
+          {/* Waiting on you and Coming your way are views of this page, each
+              with its count; History is its own route, since the sidebar has
+              one Approvals entry. */}
+          <ApprovalsTabs active="inbox" count={loading ? null : rows.length} coming={loading ? null : upcoming.length} view={view} setView={setView} />
         </div>
         {!loading && (overdueN > 0 || soonN > 0) && (
           <span className="flex items-center" style={{ gap: 12, fontSize: 12.5 }}>
@@ -462,9 +488,9 @@ function ApprovalsInbox() {
         )}
       </div>
 
-      <AdminQueue employeeId={currentUser.employee_id} onCount={setAdminCount} />
+      {view === "wait" && <AdminQueue employeeId={currentUser.employee_id} onCount={setAdminCount} />}
 
-      {myQuestions.length > 0 && (
+      {view === "wait" && myQuestions.length > 0 && (
         <section style={{ ...PANEL, overflow: "hidden" }} data-testid="approver-questions">
           <div style={{ padding: "14px 18px", borderBottom: "1px solid #EEF0F4" }}>
             <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>Questions for you from other approvers</h2>
@@ -503,141 +529,15 @@ function ApprovalsInbox() {
 
       {loading ? (
         <div style={{ fontSize: 13.5, color: "#6B6B76" }}>Loading…</div>
-      ) : rows.length === 0 ? (
-        adminCount > 0 ? null : <EmptyState />
+      ) : view === "wait" ? (
+        rows.length === 0 ? (
+          adminCount > 0 ? null : <EmptyState />
+        ) : (
+          <CuApprList rows={rows} leaving={removing} highlight={highlight} actions={actions} stepOf={stepOf} openRow={openRow} />
+        )
+      ) : upcoming.length === 0 ? (
+        <div className="cu-empty">Nothing is coming your way yet.</div>
       ) : (
-        <section style={{ ...PANEL, overflow: "hidden" }} data-testid="approval-list">
-          {rows.map((r, ri) => {
-            const isOverdue = r.deadline_at && new Date(r.deadline_at).getTime() < Date.now();
-            const due = dayOf(r.deadline_at);
-            const soon = !isOverdue && (due === todayDhaka || due === tomorrowDhaka);
-            const isRemoving = removing.has(r.id);
-            const who = r.submitterName || r.submittedBy || "—";
-            const initials = who.split(/\s+/).map((x) => x[0]).filter(Boolean).slice(0, 2).join("").toUpperCase() || "?";
-            return (
-              <div
-                key={r.id}
-                id={`approval-${r.id}`}
-                style={{
-                  borderTop: ri ? "1px solid #F2F4F7" : undefined,
-                  transition: "opacity 320ms, transform 320ms",
-                  opacity: isRemoving ? 0 : 1,
-                  transform: isRemoving ? "translateY(-6px)" : "none",
-                  background: highlight === r.id ? "#F3F5FE" : undefined,
-                }}
-              >
-                <div
-                  onClick={() => openRow(r)}
-                  className="flex items-center flex-wrap hover:bg-[#F7F8FA] cursor-pointer"
-                  style={{ gap: 14, padding: "16px 20px" }}
-                >
-                  <span className="hidden md:flex items-center justify-center" style={{ width: 34, height: 34, borderRadius: "50%", background: "#F2F4F7", color: "#3F3F46", fontSize: 11.5, fontWeight: 500, flexShrink: 0 }}>
-                    {initials}
-                  </span>
-                  <div style={{ minWidth: 0, flex: "1 1 320px" }}>
-                    <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
-                      {r.submission_id ? (
-                        <Link to="/status/$submissionId" params={{ submissionId: r.submission_id }} onClick={(e) => e.stopPropagation()}
-                          className="hover:underline" style={{ fontSize: 14.5, fontWeight: 500, color: "#0F0F12", textDecoration: "none" }}>
-                          {r.formName || "Submission"}
-                        </Link>
-                      ) : (
-                        <span style={{ fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>{r.formName || "Submission"}</span>
-                      )}
-                      {r.subjectRef && (
-                        <span style={{ fontSize: 12.5, color: "#9A9AA3", letterSpacing: "0.04em", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{r.subjectRef}</span>
-                      )}
-                      {r.flag && <span style={tag("#FCEFF6", "#A4245F")}>{r.flag}</span>}
-                      {r.priority && r.priority !== "normal" && (
-                        <span style={r.priority === "urgent" ? tag("#FCEDEB", "#B4372D") : tag("#F6EFE9", "#74543F")}>
-                          {r.priority === "urgent" ? "Urgent" : "High"}
-                        </span>
-                      )}
-                      {r.require_signature && <span style={tag("#F2F4F7", "#3F3F46")}>Signature required</span>}
-                    </div>
-                    <div className="flex items-center flex-wrap" style={{ gap: 8, marginTop: 3, fontSize: 13, color: "#6B6B76" }}>
-                      <span>
-                        <span style={{ color: "#27272A" }}>{who}</span>
-                        {r.submitterDept && <> · {r.submitterDept}</>}
-                        {r.submittedAt && <> · Submitted {fmtDate(r.submittedAt)}</>}
-                      </span>
-                      {r.actingFor && <span style={tag("#F6EFE9", "#74543F")}>Acting for {r.actingFor}</span>}
-                      {/* Came by forwarding: from whom, and why if they said. */}
-                      {r.reassigned_from && r.reassigned_from !== r.approver_user_id && (
-                        <span data-testid="forwarded-from" className="inline-flex items-center flex-wrap" style={{ gap: 6 }}>
-                          <span style={tag("#EEF4FB", "#C70F60")}><CornerUpRight size={12} strokeWidth={1.7} /> Forwarded from {nameFor(r.reassigned_from)}</span>
-                          {r.comment && <span style={{ fontSize: 12.5, color: "#3F3F46" }}>“{r.comment}”</span>}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="row-actions flex items-center flex-wrap md:flex-nowrap" style={{ gap: 8 }} onClick={(e) => e.stopPropagation()}>
-                    {r.status === "clarification" ? (
-                      <>
-                        <span style={{ ...tag("#F6EFE9", "#74543F"), height: 28 }}>Awaiting clarification</span>
-                        <button onClick={() => void actions.resume(stepOf(r))} className="primary-action" style={{ ...chipBtn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500 }}>
-                          Resume
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <span
-                          title={r.deadline_at ? `Due ${fmtDate(r.deadline_at)}` : undefined}
-                          className="inline-flex items-center"
-                          style={{
-                            gap: 6, height: 28, padding: "0 9px", borderRadius: 7, fontSize: 12.5, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums",
-                            background: isOverdue ? "#FCEDEB" : soon ? "#F6EFE9" : "#F7F8FA",
-                            border: `1px solid ${isOverdue ? "#F3CFCA" : soon ? "#E1D1C7" : "#EAEAEC"}`,
-                            color: isOverdue ? "#B4372D" : soon ? "#74543F" : "#3F3F46",
-                          }}
-                        >
-                          <CalendarDays size={12} strokeWidth={1.6} />
-                          {!r.deadline_at ? "No deadline"
-                            : isOverdue ? <>Overdue · {fmtDate(r.deadline_at)}</>
-                            : due === todayDhaka ? <>Due today</>
-                            : due === tomorrowDhaka ? <>Due tomorrow, {fmtDate(r.deadline_at).slice(0, 5)}</>
-                            : <>Due {fmtDate(r.deadline_at)}</>}
-                        </span>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button aria-label="Other actions" title="Clarify, forward, add a reviewer, return or ask"
-                              className="inline-flex items-center justify-center hover:bg-[#F3F5F8]"
-                              style={{ width: 34, height: 34, borderRadius: 8, border: "1px solid #EAEAEC", background: "#FFFFFF", color: "#3F3F46" }}>
-                              <MoreHorizontal size={16} strokeWidth={1.6} />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-52">
-                            <StepMenuItems step={stepOf(r)} open={actions.open} />
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                        <button
-                          onClick={() => void actions.open("reject", stepOf(r))}
-                          className="hover:bg-[#FCF5F4]"
-                          style={{ ...chipBtn, border: "1px solid #EAEAEC", background: "#FFFFFF", color: "#B4372D" }}
-                        >
-                          Reject
-                        </button>
-                        <button
-                          onClick={() => void actions.approve(stepOf(r))}
-                          disabled={!!actions.approving}
-                          aria-busy={actions.approving === r.id}
-                          className="primary-action"
-                          style={{ ...chipBtn, border: 0, background: PRIMARY, color: "#FFFFFF", fontWeight: 500, opacity: actions.approving && actions.approving !== r.id ? 0.6 : 1, cursor: actions.approving ? "default" : "pointer" }}
-                        >
-                          {actions.approving === r.id ? "Approving…" : "Approve"}
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-              </div>
-            );
-          })}
-        </section>
-      )}
-
-      {upcoming.length > 0 && (
         <section id="coming-your-way" style={{ ...PANEL, overflow: "hidden", scrollMarginTop: 16 }} data-testid="coming-your-way">
           <div className="flex items-center justify-between" style={{ gap: 12, padding: "14px 20px", borderBottom: "1px solid #EEF0F4" }}>
             <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>Coming your way</h2>
@@ -645,14 +545,16 @@ function ApprovalsInbox() {
           {upcoming.map((u, ui) => {
             const [kind, ...rest] = u.label.split(" · ");
             const what = rest.join(" · ");
+            // A grey ring: not yours yet, somebody before you still deciding.
             const face = (
               <>
+                <span className="cu-ring" style={{ borderColor: "#C4C7CE" }} aria-hidden="true" />
                 <span style={{ fontSize: 13.5, fontWeight: 500, color: "#0F0F12" }}>{what || kind}</span>
                 {what && <span style={{ fontSize: 12.5, color: "#6B6B76" }}>{kind}</span>}
                 <ChevronRight size={14} strokeWidth={1.6} style={{ color: "#B9B9C0", marginLeft: "auto" }} />
               </>
             );
-            const rowStyle: React.CSSProperties = { display: "flex", alignItems: "center", gap: 8, padding: "12px 20px", borderTop: ui ? "1px solid #F2F4F7" : undefined, textDecoration: "none" };
+            const rowStyle: React.CSSProperties = { display: "flex", alignItems: "center", gap: 10, padding: "12px 20px", borderTop: ui ? "1px solid #F2F4F7" : undefined, textDecoration: "none" };
             return u.submissionId ? (
               <Link key={u.id} to="/status/$submissionId" params={{ submissionId: u.submissionId }} className="hover:bg-[#F7F8FA]" style={rowStyle}>{face}</Link>
             ) : u.href ? (
@@ -666,6 +568,146 @@ function ApprovalsInbox() {
 
       {actions.dialogs}
     </div>
+  );
+}
+
+// The queue as a ClickUp-style list: one row a step, its state as a ring and
+// a pill (overdue, due soon, waiting, on hold), the quick decisions on the
+// row. Clicking a row opens the request (through its link, so the request
+// panel can take it); the rest of the decisions are under "Other actions".
+const STATES = [
+  ["over", "Overdue", "#B91C1C"],
+  ["soon", "Due soon", "#A67859"],
+  ["wait", "Waiting on you", "#A38A97"],
+  ["hold", "On hold", "#A67859"],
+] as const;
+type StateKey = (typeof STATES)[number][0];
+
+function CuApprList({ rows, leaving, highlight, actions, stepOf, openRow }: {
+  rows: Row[];
+  leaving: Set<string>;
+  highlight: string | null;
+  actions: ReturnType<typeof useStepActions>;
+  stepOf: (r: Row) => StepRef;
+  openRow: (r: Row) => void;
+}) {
+  const now = Date.now();
+  const day = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }) : null);
+  const today = day(new Date(now).toISOString());
+  const tomorrow = day(new Date(now + 86_400_000).toISOString());
+  const stateOf = (r: Row): StateKey =>
+    r.status === "clarification" ? "hold"
+      : r.deadline_at && new Date(r.deadline_at).getTime() < now ? "over"
+      : r.deadline_at && [today, tomorrow].includes(day(r.deadline_at)) ? "soon"
+      : "wait";
+
+  const row = (r: Row) => {
+    const gone = leaving.has(r.id);
+    const who = r.submitterName || r.submittedBy || "—";
+    const k = stateOf(r);
+    const [, label, colour] = STATES.find((s) => s[0] === k)!;
+    const due = day(r.deadline_at);
+    // Said in words under the date, as the old deadline chip did.
+    const dueWord = k === "over" ? "Overdue" : k === "soon" ? (due === today ? "Due today" : "Due tomorrow") : null;
+    return (
+      <div
+        key={r.id}
+        id={`approval-${r.id}`}
+        className="cu-list-row cu-list-item"
+        onClick={(ev) => {
+          if ((ev.target as HTMLElement).closest("button,a,[role=menuitem]")) return;
+          const a = ev.currentTarget.querySelector<HTMLAnchorElement>('a[href*="/status/"]');
+          if (a) a.click();
+          else openRow(r);
+        }}
+        style={{ opacity: gone ? 0 : 1, transform: gone ? "translateY(-6px)" : "none", background: highlight === r.id ? "#EEF4FB" : undefined }}
+      >
+        <span className="cu-list-name">
+          <span className="cu-ring" style={{ borderColor: colour }} title={label} />
+          <span className="cu-list-tt">
+            {r.submission_id ? (
+              <Link to="/status/$submissionId" params={{ submissionId: r.submission_id }} className="cu-list-title">{r.formName || "Submission"}</Link>
+            ) : (
+              <span className="cu-list-title">{r.formName || "Submission"}</span>
+            )}
+            {r.subjectRef && <span className="cu-list-ref">{r.subjectRef}</span>}
+            {/* Came by forwarding: why, if they said. */}
+            {r.reassigned_from && r.reassigned_from !== r.approver_user_id && r.comment && (
+              <span className="cu-sub truncate" title={r.comment}>“{r.comment}”</span>
+            )}
+          </span>
+          {r.flag && <span className="cu-tag">{r.flag}</span>}
+          {r.status === "clarification" && <span className="cu-tag">Awaiting clarification</span>}
+          {r.require_signature && <span className="cu-tag">Signature required</span>}
+          {r.actingFor && <span className="cu-tag">Acting for {r.actingFor}</span>}
+          {r.reassigned_from && r.reassigned_from !== r.approver_user_id && (
+            <span className="cu-tag" data-testid="forwarded-from">
+              <CornerUpRight size={12} strokeWidth={1.7} /> Forwarded from {actions.nameFor(r.reassigned_from)}
+            </span>
+          )}
+        </span>
+        <span className="cu-list-who">
+          <CuAvatar name={who} size={24} />
+          <span className="min-w-0 flex flex-col">
+            <span className="truncate">{who}</span>
+            {r.submitterDept && <span className="cu-sub truncate">{r.submitterDept}</span>}
+          </span>
+        </span>
+        <span className="cu-list-dim">{r.submittedAt ? fmtDate(r.submittedAt) : "—"}</span>
+        <span className="cu-list-dim flex flex-col"
+          style={{ color: k === "over" ? "#B91C1C" : k === "soon" ? "#956C50" : undefined, fontWeight: k === "over" || k === "soon" ? 500 : undefined }}>
+          <span>{r.deadline_at ? fmtDate(r.deadline_at) : "—"}</span>
+          {dueWord && <span style={{ fontSize: 12, fontWeight: 400 }}>{dueWord}</span>}
+        </span>
+        <span><CuFlag p={r.priority || "normal"} /></span>
+        <span><span className="cu-pill" style={cuTint(colour)}>{label}</span></span>
+        <span className="row-actions cu-list-acts" onClick={(ev) => ev.stopPropagation()}>
+          {r.status === "clarification" ? (
+            <button type="button" onClick={() => void actions.resume(stepOf(r))} className="primary-action cu-btn cu-btn-dark">Resume</button>
+          ) : (
+            <>
+              <button type="button" onClick={() => void actions.open("reject", stepOf(r))} className="cu-btn cu-btn-reject">Reject</button>
+              <button
+                type="button"
+                onClick={() => void actions.approve(stepOf(r))}
+                disabled={!!actions.approving}
+                aria-busy={actions.approving === r.id}
+                className="primary-action cu-btn cu-btn-dark"
+                style={{ opacity: actions.approving && actions.approving !== r.id ? 0.6 : 1, cursor: actions.approving ? "default" : "pointer" }}
+              >
+                {actions.approving === r.id ? "Approving…" : "Approve"}
+              </button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button type="button" aria-label="Other actions" title="Clarify, forward, add a reviewer, return or ask" className="cu-btn cu-btn-icon">
+                    <MoreHorizontal size={15} strokeWidth={1.8} />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52">
+                  <StepMenuItems step={stepOf(r)} open={actions.open} />
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          )}
+        </span>
+      </div>
+    );
+  };
+
+  return (
+    <section className="cu-list" data-testid="approval-list">
+      <div className="cu-list-row cu-list-head">
+        <span>Name</span>
+        <span>Requested by</span>
+        <span>Submitted</span>
+        <span>Due date</span>
+        <span>Priority</span>
+        <span>Status</span>
+        <span />
+      </div>
+      {/* One group, in the queue's own order (urgent first, then newest). */}
+      <div className="cu-list-group">{rows.map(row)}</div>
+    </section>
   );
 }
 

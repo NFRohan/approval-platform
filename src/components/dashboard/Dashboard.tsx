@@ -3,35 +3,13 @@ import { toast } from "sonner";
 import { actOnStep, labelSubjects, type ChainAction } from "@/lib/chain";
 import { ChevronRight } from "lucide-react";
 import { PRIMARY } from "@/components/admin/kit";
+import { CuStatus, openTask } from "@/components/cu";
 import { useCallback, useEffect, useState } from "react";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
 import { db } from "@/lib/db";
 import { fmtDate } from "@/lib/dates";
 
 type StatusKey = "draft" | "submitted" | "in_progress" | "on_hold" | "completed" | "rejected" | "cancelled";
-
-const STATUS_MAP: Record<StatusKey, { l: string; bg: string; fg: string; dot: string }> = {
-  submitted: { l: "Submitted", bg: "#F4EFF2", fg: "#6C5461", dot: "#A38A97" },
-  in_progress: { l: "In Progress", bg: "#F4EFF2", fg: "#6C5461", dot: "#A38A97" },
-  on_hold: { l: "On Hold", bg: "#F6EFE9", fg: "#74543F", dot: "#A87A5C" },
-  completed: { l: "Completed", bg: "#EEF3EF", fg: "#375340", dot: "#527B60" },
-  cancelled: { l: "Cancelled", bg: "#F2F4F7", fg: "#3F3F46", dot: "#9A9AA3" },
-  // Both are statuses a request can have — a follow-up starts as a draft —
-  // and a dashboard that met one used to crash on it.
-  draft: { l: "Draft", bg: "#F2F4F7", fg: "#3F3F46", dot: "#9A9AA3" },
-  rejected: { l: "Rejected", bg: "#FCEDEB", fg: "#B4372D", dot: "#D2553F" },
-};
-
-function StatusBadge({ status }: { status: StatusKey }) {
-  const c = STATUS_MAP[status] ?? STATUS_MAP.in_progress;
-  return (
-    <span className="inline-flex items-center whitespace-nowrap"
-      style={{ gap: 6, height: 22, padding: "0 8px", borderRadius: 6, background: c.bg, color: c.fg, fontSize: 12.5 }}>
-      <span style={{ width: 6, height: 6, borderRadius: "50%", background: c.dot }} />
-      {c.l}
-    </span>
-  );
-}
 
 // The design's frame for a panel: hairline, rounded, a breath of shadow.
 const PANEL: React.CSSProperties = { border: "1px solid #EAEAEC", borderRadius: 14, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,16,24,0.04)" };
@@ -205,6 +183,8 @@ type PendingItem = {
   id: string; who: string; initials: string; what: string; due: string; overdue: boolean;
   /** A step that needs a signature is signed in the queue, not here. */
   needsSignature: boolean; subjectId: string | null;
+  /** The request behind the step, opened in the request panel. */
+  sid: string | null;
 };
 
 function usePendingForMe(employeeId: string) {
@@ -248,6 +228,7 @@ function usePendingForMe(employeeId: string) {
           overdue: when ? when.getTime() < Date.now() : false,
           needsSignature: !!(r as { require_signature?: boolean }).require_signature,
           subjectId: r.subject_id ?? null,
+          sid: r.submission_id ?? null,
         };
       }));
     }
@@ -296,7 +277,7 @@ function RecentTable({ rows }: { rows: Recent[] | null }) {
                     </Link>
                   </td>
                   <td style={{ ...td, color: "#3F3F46", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{shortDay(r.date)}</td>
-                  <td style={{ ...td, whiteSpace: "nowrap" }}><StatusBadge status={r.status} /></td>
+                  <td style={{ ...td, whiteSpace: "nowrap" }}><CuStatus status={r.status} /></td>
                   <td style={{ ...td, color: "#6B6B76" }}>{r.next === "—" ? <span style={{ color: "#9A9AA3" }}>—</span> : r.next}</td>
                 </tr>
               );
@@ -411,11 +392,18 @@ function PendingApprovals({
       <DashQueue q={ins} />
       {rows === null && <div style={{ padding: 18, fontSize: 12.5, color: "#9A9AA3" }}>Loading…</div>}
       {rows !== null && rows.length === 0 && <div style={{ padding: 18, fontSize: 12.5, color: "#9A9AA3" }}>Nothing is waiting on you.</div>}
-      {(rows ?? []).map((p, i) => {
+      {/* The first few only, so the card keeps one size beside On time; the rest are a click away. */}
+      {(rows ?? []).slice(0, QUEUE_SHOWN).map((p) => {
         const hot = p.overdue || p.due === "Today";
         return (
           <div key={p.id} className="flex items-center flex-wrap" style={{ gap: "10px 16px", padding: "14px 20px", borderTop: "1px solid #EEF0F4" }}>
-            <div className="flex items-center" style={{ gap: 12, flex: "1 1 260px", minWidth: 0 }}>
+            {/* The person and the request open it in the panel; the buttons stay apart. */}
+            <div className={p.sid ? "flex items-center cu-click" : "flex items-center"}
+              role={p.sid ? "link" : undefined} tabIndex={p.sid ? 0 : undefined}
+              aria-label={p.sid ? `Open ${p.what}` : undefined}
+              onClick={() => { if (p.sid) openTask(p.sid); }}
+              onKeyDown={(e) => { if (e.key === "Enter" && p.sid) openTask(p.sid); }}
+              style={{ gap: 12, flex: "1 1 260px", minWidth: 0 }}>
               <span style={{ width: 36, height: 36, borderRadius: "50%", background: "#E7F0F9", fontSize: 11.5, fontWeight: 500, color: "#27272A", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{p.initials}</span>
               <span className="flex flex-col min-w-0" style={{ flex: 1 }}>
                 <span className="truncate" style={{ color: "#0F0F12", fontWeight: 500 }}>{p.who}</span>
@@ -432,10 +420,19 @@ function PendingApprovals({
           </div>
         );
       })}
-      <DashUpNext q={ins} />
+      {rows !== null && rows.length > QUEUE_SHOWN && (
+        <Link to="/approvals" data-testid="queue-see-all"
+          className="flex items-center justify-center hover:bg-[#F7F8FA]"
+          style={{ gap: 6, marginTop: "auto", padding: "13px 20px", borderTop: "1px solid #EEF0F4", fontSize: 13.5, fontWeight: 500, color: "#0F0F12", textDecoration: "none" }}>
+          See all {rows.length} waiting on you <ChevronRight size={14} strokeWidth={1.8} />
+        </Link>
+      )}
     </section>
   );
 }
+
+/** How many queue rows the dashboard shows before "See all". */
+const QUEUE_SHOWN = 4;
 
 // ---------------------------------------------------------------------
 // The redesign's figures: what is coming, how the queue splits by
@@ -443,7 +440,7 @@ function PendingApprovals({
 // rest of the dashboard.
 // ---------------------------------------------------------------------
 type DashInsights = {
-  upNext: { id: string; what: string; who: string | null }[];
+  upNext: { id: string; sid: string | null; what: string; who: string | null }[];
   total: number;
   buckets: { late: number; today: number; week: number; later: number };
   nextDl: number | null;
@@ -537,7 +534,7 @@ function useDashInsights(employeeId: string) {
         }
         upNext = top.map((q) => {
           const v = q.subject_id ? lab[q.subject_id] : undefined;
-          return { id: q.id ?? "", what: v?.label ?? "A request", who: v?.requester ? (nm[v.requester] ?? v.requester) : null };
+          return { id: q.id ?? "", sid: q.submission_id ?? null, what: v?.label ?? "A request", who: v?.requester ? (nm[v.requester] ?? v.requester) : null };
         });
       } catch { /* the list is a nicety; the figures stand without it */ }
       if (cancel) return;
@@ -619,7 +616,7 @@ function DashQueue({ q }: { q: DashInsights | null }) {
   const b = q.buckets;
   const chips = ([
     [b.late, "late", "#FCEDEB", "#B4372D"],
-    [b.today, "due today", "#E7F0F9", "#A80D51"],
+    [b.today, "due today", "#E7F0F9", "#0F0F12"],
     [b.week, "this week", "#F2F4F7", "#3F3F46"],
     [b.later, "later", "#F2F4F7", "#6B6B76"],
   ] as const).filter((c) => c[0] > 0);
@@ -640,23 +637,35 @@ function DashQueue({ q }: { q: DashInsights | null }) {
   );
 }
 
-/** What reaches me once the approvers before me have acted. */
+/**
+ * What reaches me once the approvers before me have acted: its own card
+ * under On time. An item opens its request in the panel; one with no
+ * request behind it opens the Coming list.
+ */
 function DashUpNext({ q }: { q: DashInsights | null }) {
+  const navigate = useNavigate();
   if (!q || !q.coming.value) return null;
+  const go = (u: DashInsights["upNext"][number]) => {
+    if (u.sid) openTask(u.sid);
+    else void navigate({ to: "/approvals", search: { view: "coming" }, hash: "coming-your-way" });
+  };
   return (
-    <div style={{ marginTop: "auto", padding: "14px 20px 8px", borderTop: "1px solid #EEF0F4" }}>
+    <section aria-label="Up next" className="dash-upnext"
+      style={{ padding: "16px 20px 10px", background: "#FFFFFF", borderRadius: 20, boxShadow: "0 1px 2px rgba(40,16,27,.04),0 8px 24px -12px rgba(40,16,27,.08)" }}>
       <div className="flex items-center justify-between" style={{ marginBottom: 4 }}>
         <span style={{ fontSize: 12.5, color: "#7A7F8C" }}>Up next · {q.coming.value} after earlier approvers</span>
-        <Link to="/approvals" className="hover:underline" style={MORE}>See all <ChevronRight size={12} strokeWidth={1.6} /></Link>
+        <Link to="/approvals" search={{ view: "coming" }} hash="coming-your-way" className="hover:underline" style={MORE}>See all <ChevronRight size={12} strokeWidth={1.6} /></Link>
       </div>
       {q.upNext.map((u) => (
-        <div key={u.id} className="flex items-center" style={{ gap: 10, padding: "9px 0" }}>
+        <div key={u.id} className="flex items-center cu-click" role="link" tabIndex={0}
+          onClick={() => go(u)} onKeyDown={(e) => { if (e.key === "Enter") go(u); }}
+          style={{ gap: 10, padding: "9px 8px", margin: "0 -8px", borderRadius: 8 }}>
           <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#B9D0EA", flexShrink: 0 }} />
           <span className="truncate" style={{ fontSize: 13.5, color: "#0F0F12", flex: "0 1 auto" }}>{u.what}</span>
           {u.who && <span className="truncate" style={{ fontSize: 12.5, color: "#9A9AA3" }}>· {u.who}</span>}
         </div>
       ))}
-    </div>
+    </section>
   );
 }
 
@@ -693,7 +702,7 @@ export function Dashboard() {
 
       <section aria-label="Summary" className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
         <DashMini label="Coming your way" value={ins?.coming.value ?? 0} sub="After earlier approvers" loading={ins === null}
-          link={(p) => <Link to="/approvals" hash="coming-your-way" {...p} />} />
+          link={(p) => <Link to="/approvals" search={{ view: "coming" }} hash="coming-your-way" {...p} />} />
         <DashMini label="In progress" value={ins?.progress.value ?? 0} sub="Your open requests" loading={ins === null}
           link={(p) => <Link to="/submissions" search={{ status: "open" }} {...p} />} />
         <DashMini label="Missed deadline" value={ins?.missed.value ?? 0} sub="Last 90 days" loading={ins === null}
@@ -710,9 +719,10 @@ export function Dashboard() {
           ins={ins}
         />
         {/* Its own height, not the queue's: a long queue stretched the panel and
-            left its figures floating in empty space. It stays in view as the queue scrolls. */}
-        <div className="flex flex-col" style={{ flex: "1 1 340px", minWidth: 0, alignSelf: "flex-start", position: "sticky", top: 16 }}>
+            left its figures floating in empty space. The queue shows four, so the two stay level. */}
+        <div className="flex flex-col" style={{ flex: "1 1 340px", minWidth: 0, gap: 16, alignSelf: "flex-start" }}>
           <DashOnTime q={ins} />
+          <DashUpNext q={ins} />
         </div>
       </div>
 

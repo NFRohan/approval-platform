@@ -40,7 +40,7 @@ ok('...which the card counts', inProgress === openNow, `${inProgress} vs ${openN
 await toDash();
 const coming = await tile('Coming your way');
 await open('Coming your way');
-ok('Coming your way opens Approvals at that list', page.url().includes('/approvals') && page.url().endsWith('#coming-your-way')
+ok('Coming your way opens Approvals at that list', page.url().includes('/approvals') && /view=coming/.test(page.url())
   && (coming === 0 || (await page.locator('#coming-your-way').count()) === 1), page.url());
 
 // Reached from another page, the design's rules see the cards' styles as the

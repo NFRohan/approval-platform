@@ -1,4 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { CuViewChip, useCuView } from "@/components/cu";
+import { SubmissionsBoard } from "@/components/cu/SubmissionsBoard";
 import { DateInput } from "@/components/DateInput";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -63,6 +65,8 @@ function SubmissionsPage() {
   // Find a record by its reference, its form, or when it was raised.
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState(search.status ?? "");
+  // List or board, remembered in this browser (design v32).
+  const [view] = useCuView("cu-subs-view");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   // When it was raised, as one dropdown: a range by name, or a custom one.
@@ -244,6 +248,7 @@ function SubmissionsPage() {
             <option value="year">This year</option>
             <option value="custom">Custom range…</option>
           </select>
+          <CuViewChip storeKey="cu-subs-view" />
         </div>
       </div>
       {range === "custom" && (
@@ -263,6 +268,8 @@ function SubmissionsPage() {
             {rows.length ? "Nothing matches those filters" : tab === "mine" ? "No submissions yet" : tab === "copied" ? "Nothing has been copied to you" : "Nothing has been archived"}
           </div>
         </div>
+      ) : view === "board" ? (
+        <SubmissionsBoard rows={shown} />
       ) : (
         <section aria-label="Submissions" style={{ ...CARD16, overflow: "hidden" }}>
           <div style={{ overflowX: "auto", position: "relative" }}>

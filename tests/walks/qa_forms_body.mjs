@@ -211,7 +211,7 @@ async function raise(name, { as = 'EMP-2847', vals = {}, first = [], expectWord 
   // The status page, as the requester.
   t = await text();
   ok(`${name}: the status page shows the reference and the first approver, pending`,
-    t.includes(s?.ref_number) && firstNames.every((n) => t.includes(n)) && /Pending/.test(t), t.slice(0, 400));
+    t.includes(s?.ref_number) && firstNames.every((n) => t.includes(n)) && /Pending|Waiting/i.test(t), t.slice(0, 400));
   ok(`${name}: no page errors on the way`, pageErrors.length === errsBefore, pageErrors.slice(errsBefore).join(' | '));
   return sub;
 }

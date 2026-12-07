@@ -1,6 +1,6 @@
 // =====================================================================
 // What a request carries besides its route, as panels on its page:
-// notes, the people copied on it, the requests it is linked to, and its
+// the box that adds a note, the people copied on it, the requests it is linked to, and its
 // documents with their versions, descriptions and tags.
 //
 // Each loads its own rows and writes through the functions that check
@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { CornerDownRight, FileText, Link2, MessageSquare, Tag, Upload, UserPlus, Users, X } from "lucide-react";
+import { CornerDownRight, FileText, Link2, Send, Tag, Upload, UserPlus, Users, X } from "lucide-react";
 import { db } from "@/lib/db";
 import { addNote, linkSubmissions, setCc, unlinkSubmissions } from "@/lib/chain";
 import {
@@ -46,19 +46,10 @@ function usePeople() {
 // Notes
 // ---------------------------------------------------------------------
 export function NotesPanel({ submissionId, actor, canWrite }: { submissionId: string; actor: string; canWrite: boolean }) {
-  const people = usePeople();
-  const [notes, setNotes] = useState<{ id: string; author_id: string; body: string; created_at: string }[]>([]);
+  // The notes themselves read in the request's activity feed (CuFeed),
+  // beside the trail; this is the box that adds one.
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
-
-  const load = useCallback(async () => {
-    const { data } = await db.from("ticket_notes").select("id, author_id, body, created_at")
-      .eq("submission_id", submissionId).order("created_at");
-    setNotes((data ?? []) as typeof notes);
-  }, [submissionId]);
-  useEffect(() => { void load(); }, [load]);
-
-  const name = (id: string) => people.find((p) => p.employee_id === id)?.name ?? id;
 
   async function post() {
     if (!draft.trim()) return;
@@ -67,38 +58,27 @@ export function NotesPanel({ submissionId, actor, canWrite }: { submissionId: st
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     setDraft("");
+    window.dispatchEvent(new Event("cu-notes"));
     toast.success("Note added — everybody on the request was told");
-    void load();
   }
 
+  if (!canWrite) return null;
   return (
-    <div className="bg-white mb-4" style={card}>
-      <div className={heading} style={{ color: "#0F0F12" }}><MessageSquare size={13} /> Notes</div>
-      {notes.length === 0 && <div className="text-[12.5px] mb-2" style={{ color: "#9A9AA3" }}>No notes yet.</div>}
-      <div className="flex flex-col gap-2.5">
-        {notes.map((n) => (
-          <div key={n.id} className="rounded-lg" style={{ padding: "9px 12px", background: "#F7F8FA", border: "1px solid #F2F4F7" }}>
-            <div className="text-[12px]" style={{ color: "#6B6B76" }}>{name(n.author_id)} · {fmtDateTime(n.created_at)}</div>
-            <div className="text-[13.5px] mt-1" style={{ color: "#0F0F12", whiteSpace: "pre-wrap" }}>{n.body}</div>
-          </div>
-        ))}
+    <div className="cu-composer">
+      <textarea
+        value={draft}
+        rows={2}
+        onChange={(e) => setDraft(e.target.value)}
+        // Enter posts, Shift+Enter starts a new line.
+        onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void post(); } }}
+        placeholder="Write a comment — everybody on the request will be told"
+        aria-label="New note"
+      />
+      <div className="cu-composer-bar">
+        <button type="button" onClick={() => void post()} disabled={busy || !draft.trim()} className="cu-composer-send">
+          <Send size={13} strokeWidth={1.8} />Comment
+        </button>
       </div>
-      {canWrite && (
-        <div className="flex gap-2 mt-3">
-          <input
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") void post(); }}
-            placeholder="Add a note — everybody on the request will be told"
-            aria-label="New note"
-            className="flex-1"
-            style={input}
-          />
-          <button onClick={post} disabled={busy || !draft.trim()} style={{ ...button, background: "var(--color-brand-500)", color: "#fff", opacity: busy || !draft.trim() ? 0.6 : 1 }}>
-            Add note
-          </button>
-        </div>
-      )}
     </div>
   );
 }
