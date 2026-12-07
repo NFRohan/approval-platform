@@ -229,83 +229,57 @@ export function RequestPage({ submissionId: routeId }: { submissionId: string })
         .map((d) => d.delegator_id)));
   }, [currentUser.employee_id]);
 
+  // Three rounds of lookups run side by side, not nine one after another:
+  // each is a trip to the server and the database, and in a row they took
+  // seconds to open a request (most need only the request's id).
   const loadAll = useCallback(async () => {
-    const { data: sub } = await db
-      .from("form_submissions")
-      .select("*")
-      .eq("id", submissionId)
-      .maybeSingle();
-    setSubmission(sub as SubmissionRow | null);
-
-
-    if (sub?.form_template_id) {
-      const { data: f } = await db
-        .from("form_templates")
-        .select("id, name, category")
-        .eq("id", sub.form_template_id)
-        .maybeSingle();
-      setForm(f as FormRow | null);
-
-      const { data: linkedFields } = await db
-        .from("form_fields")
-        .select("field_type")
-        .eq("form_template_id", sub.form_template_id)
-        .like("field_type", "linked_%");
-      setLinkedFieldTypes((linkedFields ?? []).map((r) => r.field_type ?? "").filter(Boolean));
-    }
-
-    // Gate pass card number from submission values (gen_gate_pass field)
-    const { data: gpVal } = await db
-      .from("submission_values")
-      .select("value")
-      .eq("submission_id", submissionId)
-      .eq("field_name", "Gate Pass Card Number")
-      .maybeSingle();
-    setGatePassCardNum(gpVal?.value ?? null);
-
-    if (sub?.submitted_by) {
-      const { data: emp } = await db
-        .from("employees")
-        .select("employee_id, name, designation, department")
-        .eq("employee_id", sub.submitted_by)
-        .maybeSingle();
-      setSubmitter(emp as EmployeeRow | null);
-    }
-
-    const { data: appr } = await db
-      .from("approval_requests")
-      .select("*")
-      .eq("submission_id", submissionId)
+    // 1. Everything the id alone answers.
+    const [{ data: sub }, { data: gpVal }, { data: appr }, { data: ev }, { data: qs }, { data: kids }] = await Promise.all([
+      db.from("form_submissions").select("*").eq("id", submissionId).maybeSingle(),
+      // Gate pass card number from submission values (gen_gate_pass field)
+      db.from("submission_values").select("value").eq("submission_id", submissionId).eq("field_name", "Gate Pass Card Number").maybeSingle(),
       // By step, not by deadline. Every slab step of one rule shares a
       // deadline computed before the loop that creates them, so ordering
       // by date left the finance ladder in an arbitrary order — and a
       // rule with a shorter deadline could float above the step that
       // approves before it.
-      .order("step_index", { ascending: true })
-      .order("lane")
-      .order("lane_step");
-    const list = (appr as ApprovalRow[] | null) || [];
-    setApprovals(list);
-
-    // The trail, the questions asked about it, and what it is linked to.
-    const [{ data: ev }, { data: qs }, { data: kids }] = await Promise.all([
+      db.from("approval_requests").select("*").eq("submission_id", submissionId)
+        .order("step_index", { ascending: true }).order("lane").order("lane_step"),
+      // The trail, the questions asked about it, and what it is linked to.
       db.from("approval_events").select("id, actor_id, action, comment, target_id, created_at, request_id")
         .eq("subject_id", submissionId).order("created_at"),
       db.from("approval_queries").select("id, asked_by, asked_to, question, answer, answered_at, created_at")
         .eq("subject_id", submissionId).order("created_at"),
-      db.from("form_submissions").select("id, status, form_template_id")
-        .eq("parent_submission_id", submissionId),
+      db.from("form_submissions").select("id, status, form_template_id").eq("parent_submission_id", submissionId),
     ]);
-    setEvents((ev ?? []) as EventRow[]);
-    setQueries((qs ?? []) as QueryRow[]);
-    const parentId = (sub as SubmissionRow | null)?.parent_submission_id ?? null;
+    const s = sub as SubmissionRow | null;
+    const list = (appr as ApprovalRow[] | null) || [];
+    const tplId = s?.form_template_id ?? null;
+    const parentId = s?.parent_submission_id ?? null;
     const linked: LinkedSub[] = [...((kids ?? []) as LinkedSub[])];
-    let parentRow: LinkedSub | null = null;
-    if (parentId) {
-      const { data: p } = await db.from("form_submissions")
-        .select("id, status, form_template_id").eq("id", parentId).maybeSingle();
-      parentRow = (p as LinkedSub | null) ?? null;
-    }
+
+    // 2. What those answers point at: the form and its fields, the people, the parent.
+    const ids = Array.from(
+      new Set([
+        s?.submitted_by,
+        ...list.map((r) => r.approver_user_id),
+        ...list.map((r) => r.reassigned_from),
+        ...((ev ?? []) as EventRow[]).flatMap((e) => [e.actor_id, e.target_id]),
+        ...((qs ?? []) as QueryRow[]).flatMap((q) => [q.asked_by, q.asked_to]),
+      ].filter((x): x is string => !!x && !/^[0-9a-f]{8}-/.test(x))),
+    );
+    const none = Promise.resolve({ data: null });
+    const [{ data: f }, { data: fields }, { data: emps }, { data: p }] = await Promise.all([
+      tplId ? db.from("form_templates").select("id, name, category").eq("id", tplId).maybeSingle() : none,
+      // Linked fields, and the questions a document can answer (so a new
+      // one can be attached to the right one), in one look at the fields.
+      tplId ? db.from("form_fields").select("field_name, field_type").eq("form_template_id", tplId) : none,
+      ids.length ? db.from("employees").select("employee_id, name, designation, department").in("employee_id", ids) : none,
+      parentId ? db.from("form_submissions").select("id, status, form_template_id").eq("id", parentId).maybeSingle() : none,
+    ]);
+    const parentRow = (p as LinkedSub | null) ?? null;
+
+    // 3. The names of the linked requests' forms.
     const tplIds = Array.from(new Set([...linked, ...(parentRow ? [parentRow] : [])].map((l) => l.form_template_id)));
     if (tplIds.length) {
       const { data: tpls } = await db.from("form_templates").select("id, name").in("id", tplIds);
@@ -314,38 +288,24 @@ export function RequestPage({ submissionId: routeId }: { submissionId: string })
       linked.forEach((l) => { l.formName = names[l.form_template_id]; });
       if (parentRow) parentRow.formName = names[parentRow.form_template_id];
     }
+
+    const map: Record<string, EmployeeRow> = {};
+    ((emps ?? []) as EmployeeRow[]).forEach((e) => { map[e.employee_id] = e; });
+    const fl = (fields ?? []) as { field_name: string | null; field_type: string | null }[];
+    setSubmission(s);
+    setGatePassCardNum((gpVal as { value: string | null } | null)?.value ?? null);
+    if (tplId) {
+      setForm(f as FormRow | null);
+      setLinkedFieldTypes(fl.map((r) => r.field_type ?? "").filter((t) => t.startsWith("linked_")));
+      setFileFields(fl.filter((r) => r.field_type === "file").map((r) => r.field_name as string).filter(Boolean));
+    }
+    setSubmitter(s?.submitted_by ? (map[s.submitted_by] ?? null) : null);
+    setApprovals(list);
+    setEvents((ev ?? []) as EventRow[]);
+    setQueries((qs ?? []) as QueryRow[]);
     setFollowups(linked);
     setParent(parentRow);
-
-    // The questions a document can answer, so a new one can be attached
-    // to the right one.
-    if ((sub as SubmissionRow | null)?.form_template_id) {
-      const { data: ff } = await db.from("form_fields").select("field_name")
-        .eq("form_template_id", (sub as SubmissionRow).form_template_id as string).eq("field_type", "file");
-      setFileFields((ff ?? []).map((f) => f.field_name as string).filter(Boolean));
-    }
-
-    const ids = Array.from(
-      new Set([
-        ...list.map((r) => r.approver_user_id),
-        ...list.map((r) => r.reassigned_from),
-        ...((ev ?? []) as EventRow[]).flatMap((e) => [e.actor_id, e.target_id]),
-        ...((qs ?? []) as QueryRow[]).flatMap((q) => [q.asked_by, q.asked_to]),
-      ].filter((x): x is string => !!x && !/^[0-9a-f]{8}-/.test(x))),
-    );
-    if (ids.length) {
-      const { data: emps } = await db
-        .from("employees")
-        .select("employee_id, name, designation, department")
-        .in("employee_id", ids);
-      const map: Record<string, EmployeeRow> = {};
-      (emps as EmployeeRow[] | null)?.forEach((e) => {
-        map[e.employee_id] = e;
-      });
-      setEmployees(map);
-    } else {
-      setEmployees({});
-    }
+    setEmployees(map);
     setLoading(false);
   }, [submissionId]);
 
@@ -400,7 +360,7 @@ export function RequestPage({ submissionId: routeId }: { submissionId: string })
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto p-10 text-sm text-zinc-500">
+      <div className="p-10 text-sm text-zinc-500" style={{ textAlign: "center" }}>
         Loading submission…
       </div>
     );
