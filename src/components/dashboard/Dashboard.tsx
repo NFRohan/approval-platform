@@ -584,11 +584,11 @@ function DashOnTime({ q }: { q: DashInsights | null }) {
     </div>
   );
   return (
-    <section aria-labelledby="ontime-h" style={{ ...PANEL, display: "flex", flexDirection: "column", minWidth: 0, flex: "1 1 auto" }}>
+    <section aria-labelledby="ontime-h" style={{ ...PANEL, display: "flex", flexDirection: "column", minWidth: 0 }}>
       <div style={HEAD}>
         <h2 id="ontime-h" style={H2}>On time</h2>
       </div>
-      <div className="flex items-center flex-wrap" style={{ gap: 24, padding: "18px 20px 20px", flex: 1 }}>
+      <div className="flex items-center flex-wrap" style={{ gap: 24, padding: "18px 20px 20px" }}>
         <div style={{ position: "relative", width: 92, height: 92, flexShrink: 0 }}>
           <svg width={92} height={92} viewBox="0 0 92 92" aria-hidden="true">
             <circle cx={46} cy={46} r={R} fill="none" stroke="#E7F0F9" strokeWidth={8} />
@@ -709,7 +709,9 @@ export function Dashboard() {
           onRefresh={reloadPending}
           ins={ins}
         />
-        <div className="flex flex-col" style={{ flex: "1 1 340px", minWidth: 0 }}>
+        {/* Its own height, not the queue's: a long queue stretched the panel and
+            left its figures floating in empty space. It stays in view as the queue scrolls. */}
+        <div className="flex flex-col" style={{ flex: "1 1 340px", minWidth: 0, alignSelf: "flex-start", position: "sticky", top: 16 }}>
           <DashOnTime q={ins} />
         </div>
       </div>

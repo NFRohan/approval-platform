@@ -208,7 +208,8 @@ function NoteRow({
         return <Link to="/admin/users" {...shared}>{children}</Link>;
     }
   }
-  return <div className={className} style={style}>{children}</div>;
+  // Nowhere to go: clicking it still reads it.
+  return <div className={className} style={style} onClick={onOpen}>{children}</div>;
 }
 
 const DOT: Record<string, string> = {
@@ -241,21 +242,28 @@ export function useNotifications(employeeId: string) {
   // Counted on its own: the panel shows the latest ten, and counting those
   // stopped the badge at 10 and left older ones unread after Mark all read.
   const [unread, setUnread] = useState(0);
+  // The panel pages back through everything: the badge counted all the
+  // unread ones while only the latest ten could be opened.
+  const [limit, setLimit] = useState(PAGE);
+  const [total, setTotal] = useState(0);
 
   const load = useCallback(async () => {
     if (!employeeId) return;
-    const [{ data }, { count }] = await Promise.all([
+    const [{ data }, { count }, { count: all }] = await Promise.all([
       db.from("notifications")
         .select("id, kind, title, body, entity_type, entity_id, read_at, created_at")
         .eq("recipient_id", employeeId)
         .order("created_at", { ascending: false })
-        .limit(10),
+        .limit(limit),
       db.from("notifications").select("id", { count: "exact", head: true })
         .eq("recipient_id", employeeId).is("read_at", null),
+      db.from("notifications").select("id", { count: "exact", head: true })
+        .eq("recipient_id", employeeId),
     ]);
     setNotes((data ?? []) as Note[]);
     setUnread(count ?? 0);
-  }, [employeeId]);
+    setTotal(all ?? 0);
+  }, [employeeId, limit]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -268,16 +276,32 @@ export function useNotifications(employeeId: string) {
     await load();
   }, [employeeId, load]);
 
-  return { notes, unread, markAllRead };
+  // Opening one reads it: the badge used to stay the same after you had.
+  const markRead = useCallback(async (id: string) => {
+    setNotes((cur) => cur?.map((x) => (x.id === id ? { ...x, read_at: new Date().toISOString() } : x)) ?? cur);
+    setUnread((u) => Math.max(0, u - 1));
+    await db.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", id).is("read_at", null);
+    await load();
+  }, [load]);
+
+  const more = Math.max(0, total - (notes?.length ?? 0));
+  const showMore = useCallback(() => setLimit((l) => l + PAGE), []);
+  return { notes, unread, markAllRead, markRead, more, showMore };
 }
 
+const PAGE = 20;
+
 function NotificationsDropdown({
-  onClose, notes, unread, markAllRead, panelRef,
+  onClose, notes, unread, markAllRead, panelRef, more = 0, showMore, markRead,
 }: {
+  markRead?: (id: string) => void;
   onClose: () => void;
   notes: Note[] | null;
   unread: number;
   markAllRead: () => void;
+  /** How many older ones are not loaded yet, and how to load them. */
+  more?: number;
+  showMore?: () => void;
   panelRef: React.RefObject<HTMLDivElement | null>;
 }) {
   return (
@@ -322,7 +346,7 @@ function NotificationsDropdown({
         <NoteRow
           key={n.id}
           n={n}
-          onOpen={onClose}
+          onOpen={() => { if (!n.read_at) markRead?.(n.id); onClose(); }}
           className="flex gap-2.5 items-start"
           style={{
             padding: "12px 16px",
@@ -354,6 +378,13 @@ function NotificationsDropdown({
         </NoteRow>
         );
       })}
+      {more > 0 && showMore && (
+        <button type="button" data-testid="notifications-more" onClick={showMore}
+          className="w-full cursor-pointer hover:bg-zinc-50"
+          style={{ padding: "11px 16px", border: 0, borderTop: "1px solid var(--color-zinc-100)", background: "transparent", fontSize: 12.5, fontWeight: 500, color: "var(--color-zinc-700)" }}>
+          Show {Math.min(more, PAGE)} older{more > PAGE ? ` (${more} in all)` : ""}
+        </button>
+      )}
       </div>
       <div
         className="text-center border-t shrink-0"
@@ -426,7 +457,7 @@ export function TopBar() {
   const bellRef = useRef<HTMLButtonElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
   const { currentUser } = useCurrentUser();
-  const { notes, unread, markAllRead } = useNotifications(currentUser.employee_id);
+  const { notes, unread, markAllRead, markRead, more, showMore } = useNotifications(currentUser.employee_id);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const named = useCrumbLabel(pathname);
   const crumbs = crumbsFor(pathname).map((c, i, all) => (named && i === all.length - 1 && !c.to ? { ...c, label: named } : c));
@@ -523,6 +554,9 @@ export function TopBar() {
             notes={notes}
             unread={unread}
             markAllRead={markAllRead}
+            more={more}
+            showMore={showMore}
+            markRead={markRead}
           />
         )}
       </div>
