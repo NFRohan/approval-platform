@@ -1027,3 +1027,6 @@ html body .app-main section[data-testid="coming-your-way"] > a,html body .app-ma
 
 /* Ours: lists as much space below the last row as above the header (it had 4px over, 10px under). */
 #root .cu-list{padding-bottom:4px!important}
+
+/* Ours: the current page in the sidebar a touch darker, for contrast against the sidebar. */
+#root .glass-sidebar nav button:not(.cu-sec)[aria-current=page],#root .glass-sidebar nav button:not(.cu-sec)[data-active],#root .glass-sidebar nav button:not(.cu-sec).active{background:#E3E3E6!important}
