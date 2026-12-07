@@ -61,8 +61,9 @@ function useLiveStats(employeeId: string, department: string | null, seesAllForm
           .eq("approver_user_id", employeeId).eq("status", "pending"),
         db.from("approval_requests").select("*", { count: "exact", head: true })
           .eq("approver_user_id", employeeId).eq("status", "pending").lt("deadline_at", now.toISOString()),
+        // Archived requests are out of My Submissions' list, so out of the count too.
         db.from("form_submissions").select("status")
-          .eq("submitted_by", employeeId).in("status", ["submitted", "in_progress", "on_hold"]),
+          .eq("submitted_by", employeeId).in("status", ["submitted", "in_progress", "on_hold"]).is("archived_at", null),
         // Decided this month, whenever it was raised (db/009_sow_gaps.sql).
         db.rpc("my_completed_this_month", {}).then((r) => ({ count: (r.data as number | null) ?? 0 })),
         db.from("form_templates").select("audience_departments").eq("status", "published"),
@@ -482,7 +483,7 @@ function useDashInsights(employeeId: string) {
           .eq("approver_user_id", employeeId).in("status", ["approved", "rejected", "clarification"]),
         // Everyone's decisions, for the team average.
         db.from("approval_requests").select("approver_user_id, acted_at, created_at").in("status", ["approved", "rejected"]),
-        db.from("form_submissions").select("status, submitted_at").eq("submitted_by", employeeId),
+        db.from("form_submissions").select("status, submitted_at").eq("submitted_by", employeeId).is("archived_at", null),
       ]);
       if (cancel) return;
       const pend = (a.data ?? []) as StepRow[], wait = (b.data ?? []) as StepRow[], mine = (c.data ?? []) as StepRow[],
