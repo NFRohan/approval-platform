@@ -1021,3 +1021,6 @@ html body .app-main section[data-testid="coming-your-way"] > a,html body .app-ma
 
 /* Ours: the persona switcher is a button here (a link in the design's mock), so the top bar's 30px icon-button rule must not squeeze it. */
 #root .app-topbar button[aria-label="Switch persona"]{width:auto!important;padding:0 10px 0 3px!important}
+
+/* Ours: the panel's Open button sizes to its word (the 28px icon size above squeezed it) and sits a little apart from Close. */
+.cu-tm-btn.cu-tm-wide{width:auto!important;padding:0 10px!important;margin-right:8px}
