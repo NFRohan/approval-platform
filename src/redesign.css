@@ -651,7 +651,7 @@ html body .app-main .approvals-tab span{background:rgba(40,16,27,.06)!important;
    ===================================================================== */
 .cu-av{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:600;letter-spacing:.02em;flex-shrink:0;box-shadow:0 0 0 2px #fff;line-height:1}
 .cu-av-dot{position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 2px #fff}
-.cu-av-more{background:#E4E7EC!important;color:#EC5E9A!important;font-size:11px}
+.cu-av-more{background:#E4E7EC!important;color:#52525B!important;font-size:11px}
 .cu-stack{display:inline-flex;align-items:center}
 .cu-stack > .cu-av + .cu-av{margin-left:-6px}
 .cu-sub{font-size:12.5px;color:#7A7F8C;line-height:1.35}
@@ -679,7 +679,7 @@ html body .app-main .approvals-tab span{background:rgba(40,16,27,.06)!important;
 .cu-steps-item{border-top:1px solid #F1F3F6}
 .cu-steps-item:hover{background:#FAFBFC}
 .cu-steps-name{display:flex;align-items:center;gap:10px;min-width:0}
-.cu-steps-note{margin:-4px 18px 10px 45px;font-size:13px;color:#EC5E9A;background:#F5F7FA;border-radius:8px;padding:7px 10px}
+.cu-steps-note{margin:-4px 18px 10px 45px;font-size:13px;color:#52525B;background:#F5F7FA;border-radius:8px;padding:7px 10px}
 @media (max-width:900px){.cu-steps-row{grid-template-columns:1fr 1fr}.cu-steps-head{display:none}}
 
 /* activity stream + comments */
@@ -688,10 +688,10 @@ html body .app-main .approvals-tab span{background:rgba(40,16,27,.06)!important;
 #root .cu-activity > section[data-testid=activity-feed]{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden!important}
 #root .cu-activity > section[data-testid=activity-feed] > div:first-child{padding:0 0 6px!important}
 .cu-feed{overflow-y:auto;flex:1;min-height:120px;padding-right:2px}
-.cu-feed-day{display:flex;align-items:center;gap:10px;margin:14px 0 6px;font-size:12.5px;color:#EC5E9A;font-weight:500}
+.cu-feed-day{display:flex;align-items:center;gap:10px;margin:14px 0 6px;font-size:12.5px;color:#52525B;font-weight:500}
 .cu-feed-day::before,.cu-feed-day::after{content:"";flex:1;height:1px;background:#EEF0F4}
 .cu-feed-day span{padding:3px 10px;border-radius:99px;background:#F5F7FA}
-.cu-feed-act{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;font-size:13.5px;color:#EC5E9A;line-height:1.45}
+.cu-feed-act{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;font-size:13.5px;color:#52525B;line-height:1.45}
 .cu-feed-act b,.cu-feed-meta b{font-weight:500;color:#18181B}
 .cu-feed-time{font-size:12px;color:#9A9AA3;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cu-feed-note{display:flex;gap:10px;padding:8px 0}
@@ -771,7 +771,7 @@ html body #root :is(.app-main,.cu-taskmodal,.rd-dialog,[role=dialog]) :is(button
 .cu-appr-tabs{display:flex;gap:20px;border-bottom:1px solid rgba(40,16,27,.08);margin-top:14px;width:100%}
 #root .app-main .cu-appr-tabs .approvals-tab{display:inline-flex!important;align-items:center;gap:7px;height:36px!important;padding:0 2px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#5F6672!important;font-size:14px!important;font-weight:500!important;text-decoration:none;cursor:pointer;box-shadow:inset 0 -2px 0 transparent!important}
 #root .app-main .cu-appr-tabs .approvals-tab[data-active]{color:#111!important;box-shadow:inset 0 -2px 0 #E2136E!important}
-#root .app-main .cu-appr-tabs .approvals-tab span{font-size:12px;padding:0 7px;line-height:18px;border-radius:99px;background:#ECEDF0!important;color:#EC5E9A!important}
+#root .app-main .cu-appr-tabs .approvals-tab span{font-size:12px;padding:0 7px;line-height:18px;border-radius:99px;background:#ECEDF0!important;color:#52525B!important}
 /* coming your way: no longer pinned to the side */
 @media (min-width:1px){html body .app-main div:has(> section[data-testid="coming-your-way"]){display:flex!important;flex-direction:column!important}
  html body .app-main section[data-testid="coming-your-way"]{grid-column:auto!important;grid-row:auto!important;position:static!important;order:0!important}
@@ -793,9 +793,9 @@ html body #root :is(.app-main,.cu-taskmodal,.rd-dialog,[role=dialog]) :is(button
 #root .cu-list-title{font-weight:500;color:#18181B!important;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #root .cu-list-title:hover{text-decoration:underline}
 .cu-list-ref{font-size:12.5px;color:#9A9AA3;white-space:nowrap;font-variant-numeric:tabular-nums}
-.cu-tag{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:5px;background:#F2F3F5;color:#EC5E9A;font-size:12px;white-space:nowrap}
+.cu-tag{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:5px;background:#F2F3F5;color:#52525B;font-size:12px;white-space:nowrap}
 .cu-list-who{display:flex;align-items:center;gap:8px;min-width:0;font-size:13.5px}
-.cu-list-dim{font-size:13.5px;color:#EC5E9A;font-variant-numeric:tabular-nums}
+.cu-list-dim{font-size:13.5px;color:#52525B;font-variant-numeric:tabular-nums}
 .cu-list-acts{display:flex;justify-content:flex-end;gap:6px}
 #root .cu-btn{display:inline-flex;align-items:center;justify-content:center;height:28px!important;padding:0 11px!important;border-radius:6px!important;font-size:13px!important;font-weight:500;border:1px solid #E4E4E7!important;background:#fff!important;color:#27272A!important;cursor:pointer;white-space:nowrap}
 #root .cu-btn:hover{background:#F6F6F7!important}
@@ -814,7 +814,7 @@ html body #root :is(.app-main,.cu-taskmodal,.rd-dialog,[role=dialog]) :is(button
 
 /* approvers popover */
 .cu-apv{position:relative;display:inline-flex}
-.cu-apv-btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 8px 0 2px;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#EC5E9A;font-size:13px}
+.cu-apv-btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 8px 0 2px;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#52525B;font-size:13px}
 .cu-apv-btn:hover{background:#F4F5F7}
 .cu-apv-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:340px;max-height:360px;overflow:auto;background:#fff;border-radius:12px;padding:8px;box-shadow:0 4px 10px rgba(40,16,27,.06),0 18px 40px -12px rgba(40,16,27,.22);border:1px solid #EEF0F3;animation:cuRise .16s ease-out}
 .cu-apv-h{font-size:12.5px;color:#8A8F99;padding:6px 8px 4px}
@@ -976,7 +976,7 @@ html body .app-main section[data-testid="coming-your-way"] > a,html body .app-ma
 #root .app-main article.form-row{border-top:0!important;border-bottom:1px solid #F2F3F6!important;min-height:56px}
 #root .app-main article.form-row:last-child{border-bottom:0!important}
 #root .app-main article.form-row>div:first-child{padding:10px 20px!important}
-#root .app-main article.form-row>div:first-child>div:first-child>span:first-child{width:28px!important;height:28px!important;border-radius:7px!important;background:#F2F4F7!important;color:#EC5E9A!important}
+#root .app-main article.form-row>div:first-child>div:first-child>span:first-child{width:28px!important;height:28px!important;border-radius:7px!important;background:#F2F4F7!important;color:#52525B!important}
 #root .app-main article.form-row>div:first-child>div:first-child>span:first-child svg{width:15px;height:15px}
 #root .app-main article.form-row h2{font-size:14px!important;font-weight:500!important}
 #root .app-main article.form-row .cu-form-st{width:96px;justify-content:flex-start;padding:0!important;background:transparent!important;height:auto!important}
@@ -1018,3 +1018,6 @@ html body .app-main section[data-testid="coming-your-way"] > a,html body .app-ma
 
 /* Ours (option A, master's colours): pills tinted, in sentence case, as master's status badges. */
 .cu-pill{text-transform:none!important;letter-spacing:0!important;font-weight:500!important;font-size:12.5px!important}
+
+/* Ours: the persona switcher is a button here (a link in the design's mock), so the top bar's 30px icon-button rule must not squeeze it. */
+#root .app-topbar button[aria-label="Switch persona"]{width:auto!important;padding:0 10px 0 3px!important}

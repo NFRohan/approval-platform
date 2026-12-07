@@ -141,7 +141,7 @@ function FormulaEditor({
             <button
               key={fn}
               onClick={() => insertRaw(fn)}
-              style={{ padding: "3px 9px", fontSize: 11, borderRadius: 9999, border: "1px solid #FADFEB", background: "#EEF4FB", color: "#27272A", cursor: "pointer", fontFamily: "var(--font-mono, monospace)" }}
+              style={{ padding: "3px 9px", fontSize: 11, borderRadius: 9999, border: "1px solid #DBEAFE", background: "#EEF4FB", color: "#27272A", cursor: "pointer", fontFamily: "var(--font-mono, monospace)" }}
             >
               {fn}
             </button>

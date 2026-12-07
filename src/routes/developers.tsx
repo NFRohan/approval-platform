@@ -161,7 +161,7 @@ function DevelopersPage() {
         </nav>
 
         <main style={{ minWidth: 0 }}>
-          <div className="rounded-2xl" style={{ padding: "26px 28px", background: "linear-gradient(135deg, #0F0F12, #692B47)", color: "#fff" }}>
+          <div className="rounded-2xl" style={{ padding: "26px 28px", background: "linear-gradient(135deg, #0F0F12, #202023)", color: "#fff" }}>
             <div style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: "#D8E6F5", fontWeight: 500 }}>Open API · v1</div>
             <h1 style={{ fontSize: 30, fontWeight: 500, letterSpacing: "-0.02em", margin: "6px 0 8px" }}>Connect your ERP, Tableau and everything else</h1>
             <p style={{ fontSize: 14.5, color: "#E3EDF8", lineHeight: 1.6, maxWidth: 700, margin: 0 }}>

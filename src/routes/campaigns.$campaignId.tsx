@@ -133,10 +133,10 @@ function CampaignPage() {
       <section aria-label="Overview" style={{ ...CARD18, overflow: "hidden" }} data-testid="campaign-budget">
         <div className="ov grid">
           <Cell label="Budget" pre="BDT" value={lakh(c.budget)} post="lakh" sub="Approved in the NFA" />
-          <Cell label="Spent" warn={p.pct >= 95} pre="BDT" value={lakh(spent)} post="lakh" sub={`${Math.round(p.pct * 10) / 10}% of budget`} tone={p.pct >= 95 ? "#7C2C50" : undefined} />
+          <Cell label="Spent" warn={p.pct >= 95} pre="BDT" value={lakh(spent)} post="lakh" sub={`${Math.round(p.pct * 10) / 10}% of budget`} tone={p.pct >= 95 ? "#242427" : undefined} />
           <Cell label="Run rate" pre="BDT" value={Math.round(p.runRate).toLocaleString("en-US")} post="/ day" sub={`${p.elapsed} of ${p.length} days run`} />
           {c.status === "ongoing" && p.projected !== null
-            ? <Cell label="On pace for" warn={p.projected > 100} value={`${Math.round(p.projected)}%`} sub={`of budget by ${dmy(c.ends_on)}`} tone={p.projected > 100 ? "#7C2C50" : undefined} />
+            ? <Cell label="On pace for" warn={p.projected > 100} value={`${Math.round(p.projected)}%`} sub={`of budget by ${dmy(c.ends_on)}`} tone={p.projected > 100 ? "#242427" : undefined} />
             : <Cell label={c.status === "upcoming" ? "Starts" : "Budget used"} value={c.status === "upcoming" ? dmy(c.starts_on) : `${Math.round(p.pct)}%`}
                     sub={c.status === "upcoming" ? `${p.length} days, to ${dmy(c.ends_on)}` : `ended ${dmy(c.ends_on)}`} />}
         </div>
@@ -261,7 +261,7 @@ const th: React.CSSProperties = { textAlign: "left", fontSize: 12.5, fontWeight:
 const td = (last: boolean): React.CSSProperties => ({ padding: "13px 22px", borderBottom: last ? 0 : "1px solid #F2F4F7", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" });
 
 function Banner({ tone, children }: { tone: "blue" | "red" | "zinc"; children: React.ReactNode }) {
-  const t = { blue: ["#F8D3E4", "#F5F9FD", "#7F3355", "#D9534A"], red: ["#F3C9C4", "#FFF6F5", "#7A2A22", "#B4372D"], zinc: ["#EAEAEC", "#F7F8FA", "#3F3F46", "#9A9AA3"] }[tone];
+  const t = { blue: ["#D3E3F8", "#F5F9FD", "#26262A", "#D9534A"], red: ["#F3C9C4", "#FFF6F5", "#7A2A22", "#B4372D"], zinc: ["#EAEAEC", "#F7F8FA", "#3F3F46", "#9A9AA3"] }[tone];
   return (
     <div className="flex items-center" style={{ gap: 10, padding: "12px 16px", border: `1px solid ${t[0]}`, borderRadius: 12, background: t[1], fontSize: 13, color: t[2] }}>
       <AlertTriangle size={15} style={{ color: t[3], flexShrink: 0 }} />
@@ -321,20 +321,20 @@ function BudgetBar({ budget, spent, projected, endsOn }: { budget: number; spent
   );
   // Labels too close together would overlap: the spent one gives way.
   const crowded = projected !== null && over > 0 && (projected - spent) / max < 0.12;
-  const hatch = "repeating-linear-gradient(135deg, #F5C9DD 0 6px, #E3EDF8 6px 12px)";
+  const hatch = "repeating-linear-gradient(135deg, #C9DCF5 0 6px, #E3EDF8 6px 12px)";
   return (
     <div className="flex flex-col" style={{ gap: 14 }}>
       <div className="flex flex-col" style={{ gap: 12 }}>
         <div style={{ position: "relative", height: 40 }}>
           {!crowded && label(spent, L(spent), "Spent", "#0F0F12", spent / max > 0.15 ? "end" : "start")}
-          {projected !== null && projected > spent && label(projected, L(projected), `Projected by ${dmy(endsOn).slice(0, 5)}`, projected > budget ? "#7C2C50" : "#0F0F12", "end")}
+          {projected !== null && projected > spent && label(projected, L(projected), `Projected by ${dmy(endsOn).slice(0, 5)}`, projected > budget ? "#242427" : "#0F0F12", "end")}
         </div>
         <div style={{ position: "relative" }}>
           <div role="img" data-testid="campaign-spending"
                aria-label={`Spent ${L(spent)} of ${L(budget)} lakh budget${projected !== null ? `; projected ${L(projected)} lakh${projected > budget ? `, ${L(projected - budget)} over budget` : ""}` : ""}`}
                className="flex" style={{ height: 20, borderRadius: 10, overflow: "hidden", background: "#F1F3F7" }}>
-            <span style={{ display: "block", height: "100%", width: at(spent), background: spent > budget ? "#7C2C50" : "#E8408A" }} />
-            {left > 0 && <span style={{ display: "block", height: "100%", width: at(left), background: "#F6C9DD" }} />}
+            <span style={{ display: "block", height: "100%", width: at(spent), background: spent > budget ? "#242427" : "#E8408A" }} />
+            {left > 0 && <span style={{ display: "block", height: "100%", width: at(left), background: "#C9D1F6" }} />}
             {over > 0 && <span style={{ display: "block", height: "100%", width: at(over), background: hatch }} />}
           </div>
           <span style={{ position: "absolute", left: at(budget), top: -6, bottom: -6, width: 2, marginLeft: -1, borderRadius: 1, background: "#0F0F12" }} />
@@ -346,7 +346,7 @@ function BudgetBar({ budget, spent, projected, endsOn }: { budget: number; spent
       </div>
       <div className="flex flex-wrap" style={{ gap: "8px 20px" }}>
         <Key color="#3F3F46">Spent {L(spent)}</Key>
-        <Key color="#F6C9DD">Left in budget {L(left)}</Key>
+        <Key color="#C9D1F6">Left in budget {L(left)}</Key>
         {over > 0 && <Key color={hatch}>Projected overspend {L((projected ?? 0) - budget)}</Key>}
         {spent > budget && <Key color="#27272A">Over budget {L(spent - budget)}</Key>}
       </div>

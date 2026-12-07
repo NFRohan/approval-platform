@@ -49,7 +49,7 @@ function Chip({
 }) {
   const palettes: Record<string, { bg: string; fg: string; bd: string }> = {
     brand: { bg: "#EEF4FB", fg: "#3F3F46", bd: "#B9D0EA" },
-    blue: { bg: "#EEF4FB", fg: "#27272A", bd: "#F6C7DC" },
+    blue: { bg: "#EEF4FB", fg: "#27272A", bd: "#BFDBFE" },
     amber: { bg: "#F8F3EF", fg: "#956C50", bd: "#D5C0B2" },
     zinc: { bg: "#F2F4F7", fg: "#3F3F46", bd: "#EAEAEC" },
   };
