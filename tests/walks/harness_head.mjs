@@ -58,6 +58,8 @@ const browser = BROWSER === 'firefox' ? await firefox.launch()
 const ctx = await browser.newContext();
 // The redesign opens a request as a panel over the list; the walks follow requests by their address, so it is off for them (e2e38 walks the panel).
 await ctx.addInitScript(() => { try { if (!globalThis.__cuPanel) localStorage.setItem('cu-no-taskmodal', '1'); } catch {} });
+// Areas switched off for the demo (src/lib/features.ts) stay testable: this cookie lifts the switch here (e2e39 checks it without).
+await ctx.addCookies([{ name: 'ams_show_hidden', value: '1', url: BASE }]);
 const page = await ctx.newPage();
 const pageErrors = [];
 page.on('pageerror', (e) => pageErrors.push(String(e)));

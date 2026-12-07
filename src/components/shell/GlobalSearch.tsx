@@ -13,6 +13,7 @@
 // the only page that can answer it.
 // =====================================================================
 
+import { areaOff } from "@/lib/features";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Search, CornerDownLeft } from "lucide-react";
 import { useCurrentUser } from "@/contexts/CurrentUserContext";
@@ -86,7 +87,8 @@ export function GlobalSearch() {
       db.from("submission_values").select("submission_id, field_name, value").ilike("value", like).limit(8),
       db.from("employees").select("employee_id, name, designation, department").ilike("name", like).limit(PER_GROUP),
       // Published notices only: a rejected or waiting one is not there to read.
-      db.from("notices").select("id, title, category").eq("status", "published").ilike("title", like).limit(PER_GROUP),
+      // Not while the Notice Board is switched off (src/lib/features.ts).
+      areaOff("notices") ? Promise.resolve({ data: [] as { id: string; title: string; category: string | null }[] }) : db.from("notices").select("id, title, category").eq("status", "published").ilike("title", like).limit(PER_GROUP),
       // A request by its reference — how audit and compliance ask for one.
       db.from("form_submissions").select("id").ilike("ref_number", like).limit(PER_GROUP),
       // Documents by tag, description or name.

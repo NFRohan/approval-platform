@@ -1,4 +1,5 @@
 // src/routes/notices.$noticeId.tsx
+import { HiddenGate } from "@/components/HiddenGate";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { toast } from "sonner";
@@ -11,7 +12,8 @@ import { fmtDateTime } from "@/lib/dates";
 
 export const Route = createFileRoute("/notices/$noticeId")({
   head: () => ({ meta: [{ title: "Notice · Admin Services Portal" }] }),
-  component: NoticeDetailPage,
+  // Switched off for now (src/lib/features.ts).
+  component: () => <HiddenGate path="/notices"><NoticeDetailPage /></HiddenGate>,
 });
 
 

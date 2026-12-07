@@ -1,3 +1,4 @@
+import { approvalSteps } from "@/lib/steps";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { actOnStep, labelSubjects, type ChainAction } from "@/lib/chain";
@@ -35,9 +36,9 @@ function useLiveStats(employeeId: string, department: string | null, seesAllForm
         { count: completedMonth },
         { data: publishedForms },
       ] = await Promise.all([
-        db.from("approval_requests").select("*", { count: "exact", head: true })
+        approvalSteps().select("*", { count: "exact", head: true })
           .eq("approver_user_id", employeeId).eq("status", "pending"),
-        db.from("approval_requests").select("*", { count: "exact", head: true })
+        approvalSteps().select("*", { count: "exact", head: true })
           .eq("approver_user_id", employeeId).eq("status", "pending").lt("deadline_at", now.toISOString()),
         // Archived requests are out of My Submissions' list, so out of the count too.
         db.from("form_submissions").select("status")
@@ -193,8 +194,7 @@ function usePendingForMe(employeeId: string) {
   const load = useCallback(async () => {
     if (!employeeId) return;
     {
-      const { data: steps } = await db
-        .from("approval_requests")
+      const { data: steps } = await approvalSteps()
         .select("id, subject_id, subject_type, submission_id, deadline_at, require_signature")
         .eq("approver_user_id", employeeId)
         .eq("status", "pending")
@@ -470,13 +470,13 @@ function useDashInsights(employeeId: string) {
       const now = Date.now(), D = 864e5, W = 7 * D, since = now - 90 * D;
       const [a, b, c, d, f] = await Promise.all([
         // On me now.
-        db.from("approval_requests").select("id, deadline_at, created_at, escalate_days")
+        approvalSteps().select("id, deadline_at, created_at, escalate_days")
           .eq("approver_user_id", employeeId).in("status", ["pending", "clarification"]),
         // Coming my way: a later step of mine, behind earlier approvers.
-        db.from("approval_requests").select("id, created_at, subject_id, subject_type, submission_id, deadline_at")
+        approvalSteps().select("id, created_at, subject_id, subject_type, submission_id, deadline_at")
           .eq("approver_user_id", employeeId).eq("status", "waiting").order("created_at", { ascending: false }),
         // What I have decided.
-        db.from("approval_requests").select("status, acted_at, deadline_at, created_at")
+        approvalSteps().select("status, acted_at, deadline_at, created_at")
           .eq("approver_user_id", employeeId).in("status", ["approved", "rejected", "clarification"]),
         // Everyone's decisions, for the team average.
         db.from("approval_requests").select("approver_user_id, acted_at, created_at").in("status", ["approved", "rejected"]),

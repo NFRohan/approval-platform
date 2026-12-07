@@ -1,3 +1,4 @@
+import { areaOff } from "@/lib/features";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCrumbLabel } from "@/lib/crumb";
 import { BrandMark } from "./Sidebar";
@@ -180,7 +181,9 @@ function NoteRow({
     );
   }
 
-  if (n.entity_id) {
+  // A switched-off area (src/lib/features.ts) has nowhere to open.
+  const off = (n.entity_type === "notice" && areaOff("notices")) || (n.entity_type === "movement_order" && areaOff("movementOrders"));
+  if (n.entity_id && !off) {
     switch (n.entity_type) {
       case "form_submission":
         return (
