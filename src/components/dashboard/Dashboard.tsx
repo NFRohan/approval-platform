@@ -588,15 +588,19 @@ function DashOnTime({ q, grow = false }: { q: DashInsights | null; grow?: boolea
       <div className="flex items-center flex-wrap" style={{ gap: 24, padding: "18px 20px 20px" }}>
         <div style={{ position: "relative", width: 92, height: 92, flexShrink: 0 }}>
           <svg width={92} height={92} viewBox="0 0 92 92" aria-hidden="true">
-            <circle cx={46} cy={46} r={R} fill="none" stroke="#E7F0F9" strokeWidth={8} />
+            <circle cx={46} cy={46} r={R} fill="none" stroke="#ECECEF" strokeWidth={8} />
             {p !== null && (
               <circle cx={46} cy={46} r={R} fill="none" stroke={p >= 80 ? "#1F1F22" : p >= 60 ? "#E08427" : "#C2554A"} strokeWidth={8} strokeLinecap="round"
                 strokeDasharray={`${(C * p) / 100} ${C}`} transform="rotate(-90 46 46)" style={{ transition: "stroke-dasharray .6s ease" }} />
             )}
           </svg>
           <span className="flex flex-col items-center justify-center" style={{ position: "absolute", inset: 0 }}>
-            <span style={{ fontSize: 20, fontWeight: 600, letterSpacing: "-0.03em", color: "#0F0F12", fontVariantNumeric: "tabular-nums" }}>{p === null ? "—" : `${p}%`}</span>
-            <span style={{ fontSize: 10.5, color: "#9A9AA3" }}>on time</span>
+            {/* The % smaller and hung off the number, so the digits sit on the ring's centre rather than the digits-plus-% block. */}
+            <span style={{ position: "relative", fontSize: 21, lineHeight: 1, fontWeight: 600, letterSpacing: "-0.03em", color: "#0F0F12", fontVariantNumeric: "tabular-nums", marginTop: 2 }}>
+              {p === null ? "—" : p}
+              {p !== null && <span style={{ position: "absolute", left: "100%", top: 1, fontSize: 12, fontWeight: 500, marginLeft: 1, color: "#3F3F46" }}>%</span>}
+            </span>
+            <span style={{ fontSize: 10.5, lineHeight: 1, color: "#9A9AA3", marginTop: 5 }}>on time</span>
           </span>
         </div>
         <div className="grid" style={{ flex: "1 1 220px", gridTemplateColumns: "1fr 1fr", gap: "16px 20px", minWidth: 0 }}>
