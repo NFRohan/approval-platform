@@ -15,9 +15,10 @@ export type BoardRow = {
 };
 
 // Submitted and in progress are one column: both are with the approvers.
+// Drafts come last: the board starts with what is moving.
 const COLUMNS: [string, string[]][] = [
-  ["draft", ["draft"]], ["in_progress", ["submitted", "in_progress"]], ["on_hold", ["on_hold"]],
-  ["completed", ["completed"]], ["rejected", ["rejected"]], ["cancelled", ["cancelled"]],
+  ["in_progress", ["submitted", "in_progress"]], ["on_hold", ["on_hold"]],
+  ["completed", ["completed"]], ["rejected", ["rejected"]], ["cancelled", ["cancelled"]], ["draft", ["draft"]],
 ];
 
 export function SubmissionsBoard({ rows }: { rows: BoardRow[] }) {
