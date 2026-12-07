@@ -15,7 +15,8 @@
 // =====================================================================
 
 import { createServerFn } from '@tanstack/react-start';
-import { getCookie, setCookie, deleteCookie } from '@tanstack/react-start/server';
+import { getCookie, setCookie, deleteCookie, getRequestHeader, getRequestIP } from '@tanstack/react-start/server';
+import { clientIp, hit, LIMITS } from '@/server/rate-limit';
 import { getPool } from '@/server/db';
 import {
   SESSION_COOKIE, MFA_PENDING_COOKIE, mfaPendingCookieOptions, IDLE_SECONDS,
@@ -105,6 +106,18 @@ export const signIn = createServerFn({ method: 'POST' })
     const password = String(data?.password ?? '');
     if (!username || !password) {
       return { ok: false, error: 'Enter a username and password.' };
+    }
+
+    // Rate limited per address (src/server/rate-limit.ts), before any work:
+    // the account lockout stops guessing one account, this stops spraying many.
+    let fallbackIp: string | null = null;
+    try { fallbackIp = getRequestIP({ xForwardedFor: true }) ?? null; } catch { /* no request address here */ }
+    const ip = clientIp({ get: (n: string) => getRequestHeader(n) ?? null }, fallbackIp);
+    const { limit, windowMs } = LIMITS.signin();
+    const v = hit('signin:' + ip, limit, windowMs);
+    if (!v.ok) {
+      const mins = Math.ceil(v.retryAfter / 60);
+      return { ok: false, error: `Too many sign-in attempts from here. Try again in ${mins} minute${mins === 1 ? '' : 's'}.` };
     }
 
     // One message for "no such user" and "wrong password", because

@@ -17,6 +17,8 @@ const BROWSER = process.env.WALK_BROWSER || 'chromium';
 const local = await startLocalDb();
 process.env.DATABASE_URL = local.url;
 process.env.JWT_SECRET = randomBytes(32).toString('hex');
+// Rate limits (src/server/rate-limit.ts) out of the way of the walks; e2e40 sets its own to test them.
+for (const k of ['RATE_SIGNIN', 'RATE_API', 'RATE_INBOUND']) process.env[k] ??= '100000';
 process.env.PGPOOL_MAX = '1';
 const { db, tenant } = local;
 

@@ -16,6 +16,7 @@
 // Every call is logged (public.api_requests), in the audit centre.
 // =====================================================================
 
+import { clientIp, hit, LIMITS, tooMany } from '@/server/rate-limit';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type pg from 'pg';
 import { getPool, withContext, type RequestContext } from './db';
@@ -569,6 +570,15 @@ export async function handleApi(request: Request, splat: string): Promise<Respon
   if (method === 'GET' && (path === '' || path === 'openapi.json')) {
     if (path === 'openapi.json') return json(200, openApiDocument(appUrl()), { 'access-control-allow-origin': '*' });
     return json(200, { name: 'Approval Management System API', version: 1, openapi: '/api/v1/openapi.json', docs: '/developers' });
+  }
+
+  // Rate limited per API key (or per address without one), before any
+  // database work, so a flood is turned away cheaply (src/server/rate-limit.ts).
+  {
+    const bearer = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '').trim();
+    const { limit, windowMs } = LIMITS.api();
+    const v = hit('api:' + (bearer ? 'key:' + bearer.slice(-16) : 'ip:' + clientIp(request.headers)), limit, windowMs);
+    if (!v.ok) return tooMany(v.retryAfter, `Rate limit: ${limit} requests a minute. Try again in ${v.retryAfter}s.`);
   }
 
   const auth = await authenticate(request);
