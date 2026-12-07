@@ -24,8 +24,8 @@ export const Route = createFileRoute("/analytics")({
 
 // Two categorical slots, in the fixed order, checked for colour-vision
 // separation and contrast on white (dataviz validate_palette: all pass).
-const SERIES_1 = "#e8408a";   // raised; and every single-series chart
-const SERIES_2 = "#c4a591";   // completed
+const SERIES_1 = "#3f3f46";   // raised; and every single-series chart
+const SERIES_2 = "#eaaa6b";   // completed
 const GRID = "#F1F1F3";
 const AXIS = "#9A9AA3";
 const INK = "#0F0F12";
@@ -303,7 +303,7 @@ function AnalyticsPage() {
                     <td style={{ ...td, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{b.pending}</td>
                     <td style={{ ...td, textAlign: "right" }}>
                       {b.overdue > 0 ? (
-                        <span className="inline-flex items-center gap-1 rounded-full" style={{ padding: "1px 8px", background: "#F8F3EF", color: "#956C50", border: "1px solid #D5C0B2", fontWeight: 500 }}>
+                        <span className="inline-flex items-center gap-1 rounded-full" style={{ padding: "1px 8px", background: "#FFF6E8", color: "#B45E09", border: "1px solid #FAC38D", fontWeight: 500 }}>
                           <AlertTriangle size={11} /> {b.overdue} overdue
                         </span>
                       ) : <span style={{ color: "#9A9AA3" }}>none</span>}
@@ -358,13 +358,13 @@ function Kpi({ label, value, sub, delta: d, span, lowerIsBetter, warn }: {
   return (
     <div className="bg-white print-keep" style={{ border: "1px solid #EAEAEC", borderRadius: 14, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", padding: "14px 16px" }}>
       <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: MUTED }}>
-        {warn && <AlertTriangle size={13} style={{ color: "#956C50" }} aria-label="Needs attention" />}
+        {warn && <AlertTriangle size={13} style={{ color: "#B45E09" }} aria-label="Needs attention" />}
         {label}
       </div>
       <div style={{ fontSize: 26, fontWeight: 500, color: INK, letterSpacing: "-0.02em", marginTop: 4, fontVariantNumeric: "tabular-nums" }}>{value}</div>
       {d && (
         <div style={{ fontSize: 11.5, marginTop: 2, lineHeight: 1.4 }}>
-          <span className="inline-flex items-center gap-0.5" style={{ fontWeight: 500, color: good === null ? MUTED : good ? "#3C5946" : "#B91C1C" }}>
+          <span className="inline-flex items-center gap-0.5" style={{ fontWeight: 500, color: good === null ? MUTED : good ? "#187D42" : "#B91C1C" }}>
             <Icon size={12} />{d.text}
           </span>
           <div style={{ color: MUTED }}>vs {span}</div>

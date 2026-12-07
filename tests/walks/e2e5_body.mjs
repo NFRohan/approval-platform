@@ -40,8 +40,10 @@ ok('...and by audience, and KPI against target', /Field force/.test(await page.l
 const list = await page.locator('[data-testid="campaign-list"]').textContent();
 ok('...exceptional ones marked, partners named with their UAT, requester and reviewer shown',
   list.includes('Exceptional') && /Grameenphone[\s\S]*UAT passed/.test(list) && /reviewed by/.test(list));
+await page.locator('.cu-camp-tabs button', { hasText: 'Budget' }).click(); await settle(300);
 await page.locator('[data-testid="by-team"] button', { hasText: 'Telecom' }).click(); await settle(500);
 ok('a team picked on the chart filters the list to it', (await page.locator('[data-testid="campaign-list"] [data-campaign]').count()) === 4);
+await page.locator('.cu-camp-tabs button', { hasText: 'Budget' }).click(); await settle(300);
 await page.locator('[data-testid="by-team"] button', { hasText: 'Telecom' }).click(); await settle(500);
 await page.getByRole('button', { name: 'More filters' }).click(); await settle(300);
 await page.getByLabel('Exceptional only').check(); await settle(400);

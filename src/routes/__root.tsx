@@ -51,7 +51,7 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       // An app on a phone: installable, full screen, in the brand's colour.
-      { name: "theme-color", content: "#E2136E" },
+      { name: "theme-color", content: "#1F1F22" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },

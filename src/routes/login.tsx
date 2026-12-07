@@ -154,7 +154,7 @@ function LoginPage() {
       <div style={{ width: "100%", maxWidth: 380 }}>
         <div className="flex items-center gap-2.5" style={{ marginBottom: 22 }}>
           <svg width={30} height={30} viewBox="0 0 100 100" aria-hidden="true">
-            <rect width="100" height="100" rx="22" fill="#C70F60" />
+            <rect width="100" height="100" rx="22" fill="#0F0F12" />
             <path
               d="M28 52 L44 68 L74 32" fill="none" stroke="#fff"
               strokeWidth="11" strokeLinecap="round" strokeLinejoin="round"
@@ -174,7 +174,7 @@ function LoginPage() {
         >
           {arriving ? (
             <div role="status" aria-live="polite" className="flex items-center gap-3" style={{ padding: "18px 2px" }} data-testid="signing-in">
-              <span className="animate-spin rounded-full" style={{ width: 18, height: 18, border: "2px solid #EAEAEC", borderTopColor: "#C70F60", flex: "none" }} />
+              <span className="animate-spin rounded-full" style={{ width: 18, height: 18, border: "2px solid #EAEAEC", borderTopColor: "#0F0F12", flex: "none" }} />
               <div>
                 <div style={{ fontSize: 14, fontWeight: 500, color: "#0F0F12" }}>Signing you in…</div>
                 <div style={{ fontSize: 12.5, color: "#6B6B76", marginTop: 2 }}>
@@ -303,7 +303,7 @@ function Submit({ busy, label }: { busy: boolean; label: string }) {
       disabled={busy}
       className="rounded-md text-white font-medium"
       style={{
-        padding: "10px 14px", fontSize: 14, background: "#E2136E",
+        padding: "10px 14px", fontSize: 14, background: "#1F1F22",
         border: "none", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1,
         marginTop: 2,
       }}

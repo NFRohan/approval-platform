@@ -26,7 +26,7 @@ import { CARD as PANEL, PRIMARY } from "@/components/admin/kit";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { StepMenuItems, useStepActions, type StepRef } from "@/components/StepActions";
 import { ApprovalsTabs, type ApprovalsView } from "@/components/ApprovalsTabs";
-import { CuAvatar, CuFlag, cuTint } from "@/components/cu";
+import { CuAvatar, CuFlag } from "@/components/cu";
 
 export const Route = createFileRoute("/approvals")({
   // A notification that says your approval is needed can name which
@@ -484,7 +484,7 @@ function ApprovalsInbox() {
         {!loading && (overdueN > 0 || soonN > 0) && (
           <span className="flex items-center" style={{ gap: 12, fontSize: 12.5 }}>
             {overdueN > 0 && <span className="flex items-center" style={{ gap: 6, color: "#B4372D" }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#D2553F" }} />{overdueN} overdue</span>}
-            {soonN > 0 && <span className="flex items-center" style={{ gap: 6, color: "#74543F" }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#A87A5C" }} />{soonN} due by tomorrow</span>}
+            {soonN > 0 && <span className="flex items-center" style={{ gap: 6, color: "#844506" }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#E08224" }} />{soonN} due by tomorrow</span>}
           </span>
         )}
       </div>
@@ -577,10 +577,10 @@ function ApprovalsInbox() {
 // row. Clicking a row opens the request (through its link, so the request
 // panel can take it); the rest of the decisions are under "Other actions".
 const STATES = [
-  ["over", "Overdue", "#D33C34"],
-  ["soon", "Due soon", "#D9822B"],
-  ["wait", "Waiting on you", "#5B6FB8"],
-  ["hold", "On hold", "#D9822B"],
+  ["over", "Overdue", "hsl(4 74% 52%)"],
+  ["soon", "Due soon", "hsl(24 92% 52%)"],
+  ["wait", "Waiting on you", "hsl(214 78% 52%)"],
+  ["hold", "On hold", "hsl(38 92% 48%)"],
 ] as const;
 type StateKey = (typeof STATES)[number][0];
 
@@ -656,12 +656,12 @@ function CuApprList({ rows, leaving, highlight, actions, stepOf, openRow }: {
         </span>
         <span className="cu-list-dim">{r.submittedAt ? fmtDate(r.submittedAt) : "—"}</span>
         <span className="cu-list-dim flex flex-col"
-          style={{ color: k === "over" ? "#D33C34" : k === "soon" ? "#B86A1E" : undefined, fontWeight: k === "over" || k === "soon" ? 500 : undefined }}>
+          style={{ color: k === "over" ? "hsl(4 70% 46%)" : k === "soon" ? "hsl(24 85% 42%)" : undefined, fontWeight: k === "over" || k === "soon" ? 500 : undefined }}>
           <span>{r.deadline_at ? fmtDate(r.deadline_at) : "—"}</span>
           {dueWord && <span style={{ fontSize: 12, fontWeight: 400 }}>{dueWord}</span>}
         </span>
         <span><CuFlag p={r.priority || "normal"} /></span>
-        <span><span className="cu-pill" style={cuTint(colour)}>{label}</span></span>
+        <span><span className="cu-pill" style={{ background: colour }}>{label}</span></span>
         <span className="row-actions cu-list-acts" onClick={(ev) => ev.stopPropagation()}>
           {r.status === "clarification" ? (
             <button type="button" onClick={() => void actions.resume(stepOf(r))} className="primary-action cu-btn cu-btn-dark">Resume</button>

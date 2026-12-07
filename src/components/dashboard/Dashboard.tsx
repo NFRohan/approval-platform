@@ -590,7 +590,7 @@ function DashOnTime({ q, grow = false }: { q: DashInsights | null; grow?: boolea
           <svg width={92} height={92} viewBox="0 0 92 92" aria-hidden="true">
             <circle cx={46} cy={46} r={R} fill="none" stroke="#E7F0F9" strokeWidth={8} />
             {p !== null && (
-              <circle cx={46} cy={46} r={R} fill="none" stroke={p >= 80 ? "#E2136E" : p >= 60 ? "#A97C5E" : "#C2554A"} strokeWidth={8} strokeLinecap="round"
+              <circle cx={46} cy={46} r={R} fill="none" stroke={p >= 80 ? "#1F1F22" : p >= 60 ? "#E08427" : "#C2554A"} strokeWidth={8} strokeLinecap="round"
                 strokeDasharray={`${(C * p) / 100} ${C}`} transform="rotate(-90 46 46)" style={{ transition: "stroke-dasharray .6s ease" }} />
             )}
           </svg>
@@ -651,7 +651,7 @@ function DashUpNext({ q }: { q: DashInsights | null }) {
   };
   return (
     <section aria-label="Up next" className="dash-upnext"
-      style={{ flex: 1, padding: "16px 20px 10px", background: "#FFFFFF", borderRadius: 20, boxShadow: "0 1px 2px rgba(40,16,27,.04),0 8px 24px -12px rgba(40,16,27,.08)" }}>
+      style={{ flex: 1, padding: "16px 20px 10px", background: "#FFFFFF", borderRadius: 20, boxShadow: "0 1px 2px rgba(12,12,13,.04),0 8px 24px -12px rgba(12,12,13,.08)" }}>
       <div className="flex items-center justify-between" style={{ marginBottom: 4 }}>
         <span style={{ fontSize: 12.5, color: "#7A7F8C" }}>Up next · {q.coming.value} after earlier approvers</span>
         <Link to="/approvals" search={{ view: "coming" }} hash="coming-your-way" className="hover:underline" style={MORE}>See all <ChevronRight size={12} strokeWidth={1.6} /></Link>

@@ -1,26 +1,28 @@
 // =====================================================================
 // The campaign screens in the redesign's ClickUp-like language (design
-// v32): campaigns as list rows and board cards with a status pill and a
-// spend bar, and the campaign page's task-style header. The look lives in
-// src/redesign.css under .cu-camp*, .cu-spend*, .cu-pill and .cu-th*.
+// v32, its list rows v35): campaigns as rows with an icon, status chip and
+// figures, or as board cards with a status pill and a spend bar, and the
+// campaign page's task-style header. The look lives in src/redesign.css
+// under .cu-cr*, .cu-camp*, .cu-spend*, .cu-pill and .cu-th*.
 // =====================================================================
 
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, CircleCheck, FileText, GitBranch, Handshake, Hash, Layers, Megaphone, MoreHorizontal, User, Users, type LucideIcon } from "lucide-react";
-import { CuAvatar, CU_BLUE, CU_GREEN, CU_ORANGE, CU_RED, cuTint } from "@/components/cu";
-import { dmy, lakh, type Achieved, type Campaign, type attainment, type pace } from "@/lib/campaigns";
+import { CalendarDays, Check, ChevronDown, CircleCheck, FileText, GitBranch, Handshake, Hash, Layers, Megaphone, MoreHorizontal, User, Users, type LucideIcon } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { CuAvatar, CU_BLUE, CU_GREEN, CU_ORANGE, CU_RED } from "@/components/cu";
+import { STATUS_STYLE, dmy, lakh, type Achieved, type Campaign, type attainment, type pace } from "@/lib/campaigns";
 import { Uat, useOutsideClose } from "@/components/campaigns/Bits";
 
 /** A campaign status's words and colour; a discarded one has no colour and is drawn as an outline. */
 export const CU_CS: Record<Campaign["status"], [string, string | null]> = {
-  ongoing: ["Live", CU_GREEN], upcoming: ["Upcoming", CU_BLUE], completed: ["Completed", "#6B6B76"],
+  ongoing: ["Live", CU_GREEN], upcoming: ["Upcoming", CU_BLUE], completed: ["Completed", "hsl(220 9% 42%)"],
   discontinued: ["Discontinued", CU_RED], discarded: ["Discarded", null],
 };
 
 export function CuCampPill({ s, testid }: { s: Campaign["status"]; testid?: string }) {
   const [label, colour] = CU_CS[s] ?? [s, null];
-  return <span data-testid={testid} className={"cu-pill" + (colour ? "" : " cu-pill-out")} style={colour ? cuTint(colour) : undefined}>{label}</span>;
+  return <span data-testid={testid} className={"cu-pill" + (colour ? "" : " cu-pill-out")} style={colour ? { background: colour } : undefined}>{label}</span>;
 }
 
 /** Spent of budget in lakh, its share, and a bar: blue, orange from 95%, red past 100%. */
@@ -48,18 +50,14 @@ export function cuShortDay(iso: string | null) {
 export type CampWhy = { tone: "red" | "amber"; text: string };
 export type CampRow = { c: Campaign; got: Achieved; p: ReturnType<typeof pace>; a: ReturnType<typeof attainment> };
 
-/**
- * A campaign's tags: exceptional, its partner and UAT, and why it needs
- * attention. The spend bar already shows how much is spent and the dates
- * show when it ends, so those reasons are left out here.
- */
+/** A board card's tags: exceptional, its partner and UAT, and (up to two) reasons it needs attention. */
 function CuCampMeta({ c, why }: { c: Campaign; why?: CampWhy[] }) {
   return (
     <>
       {c.exceptional && <span className="cu-tag" title="Approved on the exceptional route, CXO first">Exceptional</span>}
       {c.partner && <span className="cu-tag" title="A mobile operator's campaign, from its mail"><Handshake size={11} strokeWidth={1.7} />{c.partner}</span>}
       {c.partner && <Uat c={c} />}
-      {(why ?? []).filter((x) => !/spent|Ends/.test(x.text)).slice(0, 2).map((x) => (
+      {(why ?? []).slice(0, 2).map((x) => (
         <span key={x.text} className="cu-tag cu-tag-warn" data-tone={x.tone}>{x.text}</span>
       ))}
     </>
@@ -71,54 +69,111 @@ const spendTitle = ({ c, p }: CampRow) =>
   c.status === "ongoing" && p.projected !== null ? `${Math.round(p.pct)}% spent · on pace for ${Math.round(p.projected)}% of budget by ${dmy(c.ends_on)}`
     : c.status === "upcoming" ? `Starts ${dmy(c.starts_on)}` : `${Math.round(p.pct)}% of budget used`;
 
-export function CuCampList({ rows, attn, who }: { rows: CampRow[]; attn: Map<string, CampWhy[]>; who: (id: string | null) => string }) {
+/** A campaign's colour for the row's icon, status chip and accents (--st in .cu-cr-row); a discarded one is grey. */
+export const cuCampColour = (s: Campaign["status"]) => CU_CS[s]?.[1] ?? "#A1A1AA";
+
+/** "05/01": a day and month. */
+const dm = (iso: string | null) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : "—");
+
+/**
+ * The campaigns as the design's rows (v35, .cu-cr*): an icon in the status
+ * colour, the name with Exceptional, audience, team and dates under it, the
+ * partner and its UAT and why it needs attention; the modality and status;
+ * spent and budget in lakh; and how far it has got: when it starts, the
+ * share of budget spent while it runs (Pace), or how it ended (Outcome).
+ */
+export function CuCampRows({ rows, attn, who, hidden }: { rows: CampRow[]; attn: Map<string, CampWhy[]>; who: (id: string | null) => string; hidden?: boolean }) {
   return (
-    <section aria-label="Campaigns" data-testid="campaign-list" className="cu-list cu-camp">
-      <div className="cu-list-row cu-list-head">
-        <span>Name</span><span>Status</span><span>Budget used</span><span>Dates</span><span>Owner</span><span />
-      </div>
+    <section aria-label="Campaigns" data-testid="campaign-list" className="cu-cr" hidden={hidden}>
       {rows.map((r) => {
-        const { c: x, got: g, p, a } = r;
-        const why = attn.get(x.id);
+        const { c: x, got: g, p } = r;
+        const why = attn.get(x.id) ?? [];
         const owner = who(x.requester_id), reviewer = who(x.reviewer_id);
-        const kpi = a.headline !== null && x.status !== "upcoming" && x.status !== "discarded" ? `KPI ${Math.round(a.headline)}% of target` : null;
+        const notes = !!x.partner || why.length > 0;
+        const [k, v] = x.status === "upcoming" ? ["Starts", dm(x.starts_on)]
+          : x.status === "ongoing" ? ["Pace", `${Math.round(p.pct)}%`] : ["Outcome", `${Math.round(p.pct)}%`];
         return (
-          <div key={x.id} data-campaign={x.name} className="cu-list-row cu-list-item"
-               onClick={(ev) => {
-                 // The whole row opens the campaign, except its own links and menu.
-                 if ((ev.target as HTMLElement).closest("button,a,[role=menuitem]")) return;
-                 ev.currentTarget.querySelector<HTMLAnchorElement>("a.cu-list-title")?.click();
-               }}>
-            <span className="cu-list-name">
-              <span className="cu-ring" style={{ borderColor: CU_CS[x.status]?.[1] ?? "#C4C4CC" }} />
-              <span className="cu-list-tt">
-                <Link to="/campaigns/$campaignId" params={{ campaignId: x.id }} className="cu-list-title">{x.name}</Link>
-                <span className="cu-camp-sub">
-                  <span className="cu-list-ref">{[x.modality, x.audience, x.team, kpi].filter(Boolean).join(" · ")}</span>
-                  <CuCampMeta c={x} why={why} />
-                </span>
-              </span>
-            </span>
-            <span><CuCampPill s={x.status} /></span>
-            <CuSpend spent={g.cost} budget={x.budget} pct={p.pct} title={spendTitle(r)} />
-            <span className="cu-list-dim" style={{ fontSize: 13 }}>{cuShortDay(x.starts_on)} – {cuShortDay(x.ends_on)}</span>
-            <span title={`Requested by ${owner} · reviewed by ${reviewer}`}>
-              <CuAvatar name={owner} size={26} title={owner} />
-              <span className="sr-only">{owner} · reviewed by {reviewer}</span>
-            </span>
-            <RowActions c={x} />
-          </div>
+          <article key={x.id} data-campaign={x.name} data-st={x.status} className="cu-cr-row"
+                   style={{ ["--st" as string]: cuCampColour(x.status) } as CSSProperties}
+                   onClick={(ev) => {
+                     // The whole row opens the campaign, except its own links and menu.
+                     if ((ev.target as HTMLElement).closest("button,a,[role=menuitem]")) return;
+                     ev.currentTarget.querySelector<HTMLAnchorElement>("a.cu-cr-name")?.click();
+                   }}>
+            <span className="cu-cr-icon"><Megaphone size={19} strokeWidth={1.7} /></span>
+            <div className="cu-cr-main">
+              <div className="cu-cr-line">
+                <Link to="/campaigns/$campaignId" params={{ campaignId: x.id }} className="cu-cr-name">{x.name}</Link>
+                {x.exceptional && <span className="cu-tag" title="Approved on the exceptional route, CXO first">Exceptional</span>}
+              </div>
+              <div className="cu-cr-sub">{[x.audience, x.team, `${dmy(x.starts_on)} – ${dmy(x.ends_on)}`].filter(Boolean).join(" · ")}</div>
+              {notes && (
+                <div className="cu-cr-notes">
+                  {x.partner && <span className="cu-tag" title="A mobile operator's campaign, from its mail"><Handshake size={12} strokeWidth={1.7} />{x.partner}</span>}
+                  {x.partner && <Uat c={x} />}
+                  {why.slice(0, 2).map((w) => <span key={w.text} className="cu-cr-note" data-tone={w.tone}>{w.text}</span>)}
+                </div>
+              )}
+              {/* Not drawn in the design; kept for screen readers and the export's readers. */}
+              <span className="sr-only">Requested by {owner} · reviewed by {reviewer}</span>
+            </div>
+            <div className="cu-cr-chips">
+              {x.modality && <span className="cu-cr-chip">{x.modality}</span>}
+              <span className="cu-cr-chip cu-cr-status" data-testid="campaign-status"><i />{CU_CS[x.status]?.[0] ?? x.status}</span>
+            </div>
+            <div className="cu-cr-stat" title={spendTitle(r)}>
+              <span className="cu-cr-k">Spent</span>
+              <span className="cu-cr-v">{lakh(g.cost)}<small>lakh</small></span>
+            </div>
+            <div className="cu-cr-stat">
+              <span className="cu-cr-k">Budget</span>
+              <span className="cu-cr-v">{lakh(x.budget)}<small>lakh</small></span>
+            </div>
+            <div className="cu-cr-stat" title={x.status === "upcoming" ? `Starts ${dmy(x.starts_on)}` : spendTitle(r)}>
+              <span className="cu-cr-k">{k}</span>
+              <span className="cu-cr-v">{v}</span>
+            </div>
+            <div className="cu-cr-acts"><RowActions c={x} /></div>
+          </article>
         );
       })}
     </section>
   );
 }
 
+export const CAMP_STATUSES = ["all", "ongoing", "upcoming", "completed", "discontinued", "discarded"] as const;
+export type CampStatusPick = (typeof CAMP_STATUSES)[number];
+
+/** The "Status ▾" chip: every status with its count; once one is picked it names it. */
+export function CuCampStatusChip({ value, onChange, counts }: { value: CampStatusPick; onChange: (s: CampStatusPick) => void; counts: Record<CampStatusPick, number> }) {
+  const label = (s: CampStatusPick) => (s === "all" ? "All" : STATUS_STYLE[s].label);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" className="cu-chip cu-viewchip" aria-label="Status" data-on={value === "all" ? undefined : ""}>
+          <CircleCheck size={14} strokeWidth={1.8} />
+          {value === "all" ? "Status" : label(value)}
+          <ChevronDown size={13} strokeWidth={1.8} />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-48">
+        {CAMP_STATUSES.map((s) => (
+          <DropdownMenuItem key={s} onSelect={() => onChange(s)}>
+            <span style={{ flex: 1 }}>{label(s)}</span>
+            <span style={{ fontSize: 12, color: "#9A9AA3", fontVariantNumeric: "tabular-nums" }}>{counts[s]}</span>
+            <Check size={14} style={{ visibility: value === s ? "visible" : "hidden" }} />
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 const BOARD_COLS: Campaign["status"][] = ["ongoing", "upcoming", "completed", "discontinued", "discarded"];
 
-export function CuCampBoard({ rows, attn, who }: { rows: CampRow[]; attn: Map<string, CampWhy[]>; who: (id: string | null) => string }) {
+export function CuCampBoard({ rows, attn, who, hidden }: { rows: CampRow[]; attn: Map<string, CampWhy[]>; who: (id: string | null) => string; hidden?: boolean }) {
   return (
-    <section aria-label="Campaigns" data-testid="campaign-list" className="cu-board cu-camp-board">
+    <section aria-label="Campaigns" data-testid="campaign-list" className="cu-board cu-camp-board" hidden={hidden}>
       {BOARD_COLS.map((k) => {
         const items = rows.filter((r) => r.c.status === k);
         return (
@@ -200,7 +255,9 @@ export function CuCampHead({ c, nfa, who, actions }: { c: Campaign; nfa: string 
     <section className="cu-th" data-testid="campaign-head">
       <div className="cu-th-top">
         <span className="cu-th-chip"><Megaphone size={13} strokeWidth={1.7} />Campaign</span>
-        {where && <span className="cu-th-ref">{where}</span>}
+        {/* The design leaves the team · type · audience line out of the header
+            (the properties below say each); it stays for screen readers. */}
+        {where && <span className="sr-only">{where}</span>}
         {nfa && c.submission_id && (
           <Link to="/status/$submissionId" params={{ submissionId: c.submission_id }} className="cu-th-ref" style={{ textDecoration: "none" }}>
             <Hash size={12} strokeWidth={1.8} />NFA {nfa}
