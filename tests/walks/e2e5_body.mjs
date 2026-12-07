@@ -50,6 +50,13 @@ await page.getByLabel('Exceptional only').check(); await settle(400);
 ok('...and exceptional ones can be listed alone', (await page.locator('[data-testid="campaign-list"] [data-campaign]').count())
   === (await one(`select count(*)::int n from public.campaigns where tenant_id = $1 and exceptional`, [tenant])).n);
 await page.getByLabel('Exceptional only').uncheck(); await settle(400);
+await page.getByLabel('Origin').selectOption('external'); await settle(400);
+ok('external campaigns (raised from a partner email) can be listed alone, each tagged External',
+  (await page.locator('[data-testid="campaign-list"] [data-campaign]').count())
+    === (await one(`select count(*)::int n from public.campaigns where tenant_id = $1 and partner is not null`, [tenant])).n
+  && (await page.locator('[data-testid="campaign-list"] [data-origin="internal"]').count()) === 0
+  && (await page.locator('[data-testid="campaign-list"] [data-origin="external"]').count()) > 0);
+await page.getByLabel('Origin').selectOption(''); await settle(400);
 const [xlsx] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }).catch(() => null), page.locator('button[name="export-campaigns"]').click()]);
 ok('the list exports to Excel', !!xlsx && /campaigns-.*\.xlsx$/.test(xlsx.suggestedFilename()), xlsx?.suggestedFilename());
 await shot('s5-campaigns');

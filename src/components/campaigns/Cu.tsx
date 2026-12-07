@@ -50,10 +50,28 @@ export function cuShortDay(iso: string | null) {
 export type CampWhy = { tone: "red" | "amber"; text: string };
 export type CampRow = { c: Campaign; got: Achieved; p: ReturnType<typeof pace>; a: ReturnType<typeof attainment> };
 
+/**
+ * Internal or external: an internal NFA is raised by a bKash employee on a
+ * form; an external one began as a partner's mail, filed as a ticket, and
+ * the campaign carries that partner.
+ */
+export const campOrigin = (c: Campaign): "internal" | "external" => (c.partner ? "external" : "internal");
+export function CuOrigin({ c }: { c: Campaign }) {
+  const ext = campOrigin(c) === "external";
+  return (
+    <span className="cu-tag" data-origin={ext ? "external" : "internal"}
+          title={ext ? `External: raised from ${c.partner}'s email` : "Internal: raised by an employee on a form"}
+          style={ext ? { background: "#EEF2FF", color: "#3730A3" } : { background: "#F4F4F5", color: "#52525B" }}>
+      {ext ? "External" : "Internal"}
+    </span>
+  );
+}
+
 /** A board card's tags: exceptional, its partner and UAT, and (up to two) reasons it needs attention. */
 function CuCampMeta({ c, why }: { c: Campaign; why?: CampWhy[] }) {
   return (
     <>
+      <CuOrigin c={c} />
       {c.exceptional && <span className="cu-tag" title="Approved on the exceptional route, CXO first">Exceptional</span>}
       {c.partner && <span className="cu-tag" title="A mobile operator's campaign, from its mail"><Handshake size={11} strokeWidth={1.7} />{c.partner}</span>}
       {c.partner && <Uat c={c} />}
@@ -104,6 +122,7 @@ export function CuCampRows({ rows, attn, who, hidden }: { rows: CampRow[]; attn:
             <div className="cu-cr-main">
               <div className="cu-cr-line">
                 <Link to="/campaigns/$campaignId" params={{ campaignId: x.id }} className="cu-cr-name">{x.name}</Link>
+                <CuOrigin c={x} />
                 {x.exceptional && <span className="cu-tag" title="Approved on the exceptional route, CXO first">Exceptional</span>}
               </div>
               <div className="cu-cr-sub">{[x.audience, x.team, `${dmy(x.starts_on)} – ${dmy(x.ends_on)}`].filter(Boolean).join(" · ")}</div>
