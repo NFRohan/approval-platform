@@ -1171,3 +1171,7 @@ html body .app-main section[data-testid="coming-your-way"] > :last-child{border-
 
 /* Ours: the Name heading lines up with the titles under it (past the row's padding, ring and gap). */
 .cu-list-head > :first-child{padding-left:44px}
+
+/* Dropdowns: the stylesheet sets their height, so vertical padding only pushed the
+   text down and clipped it ("Select…" cut in half). Centred by the browser instead. */
+html body :is(.app-main,.cu-taskmodal,.rd-dialog) select:not([multiple]){padding-top:0!important;padding-bottom:0!important;line-height:normal!important}
