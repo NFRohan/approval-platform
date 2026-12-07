@@ -595,12 +595,11 @@ function DashOnTime({ q, grow = false }: { q: DashInsights | null; grow?: boolea
             )}
           </svg>
           <span className="flex flex-col items-center justify-center" style={{ position: "absolute", inset: 0 }}>
-            {/* The % smaller and hung off the number, so the digits sit on the ring's centre rather than the digits-plus-% block. */}
-            <span style={{ position: "relative", fontSize: 21, lineHeight: 1, fontWeight: 600, letterSpacing: "-0.03em", color: "#0F0F12", fontVariantNumeric: "tabular-nums", marginTop: 2 }}>
+            {/* The figure alone, % on its baseline; the panel's title already says what it is. */}
+            <span style={{ fontSize: 22, lineHeight: 1, fontWeight: 600, letterSpacing: "-0.03em", color: "#0F0F12", fontVariantNumeric: "tabular-nums" }}>
               {p === null ? "—" : p}
-              {p !== null && <span style={{ position: "absolute", left: "100%", top: 1, fontSize: 12, fontWeight: 500, marginLeft: 1, color: "#3F3F46" }}>%</span>}
+              {p !== null && <span style={{ fontSize: 13, fontWeight: 500, marginLeft: 1, letterSpacing: 0, color: "#3F3F46" }}>%</span>}
             </span>
-            <span style={{ fontSize: 10.5, lineHeight: 1, color: "#9A9AA3", marginTop: 5 }}>on time</span>
           </span>
         </div>
         <div className="grid" style={{ flex: "1 1 220px", gridTemplateColumns: "1fr 1fr", gap: "16px 20px", minWidth: 0 }}>
