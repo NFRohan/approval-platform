@@ -181,6 +181,15 @@ export function RequestPage({ submissionId: routeId }: { submissionId: string })
   const submissionId = panelId ?? routeId;
   // A clearance — departments ticking their checklists — earns a certificate.
   const [isClearance, setIsClearance] = useState(false);
+  // The clearance checklist is folded unless asked for: sent here by a refused
+  // approval (#request-checklist), or opened by a click.
+  const [checklistOpen, setChecklistOpen] = useState(false);
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hash === "#request-checklist") {
+      setChecklistOpen(true);
+      setTimeout(() => document.getElementById("request-checklist")?.scrollIntoView({ block: "start" }), 300);
+    }
+  }, [submissionId]);
   const { currentUser, can } = useCurrentUser();
   const [submission, setSubmission] = useState<SubmissionRow | null>(null);
   const [form, setForm] = useState<FormRow | null>(null);
@@ -375,7 +384,11 @@ export function RequestPage({ submissionId: routeId }: { submissionId: string })
       else if (panelId) { void loadAll(); taskDone(); }
       else void navigate({ to: "/approvals" });
     },
-    onChecklistOpen: () => document.getElementById("request-checklist")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    // Approving refused for open items: unfold the checklist and go to it.
+    onChecklistOpen: () => {
+      setChecklistOpen(true);
+      setTimeout(() => document.getElementById("request-checklist")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    },
   });
 
   useEffect(() => {
@@ -601,6 +614,8 @@ export function RequestPage({ submissionId: routeId }: { submissionId: string })
       <ClearanceChecklist
         submissionId={submissionId}
         title="Clearance checklist"
+        open={checklistOpen}
+        onToggle={() => setChecklistOpen((o) => !o)}
         style={{ ...CARD, padding: "16px 18px", marginBottom: 16 }}
       />
     </div>

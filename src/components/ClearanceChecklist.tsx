@@ -8,7 +8,7 @@
 // =====================================================================
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckSquare, ListChecks, Square } from "lucide-react";
+import { CheckSquare, ChevronDown, ListChecks, Square } from "lucide-react";
 import { toast } from "sonner";
 import { db } from "@/lib/db";
 import { fmtDateTime } from "@/lib/dates";
@@ -32,6 +32,8 @@ export function ClearanceChecklist({
   onChange,
   style,
   title,
+  open,
+  onToggle,
 }: {
   submissionId: string;
   /** Only the tracks the person looking may tick now (the approvals queue). */
@@ -41,6 +43,9 @@ export function ClearanceChecklist({
   style?: React.CSSProperties;
   /** A heading over the list, shown only when there is a list. */
   title?: string;
+  /** Foldable: with onToggle, the heading opens and closes the list, which shows only while `open`. */
+  open?: boolean;
+  onToggle?: () => void;
 }) {
   const [tracks, setTracks] = useState<ChecklistTrack[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -65,15 +70,35 @@ export function ClearanceChecklist({
 
   const shown = (tracks ?? []).filter((t) => !onlyMine || t.can_tick);
   if (!shown.length) return null;
+  const foldable = !!onToggle;
+  const showList = !foldable || !!open;
+  const all = shown.flatMap((t) => t.items);
+  const allDone = all.filter((i) => i.done).length;
+  const cleared = shown.filter((t) => t.state === "cleared").length;
 
   return (
-    <div className="flex flex-col gap-3" style={style}>
-      {title && (
+    <div className="flex flex-col gap-3" style={style} data-testid="clearance-checklist" data-open={showList ? "true" : "false"}>
+      {title && foldable && (
+        // Folded by default, like the request's details: a page of ticks is a lot of scrolling.
+        <button type="button" aria-expanded={showList} onClick={onToggle}
+          className="flex items-center gap-2 w-full text-left cursor-pointer"
+          style={{ border: 0, background: "transparent", padding: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>
+          <ListChecks size={13} /> {title}
+          <span style={{ fontSize: 12.5, fontWeight: 400, color: "#9A9AA3" }}>
+            {allDone} of {all.length} done · {cleared} of {shown.length} {shown.length === 1 ? "track" : "tracks"} cleared
+          </span>
+          <span style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12.5, fontWeight: 400, color: "#6B6B76" }}>
+            {showList ? "Hide" : "Show"}
+            <ChevronDown size={15} strokeWidth={1.8} style={{ transition: "transform .15s", transform: showList ? "rotate(180deg)" : "none" }} />
+          </span>
+        </button>
+      )}
+      {title && !foldable && (
         <div className="flex items-center gap-2" style={{ fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>
           <ListChecks size={13} /> {title}
         </div>
       )}
-      {shown.map((t) => {
+      {showList && shown.map((t) => {
         const done = t.items.filter((i) => i.done).length;
         const s = STATE[t.state];
         return (
