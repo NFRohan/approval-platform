@@ -579,7 +579,7 @@ function ApprovalsInbox() {
 const STATES = [
   ["over", "Overdue", "hsl(4 74% 52%)"],
   ["soon", "Due soon", "hsl(24 92% 52%)"],
-  ["wait", "Waiting on you", "hsl(214 78% 52%)"],
+  ["wait", "Waiting", "hsl(214 78% 52%)"],
   ["hold", "On hold", "hsl(38 92% 48%)"],
 ] as const;
 type StateKey = (typeof STATES)[number][0];
