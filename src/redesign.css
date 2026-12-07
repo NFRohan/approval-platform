@@ -998,6 +998,143 @@ html body .app-main section[data-testid="coming-your-way"] > a,html body .app-ma
 :is(.app-main,.rd-dialog) [style*="1.5px solid"]:not(button){border-color:#9DBCE3!important}
 :root,.dark{--ring:#9DBCE3!important;--sidebar-ring:#9DBCE3!important}
 
+/* The designer's v33/v34 additions (Campaigns journey, Dec 2026): campaign list, lifecycle and detail. */
+/* ===== v33: campaign list — its own, richer rows ===== */
+#root .cu-camp2{background:#fff;border-radius:var(--cu-card-r);box-shadow:var(--cu-card-sh);overflow:hidden}
+.cu-camp2-row{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(200px,1.5fr) minmax(190px,1.3fr) 124px 92px;align-items:center;gap:28px;padding:0 24px}
+.cu-camp2-head{height:42px;font-size:12.5px;color:#8A8F99;border-bottom:1px solid #F0F1F4}
+.cu-camp2-item{position:relative;min-height:96px;padding-top:16px;padding-bottom:16px;border-bottom:1px solid #F2F3F6;cursor:pointer;transition:background .12s}
+.cu-camp2-item:last-child{border-bottom:0}
+.cu-camp2-item:hover{background:#FAFAFB}
+.cu-camp2-item::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0;background:var(--st)}
+.cu-camp2-main{display:flex;align-items:center;gap:14px;min-width:0}
+.cu-camp2-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--st);background:color-mix(in srgb,var(--st) 11%,#fff)}
+#root .cu-camp2-name{font-size:15.5px;font-weight:600;color:#111!important;text-decoration:none;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#root .cu-camp2-name:hover{text-decoration:underline}
+.cu-camp2-sub{display:flex;align-items:center;gap:6px;min-width:0;font-size:13px;color:#7A7F8C;white-space:nowrap;overflow:hidden}
+.cu-camp2-sub > *{flex-shrink:0}
+.cu-camp2-sub > .truncate{flex-shrink:1;min-width:0}
+.cu-camp2-sub .cu-tag{height:20px;font-size:11.5px}
+.cu-camp2-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:9px;font-size:13px;color:#3F3F46;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cu-camp2-left{font-size:12.5px;font-weight:500;color:#71717A}
+.cu-camp2-left[data-tone=live]{color:hsl(145 63% 32%)}
+.cu-camp2-left[data-tone=soon]{color:hsl(28 85% 42%)}
+.cu-camp2-left[data-tone=up]{color:hsl(214 70% 46%)}
+.cu-camp2-track{position:relative;height:6px;border-radius:99px;background:#EEF0F3}
+.cu-camp2-track i{display:block;height:100%;border-radius:99px;background:var(--st)}
+.cu-camp2-time .cu-camp2-track i{background:color-mix(in srgb,var(--st) 55%,#fff)}
+.cu-camp2-track b{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px var(--st)}
+.cu-camp2-big{font-size:16px;font-weight:600;color:#111;letter-spacing:-.01em}
+.cu-camp2-big small{font-size:12.5px;font-weight:400;color:#9A9AA3;letter-spacing:0}
+.cu-camp2-pct{font-size:12.5px;font-weight:500;color:#71717A}
+.cu-camp2-end{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+#root .cu-camp2-end a{display:none!important}
+#root .cu-camp2-end button{height:28px!important;width:28px!important;border-radius:6px!important}
+@media (max-width:1250px){.cu-camp2-row{grid-template-columns:minmax(0,2fr) minmax(180px,1.3fr) 124px 92px}.cu-camp2-row > :nth-child(2){display:none}}
+.cu-camp2-sub{display:block}
+.cu-camp2-tags{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+.cu-camp2-tags > *{flex-shrink:0}
+.cu-camp2-left{margin-top:8px}
+.cu-camp2-budget{padding-bottom:22px}
+.cu-camp2-item{min-height:104px}
+
+/* ===== v34: campaigns by lifecycle ===== */
+.cu-cc{display:flex;flex-direction:column;gap:28px}
+.cu-cc-block{display:flex;flex-direction:column;gap:12px}
+.cu-cc-sec{display:flex;align-items:baseline;gap:10px}
+#root .app-main .cu-cc-sec h2{margin:0;font-size:15px!important;font-weight:600!important;color:#111;display:inline-flex;align-items:center;gap:8px}
+.cu-cc-sec h2 span{font-size:12px;font-weight:500;color:#71717A;background:#ECEDF0;border-radius:99px;padding:0 8px;line-height:20px}
+.cu-cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+.cu-cc-grid-s{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.cu-cc-card{position:relative;display:flex;flex-direction:column;gap:16px;background:#fff;border-radius:var(--cu-card-r);box-shadow:var(--cu-card-sh);padding:20px;cursor:pointer;transition:box-shadow .15s,transform .15s}
+.cu-cc-card:hover{box-shadow:0 2px 4px rgba(12,12,13,.05),0 16px 32px -14px rgba(12,12,13,.18);transform:translateY(-1px)}
+.cu-cc-top{display:flex;align-items:flex-start;gap:12px}
+.cu-cc-icon{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:hsl(145 63% 32%);background:hsl(145 50% 95%)}
+#root .cu-cc-name{display:block;font-size:15.5px;font-weight:600;color:#111!important;text-decoration:none;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#root .cu-cc-name:hover{text-decoration:underline}
+.cu-cc-sub{font-size:13px;color:#7A7F8C;margin-top:3px}
+.cu-cc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:-4px}
+.cu-cc-metrics{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;padding:14px 0;border-top:1px solid #F2F3F6;border-bottom:1px solid #F2F3F6}
+.cu-cc-metric{display:flex;align-items:center;gap:12px;min-width:0}
+.cu-cc-time{flex-direction:column;align-items:stretch;gap:8px}
+.cu-ring2{position:relative;display:inline-flex;flex-shrink:0}
+.cu-ring2 b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#111}
+.cu-cc-k{font-size:12.5px;color:#8A8F99}
+.cu-cc-v{font-size:17px;font-weight:600;color:#111;letter-spacing:-.01em;white-space:nowrap}
+.cu-cc-v small{font-size:12.5px;font-weight:400;color:#9A9AA3;letter-spacing:0}
+.cu-cc-left{font-size:12.5px;font-weight:500;color:#71717A;white-space:nowrap}
+.cu-cc-left[data-tone=live]{color:hsl(145 63% 32%)}
+.cu-cc-left[data-tone=soon]{color:hsl(28 85% 42%)}
+.cu-cc-left[data-tone=up]{color:hsl(214 70% 46%)}
+.cu-cc-track{position:relative;height:6px;border-radius:99px;background:#EEF0F3}
+.cu-cc-track i{display:block;height:100%;border-radius:99px;background:hsl(145 45% 62%)}
+.cu-cc-track b{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px hsl(145 63% 36%)}
+.cu-cc-dates{display:flex;justify-content:space-between;font-size:12px;color:#9A9AA3;font-variant-numeric:tabular-nums}
+.cu-cc-foot{display:flex;align-items:center;gap:8px;font-size:13px;color:#52525B}
+#root .cu-cc a:not(.cu-cc-name){display:none!important}
+#root .cu-cc button[aria-haspopup]{height:28px!important;width:28px!important;border-radius:6px!important;flex-shrink:0}
+/* starting soon */
+.cu-cc-soon{flex-direction:row;align-items:center;gap:14px;padding:16px 18px}
+.cu-cc-date{width:52px;height:56px;border-radius:12px;background:hsl(214 90% 96%);color:hsl(214 70% 42%);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
+.cu-cc-date span{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.cu-cc-date b{font-size:21px;font-weight:600;margin-top:3px}
+.cu-cc-soonrow{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#52525B;margin-top:2px}
+/* finished */
+.cu-cc-done{background:#fff;border-radius:var(--cu-card-r);box-shadow:var(--cu-card-sh);overflow:hidden}
+.cu-cc-row{display:flex;align-items:center;gap:24px;min-height:72px;padding:12px 22px;border-bottom:1px solid #F2F3F6;cursor:pointer}
+.cu-cc-row:last-child{border-bottom:0}
+.cu-cc-row:hover{background:#FAFAFB}
+.cu-cc-rowdim{font-size:13px;color:#52525B;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cu-cc-rowdim small{color:#9A9AA3;font-size:12.5px}
+#root .cu-cc-row .cu-cc-name{font-size:14.5px;font-weight:500}
+
+/* ===== v35: campaign rows (the liked style, polished, with icons) ===== */
+.cu-cr{display:flex;flex-direction:column;gap:10px}
+.cu-cr-row{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 200px 96px 96px 84px auto;align-items:center;gap:22px;min-height:108px;padding:18px 22px 18px 24px;background:#fff;border-radius:var(--cu-card-r);box-shadow:var(--cu-card-sh);cursor:pointer;transition:box-shadow .15s,transform .15s;overflow:hidden}
+.cu-cr-row:hover{box-shadow:0 2px 4px rgba(12,12,13,.05),0 16px 32px -14px rgba(12,12,13,.18);transform:translateY(-1px)}
+.cu-cr-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--st);opacity:.85}
+.cu-cr-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--st);background:color-mix(in srgb,var(--st) 11%,#fff)}
+.cu-cr-main{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cu-cr-line{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:nowrap;overflow:hidden}
+.cu-cr-line > *{flex-shrink:0;white-space:nowrap}
+#root .cu-cr-name{flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:15.5px;font-weight:600;color:#111!important;text-decoration:none;letter-spacing:-.01em}
+#root .cu-cr-name:hover{text-decoration:underline}
+.cu-cr-line .cu-tag{height:22px;font-size:12px}
+.cu-cr-sub{font-size:13px;color:#7A7F8C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cu-cr-notes{display:flex;gap:6px;margin-top:2px}
+.cu-cr-note{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:6px;font-size:12.5px;font-weight:500;background:#EEF4FB;color:#19191C}
+.cu-cr-note[data-tone=red]{background:hsl(4 90% 96%);color:hsl(4 60% 40%)}
+.cu-cr-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cu-cr-chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:7px;background:#F2F3F5;color:#3F3F46;font-size:12.5px;font-weight:500;white-space:nowrap}
+.cu-cr-status{background:color-mix(in srgb,var(--st) 10%,#fff);color:color-mix(in srgb,var(--st) 80%,#000)}
+.cu-cr-status i{width:7px;height:7px;border-radius:50%;background:var(--st)}
+.cu-cr-stat{display:flex;flex-direction:column;gap:6px}
+.cu-cr-k{font-size:12.5px;color:#8A8F99}
+.cu-cr-v{font-size:17px;font-weight:600;color:#111;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cu-cr-v small{font-size:12.5px;font-weight:400;color:#9A9AA3;margin-left:3px;letter-spacing:0}
+.cu-cr-acts{display:flex;justify-content:flex-end}
+.cu-cr-acts > *{display:flex;align-items:center;gap:6px}
+#root .cu-cr-acts a{display:inline-flex!important;align-items:center;height:30px!important;padding:0 12px!important;border-radius:7px!important;background:#F2F3F5!important;border:0!important;color:#27272A!important;font-size:13px!important;font-weight:500;text-decoration:none;white-space:nowrap}
+#root .cu-cr-acts a:hover{background:#E9EAED!important}
+#root .cu-cr-acts button{height:30px!important;width:30px!important;border-radius:7px!important;background:#F2F3F5!important;border:0!important}
+@media (max-width:1300px){.cu-cr-row{grid-template-columns:44px minmax(0,1fr) 170px 90px 90px auto}.cu-cr-row > .cu-cr-stat:nth-of-type(3){display:none}}
+.cu-cr-row{grid-template-columns:44px minmax(0,1fr) 172px 78px 82px 70px auto!important;gap:20px!important}
+.cu-cr-notes{align-items:center;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+.cu-cr-notes > *{flex-shrink:0}
+.cu-cr-notes .cu-tag{height:24px;font-size:12px}
+.cu-cr-notes .inline-flex{font-size:12px!important}
+@media (max-width:1300px){.cu-cr-row{grid-template-columns:44px minmax(0,1fr) 160px 78px 82px auto!important}}
+.cu-cr-chips{flex-wrap:nowrap!important}
+.cu-cr-row{grid-template-columns:44px minmax(0,1fr) 196px 78px 82px 70px auto!important}
+
+/* ===== v36: campaign tabs, no side stroke ===== */
+.cu-cr-row::before{display:none!important}
+.cu-cr-row{padding-left:22px!important}
+#root .app-main div.flex.flex-wrap.items-center.justify-between:has(> .cu-camp-tabs){flex-direction:column!important;align-items:stretch!important;gap:14px!important}
+#root .app-main div:has(> .cu-camp-tabs) > div[role=search]{align-self:flex-end;flex:0 1 auto!important;width:auto!important;justify-content:flex-end}
+.cu-camp-tabs{margin-top:4px}
+#root .app-main .cu-chip[data-on]{background:#EEF4FB!important;border-color:#C9DAEE!important}
+
 /* Ours, not the designer's: on a phone the compact 32px primary buttons are too small
    to tap reliably, so there they keep a 40px touch target. Desktop is as designed. */
 @media (max-width:767.98px){

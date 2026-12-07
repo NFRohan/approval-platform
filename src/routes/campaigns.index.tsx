@@ -21,16 +21,16 @@ import { useCurrentUser } from "@/contexts/CurrentUserContext";
 import { NOTHING, STATUS_STYLE, TEAMS, attainment, dmy, isoDay, lakh, money, pace, type Achieved, type Campaign } from "@/lib/campaigns";
 import { downloadSheet } from "@/lib/sheet-fn";
 import { useOutsideClose, BarPct, CARD16, Chip, Section, Stat } from "@/components/campaigns/Bits";
-import { Page, PRIMARY } from "@/components/admin/kit";
+import { Page } from "@/components/admin/kit";
 import { CuViewChip, type CuView } from "@/components/cu";
-import { CuCampBoard, CuCampList, type CampRow } from "@/components/campaigns/Cu";
+import { CAMP_STATUSES, CuCampBoard, CuCampRows, CuCampStatusChip, type CampRow, type CampStatusPick } from "@/components/campaigns/Cu";
 
 export const Route = createFileRoute("/campaigns/")({
   head: () => ({ meta: [{ title: "Campaigns · Admin Services Portal" }] }),
   component: CampaignsPage,
 });
 
-const STATUSES = ["all", "ongoing", "upcoming", "completed", "discontinued", "discarded"] as const;
+type CampTab = "list" | "approval" | "budget" | "kpi";
 const pct = (n: number) => `${Math.round(n)}%`;
 
 type Holder = { name: string; step: string | null; since: string; due: string | null; overdue: boolean; asked: boolean };
@@ -53,7 +53,8 @@ function CampaignsPage() {
   const [campaigns, setCampaigns] = useState<Campaign[] | null>(null);
   const [got, setGot] = useState<Record<string, Achieved>>({});
   const [names, setNames] = useState<Record<string, string>>({});
-  const [status, setStatus] = useState<(typeof STATUSES)[number]>("all");
+  const [status, setStatus] = useState<CampStatusPick>("all");
+  const [tab, setTab] = useState<CampTab>("list");
   const [audience, setAudience] = useState("");
   const [team, setTeam] = useState("");
   const [modality, setModality] = useState("");
@@ -186,9 +187,18 @@ function CampaignsPage() {
   const nameOf = (id: string | null) => names[id ?? ""] ?? id ?? "—";
   const filtersOn = !!team || !!modality || exceptionalOnly;
 
+  const counts = Object.fromEntries(CAMP_STATUSES.map((s) => [s, s === "all" ? campaigns?.length ?? 0 : (campaigns ?? []).filter((c) => c.status === s).length])) as Record<CampStatusPick, number>;
+  const TABS: [CampTab, string, number | null][] = [
+    ["list", "Campaigns", campaigns?.length ?? 0], ["approval", "In approval", pipeline?.length ?? 0], ["budget", "Budget", null], ["kpi", "KPI", null],
+  ];
+
+  // The design drops the page's intro ("Every campaign approved through an
+  // NFA, partners' included. Requesters are told at 95% of budget.").
+  // The design's tabs: the campaigns, those still in approval, budget and
+  // spend across them, and KPI across the live ones. The other tabs'
+  // sections stay in the page, hidden, so what they say is always there.
   return (
-    <Page full title="Campaigns"
-      intro="Every campaign approved through an NFA, partners' included. Requesters are told at 95% of budget.">
+    <Page full title="Campaigns">
       <div className="flex flex-col" style={{ gap: 20 }}>
         <section className="c-top grid" style={{ gap: 12 }} aria-label="Summary" data-testid="campaign-kpis">
           <Stat label="Live campaigns" value={String(live.length)}
@@ -206,7 +216,7 @@ function CampaignsPage() {
                   <AlertTriangle size={14} style={{ color: "#D9534A" }} />Needs attention
                 </span>
                 {attention.length > 1 && (
-                  <button type="button" onClick={() => setAttentionOnly(!attentionOnly)} aria-pressed={attentionOnly}
+                  <button type="button" onClick={() => { setAttentionOnly(!attentionOnly); setTab("list"); }} aria-pressed={attentionOnly}
                           style={{ border: 0, background: "transparent", padding: 0, fontSize: 12.5, color: "#27272A", cursor: "pointer", textDecoration: "underline" }}>
                     {attentionOnly ? "Show all campaigns" : `All ${attention.length}`}
                   </button>
@@ -217,7 +227,7 @@ function CampaignsPage() {
                 {top.r.c.name}
               </Link>
               <span className="flex flex-wrap" style={{ gap: 6 }}>
-                {top.why.map((w) => <span key={w.text} className="cu-tag cu-tag-warn" data-tone={w.tone}>{w.text}</span>)}
+                {top.why.map((w) => <Chip key={w.text} tone={w.tone === "red" ? "red" : "blue"}>{w.text}</Chip>)}
               </span>
             </div>
           ) : (
@@ -230,85 +240,82 @@ function CampaignsPage() {
 
         <div className="flex flex-col" style={{ gap: 14 }}>
           <div className="flex flex-wrap items-center justify-between" style={{ gap: 10 }}>
-            <div role="tablist" aria-label="Status" className="flex"
-                 style={{ maxWidth: "100%", gap: 2, padding: 4, ...CARD16, borderRadius: 12, overflowX: "auto" }}>
-              {STATUSES.map((s) => {
-                const sel = status === s;
-                return (
-                  <button key={s} type="button" role="tab" aria-selected={sel} onClick={() => setStatus(s)}
-                          style={{ display: "inline-flex", alignItems: "center", gap: 7, height: 34, padding: "0 14px", border: 0, borderRadius: 9, fontSize: 14, whiteSpace: "nowrap", cursor: "pointer",
-                                   background: sel ? PRIMARY : "transparent", color: sel ? "#FFFFFF" : "#27272A", fontWeight: sel ? 500 : 400 }}>
-                    {s === "all" ? "All" : STATUS_STYLE[s].label}
-                    <span style={{ fontWeight: 400, fontSize: 12.5, fontVariantNumeric: "tabular-nums", color: sel ? "#D9D9DE" : "#9A9AA3" }}>
-                      {s === "all" ? campaigns?.length ?? 0 : (campaigns ?? []).filter((c) => c.status === s).length}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <div role="search" ref={filtRef as React.RefObject<HTMLDivElement>} className="flex items-center" style={{ gap: 6, flex: "0 1 560px", minWidth: 240, position: "relative" }}>
-              <select aria-label="Audience" style={{ ...ctl, flexShrink: 0, color: "#3F3F46" }} value={audience} onChange={(e) => setAudience(e.target.value)}>
-                <option value="">Every audience</option>
-                {[...new Set((campaigns ?? []).map((c) => c.audience).filter(Boolean))].sort().map((a) => <option key={a!} value={a!}>{a}</option>)}
-              </select>
-              <label style={{ flex: 1, minWidth: 0, position: "relative", display: "block" }}>
-                <span className="sr-only">Find a campaign</span>
-                <Search size={14} style={{ position: "absolute", left: 10, top: 11, color: "#9A9AA3" }} />
-                <input type="search" aria-label="Find a campaign" placeholder="Find a campaign or partner" value={q} onChange={(e) => setQ(e.target.value)}
-                       style={{ ...ctl, width: "100%", padding: "0 10px 0 31px" }} />
-              </label>
-              <CuViewChip value={view} onChange={setView} />
-              <button type="button" onClick={() => setFiltOpen(!filtOpen)} aria-expanded={filtOpen} aria-label="More filters"
-                      style={{ ...ctl, padding: "0 10px", display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", background: filtersOn ? "#F3F5F8" : "#FFFFFF", color: "#6B6B76", flexShrink: 0 }}>
-                <SlidersHorizontal size={14} />Filters{filtersOn ? " ·" : ""}
-              </button>
-              <button type="button" onClick={exportIt} disabled={busy || !shown.length} name="export-campaigns" title="Export the campaigns shown to Excel"
-                      style={{ ...ctl, padding: "0 10px", display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", color: "#27272A", flexShrink: 0 }}>
-                <Download size={14} />{busy ? "Exporting…" : "Excel"}
-              </button>
-              {filtOpen && (
-                <div style={{ position: "absolute", top: 44, right: 0, width: 280, padding: 14, ...CARD16, borderRadius: 12, boxShadow: "0 12px 32px -8px rgba(16,16,24,0.18), 0 2px 6px rgba(16,16,24,0.06)", display: "flex", flexDirection: "column", gap: 10, zIndex: 10 }}>
-                  <label className="flex flex-col" style={{ gap: 5 }}>
-                    <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Raising team</span>
-                    <select aria-label="Raising team" style={{ ...ctl, width: "100%" }} value={team} onChange={(e) => setTeam(e.target.value)}>
-                      <option value="">Every team</option>
-                      {TEAMS.map((t) => <option key={t} value={t}>{t}</option>)}
-                    </select>
-                  </label>
-                  <label className="flex flex-col" style={{ gap: 5 }}>
-                    <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Modality</span>
-                    <select aria-label="Modality" style={{ ...ctl, width: "100%" }} value={modality} onChange={(e) => setModality(e.target.value)}>
-                      <option value="">Every modality</option>
-                      {[...new Set((campaigns ?? []).map((c) => c.modality).filter(Boolean))].sort().map((m) => <option key={m!} value={m!}>{m}</option>)}
-                    </select>
-                  </label>
-                  <label className="inline-flex items-center" style={{ gap: 8, fontSize: 13, color: "#0F0F12", cursor: "pointer" }}>
-                    <input type="checkbox" checked={exceptionalOnly} onChange={(e) => setExceptionalOnly(e.target.checked)} aria-label="Exceptional only" />
-                    Exceptional approvals only
-                  </label>
-                </div>
-              )}
-            </div>
+            <nav aria-label="Campaign views" className="cu-appr-tabs cu-camp-tabs">
+              {TABS.map(([id, label, n]) => (
+                <button key={id} type="button" className="approvals-tab" onClick={() => setTab(id)}
+                        data-active={tab === id ? "true" : undefined} aria-current={tab === id ? "page" : undefined}>
+                  {label}{n !== null && <span>{n}</span>}
+                </button>
+              ))}
+            </nav>
+            {tab === "list" && (
+              <div role="search" ref={filtRef as React.RefObject<HTMLDivElement>} className="flex items-center" style={{ gap: 6, flex: "0 1 560px", minWidth: 240, position: "relative" }}>
+                <CuCampStatusChip value={status} onChange={setStatus} counts={counts} />
+                <select aria-label="Audience" style={{ ...ctl, flexShrink: 0, color: "#3F3F46" }} value={audience} onChange={(e) => setAudience(e.target.value)}>
+                  <option value="">Every audience</option>
+                  {[...new Set((campaigns ?? []).map((c) => c.audience).filter(Boolean))].sort().map((a) => <option key={a!} value={a!}>{a}</option>)}
+                </select>
+                <label style={{ flex: 1, minWidth: 0, position: "relative", display: "block" }}>
+                  <span className="sr-only">Find a campaign</span>
+                  <Search size={14} style={{ position: "absolute", left: 10, top: 11, color: "#9A9AA3" }} />
+                  <input type="search" aria-label="Find a campaign" placeholder="Find a campaign or partner" value={q} onChange={(e) => setQ(e.target.value)}
+                         style={{ ...ctl, width: "100%", padding: "0 10px 0 31px" }} />
+                </label>
+                <CuViewChip value={view} onChange={setView} />
+                <button type="button" onClick={() => setFiltOpen(!filtOpen)} aria-expanded={filtOpen} aria-label="More filters"
+                        style={{ ...ctl, padding: "0 10px", display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", background: filtersOn ? "#F3F5F8" : "#FFFFFF", color: "#6B6B76", flexShrink: 0 }}>
+                  <SlidersHorizontal size={14} />Filters{filtersOn ? " ·" : ""}
+                </button>
+                <button type="button" onClick={exportIt} disabled={busy || !shown.length} name="export-campaigns" title="Export the campaigns shown to Excel"
+                        style={{ ...ctl, padding: "0 10px", display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", color: "#27272A", flexShrink: 0 }}>
+                  <Download size={14} />{busy ? "Exporting…" : "Excel"}
+                </button>
+                {filtOpen && (
+                  <div style={{ position: "absolute", top: 44, right: 0, width: 280, padding: 14, ...CARD16, borderRadius: 12, boxShadow: "0 12px 32px -8px rgba(16,16,24,0.18), 0 2px 6px rgba(16,16,24,0.06)", display: "flex", flexDirection: "column", gap: 10, zIndex: 10 }}>
+                    <label className="flex flex-col" style={{ gap: 5 }}>
+                      <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Raising team</span>
+                      <select aria-label="Raising team" style={{ ...ctl, width: "100%" }} value={team} onChange={(e) => setTeam(e.target.value)}>
+                        <option value="">Every team</option>
+                        {TEAMS.map((t) => <option key={t} value={t}>{t}</option>)}
+                      </select>
+                    </label>
+                    <label className="flex flex-col" style={{ gap: 5 }}>
+                      <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Modality</span>
+                      <select aria-label="Modality" style={{ ...ctl, width: "100%" }} value={modality} onChange={(e) => setModality(e.target.value)}>
+                        <option value="">Every modality</option>
+                        {[...new Set((campaigns ?? []).map((c) => c.modality).filter(Boolean))].sort().map((m) => <option key={m!} value={m!}>{m}</option>)}
+                      </select>
+                    </label>
+                    <label className="inline-flex items-center" style={{ gap: 8, fontSize: 13, color: "#0F0F12", cursor: "pointer" }}>
+                      <input type="checkbox" checked={exceptionalOnly} onChange={(e) => setExceptionalOnly(e.target.checked)} aria-label="Exceptional only" />
+                      Exceptional approvals only
+                    </label>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
-          {(team || attentionOnly) && (
+          {tab === "list" && (team || attentionOnly) && (
             <div className="flex flex-wrap items-center" style={{ gap: 8, fontSize: 12.5, color: "#6B6B76" }}>
               {team && <Chip tone="indigo">Team: {team} <button type="button" aria-label="Clear team" onClick={() => setTeam("")} style={{ border: 0, background: "transparent", cursor: "pointer", color: "inherit", padding: 0 }}>×</button></Chip>}
               {attentionOnly && <Chip tone="amber">Needing attention <button type="button" aria-label="Show all" onClick={() => setAttentionOnly(false)} style={{ border: 0, background: "transparent", cursor: "pointer", color: "inherit", padding: 0 }}>×</button></Chip>}
             </div>
           )}
 
-          {view === "list" ? <CuCampList rows={cards} attn={flagged} who={nameOf} /> : <CuCampBoard rows={cards} attn={flagged} who={nameOf} />}
-          {campaigns && cards.length === 0 && (
+          {view === "list"
+            ? <CuCampRows rows={cards} attn={flagged} who={nameOf} hidden={tab !== "list"} />
+            : <CuCampBoard rows={cards} attn={flagged} who={nameOf} hidden={tab !== "list"} />}
+          {tab === "list" && campaigns && cards.length === 0 && (
             <div style={{ ...CARD16, padding: "32px 20px", textAlign: "center", fontSize: 13.5, color: "#6B6B76" }}>
               <Megaphone size={20} style={{ margin: "0 auto 8px", color: "#9A9AA3" }} />No campaigns here.
             </div>
           )}
-          {!campaigns && <div style={{ ...CARD16, padding: 20, color: "#9A9AA3", fontSize: 13 }}>Loading…</div>}
+          {tab === "list" && !campaigns && <div style={{ ...CARD16, padding: 20, color: "#9A9AA3", fontSize: 13 }}>Loading…</div>}
         </div>
 
-        {/* Campaigns not yet decided, and who holds each. */}
-        <Section testid="campaign-pipeline" pad={false}
+        {/* In approval: campaigns not yet decided, and who holds each. */}
+        <Section testid="campaign-pipeline" pad={false} hidden={tab !== "approval"}
           title={<span className="inline-flex items-center" style={{ gap: 8 }}><Hourglass size={14} style={{ color: "#3F3F46" }} />In approval
             <span style={{ color: "#9A9AA3", fontWeight: 400 }}>{pipeline?.length ?? ""}</span>
             {pipeline && pipeline.some((x) => x.exceptional) && <Chip tone="pink">{pipeline.filter((x) => x.exceptional).length} exceptional</Chip>}</span>}>
@@ -350,15 +357,15 @@ function CampaignsPage() {
           </div>
         </Section>
 
-        {/* The portfolio, read across campaigns. */}
+        {/* Budget (by raising team, by audience) and KPI, read across campaigns. A pick on a chart filters the campaigns and shows them. */}
         <div className="grid" style={{ gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" }}>
-          <Section title="Budget and spend by raising team" testid="by-team">
-            <Spread rows={byTeam} onPick={(t) => { setTeam(t === team || t === "Not recorded" ? "" : t); }} picked={team} />
+          <Section title="Budget and spend by raising team" testid="by-team" hidden={tab !== "budget"}>
+            <Spread rows={byTeam} onPick={(t) => { setTeam(t === team || t === "Not recorded" ? "" : t); setTab("list"); }} picked={team} />
           </Section>
-          <Section title="Budget and spend by audience" testid="by-audience">
-            <Spread rows={byAudience} onPick={(x) => setAudience(x === audience || x === "Not recorded" ? "" : x)} picked={audience} />
+          <Section title="Budget and spend by audience" testid="by-audience" hidden={tab !== "budget"}>
+            <Spread rows={byAudience} onPick={(x) => { setAudience(x === audience || x === "Not recorded" ? "" : x); setTab("list"); }} picked={audience} />
           </Section>
-          <Section title="KPI against target, live campaigns" testid="kpi-live">
+          <Section title="KPI against target, live campaigns" testid="kpi-live" hidden={tab !== "kpi"}>
             {live.length ? (
               <div className="flex flex-col" style={{ gap: 16 }}>
                 {kpiLive.map((k) => (

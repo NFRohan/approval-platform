@@ -57,7 +57,7 @@ export function StatusPill({ status, small }: { status: Campaign["status"]; smal
 export function Chip({ children, tone = "zinc", title }: { children: ReactNode; tone?: "amber" | "red" | "zinc" | "pink" | "indigo" | "green" | "blue"; title?: string }) {
   const t = {
     amber: ["#F6EBDF", "#844506"], red: ["#FDEEEC", "#A3352C"], zinc: ["#F3F5F8", "#3F3F46"],
-    pink: ["#FCEEF4", "#A3335F"], indigo: ["#EEF4FB", "#0F0F12"], green: ["#E7F6EC", "#1F6B3F"], blue: ["#E3EDF8", "#242427"],
+    pink: ["#EEF4FB", "#3F3F46"], indigo: ["#EEF4FB", "#0F0F12"], green: ["#E7F6EC", "#1F6B3F"], blue: ["#E3EDF8", "#242427"],
   }[tone];
   return (
     <span title={title} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, color: t[1], background: t[0], borderRadius: 6, padding: "0 8px", lineHeight: "22px", whiteSpace: "nowrap" }}>{children}</span>
@@ -89,9 +89,9 @@ export function Avatar({ name, size = 28 }: { name: string; size?: number }) {
 }
 
 /** A card with a title row, as the design draws its sections. */
-export function Section({ title, aside, children, testid, style, pad = true }: { title: ReactNode; aside?: ReactNode; children: ReactNode; testid?: string; style?: CSSProperties; pad?: boolean }) {
+export function Section({ title, aside, children, testid, style, pad = true, hidden }: { title: ReactNode; aside?: ReactNode; children: ReactNode; testid?: string; style?: CSSProperties; pad?: boolean; hidden?: boolean }) {
   return (
-    <section style={{ ...CARD16, overflow: "hidden", minWidth: 0, ...style }} data-testid={testid}>
+    <section style={{ ...CARD16, overflow: "hidden", minWidth: 0, ...style }} data-testid={testid} hidden={hidden}>
       <div className="flex flex-wrap items-center justify-between" style={{ gap: 10, padding: "16px 20px 0" }}>
         <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 500, color: "#0F0F12" }}>{title}</h2>
         {aside}
