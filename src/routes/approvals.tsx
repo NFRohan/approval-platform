@@ -1,3 +1,4 @@
+import { approvalSteps } from "@/lib/steps";
 import { createFileRoute, Link, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { ChevronRight, CornerUpRight, Inbox, MoreHorizontal } from "lucide-react";
@@ -168,7 +169,7 @@ function ApprovalsInbox() {
     // ---- round 2: the queue, what is coming, and the names round 1 needs
     const none = Promise.resolve({ data: [] as any[], error: null });
     const [{ data: appr, error }, { data: ahead }, { data: refs }, { data: delEmps }] = await Promise.all([
-      db.from("approval_requests")
+      approvalSteps()
         // Every column but the drawn signature: it is up to 300 KB of
         // base64 a row and this screen only needs to know whether one is
         // required.
@@ -186,7 +187,7 @@ function ApprovalsInbox() {
       // What is coming: steps waiting on me behind somebody else. The
       // "list of approvals that will be processed" — upcoming, not yet
       // actionable, so shown apart from the queue.
-      db.from("approval_requests")
+      approvalSteps()
         .select("id, submission_id, subject_id, subject_type, step_index, deadline_at")
         .in("approver_user_id", approverIds)
         .eq("status", "waiting")

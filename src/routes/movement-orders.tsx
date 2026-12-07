@@ -1,3 +1,4 @@
+import { HiddenGate } from "@/components/HiddenGate";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -26,7 +27,8 @@ export const Route = createFileRoute("/movement-orders")({
   head: () => ({
     meta: [{ title: "Movement Orders · Admin Services Portal" }],
   }),
-  component: MovementOrdersPage,
+  // Switched off for now (src/lib/features.ts).
+  component: () => <HiddenGate path="/movement-orders"><MovementOrdersPage /></HiddenGate>,
 });
 
 type MO = {

@@ -1,3 +1,4 @@
+import { approvalSteps } from "@/lib/steps";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Fragment, useEffect, useState } from "react";
 import { ChevronRight, CircleCheck, CircleQuestionMark, CircleX, Download, Search } from "lucide-react";
@@ -43,7 +44,7 @@ function HistoryPage() {
   // deadline" counts them too, and they are not history yet.
   const [overdueNow, setOverdueNow] = useState(0);
   useEffect(() => {
-    void db.from("approval_requests").select("id, deadline_at").eq("approver_user_id", currentUser.employee_id)
+    void approvalSteps().select("id, deadline_at").eq("approver_user_id", currentUser.employee_id)
       .in("status", ["pending", "clarification"])
       .then(({ data }) => setOverdueNow(((data ?? []) as { deadline_at: string | null }[])
         .filter((r) => r.deadline_at && new Date(r.deadline_at).getTime() < Date.now()).length));
@@ -53,8 +54,7 @@ function HistoryPage() {
     let active = true;
     (async () => {
       setLoading(true);
-      const { data: appr } = await db
-        .from("approval_requests")
+      const { data: appr } = await approvalSteps()
         .select("*")
         .eq("approver_user_id", currentUser.employee_id)
         // Acted on, which is narrower than "not pending". A rejection

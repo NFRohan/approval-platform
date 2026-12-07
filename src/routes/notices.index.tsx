@@ -1,3 +1,4 @@
+import { HiddenGate } from "@/components/HiddenGate";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Megaphone } from "lucide-react";
@@ -9,7 +10,8 @@ import { fmtDate } from "@/lib/dates";
 
 export const Route = createFileRoute("/notices/")({
   head: () => ({ meta: [{ title: "Notice Board · Admin Services Portal" }] }),
-  component: NoticeBoardPage,
+  // Switched off for now (src/lib/features.ts).
+  component: () => <HiddenGate path="/notices"><NoticeBoardPage /></HiddenGate>,
 });
 
 
