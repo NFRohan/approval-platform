@@ -29,7 +29,7 @@ export function NoticeCreateButton() {
         type="button"
         onClick={() => setOpen(true)}
         className="primary-action inline-flex items-center"
-        style={{ gap: 7, height: 38, padding: "0 16px", borderRadius: 10, fontSize: 13.5, fontWeight: 500, background: "#E2136E", color: "#fff", border: "none", cursor: "pointer" }}
+        style={{ gap: 7, height: 38, padding: "0 16px", borderRadius: 10, fontSize: 13.5, fontWeight: 500, background: "#1F1F22", color: "#fff", border: "none", cursor: "pointer" }}
       >
         <Plus size={15} /> New notice
       </button>
@@ -130,7 +130,7 @@ export function NewNoticeForm() {
           onClick={handleSubmit}
           disabled={saving}
           className="inline-flex items-center justify-center"
-          style={{ height: 36, padding: "0 16px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "linear-gradient(180deg, #E8408A 0%, #E2136E 100%)", color: "#fff", border: "none", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)", cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.6 : 1, alignSelf: "flex-start" }}
+          style={{ height: 36, padding: "0 16px", borderRadius: 9, fontSize: 13.5, fontWeight: 500, background: "linear-gradient(180deg, #3F3F46 0%, #1F1F22 100%)", color: "#fff", border: "none", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)", cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.6 : 1, alignSelf: "flex-start" }}
         >
           {saving ? "Submitting…" : "Submit for Approval"}
         </button>

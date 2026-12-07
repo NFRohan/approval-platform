@@ -247,7 +247,7 @@ export function CuSteps({ rows, people, extras = {} }: { rows: Row[]; people: Re
             </div>
             {/* "Track the time taken at each approval stage" (SOW): how long it took, or has waited. */}
             {extras[r.id]?.took && (
-              <div className="cu-sub" data-testid="step-took" style={{ padding: "0 0 6px 27px", fontSize: 12, color: /with them/.test(extras[r.id].took!) ? "#886249" : undefined }}>
+              <div className="cu-sub" data-testid="step-took" style={{ padding: "0 0 6px 27px", fontSize: 12, color: /with them/.test(extras[r.id].took!) ? "#A15407" : undefined }}>
                 {extras[r.id].took!.charAt(0).toUpperCase() + extras[r.id].took!.slice(1)}
               </div>
             )}

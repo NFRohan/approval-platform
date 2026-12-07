@@ -426,7 +426,7 @@ function Track({ pct: p, mark, label }: { pct: number; mark: number; label: stri
   return (
     <div style={{ position: "relative", height: 5, background: "#F1F3F6", borderRadius: 3 }} title={label} aria-label={label} role="img">
       <div style={{ width: `${Math.min(100, p)}%`, height: 5, background: "#71717A", borderRadius: 3 }} />
-      <div style={{ position: "absolute", left: `${Math.min(100, mark)}%`, top: -3, bottom: -3, width: 2, background: "#E2136E" }} />
+      <div style={{ position: "absolute", left: `${Math.min(100, mark)}%`, top: -3, bottom: -3, width: 2, background: "#1F1F22" }} />
     </div>
   );
 }

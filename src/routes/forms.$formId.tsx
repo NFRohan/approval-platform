@@ -901,10 +901,10 @@ function ApproversRail({ plan, notifRules, empMap, requester, lineManager, formC
                   <span style={{ fontSize: 13, color: "#0F0F12", fontWeight: 500 }}>{title}</span>
                   {clears && (
                     <span title={`At the same time: ${ph.quorum ? `any ${ph.quorum} of ${ph.lanes} must clear` : `all ${ph.lanes} must clear`}`}
-                      style={{ fontSize: 12, color: "#74543F", background: "#F8F3EF", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>{clears}</span>
+                      style={{ fontSize: 12, color: "#844506", background: "#FFF4E5", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>{clears}</span>
                   )}
                   {!together && ph.quorum && ph.rows.length > 1 && (
-                    <span style={{ fontSize: 12, color: "#74543F", background: "#F8F3EF", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>{ph.quorum} of {ph.rows.length}</span>
+                    <span style={{ fontSize: 12, color: "#844506", background: "#FFF4E5", borderRadius: 6, padding: "0 7px", lineHeight: "20px" }}>{ph.quorum} of {ph.rows.length}</span>
                   )}
                   <span style={{ marginLeft: "auto", fontSize: 12, color: "#6B6B76", fontVariantNumeric: "tabular-nums" }}>
                     {due(Math.max(...ph.rows.map((r) => r.days ?? 7)))}
@@ -953,11 +953,11 @@ function ApproversRail({ plan, notifRules, empMap, requester, lineManager, formC
 
       {/* Gate pass notice */}
       {gatePass && (
-        <div className="flex items-start gap-3" style={{ padding: "14px 16px", borderRadius: 14, background: "#F6EFE9", border: "1px solid #E1D1C7" }}>
-          <Link2 size={14} style={{ color: "#74543F", marginTop: 2, flexShrink: 0 }} />
+        <div className="flex items-start gap-3" style={{ padding: "14px 16px", borderRadius: 14, background: "#FEF3E2", border: "1px solid #F4D4B4" }}>
+          <Link2 size={14} style={{ color: "#844506", marginTop: 2, flexShrink: 0 }} />
           <div>
-            <div style={{ fontSize: 13.5, fontWeight: 500, color: "#74543F" }}>Gate Pass Revocation will be auto-submitted</div>
-            <div style={{ fontSize: 12.5, marginTop: 2, color: "#74543F" }}>Card #{gatePass} will be revoked upon full approval of this form.</div>
+            <div style={{ fontSize: 13.5, fontWeight: 500, color: "#844506" }}>Gate Pass Revocation will be auto-submitted</div>
+            <div style={{ fontSize: 12.5, marginTop: 2, color: "#844506" }}>Card #{gatePass} will be revoked upon full approval of this form.</div>
           </div>
         </div>
       )}

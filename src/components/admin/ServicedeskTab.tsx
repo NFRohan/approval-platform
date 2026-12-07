@@ -194,7 +194,7 @@ export function ServicedeskTab() {
                 </div>
                 <div className="rounded-lg" style={{ background: "#F7F8FA", border: "1px solid #F2F4F7", padding: "10px 12px", fontSize: 12.5, color: "#27272A", lineHeight: 1.55 }}>
                   {settings.oauth_signed_in
-                    ? <div className="flex items-center gap-2" style={{ color: "#293E30" }}><CheckCircle2 size={14} /> Signed in through {settings.oauth_accounts_url?.replace("https://", "")} as client {settings.oauth_client_id}. Sign in again below to replace it.</div>
+                    ? <div className="flex items-center gap-2" style={{ color: "#14532E" }}><CheckCircle2 size={14} /> Signed in through {settings.oauth_accounts_url?.replace("https://", "")} as client {settings.oauth_client_id}. Sign in again below to replace it.</div>
                     : <div>Sign in once, with a <strong>Self Client</strong>:</div>}
                   <ol style={{ margin: "6px 0 0", paddingLeft: 18 }}>
                     <li>Open <a href={dc.accounts.replace("accounts.", "api-console.")} target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>{dc.accounts.replace("https://accounts.", "api-console.")}</a> → <em>Get started</em> → <strong>Self Client</strong> → Create. Copy the client id and secret.</li>
@@ -218,7 +218,7 @@ export function ServicedeskTab() {
             </label>
             {test && (
               <div className="rounded-lg flex items-center gap-2" data-testid="servicedesk-test"
-                style={{ padding: "8px 12px", fontSize: 12.5, background: test.connected ? "#F2F6F2" : "#FEF2F2", color: test.connected ? "#293E30" : "#991B1B" }}>
+                style={{ padding: "8px 12px", fontSize: 12.5, background: test.connected ? "#EDFAF1" : "#FEF2F2", color: test.connected ? "#14532E" : "#991B1B" }}>
                 {test.connected ? <CheckCircle2 size={14} /> : <XCircle size={14} />}
                 <span>{test.message}{test.ms !== null ? ` · ${test.ms} ms` : ""}{test.tickets !== null ? ` · ${test.tickets.toLocaleString("en-US")} tickets` : ""}</span>
               </div>
@@ -329,7 +329,7 @@ export function ServicedeskTab() {
                 return (
                   <Fragment key={e.id}>
                     <tr style={{ borderTop: "1px solid #F2F4F7", cursor: "pointer" }} onClick={() => setOpen(open === e.id ? null : e.id)}>
-                      <td style={{ padding: "7px 8px", color: e.direction === "in" ? "#3f3f46" : "#c4a591" }} title={e.direction === "in" ? "From ServiceDesk" : "To ServiceDesk"}>
+                      <td style={{ padding: "7px 8px", color: e.direction === "in" ? "#3f3f46" : "#eaaa6b" }} title={e.direction === "in" ? "From ServiceDesk" : "To ServiceDesk"}>
                         {e.direction === "in" ? <ArrowDownLeft size={14} aria-label="From ServiceDesk" /> : <ArrowUpRight size={14} aria-label="To ServiceDesk" />}
                       </td>
                       <td style={{ padding: "7px 8px", whiteSpace: "nowrap", color: "#27272A" }}>{fmtWhen(e.created_at)}</td>
@@ -411,7 +411,7 @@ function TryTicket({ forms, onDone }: { forms: FormMapRow[]; onDone: () => Promi
           <span style={{ fontSize: 12.5 }} data-testid="ticket-outcome">
             {out.outcome === "raised" && out.submission_id
               ? <>Raised as <Link to="/status/$submissionId" params={{ submissionId: out.submission_id }} className="font-mono" style={{ color: "#3F3F46" }}>{out.reference}</Link></>
-              : out.outcome === "duplicate" ? <>Already raised as {out.reference}</> : <span style={{ color: "#956C50" }}>{out.outcome === "ignored" ? "Left alone" : "Refused"}: {out.reason}</span>}
+              : out.outcome === "duplicate" ? <>Already raised as {out.reference}</> : <span style={{ color: "#B45E09" }}>{out.outcome === "ignored" ? "Left alone" : "Refused"}: {out.reason}</span>}
           </span>
         )}
       </div>

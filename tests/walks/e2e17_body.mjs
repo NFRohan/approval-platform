@@ -47,14 +47,14 @@ ok('...and a tap in it goes there and closes it', page.url().includes('/forms') 
 
 // The app itself.
 const man = await page.evaluate(async () => { const r = await fetch('/manifest.webmanifest'); return { status: r.status, json: await r.json() }; });
-ok('the manifest says it is an app: standalone, its icons, its colour', man.status === 200 && man.json.display === 'standalone' && man.json.icons.some((i) => i.purpose === 'maskable') && man.json.theme_color === '#E2136E');
+ok('the manifest says it is an app: standalone, its icons, its colour', man.status === 200 && man.json.display === 'standalone' && man.json.icons.some((i) => i.purpose === 'maskable') && man.json.theme_color === '#1F1F22');
 const sw = await page.evaluate(async () => { const r = await fetch('/sw.js'); return { status: r.status, text: await r.text() }; });
 ok('the service worker is served, with push and the offline page', sw.status === 200 && sw.text.includes("addEventListener('push'") && sw.text.includes('/offline.html'));
 const head = await page.evaluate(() => ({
   manifest: !!document.querySelector('link[rel="manifest"]'), apple: !!document.querySelector('link[rel="apple-touch-icon"]'),
   theme: document.querySelector('meta[name="theme-color"]')?.getAttribute('content'), viewport: document.querySelector('meta[name="viewport"]')?.getAttribute('content'),
 }));
-ok('the page links the manifest and the iPhone icon, in the brand colour, edge to edge', head.manifest && head.apple && head.theme === '#E2136E' && /viewport-fit=cover/.test(head.viewport ?? ''), JSON.stringify(head));
+ok('the page links the manifest and the iPhone icon, in the brand colour, edge to edge', head.manifest && head.apple && head.theme === '#1F1F22' && /viewport-fit=cover/.test(head.viewport ?? ''), JSON.stringify(head));
 await page.goto(`${BASE}/account?as=EMP-2847`);
 await settle(3000);
 ok('the account page offers notifications on this device', /This phone or computer/.test(await text()));

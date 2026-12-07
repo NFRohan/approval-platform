@@ -220,7 +220,7 @@ function CertificatePage() {
           }}
         >
           {/* Header stripe */}
-          <div style={{ background: "#E2136E", padding: "28px 40px 24px" }}>
+          <div style={{ background: "#1F1F22", padding: "28px 40px 24px" }}>
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-white font-medium" style={{ fontSize: 22, letterSpacing: "-0.01em" }}>{org || "\u00a0"}</div>
@@ -249,7 +249,7 @@ function CertificatePage() {
             <div className="flex items-center gap-4">
               <div
                 className="flex items-center justify-center rounded-full font-medium text-white"
-                style={{ width: 52, height: 52, background: "#E2136E", fontSize: 18, flexShrink: 0 }}
+                style={{ width: 52, height: 52, background: "#1F1F22", fontSize: 18, flexShrink: 0 }}
               >
                 {submitter ? initials(submitter.name) : "?"}
               </div>
@@ -294,7 +294,7 @@ function CertificatePage() {
                     <div key={appr.id} style={{ padding: "14px 16px", border: "1px solid #EAEAEC", borderRadius: 10, background: "#F7F8FA" }}>
                       <div
                         className="flex items-center justify-center rounded-full font-medium text-white mb-2"
-                        style={{ width: 32, height: 32, background: "#5C8B6C", fontSize: 12 }}
+                        style={{ width: 32, height: 32, background: "#25C266", fontSize: 12 }}
                       >
                         ✓
                       </div>
@@ -381,13 +381,13 @@ function Seal({ org, date }: { org: string; date: string }) {
       <defs>
         <path id="seal-ring" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
       </defs>
-      <circle cx="60" cy="60" r="57" fill="none" stroke="#C70F60" strokeWidth="2.5" />
-      <circle cx="60" cy="60" r="35" fill="none" stroke="#C70F60" strokeWidth="1.2" />
-      <text fontSize="9.5" fontWeight="700" letterSpacing="1.4" fill="#C70F60">
+      <circle cx="60" cy="60" r="57" fill="none" stroke="#0F0F12" strokeWidth="2.5" />
+      <circle cx="60" cy="60" r="35" fill="none" stroke="#0F0F12" strokeWidth="1.2" />
+      <text fontSize="9.5" fontWeight="700" letterSpacing="1.4" fill="#0F0F12">
         <textPath href="#seal-ring" textLength="272" lengthAdjust="spacingAndGlyphs">{ring.repeat(Math.max(1, Math.ceil(28 / ring.length)))}</textPath>
       </text>
-      <text x="60" y="57" textAnchor="middle" fontSize="11" fontWeight="800" fill="#C70F60" letterSpacing="1">CLEARED</text>
-      <text x="60" y="71" textAnchor="middle" fontSize="8.5" fill="#C70F60">{date}</text>
+      <text x="60" y="57" textAnchor="middle" fontSize="11" fontWeight="800" fill="#0F0F12" letterSpacing="1">CLEARED</text>
+      <text x="60" y="71" textAnchor="middle" fontSize="8.5" fill="#0F0F12">{date}</text>
     </svg>
   );
 }
