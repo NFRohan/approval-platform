@@ -23,7 +23,7 @@ import { downloadSheet } from "@/lib/sheet-fn";
 import { useOutsideClose, BarPct, CARD16, Chip, Section, Stat } from "@/components/campaigns/Bits";
 import { Page } from "@/components/admin/kit";
 import { CuViewChip, type CuView } from "@/components/cu";
-import { CAMP_STATUSES, CuCampBoard, CuCampRows, CuCampStatusChip, type CampRow, type CampStatusPick } from "@/components/campaigns/Cu";
+import { CAMP_STATUSES, campOrigin, CuCampBoard, CuCampRows, CuCampStatusChip, type CampRow, type CampStatusPick } from "@/components/campaigns/Cu";
 
 export const Route = createFileRoute("/campaigns/")({
   head: () => ({ meta: [{ title: "Campaigns · Admin Services Portal" }] }),
@@ -59,6 +59,8 @@ function CampaignsPage() {
   const [team, setTeam] = useState("");
   const [modality, setModality] = useState("");
   const [exceptionalOnly, setExceptionalOnly] = useState(false);
+  // Internal (an employee's form) or external (a partner's email): see campOrigin.
+  const [origin, setOrigin] = useState<"" | "internal" | "external">("");
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const [pipeline, setPipeline] = useState<InApproval[] | null>(null);
@@ -100,7 +102,7 @@ function CampaignsPage() {
 
   const shown = rows.filter(({ c }) =>
     (status === "all" || c.status === status) && (!audience || c.audience === audience) && (!team || c.team === team)
-    && (!modality || c.modality === modality) && (!exceptionalOnly || c.exceptional)
+    && (!modality || c.modality === modality) && (!exceptionalOnly || c.exceptional) && (!origin || campOrigin(c) === origin)
     && (!q || `${c.name} ${c.partner ?? ""}`.toLowerCase().includes(q.toLowerCase())));
 
   // ---- the portfolio -------------------------------------------------
@@ -151,7 +153,7 @@ function CampaignsPage() {
     try {
       await downloadSheet(`campaigns-${new Date().toISOString().slice(0, 10)}.xlsx`, "Campaigns", [
         { key: "name", label: "Campaign" }, { key: "status", label: "Status" }, { key: "team", label: "Raising team" },
-        { key: "partner", label: "Partner" }, { key: "audience", label: "Audience" }, { key: "modality", label: "Modality" },
+        { key: "origin", label: "Origin" }, { key: "partner", label: "Partner" }, { key: "audience", label: "Audience" }, { key: "modality", label: "Modality" },
         { key: "exceptional", label: "Exceptional" }, { key: "starts", label: "Starts", type: "date" }, { key: "ends", label: "Ends", type: "date" },
         { key: "budget", label: "Budget (BDT)", type: "money" }, { key: "spent", label: "Spent (BDT)", type: "money" },
         { key: "used", label: "Budget used %", type: "number" }, { key: "run_rate", label: "Run rate (BDT/day)", type: "money" },
@@ -163,7 +165,7 @@ function CampaignsPage() {
         { key: "cost_center", label: "Cost center" }, { key: "gl_code", label: "GL code" }, { key: "product", label: "Product" },
         { key: "uat", label: "UAT" },
       ], shown.map(({ c, got: g, p }) => ({
-        name: c.name, status: STATUS_STYLE[c.status].label, team: c.team, partner: c.partner, audience: c.audience, modality: c.modality,
+        name: c.name, status: STATUS_STYLE[c.status].label, team: c.team, origin: campOrigin(c) === "external" ? "External" : "Internal", partner: c.partner, audience: c.audience, modality: c.modality,
         exceptional: c.exceptional ? "Yes" : "No", starts: c.starts_on, ends: c.ends_on,
         budget: c.budget, spent: g.cost, used: Math.round(p.pct * 10) / 10, run_rate: Math.round(p.runRate),
         projected: p.projected === null ? null : Math.round(p.projected),
@@ -249,8 +251,14 @@ function CampaignsPage() {
               ))}
             </nav>
             {tab === "list" && (
-              <div role="search" ref={filtRef as React.RefObject<HTMLDivElement>} className="flex items-center" style={{ gap: 6, flex: "0 1 560px", minWidth: 240, position: "relative" }}>
+              <div role="search" ref={filtRef as React.RefObject<HTMLDivElement>} className="flex items-center" style={{ gap: 6, flex: "0 1 700px", minWidth: 240, position: "relative" }}>
                 <CuCampStatusChip value={status} onChange={setStatus} counts={counts} />
+                <select aria-label="Origin" title="Internal: raised by an employee on a form. External: raised from a partner's email."
+                        style={{ ...ctl, flexShrink: 0, color: "#3F3F46" }} value={origin} onChange={(e) => setOrigin(e.target.value as typeof origin)}>
+                  <option value="">All origins</option>
+                  <option value="internal">Internal ({(campaigns ?? []).filter((c) => campOrigin(c) === "internal").length})</option>
+                  <option value="external">External ({(campaigns ?? []).filter((c) => campOrigin(c) === "external").length})</option>
+                </select>
                 <select aria-label="Audience" style={{ ...ctl, flexShrink: 0, color: "#3F3F46" }} value={audience} onChange={(e) => setAudience(e.target.value)}>
                   <option value="">Every audience</option>
                   {[...new Set((campaigns ?? []).map((c) => c.audience).filter(Boolean))].sort().map((a) => <option key={a!} value={a!}>{a}</option>)}

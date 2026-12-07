@@ -425,27 +425,25 @@ function ApproversStep({ templateId }: { templateId: string }) {
             {/* The amount bands, in the column with the stages: beside it they took the width and squeezed the approvers to a sliver. */}
             {fieldTypes.has("money") && (
               <div className="bg-white" style={{ border: "1px solid #EAEAEC", borderRadius: 16, boxShadow: "0 1px 2px rgba(16,16,24,0.04)", padding: 18, margin: "16px 0 0" }}>
-                <div className="flex items-center justify-between mb-3">
-                  <div>
+                <div className="flex items-center justify-between mb-3" style={{ gap: 16 }}>
+                  <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: 14, fontWeight: 500, color: "#0F0F12" }}>Finance Approval Slabs</div>
                     <div style={{ fontSize: 12, color: "#6B6B76", marginTop: 2 }}>
-                      Thresholds are cumulative: a claim is asked of every approver whose threshold it
-                      reaches, lowest first. A claim of 620,000 climbs all three — it does not go
-                      straight to the top one.
+                      Cumulative: an amount goes to every slab it reaches, lowest first.
                     </div>
                   </div>
                   <button
+                    type="button"
                     onClick={addSlab}
                     className="inline-flex items-center gap-1.5 rounded-md"
-                    style={{ padding: "6px 12px", fontSize: 12.5, background: "#fff", border: "1px solid #EAEAEC", color: "#27272A", cursor: "pointer" }}
+                    style={{ padding: "6px 12px", fontSize: 12.5, background: "#fff", border: "1px solid #EAEAEC", color: "#27272A", cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0, width: "auto" }}
                   >
                     <Plus size={13} /> Add Slab
                   </button>
                 </div>
                 {slabs.length === 0 && (
                   <div data-testid="no-bands" style={{ fontSize: 12.5, color: "#6B6B76", padding: "6px 0 2px" }}>
-                    No bands: the amount does not change who approves this form. Add a band to send
-                    larger amounts to finance approvers.
+                    No slabs. Add one to route larger amounts to finance.
                   </div>
                 )}
                 <div className="flex flex-col gap-2">
