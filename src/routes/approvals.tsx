@@ -25,7 +25,7 @@ import { CARD as PANEL, PRIMARY } from "@/components/admin/kit";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { StepMenuItems, useStepActions, type StepRef } from "@/components/StepActions";
 import { ApprovalsTabs, type ApprovalsView } from "@/components/ApprovalsTabs";
-import { CuAvatar, CuFlag } from "@/components/cu";
+import { CuAvatar, CuFlag, cuTint } from "@/components/cu";
 
 export const Route = createFileRoute("/approvals")({
   // A notification that says your approval is needed can name which
@@ -576,10 +576,10 @@ function ApprovalsInbox() {
 // row. Clicking a row opens the request (through its link, so the request
 // panel can take it); the rest of the decisions are under "Other actions".
 const STATES = [
-  ["over", "Overdue", "hsl(4 74% 52%)"],
-  ["soon", "Due soon", "hsl(24 92% 52%)"],
-  ["wait", "Waiting on you", "hsl(214 78% 52%)"],
-  ["hold", "On hold", "hsl(38 92% 48%)"],
+  ["over", "Overdue", "#B91C1C"],
+  ["soon", "Due soon", "#A67859"],
+  ["wait", "Waiting on you", "#A38A97"],
+  ["hold", "On hold", "#A67859"],
 ] as const;
 type StateKey = (typeof STATES)[number][0];
 
@@ -655,12 +655,12 @@ function CuApprList({ rows, leaving, highlight, actions, stepOf, openRow }: {
         </span>
         <span className="cu-list-dim">{r.submittedAt ? fmtDate(r.submittedAt) : "—"}</span>
         <span className="cu-list-dim flex flex-col"
-          style={{ color: k === "over" ? "hsl(4 70% 46%)" : k === "soon" ? "hsl(24 85% 42%)" : undefined, fontWeight: k === "over" || k === "soon" ? 500 : undefined }}>
+          style={{ color: k === "over" ? "#B91C1C" : k === "soon" ? "#956C50" : undefined, fontWeight: k === "over" || k === "soon" ? 500 : undefined }}>
           <span>{r.deadline_at ? fmtDate(r.deadline_at) : "—"}</span>
           {dueWord && <span style={{ fontSize: 12, fontWeight: 400 }}>{dueWord}</span>}
         </span>
         <span><CuFlag p={r.priority || "normal"} /></span>
-        <span><span className="cu-pill" style={{ background: colour }}>{label}</span></span>
+        <span><span className="cu-pill" style={cuTint(colour)}>{label}</span></span>
         <span className="row-actions cu-list-acts" onClick={(ev) => ev.stopPropagation()}>
           {r.status === "clarification" ? (
             <button type="button" onClick={() => void actions.resume(stepOf(r))} className="primary-action cu-btn cu-btn-dark">Resume</button>

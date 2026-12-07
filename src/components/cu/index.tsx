@@ -10,12 +10,12 @@ import { Check, ChevronDown, LayoutGrid, TextAlignJustify } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 /** The status colours: blue in motion, green done, orange waiting on someone, red stopped. */
-export const CU_BLUE = "hsl(214 78% 52%)";
-export const CU_GREEN = "hsl(145 63% 36%)";
-export const CU_ORANGE = "hsl(30 92% 50%)";
-export const CU_RED = "hsl(4 74% 52%)";
+export const CU_BLUE = "#A38A97";
+export const CU_GREEN = "#3C5946";
+export const CU_ORANGE = "#A67859";
+export const CU_RED = "#B91C1C";
 
-const CU_AV = ["hsl(214 60% 55%)", "hsl(145 63% 36%)", "hsl(26 24% 55%)", "hsl(333 52% 58%)", "hsl(220 12% 52%)", "hsl(190 28% 46%)"];
+const CU_AV = ["#A38A97", "#3C5946", "#A67859", "#6C5461", "#6B6B76", "#4A6F56"];
 
 /** Up to two initials; "Rahman, Mitu" style names drop what follows the comma. */
 export function cuInitials(name: string | null | undefined): string {
@@ -48,7 +48,7 @@ export function CuAvatar({ name, size = 28, state, title }: { name: string | nul
 
 /** A request's priority as a flag: red urgent, brown high, blue normal, grey low. */
 export function CuFlag({ p }: { p: string | null | undefined }) {
-  const c = p === "urgent" ? CU_RED : p === "high" ? "hsl(26 30% 52%)" : p === "low" ? "#A1A1AA" : CU_BLUE;
+  const c = p === "urgent" ? CU_RED : p === "high" ? "#956C50" : p === "low" ? "#A1A1AA" : CU_BLUE;
   return (
     <span className="inline-flex items-center" style={{ gap: 7 }}>
       <svg width={15} height={15} viewBox="0 0 24 24" fill={c} stroke={c} strokeWidth={1.8} strokeLinejoin="round" aria-hidden>
@@ -124,15 +124,30 @@ const CU_STATUS: Record<string, [string, string | null]> = {
  * status colour with a ring for a dot; a status with no colour (draft,
  * cancelled) is an outline with a dashed ring. `label` overrides the words.
  */
+// In master's palette (option A): a tinted pill with coloured text and a dot,
+// as StatusBadge on master draws it — not the design's solid fill.
+const CU_TINT: Record<string, { bg: string; fg: string }> = {
+  [CU_BLUE]: { bg: "#F4EFF2", fg: "#6C5461" },
+  [CU_GREEN]: { bg: "#F2F6F2", fg: "#3C5946" },
+  [CU_ORANGE]: { bg: "#F8F3EF", fg: "#956C50" },
+  [CU_RED]: { bg: "#FEF2F2", fg: "#B91C1C" },
+  "#956C50": { bg: "#F8F3EF", fg: "#956C50" },
+};
+
+/** A status colour as master tints it: a light background and the colour's text shade. */
+export function cuTint(colour: string | null | undefined): { background: string; color: string } {
+  const t = colour ? CU_TINT[colour] : null;
+  return t ? { background: t.bg, color: t.fg } : { background: "#F2F4F7", color: "#3F3F46" };
+}
+
 export function CuStatus({ status, label }: { status: string; label?: string }) {
   const m = CU_STATUS[status] ?? [label ?? String(status), null];
-  const solid = !!m[1];
+  const t = m[1] ? CU_TINT[m[1]] : null;
   return (
     <span className="cu-status" data-status={status}
-      style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 24, padding: "0 9px", borderRadius: 6, fontSize: 11.5, fontWeight: 600,
-               letterSpacing: ".03em", textTransform: "uppercase", whiteSpace: "nowrap",
-               background: solid ? m[1]! : "#FFFFFF", color: solid ? "#FFFFFF" : "#5F6672", boxShadow: solid ? "none" : "inset 0 0 0 1px #D9DCE1" }}>
-      <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: "50%", border: solid ? "2px solid rgba(255,255,255,.92)" : "1.5px dashed #9AA0AA", flexShrink: 0 }} />
+      style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 24, padding: "0 9px", borderRadius: 6, fontSize: 12.5, fontWeight: 500,
+               whiteSpace: "nowrap", background: t?.bg ?? "#F2F4F7", color: t?.fg ?? "#3F3F46" }}>
+      <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: "50%", background: m[1] ?? "#9A9AA3", flexShrink: 0 }} />
       {label ?? m[0]}
     </span>
   );

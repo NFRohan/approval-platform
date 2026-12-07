@@ -392,7 +392,8 @@ function PendingApprovals({
       <DashQueue q={ins} />
       {rows === null && <div style={{ padding: 18, fontSize: 12.5, color: "#9A9AA3" }}>Loading…</div>}
       {rows !== null && rows.length === 0 && <div style={{ padding: 18, fontSize: 12.5, color: "#9A9AA3" }}>Nothing is waiting on you.</div>}
-      {(rows ?? []).map((p, i) => {
+      {/* The first few only, so the card keeps one size beside On time; the rest are a click away. */}
+      {(rows ?? []).slice(0, QUEUE_SHOWN).map((p) => {
         const hot = p.overdue || p.due === "Today";
         return (
           <div key={p.id} className="flex items-center flex-wrap" style={{ gap: "10px 16px", padding: "14px 20px", borderTop: "1px solid #EEF0F4" }}>
@@ -419,9 +420,19 @@ function PendingApprovals({
           </div>
         );
       })}
+      {rows !== null && rows.length > QUEUE_SHOWN && (
+        <Link to="/approvals" data-testid="queue-see-all"
+          className="flex items-center justify-center hover:bg-[#F7F8FA]"
+          style={{ gap: 6, marginTop: "auto", padding: "13px 20px", borderTop: "1px solid #EEF0F4", fontSize: 13.5, fontWeight: 500, color: "#0F0F12", textDecoration: "none" }}>
+          See all {rows.length} waiting on you <ChevronRight size={14} strokeWidth={1.8} />
+        </Link>
+      )}
     </section>
   );
 }
+
+/** How many queue rows the dashboard shows before "See all". */
+const QUEUE_SHOWN = 4;
 
 // ---------------------------------------------------------------------
 // The redesign's figures: what is coming, how the queue splits by
@@ -708,8 +719,8 @@ export function Dashboard() {
           ins={ins}
         />
         {/* Its own height, not the queue's: a long queue stretched the panel and
-            left its figures floating in empty space. It stays in view as the queue scrolls. */}
-        <div className="flex flex-col" style={{ flex: "1 1 340px", minWidth: 0, gap: 16, alignSelf: "flex-start", position: "sticky", top: 16 }}>
+            left its figures floating in empty space. The queue shows four, so the two stay level. */}
+        <div className="flex flex-col" style={{ flex: "1 1 340px", minWidth: 0, gap: 16, alignSelf: "flex-start" }}>
           <DashOnTime q={ins} />
           <DashUpNext q={ins} />
         </div>
