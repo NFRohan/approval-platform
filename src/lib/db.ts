@@ -16,7 +16,8 @@
 // The chain is lazy: nothing is sent until the query is awaited.
 // =====================================================================
 
-import { runData, runDataBatch, type DataRequest, type DataResponse } from '@/lib/data-fn';
+import { runData, runDataBatch, type DataRequest, type DataResponse } from '@/lib/data-fn';
+import { looksIdle } from "@/lib/activity";
 
 // ---- reads, gathered ------------------------------------------------
 // A screen and its shell ask for their counts and lists in the same
@@ -300,5 +301,6 @@ function sessionEnded(error: { status?: number } | null) {
   if (leaving || error?.status !== 401 || typeof window === "undefined") return;
   if (window.location.pathname.startsWith("/login")) return;
   leaving = true;
-  window.location.assign("/login");
+  // Refused after the idle limit without use: that was the inactivity sign-out.
+  window.location.assign(looksIdle() ? "/login?idle=1" : "/login");
 }

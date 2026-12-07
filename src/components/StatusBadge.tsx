@@ -11,6 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CuStatus } from "@/components/cu";
 
 export type StatusKey =
   | "draft"
@@ -123,45 +124,11 @@ export interface StatusBadgeProps {
 
 export function StatusBadge({
   status,
-  size = "md",
-  showDot = true,
-  showIcon = false,
   className,
 }: StatusBadgeProps) {
   const cfg = STATUS[status];
   if (!cfg) return null;
-  const s = SIZE[size];
-  const { Icon } = cfg;
-
-  return (
-    <span
-      className={cn("inline-flex items-center whitespace-nowrap rounded-full font-medium", className)}
-      style={{
-        gap: s.gap,
-        padding: `${s.py}px ${s.px}px`,
-        fontSize: s.font,
-        lineHeight: 1.2,
-        background: cfg.bg,
-        color: cfg.text,
-        border: `1px solid ${cfg.border}`,
-      }}
-    >
-      {/* An icon stands in for the dot; both at once read as a stutter. */}
-      {showDot && !showIcon && (
-        <span
-          className={cn("rounded-full shrink-0", cfg.pulseDot && "status-badge-pulse")}
-          style={{ width: s.dot, height: s.dot, background: cfg.dot }}
-        />
-      )}
-      {showIcon && Icon && (
-        <Icon
-          size={s.icon}
-          stroke={cfg.text}
-          strokeWidth={2}
-          className={cfg.spin ? "animate-spin" : undefined}
-        />
-      )}
-      <span>{cfg.label}</span>
-    </span>
-  );
+  // Redesign v32: every status is the shared solid pill (src/components/cu).
+  // size/showDot/showIcon stay accepted so callers need not change.
+  return <span className={className} style={{ display: "inline-flex" }}><CuStatus status={status} label={cfg.label} /></span>;
 }
