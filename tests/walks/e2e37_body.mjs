@@ -23,9 +23,9 @@ ok('...with as many as the card counts', (await chipCount('Approved')) === appro
 await toDash();
 const missed = await tile('Missed deadline');
 await open('Missed deadline');
-const lateDecided = (await chipCount('After deadline')) || 0;
+const lateDecided = (await chipCount('Decided late')) || 0;
 const stillLate = Number(((await page.locator('[data-testid="overdue-now"]').innerText().catch(() => '0')).match(/^(\d+)/) ?? [])[1] ?? 0);
-ok('Missed deadline opens the history at the late decisions', /filter=late/.test(page.url()) && (await page.getByRole('button', { name: /^After deadline/ }).getAttribute('aria-pressed').catch(() => null)) === 'true', page.url());
+ok('Missed deadline opens the history at the late decisions', /filter=late/.test(page.url()) && (await page.getByRole('button', { name: /^Decided late/ }).getAttribute('aria-pressed').catch(() => null)) === 'true', page.url());
 ok('...late decisions and those still waiting late add up to the card', lateDecided + stillLate === missed, `${lateDecided} + ${stillLate} vs ${missed}`);
 
 // In progress: my submissions, the open ones.

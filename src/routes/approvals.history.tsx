@@ -181,7 +181,13 @@ function HistoryView({ rows: allRows, loading, onExport, initialFilter, initialD
 
   // Decided after the step's deadline? Null when either date is missing.
   const lateOf = (x: Row) => (x.deadline_at && x.acted_at ? new Date(x.acted_at).getTime() > new Date(x.deadline_at).getTime() : null);
-  // "After deadline": a decision made late (asking to clarify is not one).
+  // "Decided late": a decision made after its deadline (asking to clarify is
+  // not one). Past tense and by how much, so a done row never reads as still due.
+  const lateBy = (x: Row) => {
+    const h = (new Date(x.acted_at!).getTime() - new Date(x.deadline_at!).getTime()) / 36e5;
+    if (h < 24) { const n = Math.max(1, Math.round(h)); return `${n} hour${n !== 1 ? "s" : ""} late`; }
+    const d = Math.round(h / 24); return `${d} day${d !== 1 ? "s" : ""} late`;
+  };
   const matches = (x: Row, k: string) => k === "all" || (k === "late" ? lateOf(x) === true && x.status !== "clarification" : x.status === k);
   const count = (k: string) => rows.filter((x) => matches(x, k)).length;
   const needle = q.trim().toLowerCase();
@@ -231,7 +237,7 @@ function HistoryView({ rows: allRows, loading, onExport, initialFilter, initialD
         </span>
         <span className="flex flex-col items-end" style={{ gap: 4, flexShrink: 0 }}>
           <span style={{ fontSize: 12.5, color: "#3F3F46", fontVariantNumeric: "tabular-nums" }} title={fmtDateTime(x.acted_at)}>{histTime(x.acted_at)}</span>
-          {late !== null && <span style={{ fontSize: 11.5, fontWeight: 500, color: late ? "#B4372D" : "#1F6B3F" }}>{late ? "After deadline" : "On time"}</span>}
+          {late !== null && <span style={{ fontSize: 11.5, fontWeight: 500, color: late ? "#92500E" : "#1F6B3F" }}>{late ? `${x.status === "rejected" ? "Rejected" : x.status === "approved" ? "Approved" : x.status === "clarification" ? "Asked" : "Decided"} ${lateBy(x)}` : "On time"}</span>}
         </span>
         <ChevronRight size={15} strokeWidth={1.6} style={{ color: x.submission_id ? "#B9B9C0" : "transparent", flexShrink: 0 }} />
       </>
@@ -274,7 +280,7 @@ function HistoryView({ rows: allRows, loading, onExport, initialFilter, initialD
           {count("approved") > 0 && chip("approved", "Approved")}
           {count("rejected") > 0 && chip("rejected", "Rejected")}
           {count("clarification") > 0 && chip("clarification", "Asked to clarify")}
-          {(count("late") > 0 || filter === "late") && chip("late", "After deadline")}
+          {(count("late") > 0 || filter === "late") && chip("late", "Decided late")}
           {days && (
             <button type="button" onClick={() => { setDays(undefined); setLimit(PAGE); }} aria-label={`Show all, not only the last ${days} days`}
               style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 32, padding: "0 12px", borderRadius: 999, border: "1px dashed #D4D4DA", background: "transparent", cursor: "pointer", fontSize: 13, color: "#3F3F46" }}>
