@@ -126,7 +126,7 @@ export function CuTaskHead({ form, status, submission, submitter, rows, people, 
         <Prop icon={FlagIcon} label="Priority"><CuFlag p={submission.priority || "normal"} /></Prop>
         {due && (
           <Prop icon={CalendarClock} label="Due">
-            <span style={{ color: late ? "#D33C34" : undefined }}>{(late ? "Overdue · " : "") + fmtDateTime(due)}</span>
+            <span style={{ color: late ? "hsl(5 60% 48%)" : undefined }}>{(late ? "Overdue · " : "") + fmtDateTime(due)}</span>
           </Prop>
         )}
       </div>

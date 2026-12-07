@@ -625,7 +625,7 @@ html body .app-main .approvals-tab span{background:rgba(40,16,27,.06)!important;
 .cu-card-meta{display:flex;align-items:center;gap:8px;margin-top:2px;font-size:12.5px;color:var(--cu-ink2)}
 .cu-card-date{display:inline-flex;align-items:center;gap:4px}
 .cu-card-prio{padding:1px 7px;border-radius:6px;background:#F5F0EC;color:#AA6118;font-weight:500}
-.cu-card-prio[data-p=urgent]{background:#FEF2F2;color:#B91C1C}
+.cu-card-prio[data-p=urgent]{background:hsl(5 70% 95%);color:hsl(5 55% 42%)}
 .cu-card-who{margin-left:auto;width:24px;height:24px;border-radius:50%;background:#EEF4FB;color:var(--cu-ink2);font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center}
 .cu-col-empty{font-size:12.5px;color:var(--cu-mute);padding:10px 6px}
 
@@ -673,7 +673,7 @@ html body .app-main .approvals-tab span{background:rgba(40,16,27,.06)!important;
 #root section[data-testid=approval-progress] > div:last-child{padding:0!important}
 .cu-steps-sum{display:flex;align-items:center;gap:12px;padding:12px 18px 4px;font-size:13px;color:#7A7F8C}
 .cu-steps-bar{width:120px;height:5px;border-radius:99px;background:#EEF1F5;overflow:hidden}
-.cu-steps-bar i{display:block;height:100%;background:#3C5946;border-radius:99px}
+.cu-steps-bar i{display:block;height:100%;background:hsl(145 63% 36%);border-radius:99px}
 .cu-steps-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) 118px 150px;align-items:center;gap:14px;padding:10px 18px;font-size:14px;color:#18181B}
 .cu-steps-head{font-size:12.5px;color:#9A9AA3;padding-top:10px;padding-bottom:8px}
 .cu-steps-item{border-top:1px solid #F1F3F6}
@@ -857,8 +857,8 @@ html body .app-main section[data-testid="coming-your-way"] > a,html body .app-ma
 
 /* ===== v30: Campaigns, ClickUp style ===== */
 .cu-pill-out{background:transparent!important;color:#71717A!important;box-shadow:inset 0 0 0 1px #D4D4D8}
-.cu-tag-warn[data-tone=amber]{background:#F8F3EF;color:#956C50}
-.cu-tag-warn[data-tone=red]{background:#FEF2F2;color:#B91C1C}
+.cu-tag-warn[data-tone=amber]{background:hsl(30 100% 95%);color:hsl(28 80% 36%)}
+.cu-tag-warn[data-tone=red]{background:hsl(4 90% 96%);color:hsl(4 65% 42%)}
 /* summary strip: one calm card */
 /* status tabs -> underline */
 #root .app-main [role=tablist][aria-label=Status]{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;gap:18px!important;border-bottom:1px solid rgba(40,16,27,.08)!important}
@@ -982,7 +982,7 @@ html body .app-main section[data-testid="coming-your-way"] > a,html body .app-ma
 #root .app-main article.form-row .cu-form-st{width:96px;justify-content:flex-start;padding:0!important;background:transparent!important;height:auto!important}
 #root .app-main article.form-row .cu-form-st > span:first-child{display:none!important}
 #root .app-main article.form-row .cu-form-st{font-size:0!important}
-#root .app-main article.form-row .cu-form-st::after{content:"PUBLISHED";display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:5px;font-size:11.5px;font-weight:600;letter-spacing:.04em;color:#fff;background:#3C5946}
+#root .app-main article.form-row .cu-form-st::after{content:"PUBLISHED";display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:5px;font-size:11.5px;font-weight:600;letter-spacing:.04em;color:#fff;background:hsl(145 63% 36%)}
 #root .app-main article.form-row .cu-form-st[data-st=draft]::after{content:"DRAFT";background:transparent;color:#71717A;box-shadow:inset 0 0 0 1px #D4D4D8}
 #root .app-main article.form-row .cu-form-st[data-st=archived]::after{content:"ARCHIVED";background:transparent;color:#71717A;box-shadow:inset 0 0 0 1px #D4D4D8}
 #root .app-main article.form-row>div:last-child{width:146px;justify-content:flex-end;padding-right:20px!important}
@@ -1015,9 +1015,6 @@ html body .app-main section[data-testid="coming-your-way"] > a,html body .app-ma
 .dash-mini{color:inherit;border-radius:20px}
 .dash-mini:hover>div{box-shadow:0 1px 2px rgba(40,16,27,.04),0 10px 26px -10px rgba(40,16,27,.14)!important;transform:translateY(-1px)}
 .dash-mini:focus-visible{outline-offset:2px!important}
-
-/* Ours (option A, master's colours): pills tinted, in sentence case, as master's status badges. */
-.cu-pill{text-transform:none!important;letter-spacing:0!important;font-weight:500!important;font-size:12.5px!important}
 
 /* Ours: the persona switcher is a button here (a link in the design's mock), so the top bar's 30px icon-button rule must not squeeze it. */
 #root .app-topbar button[aria-label="Switch persona"]{width:auto!important;padding:0 10px 0 3px!important}

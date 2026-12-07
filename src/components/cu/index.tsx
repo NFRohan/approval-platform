@@ -9,19 +9,13 @@ import { useEffect, useState } from "react";
 import { Check, ChevronDown, LayoutGrid, TextAlignJustify } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
-/**
- * The status colours: blue in motion, green done, amber waiting on someone,
- * red stopped. Between master's muted tones and the design's bright ones, so
- * a status reads at a glance without shouting (7 Dec 2026).
- */
-export const CU_BLUE = "#5B6FB8";
-export const CU_GREEN = "#2F8A57";
-export const CU_ORANGE = "#D9822B";
-export const CU_RED = "#D33C34";
-/** On hold: the amber, a shade deeper. */
-export const CU_AMBER_DEEP = "#B86A1E";
+/** The status colours: blue in motion, green done, orange waiting on someone, red stopped. */
+export const CU_BLUE = "hsl(214 78% 52%)";
+export const CU_GREEN = "hsl(145 63% 36%)";
+export const CU_ORANGE = "hsl(30 92% 50%)";
+export const CU_RED = "hsl(4 74% 52%)";
 
-const CU_AV = ["#A38A97", "#3C5946", "#A67859", "#6C5461", "#6B6B76", "#4A6F56"];
+const CU_AV = ["hsl(214 60% 55%)", "hsl(145 63% 36%)", "hsl(26 24% 55%)", "hsl(333 52% 58%)", "hsl(220 12% 52%)", "hsl(190 28% 46%)"];
 
 /** Up to two initials; "Rahman, Mitu" style names drop what follows the comma. */
 export function cuInitials(name: string | null | undefined): string {
@@ -54,7 +48,7 @@ export function CuAvatar({ name, size = 28, state, title }: { name: string | nul
 
 /** A request's priority as a flag: red urgent, brown high, blue normal, grey low. */
 export function CuFlag({ p }: { p: string | null | undefined }) {
-  const c = p === "urgent" ? CU_RED : p === "high" ? "#956C50" : p === "low" ? "#A1A1AA" : CU_BLUE;
+  const c = p === "urgent" ? CU_RED : p === "high" ? "hsl(26 30% 52%)" : p === "low" ? "#A1A1AA" : CU_BLUE;
   return (
     <span className="inline-flex items-center" style={{ gap: 7 }}>
       <svg width={15} height={15} viewBox="0 0 24 24" fill={c} stroke={c} strokeWidth={1.8} strokeLinejoin="round" aria-hidden>
@@ -130,30 +124,15 @@ const CU_STATUS: Record<string, [string, string | null]> = {
  * status colour with a ring for a dot; a status with no colour (draft,
  * cancelled) is an outline with a dashed ring. `label` overrides the words.
  */
-// In master's palette (option A): a tinted pill with coloured text and a dot,
-// as StatusBadge on master draws it — not the design's solid fill.
-const CU_TINT: Record<string, { bg: string; fg: string }> = {
-  [CU_BLUE]: { bg: "#ECEFFA", fg: "#3B4E92" },
-  [CU_GREEN]: { bg: "#E5F4EB", fg: "#1D6B41" },
-  [CU_ORANGE]: { bg: "#FCEFE0", fg: "#9A5410" },
-  [CU_RED]: { bg: "#FDECEA", fg: "#B32820" },
-  [CU_AMBER_DEEP]: { bg: "#FCEFE0", fg: "#9A5410" },
-};
-
-/** A status colour as master tints it: a light background and the colour's text shade. */
-export function cuTint(colour: string | null | undefined): { background: string; color: string } {
-  const t = colour ? CU_TINT[colour] : null;
-  return t ? { background: t.bg, color: t.fg } : { background: "#F2F4F7", color: "#3F3F46" };
-}
-
 export function CuStatus({ status, label }: { status: string; label?: string }) {
   const m = CU_STATUS[status] ?? [label ?? String(status), null];
-  const t = m[1] ? CU_TINT[m[1]] : null;
+  const solid = !!m[1];
   return (
     <span className="cu-status" data-status={status}
-      style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 24, padding: "0 9px", borderRadius: 6, fontSize: 12.5, fontWeight: 500,
-               whiteSpace: "nowrap", background: t?.bg ?? "#F2F4F7", color: t?.fg ?? "#3F3F46" }}>
-      <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: "50%", background: m[1] ?? "#9A9AA3", flexShrink: 0 }} />
+      style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 24, padding: "0 9px", borderRadius: 6, fontSize: 11.5, fontWeight: 600,
+               letterSpacing: ".03em", textTransform: "uppercase", whiteSpace: "nowrap",
+               background: solid ? m[1]! : "#FFFFFF", color: solid ? "#FFFFFF" : "#5F6672", boxShadow: solid ? "none" : "inset 0 0 0 1px #D9DCE1" }}>
+      <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: "50%", border: solid ? "2px solid rgba(255,255,255,.92)" : "1.5px dashed #9AA0AA", flexShrink: 0 }} />
       {label ?? m[0]}
     </span>
   );

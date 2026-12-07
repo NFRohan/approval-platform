@@ -8,19 +8,19 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { CalendarDays, CircleCheck, FileText, GitBranch, Handshake, Hash, Layers, Megaphone, MoreHorizontal, User, Users, type LucideIcon } from "lucide-react";
-import { CuAvatar, CU_BLUE, CU_GREEN, CU_ORANGE, CU_RED, cuTint } from "@/components/cu";
+import { CuAvatar, CU_BLUE, CU_GREEN, CU_ORANGE, CU_RED } from "@/components/cu";
 import { dmy, lakh, type Achieved, type Campaign, type attainment, type pace } from "@/lib/campaigns";
 import { Uat, useOutsideClose } from "@/components/campaigns/Bits";
 
 /** A campaign status's words and colour; a discarded one has no colour and is drawn as an outline. */
 export const CU_CS: Record<Campaign["status"], [string, string | null]> = {
-  ongoing: ["Live", CU_GREEN], upcoming: ["Upcoming", CU_BLUE], completed: ["Completed", "#6B6B76"],
+  ongoing: ["Live", CU_GREEN], upcoming: ["Upcoming", CU_BLUE], completed: ["Completed", "hsl(220 9% 42%)"],
   discontinued: ["Discontinued", CU_RED], discarded: ["Discarded", null],
 };
 
 export function CuCampPill({ s, testid }: { s: Campaign["status"]; testid?: string }) {
   const [label, colour] = CU_CS[s] ?? [s, null];
-  return <span data-testid={testid} className={"cu-pill" + (colour ? "" : " cu-pill-out")} style={colour ? cuTint(colour) : undefined}>{label}</span>;
+  return <span data-testid={testid} className={"cu-pill" + (colour ? "" : " cu-pill-out")} style={colour ? { background: colour } : undefined}>{label}</span>;
 }
 
 /** Spent of budget in lakh, its share, and a bar: blue, orange from 95%, red past 100%. */
