@@ -63,6 +63,13 @@ await ctx.addCookies([{ name: 'ams_show_hidden', value: '1', url: BASE }]);
 const page = await ctx.newPage();
 const pageErrors = [];
 page.on('pageerror', (e) => pageErrors.push(String(e)));
+// Requests in flight, for settle(): a page is settled once nothing has been
+// loading for a moment, not after a fixed pause.
+let inflight = 0, lastNet = Date.now();
+page.on('request', () => { inflight++; lastNet = Date.now(); });
+const netDone = () => { inflight = Math.max(0, inflight - 1); lastNet = Date.now(); };
+page.on('requestfinished', netDone);
+page.on('requestfailed', netDone);
 page.on('console', (m) => { if (m.type() === 'error' && !/error occurred when fetching the script|downloadable font: download failed/.test(m.text())) pageErrors.push('console: ' + m.text().slice(0, 300)); });  // the harness serves pages, not the service worker's own fetch
 await page.route(BASE + '/**', async (route) => {
   const r = route.request();
@@ -85,8 +92,17 @@ await page.route(BASE + '/**', async (route) => {
 });
 // The redesign folds each role's details away; a walk reads them as
 // somebody would, after opening the card.
+// Waits until nothing has been loading for QUIET ms (at least MIN, at most
+// the ms given, which was the old fixed pause). WALK_FIXED_WAITS=1 restores
+// the fixed pauses, if a walk ever needs them.
+const QUIET = 400, MIN = 300;
 const settle = async (ms = 1500) => {
-  await page.waitForTimeout(ms);
+  if (process.env.WALK_FIXED_WAITS === '1') await page.waitForTimeout(ms);
+  else {
+    const start = Date.now();
+    await page.waitForTimeout(Math.min(MIN, ms));
+    while (Date.now() - start < ms && (inflight > 0 || Date.now() - lastNet < QUIET)) await page.waitForTimeout(50);
+  }
   if (typeof page !== 'undefined' && /\/admin\/roles/.test(page.url())) {
     // The roles arrive after the page: wait for the cards before opening them.
     await page.locator('[data-role-toggle]').first().waitFor({ timeout: 5000 }).catch(() => {});

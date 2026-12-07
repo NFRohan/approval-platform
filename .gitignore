@@ -58,3 +58,4 @@ mock/.out
 mock/.dist
 mock/.cmp
 mock/.dist-*
+tests/walks/.dbcache/

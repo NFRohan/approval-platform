@@ -1034,3 +1034,6 @@ html body .app-main section[data-testid="coming-your-way"] > a,html body .app-ma
 /* Ours: no divider under a list's last row (with the list's bottom padding it showed as a sliver). */
 #root .cu-list .cu-list-item:last-child,
 html body .app-main section[data-testid="coming-your-way"] > :last-child{border-bottom:0!important}
+
+/* Ours: the Name heading lines up with the titles under it (past the row's padding, ring and gap). */
+.cu-list-head > :first-child{padding-left:44px}
