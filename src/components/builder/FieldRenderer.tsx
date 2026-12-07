@@ -231,7 +231,7 @@ function FieldInput({
     return (
       <div
         className="flex items-center gap-2.5 rounded-md"
-        style={{ padding: "10px 12px", background: "#F8FAFF", border: "1px solid #F6C7DC" }}
+        style={{ padding: "10px 12px", background: "#F8FAFF", border: "1px solid #BFDBFE" }}
       >
         <FunctionSquare size={14} style={{ color: "#27272A", flexShrink: 0 }} />
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -249,7 +249,7 @@ function FieldInput({
         </div>
         <span
           className="inline-flex items-center gap-1 rounded-full font-medium shrink-0"
-          style={{ padding: "2px 8px", fontSize: 11, background: "#EEF4FB", color: "#27272A", border: "1px solid #F6C7DC" }}
+          style={{ padding: "2px 8px", fontSize: 11, background: "#EEF4FB", color: "#27272A", border: "1px solid #BFDBFE" }}
         >
           Calculated
         </span>
@@ -603,7 +603,7 @@ function EmployeeInput({
           </div>
           <span
             className="inline-flex items-center gap-1 rounded-full font-medium"
-            style={{ padding: "2px 8px", fontSize: 11, background: "#EEF4FB", color: "#27272A", border: "1px solid #F6C7DC" }}
+            style={{ padding: "2px 8px", fontSize: 11, background: "#EEF4FB", color: "#27272A", border: "1px solid #BFDBFE" }}
           >
             <Sparkles size={11} /> Auto-filled
           </span>

@@ -571,7 +571,7 @@ function dashUntil(t: number | null): string {
 }
 
 /** How often this person answers before the deadline, with the facts around it. */
-function DashOnTime({ q }: { q: DashInsights | null }) {
+function DashOnTime({ q, grow = false }: { q: DashInsights | null; grow?: boolean }) {
   const p = q?.onTime ?? null;
   const R = 36, C = 2 * Math.PI * R;
   const fact = (k: string, v: string, tone?: string) => (
@@ -581,7 +581,7 @@ function DashOnTime({ q }: { q: DashInsights | null }) {
     </div>
   );
   return (
-    <section aria-labelledby="ontime-h" style={{ ...PANEL, display: "flex", flexDirection: "column", minWidth: 0 }}>
+    <section aria-labelledby="ontime-h" style={{ ...PANEL, display: "flex", flexDirection: "column", minWidth: 0, flex: grow ? 1 : undefined }}>
       <div style={HEAD}>
         <h2 id="ontime-h" style={H2}>On time</h2>
       </div>
@@ -651,7 +651,7 @@ function DashUpNext({ q }: { q: DashInsights | null }) {
   };
   return (
     <section aria-label="Up next" className="dash-upnext"
-      style={{ padding: "16px 20px 10px", background: "#FFFFFF", borderRadius: 20, boxShadow: "0 1px 2px rgba(40,16,27,.04),0 8px 24px -12px rgba(40,16,27,.08)" }}>
+      style={{ flex: 1, padding: "16px 20px 10px", background: "#FFFFFF", borderRadius: 20, boxShadow: "0 1px 2px rgba(40,16,27,.04),0 8px 24px -12px rgba(40,16,27,.08)" }}>
       <div className="flex items-center justify-between" style={{ marginBottom: 4 }}>
         <span style={{ fontSize: 12.5, color: "#7A7F8C" }}>Up next · {q.coming.value} after earlier approvers</span>
         <Link to="/approvals" search={{ view: "coming" }} hash="coming-your-way" className="hover:underline" style={MORE}>See all <ChevronRight size={12} strokeWidth={1.6} /></Link>
@@ -718,10 +718,10 @@ export function Dashboard() {
           onRefresh={reloadPending}
           ins={ins}
         />
-        {/* Its own height, not the queue's: a long queue stretched the panel and
-            left its figures floating in empty space. The queue shows four, so the two stay level. */}
-        <div className="flex flex-col" style={{ flex: "1 1 340px", minWidth: 0, gap: 16, alignSelf: "flex-start" }}>
-          <DashOnTime q={ins} />
+        {/* As tall as the queue (which shows at most four, so the row cannot
+            run long): the last card fills what is left, so there is no gap under it. */}
+        <div className="flex flex-col" style={{ flex: "1 1 340px", minWidth: 0, gap: 16 }}>
+          <DashOnTime q={ins} grow={!!ins && !ins.coming.value} />
           <DashUpNext q={ins} />
         </div>
       </div>
