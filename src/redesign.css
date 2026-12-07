@@ -1030,3 +1030,7 @@ html body .app-main section[data-testid="coming-your-way"] > a,html body .app-ma
 
 /* Ours: the current page in the sidebar a touch darker, for contrast against the sidebar. */
 #root .glass-sidebar nav button:not(.cu-sec)[aria-current=page],#root .glass-sidebar nav button:not(.cu-sec)[data-active],#root .glass-sidebar nav button:not(.cu-sec).active{background:#E3E3E6!important}
+
+/* Ours: no divider under a list's last row (with the list's bottom padding it showed as a sliver). */
+#root .cu-list .cu-list-item:last-child,
+html body .app-main section[data-testid="coming-your-way"] > :last-child{border-bottom:0!important}
