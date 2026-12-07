@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { DateInput } from "@/components/DateInput";
-import { Calendar, CalendarRange, ChevronDown, FileUp, FunctionSquare, Link2, ListChecks, Mail, Pen, Phone, Sparkles, Star, User, Zap } from "lucide-react";
+import { Calendar, CalendarRange, FileUp, FunctionSquare, Link2, ListChecks, Mail, Pen, Phone, Sparkles, Star, User, Zap } from "lucide-react";
 import { db } from "@/lib/db";
 import type { FieldKind, PlacedField } from "./types";
 import { PALETTE, isEmbedded, isSmart, isLayout } from "./palette";
@@ -397,7 +397,10 @@ function FieldInput({
     return (
       <div style={{ position: "relative" }}>
         <select
-          style={{ ...inputStyle, appearance: "none" }}
+          // The height set, not padding: the app's stylesheet fixes selects'
+          // height, and this one's padding on top of it clipped the text. Its
+          // arrow is the stylesheet's too (a second one was drawn here).
+          style={{ ...inputStyle, appearance: "none", height: 40, paddingTop: 0, paddingBottom: 0, lineHeight: "normal" }}
           value={(value as string) ?? ""}
           onChange={(e) => onChange(e.target.value)}
         >
@@ -408,7 +411,6 @@ function FieldInput({
             </option>
           ))}
         </select>
-        <ChevronDown size={13} style={{ position: "absolute", right: 10, top: 11, color: "#9A9AA3", pointerEvents: "none" }} />
       </div>
     );
   }
