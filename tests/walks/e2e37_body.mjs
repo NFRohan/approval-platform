@@ -32,7 +32,7 @@ ok('...late decisions and those still waiting late add up to the card', lateDeci
 await toDash();
 const inProgress = await tile('In progress');
 await open('In progress');
-ok('In progress opens My Submissions, open ones only', page.url().includes('/submissions') && (await page.getByLabel('Status').inputValue()) === 'open', page.url());
+ok('In progress opens My Submissions, open ones only', page.url().includes('/submissions') && (await page.getByLabel('Status').inputValue()) === 'in_progress', page.url());
 const openNow = (await one(`select count(*)::int n from public.form_submissions where tenant_id = $1 and submitted_by = $2 and status in ('submitted','in_progress','on_hold') and archived_at is null`, [tenant, WHO])).n;
 ok('...which the card counts', inProgress === openNow, `${inProgress} vs ${openNow}`);
 

@@ -707,7 +707,7 @@ export function Dashboard() {
         <DashMini label="Coming your way" value={ins?.coming.value ?? 0} sub="After earlier approvers" loading={ins === null}
           link={(p) => <Link to="/approvals" search={{ view: "coming" }} hash="coming-your-way" {...p} />} />
         <DashMini label="In progress" value={ins?.progress.value ?? 0} sub="Your open requests" loading={ins === null}
-          link={(p) => <Link to="/submissions" search={{ status: "open" }} {...p} />} />
+          link={(p) => <Link to="/submissions" search={{ status: "in_progress" }} {...p} />} />
         <DashMini label="Missed deadline" value={ins?.missed.value ?? 0} sub="Last 90 days" loading={ins === null}
           link={(p) => <Link to="/approvals/history" search={{ filter: "late", days: 90 }} {...p} />} />
         <DashMini label="Approved" value={ins?.approved.value ?? 0} sub="By you · last 90 days" loading={ins === null}
