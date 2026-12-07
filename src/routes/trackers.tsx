@@ -24,6 +24,7 @@ import { PRIMARY } from "@/components/admin/kit";
 import { Modal, Tag, btn, btnDark, field } from "@/components/admin/design";
 import { CARD16, useOutsideClose } from "@/components/campaigns/Bits";
 import { StatusBadge } from "@/components/StatusBadge";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 export const Route = createFileRoute("/trackers")({
   // ?open=<tracker id> opens that tracker: the ABC Portal links to its own.
@@ -389,29 +390,47 @@ function TrackersPage() {
                         : <span style={{ color: "#3F3F46", fontVariantNumeric: "tabular-nums" }}>{fmtDate(r.due_at)}</span>) : <span style={{ color: "#9A9AA3" }}>—</span>}
                     </td>
                     <td style={{ ...td, textAlign: "right", whiteSpace: "nowrap" }}>
-                      {reminding?.id === r.id ? (
-                        <span className="inline-flex items-center" style={{ gap: 6 }}>
-                          <DateInput aria-label="Remind me on" min={todayInOrg()} style={{ ...ctl, width: 130 }}
-                            value={reminding.on} onChange={(iso) => setReminding({ ...reminding, on: iso })} />
-                          <input aria-label="Reminder note" placeholder="Note" style={{ ...ctl, width: 140 }}
-                            value={reminding.note} onChange={(e) => setReminding({ ...reminding, note: e.target.value })} />
-                          <button type="button" style={{ ...btnDark, height: 32, padding: "0 12px" }} disabled={!reminding.on} onClick={() => void remind(r.id, reminding.on, reminding.note)}>Set</button>
-                          {r.remind_on && <button type="button" style={{ ...btn, height: 32 }} onClick={() => void remind(r.id, null, "")}>Clear</button>}
-                          <button type="button" style={{ ...btn, height: 32 }} onClick={() => setReminding(null)}>Cancel</button>
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setReminding({ id: r.id, on: r.remind_on ?? todayInOrg(), note: r.reminder_note ?? "" })}
-                          title={r.reminder_note ?? "Remind me about this on a day I choose"}
-                          aria-label={r.remind_on ? `Remind me — set for ${fmtDate(r.remind_on)}` : "Remind me"}
-                          aria-pressed={!!r.remind_on}
-                          style={{ height: 32, minWidth: 32, padding: r.remind_on ? "0 9px" : 0, borderRadius: 8, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, cursor: "pointer", fontSize: 12.5,
-                                   ...(r.remind_on ? { border: "1px solid #CFDFF1", background: "#EEF4FB", color: "#3F3F46" } : { border: "1px solid transparent", background: "transparent", color: "#9A9AA3" }) }}
-                        >
-                          <Bell size={15} />{r.remind_on ? fmtDate(r.remind_on) : null}
-                        </button>
-                      )}
+                      {/* The bell opens a small card under it, like the filters menu:
+                          inline, the date, note and Set ran off the right of the table. */}
+                      <Popover open={reminding?.id === r.id} onOpenChange={(o) => setReminding(o ? { id: r.id, on: r.remind_on ?? todayInOrg(), note: r.reminder_note ?? "" } : null)}>
+                        <PopoverTrigger asChild>
+                          <button
+                            type="button"
+                            title={r.reminder_note ?? "Remind me about this on a day I choose"}
+                            aria-label={r.remind_on ? `Remind me — set for ${fmtDate(r.remind_on)}` : "Remind me"}
+                            aria-pressed={!!r.remind_on}
+                            style={{ height: 32, minWidth: 32, padding: r.remind_on ? "0 9px" : 0, borderRadius: 8, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, cursor: "pointer", fontSize: 12.5,
+                                     ...(r.remind_on ? { border: "1px solid #CFDFF1", background: "#EEF4FB", color: "#3F3F46" } : { border: "1px solid transparent", background: "transparent", color: "#9A9AA3" }) }}
+                          >
+                            <Bell size={15} />{r.remind_on ? fmtDate(r.remind_on) : null}
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent align="end" sideOffset={6} className="p-0"
+                          style={{ width: 280, padding: 14, ...CARD16, borderRadius: 12, boxShadow: "0 12px 32px -8px rgba(16,16,24,0.18), 0 2px 6px rgba(16,16,24,0.06)", display: "flex", flexDirection: "column", gap: 10 }}>
+                          {reminding?.id === r.id && (
+                            <>
+                              <div style={{ fontSize: 13.5, fontWeight: 500, color: "#0F0F12" }}>Remind me</div>
+                              <label className="flex flex-col" style={{ gap: 5 }}>
+                                <span style={{ fontSize: 12.5, color: "#6B6B76" }}>On</span>
+                                <DateInput aria-label="Remind me on" min={todayInOrg()} style={{ ...ctl, width: "100%" }}
+                                  value={reminding.on} onChange={(iso) => setReminding({ ...reminding, on: iso })} />
+                              </label>
+                              <label className="flex flex-col" style={{ gap: 5 }}>
+                                <span style={{ fontSize: 12.5, color: "#6B6B76" }}>Note <span style={{ color: "#9A9AA3" }}>(optional)</span></span>
+                                <input aria-label="Reminder note" placeholder="e.g. Call if still pending" style={{ ...ctl, width: "100%" }}
+                                  value={reminding.note} onChange={(e) => setReminding({ ...reminding, note: e.target.value })}
+                                  onKeyDown={(e) => { if (e.key === "Enter" && reminding.on) void remind(r.id, reminding.on, reminding.note); }} />
+                              </label>
+                              <div className="flex items-center" style={{ gap: 6, marginTop: 2 }}>
+                                {r.remind_on && <button type="button" style={{ ...btn, height: 32 }} onClick={() => void remind(r.id, null, "")}>Clear</button>}
+                                <span style={{ flex: 1 }} />
+                                <button type="button" style={{ ...btn, height: 32 }} onClick={() => setReminding(null)}>Cancel</button>
+                                <button type="button" style={{ ...btnDark, height: 32, padding: "0 14px" }} disabled={!reminding.on} onClick={() => void remind(r.id, reminding.on, reminding.note)}>Set</button>
+                              </div>
+                            </>
+                          )}
+                        </PopoverContent>
+                      </Popover>
                     </td>
                   </tr>
                 ))}
