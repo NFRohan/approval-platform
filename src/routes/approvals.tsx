@@ -440,7 +440,7 @@ function ApprovalsInbox() {
     // Gone from this queue, or (asked, resumed) still here and changed.
     onDone: (step, outcome) => (outcome === "asked" || outcome === "resumed" ? void load() : fadeAndRemove(step.id)),
     // The checklist is on the request's page.
-    onChecklistOpen: (step) => { if (step.submission_id) void navigate({ to: "/status/$submissionId", params: { submissionId: step.submission_id } }); },
+    onChecklistOpen: (step) => { if (step.submission_id) void navigate({ to: "/status/$submissionId", params: { submissionId: step.submission_id }, hash: "request-checklist" }); },
   });
   const nameFor = actions.nameFor;
 

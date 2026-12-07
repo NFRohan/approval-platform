@@ -66,6 +66,8 @@ ok('the clearance ticket was raised in ServiceDesk, as the leaver', task1?.statu
 // ---------------------------------------------------------------- the request page
 await page.goto(`${BASE}/status/${sub}?as=EMP-2847`);
 await settle(3000);
+ok('the checklist is folded on the request page until opened', (await page.locator('[data-testid="clearance-checklist"]').getAttribute('data-open')) === 'false');
+await page.locator('[data-testid="clearance-checklist"] button[aria-expanded]').click(); await settle(400);
 body = await text();
 ok('the request page shows the clearance checklist, track by track', /Clearance checklist/i.test(body) && body.includes('Finance & Accounts') && body.includes('Cleared') && body.includes('Product & Technology'));
 ok('...and the ticket raised for IT on its history', body.includes('IT clearance ticket raised in ServiceDesk Plus') && body.includes(`ServiceDesk #${task1?.ticket_id}`));
