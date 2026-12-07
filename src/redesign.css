@@ -543,11 +543,11 @@ a.rep-row:hover{background:#F7F8FA}
    COMPACT PINK BUTTONS (less colour on screen)
    ===================================================================== */
 :is(.app-main,.rd-dialog,.app-topbar) :is(button,a):is(
-  [style*="background: rgb(31, 31, 34)"],[style*="background: linear-gradient(rgb(232, 64, 138)"],[style*="background: linear-gradient(180deg, rgb(232"],
+  [style*="background: rgb(226, 19, 110)"],[style*="background: linear-gradient(rgb(232, 64, 138)"],[style*="background: linear-gradient(180deg, rgb(232"],
   [style*="background: rgb(199, 15, 96)"],[style*="background: rgb(232, 64, 138)"],.primary-action){
   height:32px!important;min-height:32px!important;padding:0 12px!important;font-size:13px!important;border-radius:9px!important;gap:6px!important;
   flex:none!important;width:auto!important;box-shadow:none!important}
-:is(.app-main,.rd-dialog,.app-topbar) :is(button,a):is([style*="background: rgb(31, 31, 34)"],.primary-action) svg{width:14px;height:14px}
+:is(.app-main,.rd-dialog,.app-topbar) :is(button,a):is([style*="background: rgb(226, 19, 110)"],.primary-action) svg{width:14px;height:14px}
 /* header actions a touch smaller too */
 .rd-header-actions :is(button,a),.an-exports button{height:34px!important;padding:0 12px!important;font-size:13px!important}
 /* repeated per-row actions: compact */
@@ -590,7 +590,7 @@ html body .app-main h1{font-size:20px!important;font-weight:600!important;letter
 html body .app-main h2{font-size:15px!important;font-weight:600!important}
 
 /* compact controls: 32px, sizes only (colours/radius stay ours) */
-html body :is(.app-main,.rd-dialog) :is(button,a):is(.primary-action,[style*="background: rgb(31, 31, 34)"]){height:32px!important;font-size:13.5px!important;font-weight:500!important;padding:0 12px!important}
+html body :is(.app-main,.rd-dialog) :is(button,a):is(.primary-action,[style*="background: rgb(226, 19, 110)"]){height:32px!important;font-size:13.5px!important;font-weight:500!important;padding:0 12px!important}
 html body .rd-btn-secondary,html body .an-exports button,html body .doc-more-btn{height:32px!important;font-size:13.5px!important}
 html body :is(.app-main,.rd-dialog) select:not([multiple]){min-height:32px!important;height:32px;font-size:13.5px}
 
@@ -917,7 +917,7 @@ html body .app-main section[data-testid="coming-your-way"] > a,html body .app-ma
 #root .app-main [role=tablist]:not(section [role=tablist]):not(.cu-viewtabs):not([aria-label=Layout]):not([aria-label="Route view"]) > [role=tab],
 #root .app-main .flex.gap-1.flex-wrap.mb-5 > button{flex-shrink:0;display:inline-flex!important;align-items:center;gap:7px!important;height:36px!important;padding:0 2px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#5F6672!important;font-size:14px!important;font-weight:500!important;box-shadow:inset 0 -2px 0 transparent!important;white-space:nowrap}
 #root .app-main [role=tablist]:not(section [role=tablist]):not(.cu-viewtabs):not([aria-label=Layout]):not([aria-label="Route view"]) > [role=tab]:is([aria-selected=true],[data-state=active]),
-#root .app-main .flex.gap-1.flex-wrap.mb-5 > button:is([style*="background: rgb(31, 31, 34)"],[style*="background-color: rgb(31, 31, 34)"],.bg-zinc-900,.text-white){color:#111!important;box-shadow:inset 0 -2px 0 #E2136E!important}
+#root .app-main .flex.gap-1.flex-wrap.mb-5 > button:is([style*="background: rgb(226, 19, 110)"],[style*="background-color: rgb(226, 19, 110)"],.bg-zinc-900,.text-white){color:#111!important;box-shadow:inset 0 -2px 0 #E2136E!important}
 #root .app-main [role=tablist]:not(section [role=tablist]):not(.cu-viewtabs) > [role=tab] span:not(:first-child),
 #root .app-main [role=tablist]:not(section [role=tablist]):not(.cu-viewtabs) > [role=tab] > span:last-child:not(:only-child){font-size:12px!important;font-weight:400!important;color:#8A8F99!important;background:#ECEDF0!important;border-radius:99px!important;padding:0 7px!important;line-height:18px!important}
 #root .app-main .flex.gap-1.flex-wrap.mb-5 > button *{color:inherit!important}
@@ -998,12 +998,12 @@ html body .app-main section[data-testid="coming-your-way"] > a,html body .app-ma
 :is(.app-main,.rd-dialog) [style*="1.5px solid"]:not(button){border-color:#9DBCE3!important}
 :root,.dark{--ring:#9DBCE3!important;--sidebar-ring:#9DBCE3!important}
 
-/* Ours, not the designer's: on a phone the compact 32px primary buttons are too small
+/* Ours, not the designer's: on a phone the compact 32px pink buttons are too small
    to tap reliably, so there they keep a 40px touch target. Desktop is as designed. */
 @media (max-width:767.98px){
-  :is(.app-main,.rd-dialog,.app-topbar) :is(button,a):is(
-    [style*="background: rgb(31, 31, 34)"],[style*="background: linear-gradient(rgb(63, 63, 70)"],[style*="background: linear-gradient(180deg, rgb(63"],
-    [style*="background: rgb(15, 15, 18)"],[style*="background: rgb(63, 63, 70)"],.primary-action){
+  html body :is(#root,body) :is(.app-main,.rd-dialog,.app-topbar) :is(button,a):is(
+    [style*="background: rgb(226, 19, 110)"],[style*="background: linear-gradient(rgb(232, 64, 138)"],[style*="background: linear-gradient(180deg, rgb(232"],
+    [style*="background: rgb(199, 15, 96)"],[style*="background: rgb(232, 64, 138)"],.primary-action){
     height:auto!important;min-height:40px!important}
 }
 

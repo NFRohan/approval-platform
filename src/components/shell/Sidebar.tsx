@@ -1,3 +1,5 @@
+import { approvalSteps } from "@/lib/steps";
+import { routeHidden, showHidden } from "@/lib/features";
 import { useEffect, useLayoutEffect, useState, type SVGProps } from "react";
 import { adminQueue } from "@/lib/admin-fn";
 import { ADMIN_QUEUE_CHANGED } from "@/components/AdminQueue";
@@ -62,6 +64,8 @@ type NavCtx = {
   campaignDepartments?: string[];
   /** Divisions that own an ABC form (Compliance): they run the ABC Portal. */
   abcDepartments?: string[];
+  /** Show areas that are switched off (the walks' cookie, read after mount). */
+  lift?: boolean;
 };
 
 /** The approvals section, for anybody the chain actually asks. */
@@ -137,6 +141,8 @@ function buildNav(user: CurrentUser, ctx: NavCtx): Section[] {
   const all: Item[] = [];
   const seen = new Set<string>();
   for (const s of permittedNav(user, ctx)) for (const i of s.items) {
+    // Areas switched off (src/lib/features.ts) are not offered.
+    if (i.to && !ctx.lift && routeHidden(i.to)) continue;
     const key = i.to ?? i.id;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -424,7 +430,7 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
     let alive = true;
     (async () => {
       const [{ count: steps }, { data: ruled }, { data: slabbed }] = await Promise.all([
-        db.from("approval_requests").select("id", { count: "exact", head: true })
+        approvalSteps().select("id", { count: "exact", head: true })
           .eq("approver_user_id", currentUser.employee_id),
         db.from("approval_rules").select("id")
           .eq("approver_user_id", currentUser.employee_id).limit(1),
@@ -443,8 +449,7 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
   useEffect(() => {
     let active = true;
     const fetchCount = async () => {
-      const { count } = await db
-        .from("approval_requests")
+      const { count } = await approvalSteps()
         .select("id", { count: "exact", head: true })
         .eq("approver_user_id", currentUser.employee_id)
         .eq("status", "pending");
@@ -492,7 +497,10 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
     return () => { alive = false; window.clearInterval(every); window.removeEventListener(ADMIN_QUEUE_CHANGED, fetchAdmin); };
   }, [currentUser.employee_id, decides]);
 
-  const nav = buildNav(currentUser, { pendingCount: pendingCount + adminCount, isApprover: isApprover || adminCount > 0, campaignDepartments, abcDepartments });
+  // The walks' cookie lifts the hidden areas, after mount so the first render matches the server's.
+  const [lift, setLift] = useState(false);
+  useEffect(() => { setLift(showHidden()); }, []);
+  const nav = buildNav(currentUser, { pendingCount: pendingCount + adminCount, isApprover: isApprover || adminCount > 0, campaignDepartments, abcDepartments, lift });
   // Starred pages get a group of their own under the top four, while the
   // menu is wide enough to read it. A star for a page this person can no
   // longer open finds nothing and is left out.

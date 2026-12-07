@@ -6,6 +6,7 @@
 // only; on a laptop the sidebar does this job.
 // =====================================================================
 
+import { approvalSteps } from "@/lib/steps";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ClipboardList, Clock, FileText, Home, LayoutGrid, Layers, X } from "lucide-react";
@@ -35,9 +36,9 @@ export function MobileNav() {
     let alive = true;
     const count = async () => {
       const [{ count: n }, { count: any }] = await Promise.all([
-        db.from("approval_requests").select("id", { count: "exact", head: true })
+        approvalSteps().select("id", { count: "exact", head: true })
           .eq("approver_user_id", currentUser.employee_id).eq("status", "pending"),
-        db.from("approval_requests").select("id", { count: "exact", head: true })
+        approvalSteps().select("id", { count: "exact", head: true })
           .eq("approver_user_id", currentUser.employee_id),
       ]);
       if (alive) { setPending(n ?? 0); setApproves((any ?? 0) > 0); }
