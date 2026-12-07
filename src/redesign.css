@@ -1024,3 +1024,6 @@ html body .app-main section[data-testid="coming-your-way"] > a,html body .app-ma
 
 /* Ours: the panel's Open button sizes to its word (the 28px icon size above squeezed it) and sits a little apart from Close. */
 .cu-tm-btn.cu-tm-wide{width:auto!important;padding:0 10px!important;margin-right:8px}
+
+/* Ours: lists as much space below the last row as above the header (it had 4px over, 10px under). */
+#root .cu-list{padding-bottom:4px!important}
