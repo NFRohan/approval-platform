@@ -697,22 +697,22 @@ export function RequestPage({ submissionId: routeId }: { submissionId: string })
               record — the "PDF copy of the approved request" the scope asks
               for, which is also emailed to the requester. */}
           {overall === "completed" && (isClearance ? (
-            <Link to="/certificate/$submissionId" params={{ submissionId }} style={banner("#E7F6EC", "#C9EFD9")}>
-              <Award size={18} style={{ color: "#1F6B3F", flexShrink: 0 }} />
+            <Link to="/certificate/$submissionId" params={{ submissionId }} style={banner("#EEF3EF", "#D5E3DA")}>
+              <Award size={18} style={{ color: "#375340", flexShrink: 0 }} />
               <div className="flex-1 min-w-0">
-                <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1F6B3F" }}>Clearance complete</div>
-                <div style={{ fontSize: 12.5, color: "#237846" }}>Every department has cleared it — the clearance certificate is ready to view and print</div>
+                <div style={{ fontSize: 13.5, fontWeight: 500, color: "#375340" }}>Clearance complete</div>
+                <div style={{ fontSize: 12.5, color: "#3E5D48" }}>Every department has cleared it — the clearance certificate is ready to view and print</div>
               </div>
-              <span className="shrink-0" style={{ fontSize: 13, fontWeight: 500, color: "#1F6B3F" }}>View certificate →</span>
+              <span className="shrink-0" style={{ fontSize: 13, fontWeight: 500, color: "#375340" }}>View certificate →</span>
             </Link>
           ) : (
-            <a href={`/records/${submissionId}`} style={banner("#E7F6EC", "#C9EFD9")}>
-              <Award size={18} style={{ color: "#1F6B3F", flexShrink: 0 }} />
+            <a href={`/records/${submissionId}`} style={banner("#EEF3EF", "#D5E3DA")}>
+              <Award size={18} style={{ color: "#375340", flexShrink: 0 }} />
               <div className="flex-1 min-w-0">
-                <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1F6B3F" }}>All approvals complete</div>
-                <div style={{ fontSize: 12.5, color: "#237846" }}>The approval record — who approved it and when — is ready, and was emailed to the requester</div>
+                <div style={{ fontSize: 13.5, fontWeight: 500, color: "#375340" }}>All approvals complete</div>
+                <div style={{ fontSize: 12.5, color: "#3E5D48" }}>The approval record — who approved it and when — is ready, and was emailed to the requester</div>
               </div>
-              <span className="shrink-0" style={{ fontSize: 13, fontWeight: 500, color: "#1F6B3F" }}>Approval record (PDF) →</span>
+              <span className="shrink-0" style={{ fontSize: 13, fontWeight: 500, color: "#375340" }}>Approval record (PDF) →</span>
             </a>
           ))}
 
@@ -835,7 +835,7 @@ export function RequestPage({ submissionId: routeId }: { submissionId: string })
                         </button>
                       </div>
                     ) : (
-                      <div style={{ fontSize: 12.5, marginTop: 6, color: "#844506" }}>Waiting for an answer</div>
+                      <div style={{ fontSize: 12.5, marginTop: 6, color: "#74543F" }}>Waiting for an answer</div>
                     )}
                   </div>
                 ))}

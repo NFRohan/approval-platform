@@ -34,7 +34,7 @@ import { db } from "@/lib/db";
 export function BrandMark({ size = 34, style }: { size?: number; style?: SVGProps<SVGSVGElement>["style"] }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style={style} aria-label="Admin Services Portal">
-      <rect width="100" height="100" rx="22" fill="#0F0F12"/>
+      <rect width="100" height="100" rx="22" fill="#C70F60"/>
       <path d="M28 52 L44 68 L74 32" fill="none" stroke="#fff"
             strokeWidth="11" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
@@ -540,7 +540,7 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
       {/* the portal, and the way to fold the menu away */}
       <div className="flex items-center" style={{ gap: 4, justifyContent: collapsed ? "center" : "space-between", flexDirection: collapsed ? "column" : "row" }}>
         <div className="flex items-center min-w-0" style={{ gap: 10, height: 44, padding: collapsed ? 0 : "0 8px", flex: collapsed ? undefined : 1 }}>
-          <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 8, background: "linear-gradient(180deg,#52525B,#1F1F22)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 8, background: "linear-gradient(180deg,#EC5E9A,#E2136E)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
           </span>
           {!collapsed && (
@@ -618,8 +618,8 @@ export function Sidebar({ defaultCollapsed = false, mobile = false }: { defaultC
                   {it.badge && (
                     <span
                       style={collapsed
-                        ? { position: "absolute", top: 4, right: 10, width: 7, height: 7, borderRadius: "50%", background: "#3F3F46" }
-                        : { minWidth: 20, height: 20, boxSizing: "border-box", padding: "0 6px", borderRadius: 10, background: "#3F3F46", color: "#FFFFFF", fontSize: 11.5, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center" }}
+                        ? { position: "absolute", top: 4, right: 10, width: 7, height: 7, borderRadius: "50%", background: "#E8408A" }
+                        : { minWidth: 20, height: 20, boxSizing: "border-box", padding: "0 6px", borderRadius: 10, background: "#E8408A", color: "#FFFFFF", fontSize: 11.5, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center" }}
                     >
                       {collapsed ? null : it.badge}
                     </span>

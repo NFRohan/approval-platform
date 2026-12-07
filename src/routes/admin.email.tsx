@@ -119,7 +119,7 @@ function Log() {
             return (
               <button key={e.id} type="button" onClick={() => setSelected(e.id)}
                 className="w-full text-left" data-email-kind={e.kind}
-                style={{ display: "block", padding: "10px 14px", border: "none", borderBottom: "1px solid #F2F4F7", background: on ? "#F5F9FD" : "#fff", cursor: "pointer", borderLeft: `3px solid ${on ? "#0F0F12" : "transparent"}` }}>
+                style={{ display: "block", padding: "10px 14px", border: "none", borderBottom: "1px solid #F2F4F7", background: on ? "#F5F9FD" : "#fff", cursor: "pointer", borderLeft: `3px solid ${on ? "#C70F60" : "transparent"}` }}>
                 <div className="flex items-center gap-2">
                   <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12", flex: 1, minWidth: 0 }} className="truncate">
                     {e.subject ?? e.title ?? kindLabel(e.kind)}
@@ -169,7 +169,7 @@ function Preview({ id, entry, canManage, onRetry }: { id: string | null; entry: 
         {canManage && entry.status === "failed" && (
           <div style={{ marginTop: 8 }}><Button small onClick={() => onRetry(entry.id)}><RotateCcw size={12} /> Try again</Button></div>
         )}
-        {entry.status === "queued" && <div style={{ marginTop: 8, fontSize: 12, color: "#B45E09" }}>Not delivered yet — shown as it will be sent.</div>}
+        {entry.status === "queued" && <div style={{ marginTop: 8, fontSize: 12, color: "#956C50" }}>Not delivered yet — shown as it will be sent.</div>}
       </div>
       {mail ? (
         <iframe title="Email preview" sandbox="" srcDoc={mail.html} style={{ width: "100%", height: 560, border: "none", background: "#F2F4F7" }} />

@@ -260,8 +260,8 @@ function MfaPolicyCard() {
            style={{ gap: 8, padding: "16px 20px", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
         {choices.map(([v, label, note]) => (
           <label key={v} className="flex items-start" style={{ gap: 10, padding: 12, borderRadius: 10, cursor: "pointer",
-            border: policy === v ? "1.5px solid #71717A" : "1px solid #EAEAEC", background: policy === v ? "#F5F9FD" : "#FFFFFF" }}>
-            <input type="radio" name="mfa-policy" value={v} checked={policy === v} disabled={busy} style={{ margin: "2px 0 0", accentColor: "#1F1F22" }}
+            border: policy === v ? "1.5px solid #EF7AAB" : "1px solid #EAEAEC", background: policy === v ? "#F5F9FD" : "#FFFFFF" }}>
+            <input type="radio" name="mfa-policy" value={v} checked={policy === v} disabled={busy} style={{ margin: "2px 0 0", accentColor: "#E2136E" }}
               onChange={async () => {
                 if (v === "everyone" && !window.confirm("Require two-step sign-in of everybody? Anybody who has not set it up will be asked to before they can do anything.")) return;
                 setBusy(true);
@@ -304,7 +304,7 @@ function Register({ open, onClose, employees, directory, onDone }: {
 
   const choice = (on: boolean, disabled = false): React.CSSProperties => ({
     display: "flex", alignItems: "flex-start", gap: 10, padding: 12, borderRadius: 10, cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.55 : 1,
-    border: on ? "1.5px solid #71717A" : "1px solid #EAEAEC", background: on ? "#F5F9FD" : "#FFFFFF",
+    border: on ? "1.5px solid #EF7AAB" : "1px solid #EAEAEC", background: on ? "#F5F9FD" : "#FFFFFF",
   });
 
   return (
@@ -338,11 +338,11 @@ function Register({ open, onClose, employees, directory, onDone }: {
       <div role="radiogroup" aria-label="Signs in with" className="flex flex-col" style={{ gap: 8 }}>
         <span style={{ fontSize: 13, fontWeight: 500, color: "#0F0F12" }}>Signs in with</span>
         <label style={choice(!useDirectory)}>
-          <input type="radio" name="signin" checked={!useDirectory} onChange={() => setUseDirectory(false)} style={{ margin: "2px 0 0", accentColor: "#1F1F22" }} />
+          <input type="radio" name="signin" checked={!useDirectory} onChange={() => setUseDirectory(false)} style={{ margin: "2px 0 0", accentColor: "#E2136E" }} />
           <span className="flex flex-col"><span style={{ fontSize: 13.5, color: "#0F0F12" }}>Password from here</span><span style={{ fontSize: 12, color: "#6B6B76" }}>Generated now, changed at first sign-in</span></span>
         </label>
         <label style={choice(useDirectory, !directory)}>
-          <input type="radio" name="signin" disabled={!directory} checked={useDirectory} onChange={() => setUseDirectory(true)} style={{ margin: "2px 0 0", accentColor: "#1F1F22" }} />
+          <input type="radio" name="signin" disabled={!directory} checked={useDirectory} onChange={() => setUseDirectory(true)} style={{ margin: "2px 0 0", accentColor: "#E2136E" }} />
           <span className="flex flex-col"><span style={{ fontSize: 13.5, color: "#0F0F12" }}>Directory (LDAP) password</span>
             <span style={{ fontSize: 12, color: "#6B6B76" }}>{directory ? "Signs in with their directory password" : "No directory is connected here"}</span></span>
         </label>

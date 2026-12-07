@@ -231,7 +231,7 @@ function FieldInput({
     return (
       <div
         className="flex items-center gap-2.5 rounded-md"
-        style={{ padding: "10px 12px", background: "#F8FAFF", border: "1px solid #BFDBFE" }}
+        style={{ padding: "10px 12px", background: "#F8FAFF", border: "1px solid #F6C7DC" }}
       >
         <FunctionSquare size={14} style={{ color: "#27272A", flexShrink: 0 }} />
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -249,7 +249,7 @@ function FieldInput({
         </div>
         <span
           className="inline-flex items-center gap-1 rounded-full font-medium shrink-0"
-          style={{ padding: "2px 8px", fontSize: 11, background: "#EEF4FB", color: "#27272A", border: "1px solid #BFDBFE" }}
+          style={{ padding: "2px 8px", fontSize: 11, background: "#EEF4FB", color: "#27272A", border: "1px solid #F6C7DC" }}
         >
           Calculated
         </span>
@@ -309,8 +309,8 @@ function FieldInput({
           >
             <Star
               size={24}
-              style={{ color: i < current ? "#F5800B" : "#DCDCE0", transition: "color 80ms" }}
-              fill={i < current ? "#F5800B" : "none"}
+              style={{ color: i < current ? "#A6785A" : "#DCDCE0", transition: "color 80ms" }}
+              fill={i < current ? "#A6785A" : "none"}
             />
           </button>
         ))}
@@ -603,7 +603,7 @@ function EmployeeInput({
           </div>
           <span
             className="inline-flex items-center gap-1 rounded-full font-medium"
-            style={{ padding: "2px 8px", fontSize: 11, background: "#EEF4FB", color: "#27272A", border: "1px solid #BFDBFE" }}
+            style={{ padding: "2px 8px", fontSize: 11, background: "#EEF4FB", color: "#27272A", border: "1px solid #F6C7DC" }}
           >
             <Sparkles size={11} /> Auto-filled
           </span>
@@ -680,7 +680,7 @@ function ReviewerInput({ team, ccTeam, value, onChange }: { team?: string; ccTea
                 <span style={{ fontSize: 12, color: "#6B6B76" }}> · {p.designation ?? "—"}</span>
               </span>
               {away && (
-                <span className="rounded-full" style={{ padding: "1px 8px", fontSize: 11, background: "#FFF6E8", color: "#B45E09", border: "1px solid #FAC38D" }}>
+                <span className="rounded-full" style={{ padding: "1px 8px", fontSize: 11, background: "#F8F3EF", color: "#956C50", border: "1px solid #D5C0B2" }}>
                   On leave until {dm(p.away_until!)}
                 </span>
               )}

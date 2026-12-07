@@ -109,7 +109,7 @@ export function AdminQueue({ employeeId, onCount }: { employeeId: string; onCoun
                       disabled={busy === item.id + item.kind}
                       onClick={() => decide(item, true)}
                       className="rounded-md text-white font-medium"
-                      style={{ padding: "6px 12px", fontSize: 13, background: "#1F1F22" }}
+                      style={{ padding: "6px 12px", fontSize: 13, background: "#E2136E" }}
                     >
                       Approve
                     </button>

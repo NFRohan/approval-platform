@@ -158,8 +158,8 @@ export function LivePreview({ fields, formName }: { fields: PlacedField[]; formN
           className="w-full text-center rounded-2xl"
           style={{ maxWidth: 480, background: "#fff", padding: "48px 40px", boxShadow: "0 4px 24px rgba(0,0,0,0.07)" }}
         >
-          <div className="inline-flex items-center justify-center rounded-full mx-auto mb-5" style={{ width: 56, height: 56, background: "#EDFAF1" }}>
-            <CheckCircle2 size={28} style={{ color: "#1E9B52" }} />
+          <div className="inline-flex items-center justify-center rounded-full mx-auto mb-5" style={{ width: 56, height: 56, background: "#F2F6F2" }}>
+            <CheckCircle2 size={28} style={{ color: "#4A6F56" }} />
           </div>
           <h3 style={{ fontSize: 18, fontWeight: 500, color: "#0F0F12", margin: "0 0 8px" }}>Submission preview complete</h3>
           <p style={{ fontSize: 13.5, color: "#6B6B76", lineHeight: 1.6, margin: "0 0 28px" }}>
@@ -184,9 +184,9 @@ export function LivePreview({ fields, formName }: { fields: PlacedField[]; formN
       {/* Preview banner */}
       <div
         className="flex items-center gap-2.5 rounded-lg mb-6"
-        style={{ maxWidth: 600, margin: "0 auto 20px", padding: "10px 14px", background: "#FFF6E8", border: "1px solid #FAC38D", fontSize: 12.5, color: "#92500E" }}
+        style={{ maxWidth: 600, margin: "0 auto 20px", padding: "10px 14px", background: "#F8F3EF", border: "1px solid #D5C0B2", fontSize: 12.5, color: "#835E46" }}
       >
-        <Eye size={14} style={{ color: "#B45E09", flexShrink: 0 }} />
+        <Eye size={14} style={{ color: "#956C50", flexShrink: 0 }} />
         <span>
           <strong>Preview mode</strong> — This is an exact replica of what users will fill. No data is submitted or saved.
         </span>

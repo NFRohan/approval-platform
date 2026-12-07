@@ -128,7 +128,7 @@ function MergeDivision({ dept, others, count, onDone }: { dept: Dept; others: De
   const [into, setInto] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <div className="flex gap-2 items-center flex-wrap rounded-lg" style={{ marginTop: 10, padding: 10, background: "#FFF6E8", border: "1px solid #FAC38D", fontSize: 13 }}>
+    <div className="flex gap-2 items-center flex-wrap rounded-lg" style={{ marginTop: 10, padding: 10, background: "#F8F3EF", border: "1px solid #D5C0B2", fontSize: 13 }}>
       <span>Merge <strong>{dept.name}</strong> ({count} people) into</span>
       <select name="merge-into" style={{ ...inputStyle, width: 220, padding: "6px 8px", fontSize: 12.5 }} value={into} onChange={(e) => setInto(e.target.value)}>
         <option value="">Choose a division…</option>
@@ -143,7 +143,7 @@ function MergeDivision({ dept, others, count, onDone }: { dept: Dept; others: De
         toast.success(`${dept.name} merged into ${into}: ${r.people} people, ${r.forms} forms, ${r.reports} reports moved`);
         await onDone();
       }}>Merge</Button>
-      <span style={{ fontSize: 12, color: "#92500E" }}>{into ? `${into} keeps its own head, HRBP and CXO.` : ""}</span>
+      <span style={{ fontSize: 12, color: "#835E46" }}>{into ? `${into} keeps its own head, HRBP and CXO.` : ""}</span>
     </div>
   );
 }

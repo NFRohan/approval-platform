@@ -230,7 +230,7 @@ function RoleEditor({ open, title, initial, departments, onSave, onCancel }: {
             return (
               <label key={p} title={p} className="flex items-center" style={{ gap: 9, height: 36, padding: "0 11px", borderRadius: 9, fontSize: 13, cursor: "pointer",
                 border: on ? "1px solid #CFDFF1" : "1px solid #EAEAEC", background: on ? "#F5F9FD" : "#FFFFFF", color: on ? "#0F0F12" : "#27272A" }}>
-                <input type="checkbox" name={`perm-${p}`} checked={on} style={{ accentColor: "#1F1F22", margin: 0 }}
+                <input type="checkbox" name={`perm-${p}`} checked={on} style={{ accentColor: "#E2136E", margin: 0 }}
                        onChange={() => setPermissions((ps) => ps.includes(p) ? ps.filter((x) => x !== p) : [...ps, p])} />
                 {PERMISSION_LABELS[p]}
               </label>

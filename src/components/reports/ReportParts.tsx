@@ -58,7 +58,7 @@ export function MultiSelect({ label, options, value, onChange, format = (s) => s
                 className="flex items-center gap-2 w-full rounded-md text-left hover:bg-zinc-100"
                 style={{ padding: "6px 8px", fontSize: 12.5, border: "none", background: "transparent", cursor: "pointer" }}
               >
-                <span className="inline-flex items-center justify-center rounded" style={{ width: 15, height: 15, border: `1px solid ${on ? "#0F0F12" : "#DCDCE0"}`, background: on ? "#0F0F12" : "#fff" }}>
+                <span className="inline-flex items-center justify-center rounded" style={{ width: 15, height: 15, border: `1px solid ${on ? "#C70F60" : "#DCDCE0"}`, background: on ? "#C70F60" : "#fff" }}>
                   {on && <Check size={11} color="#fff" />}
                 </span>
                 {format(o)}
@@ -148,10 +148,10 @@ export function FilterBar({ dataset, filters, onChange, options }: {
 }
 
 const STATUS_TONE: Record<string, [string, string]> = {
-  completed: ["#EDFAF1", "#187D42"], approved: ["#EDFAF1", "#187D42"],
+  completed: ["#F2F6F2", "#3C5946"], approved: ["#F2F6F2", "#3C5946"],
   rejected: ["#FEF2F2", "#B91C1C"], cancelled: ["#F2F4F7", "#6B6B76"], skipped: ["#F2F4F7", "#6B6B76"],
-  pending: ["#FFF6E8", "#B45E09"], clarification: ["#FFF6E8", "#B45E09"], on_hold: ["#FFF6E8", "#B45E09"],
-  in_progress: ["#EEF4FB", "#0F0F12"], submitted: ["#EEF4FB", "#353539"], waiting: ["#F2F4F7", "#3F3F46"],
+  pending: ["#F8F3EF", "#956C50"], clarification: ["#F8F3EF", "#956C50"], on_hold: ["#F8F3EF", "#956C50"],
+  in_progress: ["#EEF4FB", "#C70F60"], submitted: ["#EEF4FB", "#D32272"], waiting: ["#F2F4F7", "#3F3F46"],
 };
 
 export function Cell({ value, type }: { value: unknown; type: ColumnType }) {
@@ -162,7 +162,7 @@ export function Cell({ value, type }: { value: unknown; type: ColumnType }) {
   }
   if (type === "bool") {
     const yes = value === true;
-    return <span style={{ color: yes ? "#187D42" : "#9A9AA3", fontWeight: 500 }}>{yes ? "Yes" : "No"}</span>;
+    return <span style={{ color: yes ? "#3C5946" : "#9A9AA3", fontWeight: 500 }}>{yes ? "Yes" : "No"}</span>;
   }
   return <>{formatValue(value, type)}</>;
 }

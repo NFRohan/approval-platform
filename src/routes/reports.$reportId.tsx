@@ -182,9 +182,9 @@ function ChangeWaiting({ report, canDecide, mine, onDone }: { report: ReportTemp
     await onDone();
   };
   return (
-    <div className="rounded-xl mb-4 flex items-start gap-3 flex-wrap" style={{ padding: "12px 14px", background: "#FFF6E8", border: "1px solid #FAC38D" }} data-testid="change-waiting">
-      <GitPullRequestArrow size={16} style={{ color: "#B45E09", marginTop: 2 }} />
-      <div style={{ flex: 1, minWidth: 260, fontSize: 13, color: "#78440F" }}>
+    <div className="rounded-xl mb-4 flex items-start gap-3 flex-wrap" style={{ padding: "12px 14px", background: "#F8F3EF", border: "1px solid #D5C0B2" }} data-testid="change-waiting">
+      <GitPullRequestArrow size={16} style={{ color: "#956C50", marginTop: 2 }} />
+      <div style={{ flex: 1, minWidth: 260, fontSize: 13, color: "#72533E" }}>
         <strong>{mine ? "Your" : `${report.change_requested_by_name ?? report.change_requested_by}'s`} column change is waiting for an administrator.</strong>
         {report.change_note && <span> "{report.change_note}"</span>}
         <div className="flex flex-wrap gap-1.5" style={{ marginTop: 6 }}>
@@ -197,7 +197,7 @@ function ChangeWaiting({ report, canDecide, mine, onDone }: { report: ReportTemp
           <div className="flex gap-2 items-center" style={{ marginTop: 8 }}>
             <input aria-label="Reason" autoFocus value={reason} onChange={(e) => setReason(e.target.value)}
                    placeholder="Why not? They will see this." className="flex-1 rounded-md"
-                   style={{ padding: "6px 9px", fontSize: 13, border: "1px solid #FAC38D", background: "#fff", color: "#0F0F12" }} />
+                   style={{ padding: "6px 9px", fontSize: 13, border: "1px solid #D5C0B2", background: "#fff", color: "#0F0F12" }} />
             <Button small onClick={() => setRejecting(false)}>Cancel</Button>
             <Button small tone="danger" onClick={() => void decide(false)}>Turn it down</Button>
           </div>

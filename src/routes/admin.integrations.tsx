@@ -191,7 +191,7 @@ function Keys({ data, reload }: { data: Data; reload: () => Promise<void> }) {
                 <td style={{ padding: "10px 8px", color: "#27272A", fontSize: 12.5 }}>{k.last_used_at ? fmtWhen(k.last_used_at) : "Never"}</td>
                 <td style={{ padding: "10px 8px", textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
                   {k.calls_30d.toLocaleString("en-US")}
-                  {k.errors_30d > 0 && <div style={{ fontSize: 11.5, color: "#B45E09" }}>{k.errors_30d} refused or failed</div>}
+                  {k.errors_30d > 0 && <div style={{ fontSize: 11.5, color: "#956C50" }}>{k.errors_30d} refused or failed</div>}
                 </td>
                 <td style={{ padding: "10px 8px", textAlign: "right" }}>
                   {data.canManage && !k.revoked_at && <Button small tone="danger" onClick={() => void revoke(k)}>Revoke</Button>}
@@ -254,16 +254,16 @@ function Webhooks({ data, reload, onDeliveries }: { data: Data; reload: () => Pr
   return (
     <div style={{ marginTop: 14 }}>
       {secret && (
-        <div className="rounded-lg mb-4" style={{ padding: "14px 16px", background: "#EDFAF1", border: "1px solid #BFF3D5" }} data-testid="webhook-secret">
-          <div style={{ fontSize: 13, color: "#14532E", marginBottom: 8 }}>
+        <div className="rounded-lg mb-4" style={{ padding: "14px 16px", background: "#F2F6F2", border: "1px solid #D1E1D6" }} data-testid="webhook-secret">
+          <div style={{ fontSize: 13, color: "#293E30", marginBottom: 8 }}>
             {secret.fresh ? `${secret.name} is listening. Its signing secret — give it to the receiving system:` : `The signing secret for ${secret.name}:`}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <code style={{ ...mono, fontSize: 13.5, padding: "6px 10px", background: "#fff", border: "1px solid #BFF3D5", borderRadius: 6, wordBreak: "break-all" }}>{secret.value}</code>
+            <code style={{ ...mono, fontSize: 13.5, padding: "6px 10px", background: "#fff", border: "1px solid #D1E1D6", borderRadius: 6, wordBreak: "break-all" }}>{secret.value}</code>
             <Button small onClick={() => void navigator.clipboard?.writeText(secret.value)}><Copy size={12} /> Copy</Button>
             <Button small onClick={() => setSecret(null)}>Done</Button>
           </div>
-          <div style={{ fontSize: 11.5, color: "#166537", marginTop: 8 }}>Every delivery is signed with it — see <Link to="/developers" hash="webhooks" style={{ textDecoration: "underline" }}>how to verify one</Link>.</div>
+          <div style={{ fontSize: 11.5, color: "#314A39", marginTop: 8 }}>Every delivery is signed with it — see <Link to="/developers" hash="webhooks" style={{ textDecoration: "underline" }}>how to verify one</Link>.</div>
         </div>
       )}
 
@@ -331,7 +331,7 @@ function Webhooks({ data, reload, onDeliveries }: { data: Data; reload: () => Pr
               </div>
               {t && (
                 <div className="rounded-lg mt-3 flex items-center gap-2 flex-wrap" data-testid="test-result"
-                  style={{ padding: "8px 12px", fontSize: 12.5, background: t.status === "delivered" ? "#EDFAF1" : "#FEF2F2", color: t.status === "delivered" ? "#14532E" : "#991B1B" }}>
+                  style={{ padding: "8px 12px", fontSize: 12.5, background: t.status === "delivered" ? "#F2F6F2" : "#FEF2F2", color: t.status === "delivered" ? "#293E30" : "#991B1B" }}>
                   {t.status === "delivered" ? <CheckCircle2 size={14} /> : <XCircle size={14} />}
                   <strong>{t.status === "delivered" ? "Delivered" : t.status === "queued" ? "Not delivered yet — will retry" : "Failed"}</strong>
                   {t.response_status && <span>· {t.response_status}</span>}
@@ -653,7 +653,7 @@ function Migration() {
           {result.unmatched_requesters > 0 && <div style={{ fontSize: 12, color: MUTED, marginTop: 8 }}>A requester who is not in the org chart any more is kept by name on the record.</div>}
           {result.errors.length > 0 && (
             <div className="mt-3" style={{ fontSize: 12.5 }}>
-              {result.errors.map((e, i) => <div key={i} className="flex items-center gap-1.5" style={{ color: "#92500E" }}><AlertTriangle size={12} /> Row {e.row}{e.ref ? ` (${e.ref})` : ""} {e.error}</div>)}
+              {result.errors.map((e, i) => <div key={i} className="flex items-center gap-1.5" style={{ color: "#835E46" }}><AlertTriangle size={12} /> Row {e.row}{e.ref ? ` (${e.ref})` : ""} {e.error}</div>)}
             </div>
           )}
         </Card>

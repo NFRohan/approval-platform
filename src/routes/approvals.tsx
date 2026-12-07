@@ -483,7 +483,7 @@ function ApprovalsInbox() {
         {!loading && (overdueN > 0 || soonN > 0) && (
           <span className="flex items-center" style={{ gap: 12, fontSize: 12.5 }}>
             {overdueN > 0 && <span className="flex items-center" style={{ gap: 6, color: "#B4372D" }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#D2553F" }} />{overdueN} overdue</span>}
-            {soonN > 0 && <span className="flex items-center" style={{ gap: 6, color: "#844506" }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#E08224" }} />{soonN} due by tomorrow</span>}
+            {soonN > 0 && <span className="flex items-center" style={{ gap: 6, color: "#74543F" }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#A87A5C" }} />{soonN} due by tomorrow</span>}
           </span>
         )}
       </div>

@@ -48,8 +48,8 @@ export function CampaignMatchBanner({ text, match }: { text: string; match: Camp
   if (!text.trim()) return null;
   const problem = match ? campaignProblem(text, match) : null;
   const tone = match === null ? { bg: "#F6F8FB", bd: "#EAEAEC", fg: "#6B6B76" }
-    : match === false || problem ? { bg: "#FBF3EC", bd: "#EFDCCB", fg: "#844506" }
-    : { bg: "#E7F6EC", bd: "#D5E3D8", fg: "#1F6B3F" };
+    : match === false || problem ? { bg: "#FBF3EC", bd: "#EFDCCB", fg: "#74543F" }
+    : { bg: "#EEF3EF", bd: "#D5E3D8", fg: "#375340" };
   return (
     <div data-testid="campaign-match" data-matched={match ? "true" : "false"} role="status"
       style={{ padding: "10px 14px", borderRadius: 12, background: tone.bg, border: `1px solid ${tone.bd}`, fontSize: 13, color: tone.fg, lineHeight: 1.5 }}>

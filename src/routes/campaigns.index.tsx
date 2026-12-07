@@ -200,7 +200,7 @@ function CampaignsPage() {
           </Stat>
           {top ? (
             <div data-testid="campaign-attention" className="flex flex-col"
-                 style={{ border: "1px solid #D3E3F8", borderRadius: 16, background: "#F5F9FD", padding: 18, gap: 10, minWidth: 0 }}>
+                 style={{ border: "1px solid #F8D3E4", borderRadius: 16, background: "#F5F9FD", padding: 18, gap: 10, minWidth: 0 }}>
               <span className="flex items-center justify-between" style={{ gap: 8 }}>
                 <span className="inline-flex items-center" style={{ gap: 6, fontSize: 12.5, color: "#27272A" }}>
                   <AlertTriangle size={14} style={{ color: "#D9534A" }} />Needs attention
@@ -426,7 +426,7 @@ function Track({ pct: p, mark, label }: { pct: number; mark: number; label: stri
   return (
     <div style={{ position: "relative", height: 5, background: "#F1F3F6", borderRadius: 3 }} title={label} aria-label={label} role="img">
       <div style={{ width: `${Math.min(100, p)}%`, height: 5, background: "#71717A", borderRadius: 3 }} />
-      <div style={{ position: "absolute", left: `${Math.min(100, mark)}%`, top: -3, bottom: -3, width: 2, background: "#1F1F22" }} />
+      <div style={{ position: "absolute", left: `${Math.min(100, mark)}%`, top: -3, bottom: -3, width: 2, background: "#E2136E" }} />
     </div>
   );
 }

@@ -354,10 +354,10 @@ function AbcPortal() {
       intro="Gift, hospitality and donation declarations, from clearance to approval.">
       <div data-testid="abc-portal" className="flex flex-col" style={{ gap: 16 }}>
         <section className="abc-stats grid" style={{ gap: 12 }} aria-label="Summary" data-testid="abc-stats">
-          {stat("Waiting on you", mine.length, mine.length ? "#E08224" : undefined, mine.length ? "#844506" : undefined)}
+          {stat("Waiting on you", mine.length, mine.length ? "#A87A5C" : undefined, mine.length ? "#74543F" : undefined)}
           {stat("Open declarations", counts.open)}
           {stat("Raised this month", counts.thisMonth)}
-          {stat("Approved", counts.approved, "#2E9F5D", "#1F7A45")}
+          {stat("Approved", counts.approved, "#527B60", "#3D5C47")}
           {stat("Rejected", counts.rejected, "#D9534A", counts.rejected ? "#B4372D" : undefined)}
         </section>
 
@@ -456,13 +456,13 @@ function AbcPortal() {
                         <Td tight last={last}>
                           <span className="inline-flex items-center" style={{ gap: 8 }} data-testid="abc-clearance-progress"
                                 title={`${c.cleared.length} of ${c.need} cleared`}>
-                            <span style={{ color: c.cleared.length ? "#3F3F46" : "#844506", fontVariantNumeric: "tabular-nums" }}>
+                            <span style={{ color: c.cleared.length ? "#3F3F46" : "#74543F", fontVariantNumeric: "tabular-nums" }}>
                               {c.cleared.length}/{c.need}<span className="sr-only"> cleared</span>
                             </span>
                             {c.cleared.map((r) => (
                               <span key={r.id} title={`Cleared ${fmtDate(r.acted_at)}`}
                                     style={{ display: "inline-flex", alignItems: "center", gap: 4, height: 24, padding: "0 8px", borderRadius: 6, border: "1px solid #EAEAEC", fontSize: 12.5 }}>
-                                <Check size={11} strokeWidth={2.6} color="#2E9F5D" aria-label="cleared" />{nameOf(r.approver_user_id).split(" ")[0]}
+                                <Check size={11} strokeWidth={2.6} color="#527B60" aria-label="cleared" />{nameOf(r.approver_user_id).split(" ")[0]}
                               </span>
                             ))}
                           </span>
@@ -583,7 +583,7 @@ function AbcPortal() {
                         <Td last={last}><span style={{ color: "#6B6B76" }}>{[...new Set(g.subs.map((x) => nameOf(x.submitted_by).split(" ")[0]))].slice(0, 4).join(", ")}</span></Td>
                         <Td last={last}><span onClick={(e) => e.stopPropagation()}><Ref id={g.subs[0].id} ref_number={g.subs[0].ref_number} /></span></Td>
                         <Td last={last}>
-                          <span style={{ display: "inline-flex", alignItems: "center", height: 24, padding: "0 8px", borderRadius: 6, background: many ? "#FDEEEC" : "#FFF4E5", fontSize: 12.5, color: many ? "#A3352C" : "#844506" }}>{g.subs.length} declarations</span>
+                          <span style={{ display: "inline-flex", alignItems: "center", height: 24, padding: "0 8px", borderRadius: 6, background: many ? "#FDEEEC" : "#F8F3EF", fontSize: 12.5, color: many ? "#A3352C" : "#74543F" }}>{g.subs.length} declarations</span>
                         </Td>
                         <Td last={last} right><span style={{ fontVariantNumeric: "tabular-nums" }}>{g.total > 0 ? `BDT ${g.total.toLocaleString("en-IN")}` : "—"}</span></Td>
                       </tr>

@@ -15,8 +15,8 @@ export const Route = createFileRoute("/staff")({
 });
 
 const STATE: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  active:  { label: "Active",    color: "#166537", bg: "#E3F5EB", border: "#BFF3D5" },
-  expired: { label: "Expired",   color: "#92500E", bg: "#F2E2D3", border: "#FAC38D" },
+  active:  { label: "Active",    color: "#314A39", bg: "#E8F0EB", border: "#D1E1D6" },
+  expired: { label: "Expired",   color: "#835E46", bg: "#EBE1DA", border: "#D5C0B2" },
   revoked: { label: "Withdrawn", color: "#B91C1C", bg: "#FEF2F2", border: "#FECACA" },
 };
 
@@ -135,7 +135,7 @@ function StaffPage() {
         <button
           type="submit" disabled={busy}
           className="rounded-md text-white font-medium"
-          style={{ padding: "9px 15px", fontSize: 13.5, background: "#1F1F22", border: "none", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}
+          style={{ padding: "9px 15px", fontSize: 13.5, background: "#E2136E", border: "none", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}
         >
           {busy ? "Issuing…" : "Issue evaluation"}
         </button>
@@ -172,7 +172,7 @@ function StaffPage() {
                   {state.label}
                 </span>
 
-                <div style={{ fontSize: 11.5, color: soon ? "#B45E09" : "#6B6B76", width: 92, textAlign: "right" }}>
+                <div style={{ fontSize: 11.5, color: soon ? "#956C50" : "#6B6B76", width: 92, textAlign: "right" }}>
                   {r.state !== "active"
                     ? "—"
                     : r.daysLeft === 0 ? "expires today" : `${r.daysLeft} days left`}

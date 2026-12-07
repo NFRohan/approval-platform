@@ -220,9 +220,9 @@ const DOT: Record<string, string> = {
   "request.cancelled": "var(--color-danger, #B91C1C)",
   "request.completed": "var(--color-success)",
   "request.followup": "var(--color-success)",
-  "approval.returned": "#D67009",
-  "question.asked": "#3F3F46",
-  "question.answered": "#3F3F46",
+  "approval.returned": "#A67859",
+  "question.asked": "#E8408A",
+  "question.answered": "#E8408A",
 };
 
 function ago(iso: string): string {
@@ -504,7 +504,7 @@ export function TopBar() {
               minWidth: 17,
               height: 17,
               padding: unread > 9 ? "0 4px" : 0,
-              background: "#3F3F46",
+              background: "#E8408A",
               boxShadow: "0 0 0 2px #F2F4F7",
               fontSize: 10,
               fontWeight: 500,

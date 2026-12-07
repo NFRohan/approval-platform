@@ -162,9 +162,9 @@ function histTime(iso: string | null) {
 }
 
 const DECISION: Record<string, { label: string; icon: typeof CircleCheck; fg: string; bg: string }> = {
-  approved: { label: "Approved", icon: CircleCheck, fg: "#1F6B3F", bg: "#E7F6EC" },
+  approved: { label: "Approved", icon: CircleCheck, fg: "#375340", bg: "#EEF3EF" },
   rejected: { label: "Rejected", icon: CircleX, fg: "#B4372D", bg: "#FCEDEB" },
-  clarification: { label: "Asked to clarify", icon: CircleQuestionMark, fg: "#844506", bg: "#FEF0DC" },
+  clarification: { label: "Asked to clarify", icon: CircleQuestionMark, fg: "#74543F", bg: "#F5EEE8" },
 };
 
 const PAGE = 40;
@@ -202,7 +202,7 @@ function HistoryView({ rows: allRows, loading, onExport, initialFilter, initialD
         type="button"
         onClick={() => { setFilter(k); setLimit(PAGE); }}
         aria-pressed={on}
-        style={{ display: "inline-flex", alignItems: "center", gap: 7, height: 32, padding: "0 12px", borderRadius: 999, border: 0, cursor: "pointer", fontSize: 13, fontWeight: 500, background: on ? "#E7F0F9" : "#FFFFFF", color: on ? "#27272A" : "#3F3F46", boxShadow: on ? "none" : "0 1px 2px rgba(12,12,13,.04)" }}
+        style={{ display: "inline-flex", alignItems: "center", gap: 7, height: 32, padding: "0 12px", borderRadius: 999, border: 0, cursor: "pointer", fontSize: 13, fontWeight: 500, background: on ? "#E7F0F9" : "#FFFFFF", color: on ? "#27272A" : "#3F3F46", boxShadow: on ? "none" : "0 1px 2px rgba(40,16,27,.04)" }}
       >
         {label}
         <span style={{ fontSize: 12, color: on ? "#3F3F46" : "#9A9AA3", fontVariantNumeric: "tabular-nums" }}>{count(k)}</span>
@@ -231,7 +231,7 @@ function HistoryView({ rows: allRows, loading, onExport, initialFilter, initialD
         </span>
         <span className="flex flex-col items-end" style={{ gap: 4, flexShrink: 0 }}>
           <span style={{ fontSize: 12.5, color: "#3F3F46", fontVariantNumeric: "tabular-nums" }} title={fmtDateTime(x.acted_at)}>{histTime(x.acted_at)}</span>
-          {late !== null && <span style={{ fontSize: 11.5, fontWeight: 500, color: late ? "#B4372D" : "#1F6B3F" }}>{late ? "After deadline" : "On time"}</span>}
+          {late !== null && <span style={{ fontSize: 11.5, fontWeight: 500, color: late ? "#B4372D" : "#375340" }}>{late ? "After deadline" : "On time"}</span>}
         </span>
         <ChevronRight size={15} strokeWidth={1.6} style={{ color: x.submission_id ? "#B9B9C0" : "transparent", flexShrink: 0 }} />
       </>
@@ -261,7 +261,7 @@ function HistoryView({ rows: allRows, loading, onExport, initialFilter, initialD
           <button
             onClick={onExport}
             className="inline-flex items-center"
-            style={{ gap: 7, height: 36, padding: "0 14px", borderRadius: 10, fontSize: 13, fontWeight: 500, background: "#FFFFFF", border: 0, color: "#3F3F46", cursor: "pointer", boxShadow: "0 1px 2px rgba(12,12,13,.04)" }}
+            style={{ gap: 7, height: 36, padding: "0 14px", borderRadius: 10, fontSize: 13, fontWeight: 500, background: "#FFFFFF", border: 0, color: "#3F3F46", cursor: "pointer", boxShadow: "0 1px 2px rgba(40,16,27,.04)" }}
           >
             <Download size={14} /> Export CSV
           </button>
@@ -282,7 +282,7 @@ function HistoryView({ rows: allRows, loading, onExport, initialFilter, initialD
             </button>
           )}
         </div>
-        <label className="flex items-center" style={{ gap: 8, height: 36, padding: "0 12px", borderRadius: 10, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(12,12,13,.04)", flex: "0 1 320px", color: "#9A9AA3" }}>
+        <label className="flex items-center" style={{ gap: 8, height: 36, padding: "0 12px", borderRadius: 10, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(40,16,27,.04)", flex: "0 1 320px", color: "#9A9AA3" }}>
           <Search size={14} strokeWidth={1.8} />
           <input
             value={q}
@@ -295,7 +295,7 @@ function HistoryView({ rows: allRows, loading, onExport, initialFilter, initialD
       </div>
 
       {filter === "late" && overdueNow > 0 && (
-        <div data-testid="overdue-now" style={{ padding: "10px 14px", borderRadius: 12, background: "#FBF3EC", border: "1px solid #EFDCCB", fontSize: 13, color: "#844506" }}>
+        <div data-testid="overdue-now" style={{ padding: "10px 14px", borderRadius: 12, background: "#FBF3EC", border: "1px solid #EFDCCB", fontSize: 13, color: "#74543F" }}>
           {overdueNow} {overdueNow === 1 ? "request is" : "requests are"} still waiting on you past {overdueNow === 1 ? "its" : "their"} deadline.{" "}
           <Link to="/approvals" style={{ color: "inherit", fontWeight: 500 }}>Open Approvals</Link>
         </div>

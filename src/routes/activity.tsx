@@ -304,9 +304,9 @@ function Entry({ it, open, onToggle }: { it: Item; open: boolean; onToggle: () =
   const r = it.rows[0];
   const isCfg = it.kind === "form_template";
   const isAccount = !["form_submission", "movement_order", "notice", "form_template"].includes(it.kind);
-  const tone = isCfg ? { dot: "#71717A", bg: "#EEF4FB", fg: "#3F3F46" }
+  const tone = isCfg ? { dot: "#EF7AAB", bg: "#EEF4FB", fg: "#3F3F46" }
     : /reject|cancel/.test(r.action) ? { dot: "#D9534A", bg: "#FDEEEC", fg: "#A3352C" }
-    : { dot: "#3F3F46", bg: "#EEF4FB", fg: "#3F3F46" };
+    : { dot: "#E8408A", bg: "#EEF4FB", fg: "#3F3F46" };
   const Icon = isCfg ? Settings : it.kind === "form_submission" ? FileText : it.kind === "notice" ? Megaphone : it.kind === "movement_order" ? Truck : User;
   const detail = plainDetail(r.action, r.detail);
   const added = it.changes.filter((c) => c.sign === "+").length;
@@ -368,7 +368,7 @@ function Entry({ it, open, onToggle }: { it: Item; open: boolean; onToggle: () =
             {it.changes.map((c, i) => (
               <li key={i} className="flex items-center" style={{ gap: 10, padding: "7px 12px", fontSize: 13, color: "#27272A" }}>
                 <span style={{ width: 20, height: 20, borderRadius: 6, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 500, flexShrink: 0,
-                               ...(c.sign === "+" ? { background: "#E7F6EC", color: "#1F6B3F" } : c.sign === "−" ? { background: "#FDEEEC", color: "#A3352C" } : { background: "#F3F5F8", color: "#6B6B76" }) }}>
+                               ...(c.sign === "+" ? { background: "#EEF3EF", color: "#375340" } : c.sign === "−" ? { background: "#FDEEEC", color: "#A3352C" } : { background: "#F3F5F8", color: "#6B6B76" }) }}>
                   {c.sign === "~" ? "•" : c.sign}
                 </span>
                 <span className="min-w-0">{c.text}{c.noun && <span style={{ color: "#9A9AA3" }}> · {c.noun}</span>}</span>

@@ -193,7 +193,7 @@ function Trail() {
                     <td style={{ padding: "7px 10px", whiteSpace: "nowrap" }}>
                       <span className="inline-flex items-center gap-1.5" style={{ color: "#27272A" }}><span style={{ width: 8, height: 8, borderRadius: 2, background: c?.color }} />{c?.label ?? r.category}</span>
                     </td>
-                    <td style={{ padding: "7px 4px" }}>{r.severity !== "info" && <span title={s.word} aria-label={s.word} style={{ color: r.severity === "critical" ? "#B91C1C" : "#B45E09", display: "inline-flex" }}><s.Icon size={13} /></span>}</td>
+                    <td style={{ padding: "7px 4px" }}>{r.severity !== "info" && <span title={s.word} aria-label={s.word} style={{ color: r.severity === "critical" ? "#B91C1C" : "#956C50", display: "inline-flex" }}><s.Icon size={13} /></span>}</td>
                     <td style={{ padding: "7px 10px", whiteSpace: "nowrap", color: INK, fontWeight: 500 }}>{actionText(r.action)}</td>
                     <td style={{ padding: "7px 10px", whiteSpace: "nowrap" }}>{r.actor ?? r.actor_id ?? <span style={{ color: "#9A9AA3" }}>—</span>}{r.actor && r.actor_id && <div style={{ fontSize: 11, color: "#9A9AA3" }}>{r.actor_id}</div>}</td>
                     <td style={{ padding: "7px 10px", maxWidth: 220 }}>
@@ -320,7 +320,7 @@ function Tile({ label, value, sub, warn, Icon }: { label: string; value: string;
   return (
     <div className="rounded-xl bg-white" style={{ border: "1px solid #EAEAEC", padding: "14px 16px" }}>
       <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: MUTED }}>
-        {warn ? <AlertTriangle size={13} style={{ color: "#B45E09" }} aria-label="Needs attention" /> : Icon ? <Icon size={13} /> : null}{label}
+        {warn ? <AlertTriangle size={13} style={{ color: "#956C50" }} aria-label="Needs attention" /> : Icon ? <Icon size={13} /> : null}{label}
       </div>
       <div style={{ fontSize: 26, fontWeight: 500, color: INK, letterSpacing: "-0.02em", marginTop: 4, fontVariantNumeric: "tabular-nums" }}>{value}</div>
       <div style={{ fontSize: 11.5, color: MUTED, marginTop: 2 }}>{sub}</div>
@@ -435,7 +435,7 @@ function RetentionTab() {
             <XAxis dataKey="year" tick={{ fontSize: 11, fill: AXIS }} axisLine={false} tickLine={false} />
             <YAxis tick={{ fontSize: 11, fill: AXIS }} axisLine={false} tickLine={false} allowDecimals={false} domain={[0, maxYear]} />
             {r.by_year.some((y) => y.year <= cutoffYear) && (
-              <ReferenceArea x1={r.by_year[0].year} x2={cutoffYear} fill="#F2E2D3" fillOpacity={0.5} ifOverflow="extendDomain" />
+              <ReferenceArea x1={r.by_year[0].year} x2={cutoffYear} fill="#EBE1DA" fillOpacity={0.5} ifOverflow="extendDomain" />
             )}
             <Tooltip cursor={{ fill: "#F2F4F7" }} content={<Tip title={(p) => String(p.year)} rows={(p) => [["Archived", p.archived, SERIES_1], ["Working", p.active, SERIES_2]]} />} />
             <Bar dataKey="archived" stackId="a" fill={SERIES_1} stroke="#fff" strokeWidth={1} isAnimationActive={false} />
@@ -454,7 +454,7 @@ function RetentionTab() {
 function Due({ label, value, sub, warn }: { label: string; value: number; sub: string; warn?: boolean }) {
   return (
     <div>
-      <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: MUTED }}>{warn && <AlertTriangle size={12} style={{ color: "#B45E09" }} aria-label="Needs attention" />}{label}</div>
+      <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: MUTED }}>{warn && <AlertTriangle size={12} style={{ color: "#956C50" }} aria-label="Needs attention" />}{label}</div>
       <div style={{ fontSize: 24, fontWeight: 500, color: INK, fontVariantNumeric: "tabular-nums" }}>{value.toLocaleString("en-US")}</div>
       <div style={{ fontSize: 11.5, color: MUTED }}>{sub}</div>
     </div>

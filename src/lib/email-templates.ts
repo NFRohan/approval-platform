@@ -203,10 +203,10 @@ export function renderEmail(
       }</table>`
     : "";
   const button = link
-    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 8px"><tr><td style="border-radius:8px;background:#0F0F12"><a href="${esc(link)}" style="display:inline-block;padding:11px 20px;font-size:14px;font-weight: 500;color:#FFFFFF;text-decoration:none;border-radius:8px">${esc(tpl.action)}</a></td></tr></table>`
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 8px"><tr><td style="border-radius:8px;background:#C70F60"><a href="${esc(link)}" style="display:inline-block;padding:11px 20px;font-size:14px;font-weight: 500;color:#FFFFFF;text-decoration:none;border-radius:8px">${esc(tpl.action)}</a></td></tr></table>`
     : "";
   const attached = opts.attachments?.length
-    ? `<p style="margin:14px 0 0;font-size:12px;color:#3F3F46">&#16723C; Attached: ${opts.attachments.map(esc).join(", ")}</p>`
+    ? `<p style="margin:14px 0 0;font-size:12px;color:#3F3F46">&#36523F; Attached: ${opts.attachments.map(esc).join(", ")}</p>`
     : "";
 
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
@@ -215,7 +215,7 @@ export function renderEmail(
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#F2F4F7"><tr><td align="center" style="padding:28px 14px">
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px">
 <tr><td style="padding:0 4px 14px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
-<td style="width:28px;height:28px;background:#0F0F12;border-radius:7px;text-align:center;vertical-align:middle;color:#fff;font-size:16px;font-weight: 500">&#10003;</td>
+<td style="width:28px;height:28px;background:#C70F60;border-radius:7px;text-align:center;vertical-align:middle;color:#fff;font-size:16px;font-weight: 500">&#10003;</td>
 <td style="padding-left:10px;font-size:14px;font-weight:650;color:#0F0F12">${esc(vars.org ?? "Admin Services Portal")}</td></tr></table></td></tr>
 <tr><td style="background:#FFFFFF;border:1px solid #EAEAEC;border-radius:12px;padding:26px 26px 22px">
 <h1 style="margin:0 0 16px;font-size:18px;line-height:1.35;color:#0F0F12">${esc(subject)}</h1>

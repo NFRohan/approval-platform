@@ -167,7 +167,7 @@ function ReviewStep({ templateId }: { templateId: string }) {
             </div>
 
             {!questions.length && (
-              <div role="alert" style={{ padding: "10px 14px", borderRadius: 10, background: "#FBF3EC", border: "1px solid #EFDCCB", fontSize: 13, color: "#844506" }}>
+              <div role="alert" style={{ padding: "10px 14px", borderRadius: 10, background: "#FBF3EC", border: "1px solid #EFDCCB", fontSize: 13, color: "#74543F" }}>
                 The form has no fields yet. Add at least one before publishing.
               </div>
             )}
@@ -200,7 +200,7 @@ function ReviewStep({ templateId }: { templateId: string }) {
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 13.5, color: "#0F0F12" }}>
                           {f.field_name}
-                          {f.is_required && <span style={{ color: "#0F0F12", marginLeft: 3 }} title="Required">*</span>}
+                          {f.is_required && <span style={{ color: "#A80D51", marginLeft: 3 }} title="Required">*</span>}
                         </div>
                         {(f.field_config?.options?.length ?? 0) > 0 && (
                           <div style={{ fontSize: 12, color: "#6B6B76", marginTop: 2, overflowWrap: "anywhere" }}>{f.field_config!.options!.join(" · ")}</div>
