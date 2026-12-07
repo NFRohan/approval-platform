@@ -8,6 +8,7 @@
 // src/server/inbound.ts.
 // =====================================================================
 
+import { clientIp, hit, LIMITS, tooMany } from "@/server/rate-limit";
 import { createFileRoute } from "@tanstack/react-router";
 import { timingSafeEqual } from "node:crypto";
 import { getPool } from "@/server/db";
@@ -29,6 +30,10 @@ export const Route = createFileRoute("/inbound/email/$tenant")({
   server: {
     handlers: {
       POST: async ({ request, params }) => {
+        // Rate limited per address (src/server/rate-limit.ts).
+        const { limit, windowMs } = LIMITS.inbound();
+        const v = hit("inbound:" + clientIp(request.headers), limit, windowMs);
+        if (!v.ok) return tooMany(v.retryAfter);
         if (!authorised(request)) return reply(401, { error: "not authorised" });
         let body: Record<string, unknown>;
         try { body = await request.json(); } catch { return reply(400, { error: "expected JSON" }); }

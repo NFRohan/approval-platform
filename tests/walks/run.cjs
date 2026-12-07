@@ -12,7 +12,7 @@ const names = process.argv.slice(2).length ? process.argv.slice(2)
   : fs.readdirSync(W).filter((f) => f.endsWith('_body.mjs')).map((f) => f.replace('_body.mjs', '')).filter((n) => !SKIP.has(n)).sort(); const q = [...names]; const res = {};
 async function one(n) {
   fs.writeFileSync(path.join(W, n + '.run.mjs'), head + '\n' + fs.readFileSync(path.join(W, n + '_body.mjs'), 'utf8'));
-  await new Promise((r) => { const c = spawn(process.execPath, [n + '.run.mjs'], { cwd: W, env: n === 'idle' ? { ...process.env, SESSION_IDLE_SECONDS: '20' } : process.env }); let o = ''; c.stdout.on('data', (d) => (o += d)); c.stderr.on('data', (d) => (o += d)); c.on('close', (code) => { res[n] = { o, code }; r(); }); });
+  await new Promise((r) => { const c = spawn(process.execPath, [n + '.run.mjs'], { cwd: W, env: n === 'idle' ? { ...process.env, SESSION_IDLE_SECONDS: '20' } : n === 'e2e40' ? { ...process.env, RATE_SIGNIN: '4', RATE_API: '5' } : process.env }); let o = ''; c.stdout.on('data', (d) => (o += d)); c.stderr.on('data', (d) => (o += d)); c.on('close', (code) => { res[n] = { o, code }; r(); }); });
 }
 Promise.all(Array.from({ length: Number(process.env.WALK_JOBS || 10) }, async () => { while (q.length) await one(q.shift()); })).then(() => {
   for (const n of names) {
