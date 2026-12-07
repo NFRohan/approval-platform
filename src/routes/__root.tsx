@@ -136,7 +136,12 @@ function RootShell({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <PendingBar />
-        {children}
+        {/* The designer's CSS (src/redesign.css) scopes much of itself under
+            #root, as their mock mounts there; without it those rules never
+            applied here. display: contents keeps it out of the layout. */}
+        <div id="root" style={{ display: "contents" }}>
+          {children}
+        </div>
         <Scripts />
       </body>
     </html>

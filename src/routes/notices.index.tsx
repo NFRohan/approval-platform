@@ -80,7 +80,7 @@ function NoticeBoardPage() {
                     to="/notices/$noticeId"
                     params={{ noticeId: n.id }}
                     className="flex items-center gap-3"
-                    style={{ padding: "12px 16px", background: "#F5F9FD", border: "1px solid #F8D3E4", borderRadius: 12, textDecoration: "none" }}
+                    style={{ padding: "12px 16px", background: "#F5F9FD", border: "1px solid #D3E3F8", borderRadius: 12, textDecoration: "none" }}
                   >
                     <Megaphone size={15} style={{ color: "#D9534A", flexShrink: 0 }} />
                     <div style={{ flex: 1, minWidth: 0 }}>

@@ -10,7 +10,7 @@ export const field: React.CSSProperties = { height: 38, boxSizing: "border-box",
 export const dashed: React.CSSProperties = { height: 24, padding: "0 8px", border: "1px dashed #D9D9DE", background: "transparent", borderRadius: 6, fontSize: 12, color: "#6B6B76", cursor: "pointer" };
 
 const TONES = {
-  green: ["#EEF3EF", "#375340"], blue: ["#F5F9FD", "#7C2C50"], indigo: ["#EEF4FB", "#C70F60"], zinc: ["#F1F3F6", "#3F3F46"],
+  green: ["#EEF3EF", "#375340"], blue: ["#F5F9FD", "#242427"], indigo: ["#EEF4FB", "#C70F60"], zinc: ["#F1F3F6", "#3F3F46"],
   amber: ["#F8F3EF", "#74543F"], red: ["#FDEEEC", "#A3352C"],
 } as const;
 export function Tag({ children, tone = "zinc", title }: { children: React.ReactNode; tone?: keyof typeof TONES; title?: string }) {

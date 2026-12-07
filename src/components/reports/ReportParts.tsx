@@ -151,7 +151,7 @@ const STATUS_TONE: Record<string, [string, string]> = {
   completed: ["#F2F6F2", "#3C5946"], approved: ["#F2F6F2", "#3C5946"],
   rejected: ["#FEF2F2", "#B91C1C"], cancelled: ["#F2F4F7", "#6B6B76"], skipped: ["#F2F4F7", "#6B6B76"],
   pending: ["#F8F3EF", "#956C50"], clarification: ["#F8F3EF", "#956C50"], on_hold: ["#F8F3EF", "#956C50"],
-  in_progress: ["#EEF4FB", "#C70F60"], submitted: ["#EEF4FB", "#D32272"], waiting: ["#F2F4F7", "#3F3F46"],
+  in_progress: ["#EEF4FB", "#C70F60"], submitted: ["#EEF4FB", "#353539"], waiting: ["#F2F4F7", "#3F3F46"],
 };
 
 export function Cell({ value, type }: { value: unknown; type: ColumnType }) {

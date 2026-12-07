@@ -200,7 +200,7 @@ function CampaignsPage() {
           </Stat>
           {top ? (
             <div data-testid="campaign-attention" className="flex flex-col"
-                 style={{ border: "1px solid #F8D3E4", borderRadius: 16, background: "#F5F9FD", padding: 18, gap: 10, minWidth: 0 }}>
+                 style={{ border: "1px solid #D3E3F8", borderRadius: 16, background: "#F5F9FD", padding: 18, gap: 10, minWidth: 0 }}>
               <span className="flex items-center justify-between" style={{ gap: 8 }}>
                 <span className="inline-flex items-center" style={{ gap: 6, fontSize: 12.5, color: "#27272A" }}>
                   <AlertTriangle size={14} style={{ color: "#D9534A" }} />Needs attention
