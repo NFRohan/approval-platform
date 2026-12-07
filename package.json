@@ -30,6 +30,7 @@
     "qa": "node tests/qa.mjs",
     "qa:legacy": "node scripts/qa.mjs",
     "mock": "node mock/build-db.mjs && vite build --config mock/vite.config.mjs && node mock/pack.mjs",
+    "walks": "node tests/walks/run.cjs",
     "mock:check": "node mock/smoke.mjs dist-mock/ams-mock.html"
   },
   "dependencies": {
