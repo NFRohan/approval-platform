@@ -196,7 +196,7 @@ ok('...and the database agrees', (await unreadDb(TOM)) === 0, String(await unrea
 
 // More than ten unread: does the badge count them all, and does Mark all read clear them all?
 await blank();
-for (let i = 0; i < 13; i++) {
+for (let i = 0; i < 25; i++) {
   await db.query(`insert into public.notifications (tenant_id, recipient_id, kind, title, body) values ($1, 'EMP-9001', 'qa.bulk', $2, 'bulk')`, [tenant, `QA bulk notice ${i + 1}`]);
 }
 b = await bell('EMP-9001');
@@ -211,9 +211,24 @@ await last.scrollIntoViewIfNeeded();
 await settle(400);
 const lb = await last.boundingBox();
 ok('...and the oldest one can be scrolled to', !!lb && lb.y + lb.height <= geo.vh + 1, JSON.stringify(lb));
+// More than the panel loads at once: every one can still be reached (7 Dec: the badge said 25, the panel showed 10).
+const allDb = (await one(`select count(*)::int n from public.notifications where recipient_id = 'EMP-9001'`)).n;
+for (let i = 0; i < 10; i++) {
+  const more = page.locator('[data-testid="notifications-more"]');
+  if (!(await more.count())) break;
+  await more.click(); await settle(1500);
+}
+const shown = await list.locator(':scope > a, :scope > div').count();
+ok(`every notification can be reached: the panel pages back through all ${allDb}`, shown === allDb, `${shown} shown`);
 await page.getByRole('button', { name: 'Mark all read' }).click();
 await settle(2000);
 ok('...and Mark all read leaves none unread', (await unreadDb('EMP-9001')) === 0, `${await unreadDb('EMP-9001')} still unread`);
+// Opening one reads it (7 Dec: the count stayed the same after opening).
+await db.query(`insert into public.notifications (tenant_id, recipient_id, kind, title, body) values ($1, 'EMP-9001', 'qa.one', 'QA open me', 'one')`, [tenant]);
+b = await bell('EMP-9001');
+await page.locator('[data-testid="notification-list"]').getByText('QA open me').first().click();
+await settle(2000);
+ok('opening a notification marks it read', (await unreadDb('EMP-9001')) === 0, `${await unreadDb('EMP-9001')} still unread`);
 
 ok('no page errors', pageErrors.length === 0, pageErrors.slice(0, 3).join(' | '));
 await browser.close(); await local.stop();

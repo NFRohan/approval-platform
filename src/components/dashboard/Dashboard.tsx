@@ -39,8 +39,9 @@ function useLiveStats(employeeId: string, department: string | null, seesAllForm
           .eq("approver_user_id", employeeId).eq("status", "pending"),
         db.from("approval_requests").select("*", { count: "exact", head: true })
           .eq("approver_user_id", employeeId).eq("status", "pending").lt("deadline_at", now.toISOString()),
+        // Archived requests are out of My Submissions' list, so out of the count too.
         db.from("form_submissions").select("status")
-          .eq("submitted_by", employeeId).in("status", ["submitted", "in_progress", "on_hold"]),
+          .eq("submitted_by", employeeId).in("status", ["submitted", "in_progress", "on_hold"]).is("archived_at", null),
         // Decided this month, whenever it was raised (db/009_sow_gaps.sql).
         db.rpc("my_completed_this_month", {}).then((r) => ({ count: (r.data as number | null) ?? 0 })),
         db.from("form_templates").select("audience_departments").eq("status", "published"),
@@ -468,7 +469,7 @@ function useDashInsights(employeeId: string) {
           .eq("approver_user_id", employeeId).in("status", ["approved", "rejected", "clarification"]),
         // Everyone's decisions, for the team average.
         db.from("approval_requests").select("approver_user_id, acted_at, created_at").in("status", ["approved", "rejected"]),
-        db.from("form_submissions").select("status, submitted_at").eq("submitted_by", employeeId),
+        db.from("form_submissions").select("status, submitted_at").eq("submitted_by", employeeId).is("archived_at", null),
       ]);
       if (cancel) return;
       const pend = (a.data ?? []) as StepRow[], wait = (b.data ?? []) as StepRow[], mine = (c.data ?? []) as StepRow[],
@@ -569,11 +570,11 @@ function DashOnTime({ q }: { q: DashInsights | null }) {
     </div>
   );
   return (
-    <section aria-labelledby="ontime-h" style={{ ...PANEL, display: "flex", flexDirection: "column", minWidth: 0, flex: "1 1 auto" }}>
+    <section aria-labelledby="ontime-h" style={{ ...PANEL, display: "flex", flexDirection: "column", minWidth: 0 }}>
       <div style={HEAD}>
         <h2 id="ontime-h" style={H2}>On time</h2>
       </div>
-      <div className="flex items-center flex-wrap" style={{ gap: 24, padding: "18px 20px 20px", flex: 1 }}>
+      <div className="flex items-center flex-wrap" style={{ gap: 24, padding: "18px 20px 20px" }}>
         <div style={{ position: "relative", width: 92, height: 92, flexShrink: 0 }}>
           <svg width={92} height={92} viewBox="0 0 92 92" aria-hidden="true">
             <circle cx={46} cy={46} r={R} fill="none" stroke="#E7F0F9" strokeWidth={8} />
@@ -706,7 +707,9 @@ export function Dashboard() {
           onRefresh={reloadPending}
           ins={ins}
         />
-        <div className="flex flex-col" style={{ flex: "1 1 340px", minWidth: 0, gap: 16 }}>
+        {/* Its own height, not the queue's: a long queue stretched the panel and
+            left its figures floating in empty space. It stays in view as the queue scrolls. */}
+        <div className="flex flex-col" style={{ flex: "1 1 340px", minWidth: 0, gap: 16, alignSelf: "flex-start", position: "sticky", top: 16 }}>
           <DashOnTime q={ins} />
           <DashUpNext q={ins} />
         </div>
