@@ -9,11 +9,17 @@ import { useEffect, useState } from "react";
 import { Check, ChevronDown, LayoutGrid, TextAlignJustify } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
-/** The status colours: blue in motion, green done, orange waiting on someone, red stopped. */
-export const CU_BLUE = "#A38A97";
-export const CU_GREEN = "#3C5946";
-export const CU_ORANGE = "#A67859";
-export const CU_RED = "#B91C1C";
+/**
+ * The status colours: blue in motion, green done, amber waiting on someone,
+ * red stopped. Between master's muted tones and the design's bright ones, so
+ * a status reads at a glance without shouting (7 Dec 2026).
+ */
+export const CU_BLUE = "#5B6FB8";
+export const CU_GREEN = "#2F8A57";
+export const CU_ORANGE = "#D9822B";
+export const CU_RED = "#D33C34";
+/** On hold: the amber, a shade deeper. */
+export const CU_AMBER_DEEP = "#B86A1E";
 
 const CU_AV = ["#A38A97", "#3C5946", "#A67859", "#6C5461", "#6B6B76", "#4A6F56"];
 
@@ -127,11 +133,11 @@ const CU_STATUS: Record<string, [string, string | null]> = {
 // In master's palette (option A): a tinted pill with coloured text and a dot,
 // as StatusBadge on master draws it — not the design's solid fill.
 const CU_TINT: Record<string, { bg: string; fg: string }> = {
-  [CU_BLUE]: { bg: "#F4EFF2", fg: "#6C5461" },
-  [CU_GREEN]: { bg: "#F2F6F2", fg: "#3C5946" },
-  [CU_ORANGE]: { bg: "#F8F3EF", fg: "#956C50" },
-  [CU_RED]: { bg: "#FEF2F2", fg: "#B91C1C" },
-  "#956C50": { bg: "#F8F3EF", fg: "#956C50" },
+  [CU_BLUE]: { bg: "#ECEFFA", fg: "#3B4E92" },
+  [CU_GREEN]: { bg: "#E5F4EB", fg: "#1D6B41" },
+  [CU_ORANGE]: { bg: "#FCEFE0", fg: "#9A5410" },
+  [CU_RED]: { bg: "#FDECEA", fg: "#B32820" },
+  [CU_AMBER_DEEP]: { bg: "#FCEFE0", fg: "#9A5410" },
 };
 
 /** A status colour as master tints it: a light background and the colour's text shade. */

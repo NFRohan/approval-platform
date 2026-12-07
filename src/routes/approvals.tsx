@@ -577,10 +577,10 @@ function ApprovalsInbox() {
 // row. Clicking a row opens the request (through its link, so the request
 // panel can take it); the rest of the decisions are under "Other actions".
 const STATES = [
-  ["over", "Overdue", "#B91C1C"],
-  ["soon", "Due soon", "#A67859"],
-  ["wait", "Waiting on you", "#A38A97"],
-  ["hold", "On hold", "#A67859"],
+  ["over", "Overdue", "#D33C34"],
+  ["soon", "Due soon", "#D9822B"],
+  ["wait", "Waiting on you", "#5B6FB8"],
+  ["hold", "On hold", "#D9822B"],
 ] as const;
 type StateKey = (typeof STATES)[number][0];
 
@@ -656,7 +656,7 @@ function CuApprList({ rows, leaving, highlight, actions, stepOf, openRow }: {
         </span>
         <span className="cu-list-dim">{r.submittedAt ? fmtDate(r.submittedAt) : "—"}</span>
         <span className="cu-list-dim flex flex-col"
-          style={{ color: k === "over" ? "#B91C1C" : k === "soon" ? "#956C50" : undefined, fontWeight: k === "over" || k === "soon" ? 500 : undefined }}>
+          style={{ color: k === "over" ? "#D33C34" : k === "soon" ? "#B86A1E" : undefined, fontWeight: k === "over" || k === "soon" ? 500 : undefined }}>
           <span>{r.deadline_at ? fmtDate(r.deadline_at) : "—"}</span>
           {dueWord && <span style={{ fontSize: 12, fontWeight: 400 }}>{dueWord}</span>}
         </span>
